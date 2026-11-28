@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Plus, RefreshCw } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Download, ImageUp, Plus, RefreshCw } from 'lucide-react';
 import { masterApi } from '@/lib/api';
 import DataTable, { StatusPill } from '@/components/DataTable';
 import PageHeader, { Button } from '@/components/PageHeader';
 import S3ImageUpload from '@/components/S3ImageUpload';
+import BrandBulkLogoUpload from '@/components/BrandBulkLogoUpload';
+import { downloadBrandList, hasLogo } from '@/lib/brandLogoBulk';
 import { imageReplacementNotice, uploadBrandImage } from '@/lib/modelMedia';
 import { notifyError, notifySuccess } from '@/lib/toast';
 
@@ -19,6 +21,9 @@ export default function MasterBrandsPage() {
   // Held until the record has an id: the S3 key is derived from the stored name.
   const [imageFile, setImageFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  // Logo filter: ALL | WITH | WITHOUT.
+  const [logoFilter, setLogoFilter] = useState('ALL');
 
   const load = async () => {
     setLoading(true);
@@ -98,6 +103,15 @@ export default function MasterBrandsPage() {
     }
   };
 
+  const withLogo = useMemo(() => list.filter(hasLogo), [list]);
+  const visible = logoFilter === 'WITH' ? withLogo
+    : logoFilter === 'WITHOUT' ? list.filter((b) => !hasLogo(b)) : list;
+  const filters = [
+    { value: 'ALL', label: 'All Brands', count: list.length },
+    { value: 'WITH', label: 'With Logo', count: withLogo.length },
+    { value: 'WITHOUT', label: 'Without Logo', count: list.length - withLogo.length },
+  ];
+
   const columns = [
     {
       key: 'imageUrl',
@@ -133,6 +147,7 @@ export default function MasterBrandsPage() {
         actions={
           <>
             <Button variant="secondary" icon={RefreshCw} onClick={load}>Refresh</Button>
+            <Button variant="secondary" icon={ImageUp} onClick={() => setBulkOpen(true)} disabled={loading}>Bulk Logo Upload</Button>
             <Button variant="primary" icon={Plus} onClick={openCreate}>Add New</Button>
           </>
         }
@@ -140,16 +155,48 @@ export default function MasterBrandsPage() {
 
       {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
 
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex flex-wrap gap-1 rounded-lg border border-admin-border bg-admin-card p-1" role="tablist" aria-label="Filter brands by logo">
+          {filters.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              role="tab"
+              aria-selected={logoFilter === f.value}
+              onClick={() => setLogoFilter(f.value)}
+              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                logoFilter === f.value ? 'bg-admin-accent text-white' : 'text-slate-700 hover:bg-admin-dark'
+              }`}
+            >
+              {f.label} <span className={logoFilter === f.value ? 'text-white/80' : 'text-admin-muted'}>({f.count})</span>
+            </button>
+          ))}
+        </div>
+        <Button
+          variant="secondary"
+          icon={Download}
+          disabled={loading || !visible.length}
+          title="CSV of the brands shown: ID, name, recommended logo file name and current logo URL"
+          onClick={() => downloadBrandList(visible, logoFilter.toLowerCase())}
+        >
+          Download Brand List
+        </Button>
+      </div>
+
       {loading ? (
         <div className="rounded-xl border border-admin-border bg-admin-card p-10 text-center text-admin-muted shadow-sm">Loading…</div>
       ) : (
         <DataTable
           columns={columns}
-          rows={list}
+          rows={visible}
           onEdit={openEdit}
           onDelete={handleDelete}
           emptyMessage="No brands. Add one to show in mobile app dropdowns."
         />
+      )}
+
+      {bulkOpen && (
+        <BrandBulkLogoUpload brands={list} onClose={() => setBulkOpen(false)} onUploaded={load} />
       )}
 
       {modal && (
