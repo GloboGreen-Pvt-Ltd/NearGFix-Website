@@ -193,6 +193,45 @@ export async function uploadBrandImage(brandId, file) {
 }
 
 /**
+ * Bulk logo upload, step 1: match file names to existing brands (server-side rule:
+ * case, spaces, underscores and hyphens ignored). Admins only.
+ *
+ * @param {string[]} fileNames
+ * @returns {Promise<{items: {fileName:string, normalizedName:string,
+ *   status:'MATCHED'|'AMBIGUOUS'|'UNMATCHED'|'DUPLICATE',
+ *   matches:{id:string,name:string,imageUrl:string|null,hasLogo:boolean}[]}[], maxFiles:number}>}
+ */
+export async function previewBulkBrandLogos(fileNames) {
+  const res = await fetch(`${trim(MASTER_BASE())}/master/brands/bulk-logo/preview`, {
+    method: 'POST',
+    headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fileNames }),
+  });
+  return unwrap(res);
+}
+
+/**
+ * Bulk logo upload, step 2: one standardised 512 × 512 PNG onto one brand (by id).
+ * mode MISSING_ONLY never touches a brand that already has a logo (→ status SKIPPED);
+ * REPLACE overwrites it. On any failure the brand keeps its current logo.
+ *
+ * @returns {Promise<{brandId:string, brandName:string, status:'UPLOADED'|'SKIPPED',
+ *   imageUrl:string, previousImageUrl:string|null, message:string|null}>}
+ */
+export async function uploadBulkBrandLogo(brandId, pngBlob, { mode, batchId, fileName, uploadName } = {}) {
+  const form = new FormData();
+  form.append('image', pngBlob, uploadName || 'logo.png');
+  if (mode) form.append('mode', mode);
+  if (batchId) form.append('batchId', batchId);
+  if (fileName) form.append('fileName', fileName);
+  const res = await fetch(
+    `${trim(MASTER_BASE())}/master/brands/bulk-logo/${encodeURIComponent(brandId)}`,
+    { method: 'POST', headers: authHeaders(), body: form },
+  );
+  return unwrap(res);
+}
+
+/**
  * Upload or replace a home-screen banner image.
  *
  * Keyed on the banner's title, so it lands at banner/<title>-<id>.<ext>. Id-scoped
