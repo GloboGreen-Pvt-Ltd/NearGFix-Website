@@ -20,7 +20,7 @@
 
 import { REPAIR_CATEGORY_CONTENT } from '@/lib/repairSeoContent';
 
-const MASTER_BASE = (process.env.NEXT_PUBLIC_MASTER_DATA_BASE || 'https://api.ggfix.in').replace(/\/+$/, '');
+const MASTER_BASE = (process.env.NEXT_PUBLIC_MASTER_DATA_BASE || 'https://api.neargfix.com').replace(/\/+$/, '');
 
 const asList = (data) => (Array.isArray(data) ? data : data?.content || data?.data || []);
 const active = (row) => row && row.isActive !== false;

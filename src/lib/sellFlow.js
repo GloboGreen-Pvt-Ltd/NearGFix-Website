@@ -217,6 +217,22 @@ export async function fetchMySellListings() {
   });
 }
 
+/** Adds brandName / modelName / image to listing rows from the master catalog (as fetchMySellListings does). */
+export async function enrichListings(rows) {
+  if (!rows?.length) return [];
+  const { brands, modelsById } = await loadCatalog(rows.map((p) => p.brandId)).catch(() => ({ brands: new Map(), modelsById: new Map() }));
+  return rows.map((p) => {
+    const brand = p.brandId ? brands.get(String(p.brandId)) : null;
+    const model = p.modelId ? modelsById.get(String(p.modelId)) : null;
+    return {
+      ...p,
+      brandName: p.brandName || brand?.name || '',
+      modelName: p.modelName || model?.name || '',
+      image: resolveMediaUrl(p.imageUrl) || resolveMediaUrl(model?.imageUrl) || base64Src(model?.imageBase64),
+    };
+  });
+}
+
 /* -------------------------------------------------------------------------- */
 /* Listing steps (after Select Model)                                          */
 /* -------------------------------------------------------------------------- */

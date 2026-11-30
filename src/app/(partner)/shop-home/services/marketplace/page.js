@@ -58,6 +58,7 @@ import {
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
+import BuyOpsPanel from '@/components/shop-dashboard/BuyOpsPanel';
 import {
   BUY_HREF,
   BUY_RADIUS_KM,
@@ -109,10 +110,10 @@ const SORTS = [
   { value: 'price_desc', label: 'Price: High to Low' },
 ];
 
+// Customer sell requests now live in their own section (Customer Sell Requests / Customer Requests).
 const SELLERS = [
   { value: 'ALL', label: 'All Sellers' },
   { value: 'SHOP', label: 'Shops' },
-  { value: 'CUSTOMER', label: 'Customers' },
 ];
 
 const CONTROL = 'rounded-[14px] border border-[#ECECEC] bg-[#F8F8F8]';
@@ -448,6 +449,7 @@ export default function MarketplacePage() {
   const gridRef = useRef(null);
   const [categories, setCategories] = useState(() => (Array.isArray(DEVICE_CATEGORIES) ? DEVICE_CATEGORIES : []));
   const [items, setItems] = useState([]);
+  const [customerRequests, setCustomerRequests] = useState([]);
   const [located, setLocated] = useState(true);
   const [catalog, setCatalog] = useState({ brands: new Map(), modelsById: new Map() });
   const [loading, setLoading] = useState(true);
@@ -505,7 +507,9 @@ export default function MarketplacePage() {
       .then(async (feed) => {
         const cat = await loadCatalog(feed.items.map((it) => it.brandId).filter(Boolean));
         if (!alive) return;
-        setItems(feed.items);
+        // Shop listings browse here; customer sell requests are quoted from Customer Requests.
+        setItems(feed.items.filter((it) => it.sellerType !== 'CUSTOMER'));
+        setCustomerRequests(feed.items.filter((it) => it.sellerType === 'CUSTOMER' && it.source === 'listing'));
         setLocated(feed.located);
         setCatalog(cat);
       })
@@ -830,6 +834,8 @@ export default function MarketplacePage() {
           <Benefits />
         </div>
       </div>
+
+      <BuyOpsPanel requests={customerRequests} loading={loading} />
 
       {error ? <ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} /> : null}
 

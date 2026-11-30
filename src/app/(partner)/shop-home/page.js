@@ -23,6 +23,7 @@ import { ArrowDown, ArrowRight, ArrowUp, Bike, Box, CalendarDays, ChevronDown, C
 
 import { cx } from '@/components/site/ui';
 import HeroCarousel from '@/components/site/HeroCarousel';
+import BuySellOverview from '@/components/shop-dashboard/BuySellOverview';
 import { BUY_HREF, awaitingQuote, formatRupees, loadBuyFeed, priceOf, rememberBuyItem, sellerLabel } from '@/lib/buyFlow';
 import { loadCatalog, resolveMediaUrl } from '@/lib/deviceImage';
 import { fetchMySellListings, sellBrandHref } from '@/lib/sellFlow';
@@ -568,11 +569,14 @@ export default function ShopHomePage() {
         }
       >
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 min-[1360px]:grid-cols-7 max-sm:[&>*:last-child]:col-span-2">
-          {kpis.map((k) => (
-            <KpiCard key={k.key} {...k} />
+          {kpis.map(({ key, ...k }) => (
+            <KpiCard key={key} {...k} />
           ))}
         </div>
       </Panel>
+
+      {/* ---- Buy & Sell operations (live counts, each card opens its filtered page) ---- */}
+      <BuySellOverview />
 
       {/* ---- Buying (Marketplace feed) ----------------------------------- */}
       <ShowcaseSection

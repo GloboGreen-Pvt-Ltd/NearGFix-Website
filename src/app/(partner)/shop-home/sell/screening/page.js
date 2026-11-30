@@ -40,7 +40,8 @@ const FALLBACK = {
   ],
 };
 
-const optionsOf = (q) => (Array.isArray(q.options) && q.options.length ? q.options : ['Yes', 'No']);
+// Options de-duplicated by label (as the app does for condition options).
+const optionsOf = (q) => [...new Set(Array.isArray(q.options) && q.options.length ? q.options.filter(Boolean) : ['Yes', 'No'])];
 // Two short answers (Yes / No) sit side by side; anything longer stacks.
 const isCompact = (opts) => opts.length === 2 && opts.every((o) => String(o).length <= 12);
 
@@ -118,7 +119,7 @@ export default function ScreeningPage() {
                     type="button"
                     role="radio"
                     aria-checked={active}
-                    onClick={() => setAnswers((a) => ({ ...a, [q.id]: opt }))}
+                    onClick={() => setAnswers((a) => ({ ...a, [q.id]: a[q.id] === opt ? undefined : opt }))}
                     className={cx('flex min-h-[46px] items-center gap-2.5 rounded-xl border-[1.5px] px-3 text-left text-[13.5px] transition', choiceCls(active), active ? 'font-bold' : 'font-semibold')}
                   >
                     {active ? <CheckDot /> : <RadioRing />}

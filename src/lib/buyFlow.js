@@ -132,7 +132,7 @@ function productToCard(p, shop) {
     productName: p.title,
     productImage: resolveMediaUrl(p.imageUrl) || null,
     expectedPrice: p.price,
-    condition: p.workingCondition === 'DEAD' ? 'Dead / Unknown' : p.conditionLabel,
+    condition: p.workingCondition === 'DEAD' ? 'Dead / Unknown' : p.workingCondition === 'UNVERIFIED' ? 'Unverified' : p.conditionLabel,
     description: p.description,
     productType: p.type,
     descriptionType: p.descriptionType,

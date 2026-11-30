@@ -36,8 +36,8 @@ const MENU = [
   { type: 'dashboard' },
   { type: 'link', key: 'overview' },
   { type: 'section', key: 'services' },
-  { type: 'link', key: 'marketplace' },
-  { type: 'link', key: 'sell' },
+  { type: 'section', key: 'buying' },
+  { type: 'section', key: 'selling' },
   { type: 'section', key: 'employee' },
   { type: 'link', key: 'customers' },
   { type: 'link', key: 'enquiries' },
@@ -206,7 +206,13 @@ export default function Sidebar({ mobileOpen, onCloseMobile, shopOwner, badges }
   // Buy's details and cart pages keep Buy highlighted.
   const activeKey =
     PARTNER_NAV_FLAT.find((i) => i.href === clean)?.key ||
-    (clean.startsWith('/shop-home/sell/') ? 'sell' : clean.startsWith('/shop-home/services/marketplace/') ? 'marketplace' : undefined);
+    (clean.startsWith('/shop-home/sell/orders/') ? 'sell-orders'
+      : clean.startsWith('/shop-home/sell/enquiries/') ? 'sell-enquiries'
+      : clean.startsWith('/shop-home/sell/') ? 'sell'
+      : clean.startsWith('/shop-home/buy/requests/') ? 'buy-requests'
+      : clean.startsWith('/shop-home/buy/orders/') ? 'buy-orders'
+      : clean.startsWith('/shop-home/services/marketplace/') || clean.startsWith('/shop-home/buy/') ? 'marketplace'
+      : undefined);
 
   // Open the section holding the current page; a direct shortcut (Customers/Enquiries/Marketplace) keeps its section closed.
   const directKeys = MENU.filter((m) => m.type === 'link').map((m) => m.key);

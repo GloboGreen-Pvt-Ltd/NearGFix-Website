@@ -42,6 +42,7 @@ import { loadCategoryMenu } from '@/components/site/RepairCategoryCards';
 import EmptyState from '@/components/shop-dashboard/EmptyState';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import ImagePreviewModal from '@/components/shop-dashboard/ImagePreviewModal';
+import SellQuickAccess from '@/components/shop-dashboard/SellQuickAccess';
 import { normKey } from '@/lib/categoryMenuOrder';
 import { resolveMediaUrl } from '@/lib/deviceImage';
 import { BANNER_INTERVAL_MS } from '@/lib/siteContent';
@@ -401,6 +402,21 @@ function YourListings({ sectionRef, listings, error, onRetry, expanded, onToggle
             <span className="rounded-full bg-[#F3F3F3] px-2 py-0.5 text-[11.5px] font-bold text-[#035C6C]">{count}</span>
           ) : null}
         </h2>
+        <div className="flex shrink-0 items-center gap-3">
+        <Link
+          href="/shop-home/sell/my-listings"
+          className="inline-flex items-center gap-0.5 rounded-lg text-[13px] font-extrabold text-[#035C6C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C]"
+        >
+          My Listings
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+        <Link
+          href="/shop-home/sell/bulk"
+          className="inline-flex items-center gap-0.5 rounded-lg text-[13px] font-extrabold text-[#035C6C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C]"
+        >
+          Bulk Listing
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
         {/* Only when there is more than the first row to show. */}
         {!error && count > LISTING_LIMIT ? (
           <button
@@ -413,6 +429,7 @@ function YourListings({ sectionRef, listings, error, onRetry, expanded, onToggle
             {expanded ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronRight className="h-4 w-4" aria-hidden="true" />}
           </button>
         ) : null}
+        </div>
       </div>
 
       {error ? (
@@ -536,6 +553,8 @@ export default function SellHome() {
       ) : (
         <FallbackHero startHref={startHref} />
       )}
+
+      <SellQuickAccess />
 
       <Benefits />
 

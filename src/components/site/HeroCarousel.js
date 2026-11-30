@@ -72,6 +72,8 @@ export default function HeroCarousel({ title, exclude, height = 'aspect', classN
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  // Slides whose image failed to load (e.g. a CDN returning 401/404) are dropped instead of showing a broken image.
+  const [broken, setBroken] = useState([]);
   const baseId = useId();
   // Tracks the pending timer so a manual dot press restarts the dwell time
   // instead of advancing early on the tail of the previous interval.
@@ -127,17 +129,23 @@ export default function HeroCarousel({ title, exclude, height = 'aspect', classN
   const wanted = norm(title);
   const excluded = (Array.isArray(exclude) ? exclude : []).map(norm).filter(Boolean);
 
-  let slides = allSlides;
+  const usable = allSlides.filter((s) => !broken.includes(s.id));
+  let slides = usable;
   if (wanted) {
-    const matched = allSlides.filter((s) => norm(s.title) === wanted);
+    const matched = usable.filter((s) => norm(s.title) === wanted);
     if (matched.length) slides = matched;
   } else if (excluded.length) {
-    const kept = allSlides.filter((s) => !excluded.includes(norm(s.title)));
+    const kept = usable.filter((s) => !excluded.includes(norm(s.title)));
     if (kept.length) slides = kept;
   }
 
   const count = slides.length;
   const autoplay = count > 1 && !paused && !reducedMotion;
+
+  // A dropped (broken) slide can leave the index past the end.
+  useEffect(() => {
+    if (count && index >= count) setIndex(0);
+  }, [count, index]);
 
   /* ---- the advance timer ---- */
   useEffect(() => {
@@ -267,6 +275,7 @@ export default function HeroCarousel({ title, exclude, height = 'aspect', classN
                   loading={i === 0 ? 'eager' : 'lazy'}
                   fetchPriority={i === 0 ? 'high' : 'auto'}
                   decoding="async"
+                  onError={() => setBroken((b) => (b.includes(slide.id) ? b : [...b, slide.id]))}
                   className={cx('h-full w-full', height === 'short' ? 'object-contain' : 'object-cover')}
                 />
               </div>

@@ -44,7 +44,7 @@ export default function ImagesPage() {
   if (draft === undefined) return <SellShell {...shell}><SellLoading /></SellShell>;
   if (!ready) return <SellShell {...shell}><SellMissingDraft /></SellShell>;
 
-  const dead = draft.workingCondition === 'DEAD';
+  const dead = draft.workingCondition === 'DEAD' || draft.workingCondition === 'UNVERIFIED';
   const added = PHOTO_SLOTS.filter((s) => images[s.key]).length;
 
   async function onPick(key, e) {

@@ -5,7 +5,9 @@
  * confirms (the Partner app's OwnerSellGadgetPriceScreen). There is no
  * pricing formula or quote API — the price is the owner's own.
  *
- *   Device       one POST /marketplace/products (buildDeviceListing)
+ *   Device       one POST /shop/marketplace/products (legacy /marketplace/products) (buildDeviceListing)
+ *   Save as Draft  same POST with status DRAFT (v2 servers only) → My Listings · Draft
+ *   Duplicates   one clientRef per draft (parts: <ref>-p<idx>) — a repeat submit replays, never duplicates
  *   Spare parts  one POST per part priced above 0 (buildSparePartListing);
  *                parts already listed are skipped if a retry follows a failure
  *
@@ -33,13 +35,17 @@ import {
   buildSparePartListing,
   createSellListing,
   deviceSpecs,
+  draftCategoryCode,
   draftPhotoList,
   formatPrice,
+  saveSellDraft,
   startSellDraft,
   toPrice,
   useSellDraft,
 } from '@/lib/sellListing';
-import { notifyError } from '@/lib/toast';
+import { notifyError, notifySuccess } from '@/lib/toast';
+import { detectSellApiMode } from '@/lib/buySellApi';
+import { imeiError, newClientRef } from '@/lib/listingRules';
 
 const firstOf = (obj) => Object.values(obj || {}).find(Boolean) || null;
 
@@ -74,7 +80,16 @@ export default function PricePage() {
   const [posted, setPosted] = useState({}); // part index -> created listing
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [draftSupported, setDraftSupported] = useState(false);
+  const [imeiText, setImeiText] = useState(null); // null = not edited yet (falls back to the draft's IMEI)
   const dialogRef = useRef(null);
+
+  // "Save as Draft" only where the server keeps drafts (v2). Errors just hide the button.
+  useEffect(() => {
+    let alive = true;
+    detectSellApiMode().then((m) => alive && setDraftSupported(m === 'v2')).catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     if (!confirming) return undefined;
@@ -96,20 +111,28 @@ export default function PricePage() {
   const priceNum = toPrice(priceText);
   const priced = parts ? parts.map((part, idx) => ({ part, idx, price: toPrice(partPrices[idx]) })).filter((p) => p.price > 0) : [];
   const total = parts ? priced.reduce((s, p) => s + p.price, 0) : priceNum;
-  const canSubmit = parts ? priced.length > 0 : priceNum > 0;
+  // Optional IMEI / serial (Partner app rules): phones 15 digits, other devices 4–30 letters/digits/dashes.
+  const isPhone = /MOBILE|PHONE/.test(draftCategoryCode(draft));
+  const imei = String(imeiText ?? device.imei ?? '').trim();
+  const imeiErr = parts ? null : imeiError(imei, { mobile: isPhone });
+  const canSubmit = (parts ? priced.length > 0 : priceNum > 0) && !imeiErr;
   const modalImage = parts ? firstOf(draft.partImages) : device.imageUrl;
 
-  async function submit() {
+  async function submit(asDraft = false) {
     if (submitting) return; // a fast double-click must not post twice
     setSubmitting(true);
     const shopId = currentShopId();
+    // One idempotency key per draft, kept across retries and refreshes.
+    const clientRef = draft.clientRef || newClientRef();
+    if (!draft.clientRef) saveSellDraft({ clientRef });
+    const opts = (ref) => ({ clientRef: ref, status: asDraft ? 'DRAFT' : undefined });
     const done = { ...posted };
     try {
       let listed;
       if (parts) {
         for (const p of priced) {
           if (done[p.idx]) continue;
-          done[p.idx] = await createSellListing(buildSparePartListing(p.part, p.price, draft.partImages, shopId));
+          done[p.idx] = await createSellListing(buildSparePartListing(p.part, p.price, draft.partImages, shopId), opts(`${clientRef}-p${p.idx}`));
           setPosted({ ...done });
         }
         const results = priced.map((p) => done[p.idx]);
@@ -121,8 +144,15 @@ export default function PricePage() {
           count: results.length,
         };
       } else {
-        const res = await createSellListing(buildDeviceListing(draft, priceNum, shopId));
+        // A listing with an IMEI is one physical unit (quantity 1).
+        const res = await createSellListing({ ...buildDeviceListing(draft, priceNum, shopId), imei: imei || null, ...(imei ? { quantity: 1 } : {}) }, opts(clientRef));
         listed = { id: res?.id || null, title: device.modelName || 'Device', price: priceNum, image: draftPhotoList(draft)[0] || device.imageUrl || null };
+      }
+      if (asDraft) {
+        startSellDraft({});
+        notifySuccess('Saved as draft. Publish it from My Listings when ready.');
+        router.replace('/shop-home/sell/my-listings/?tab=DRAFT');
+        return;
       }
       startSellDraft({ listed });
       router.replace(SELL_STEP_HREF.listed);
@@ -138,8 +168,13 @@ export default function PricePage() {
   }
 
   const footer = (
-    <SellFooter caption={canSubmit ? null : parts ? 'Price at least one part to continue' : 'Enter a price to continue'}>
-      <SellButton onClick={() => setConfirming(true)} disabled={!canSubmit}>
+    <SellFooter caption={canSubmit ? null : imeiErr ? imeiErr : parts ? 'Price at least one part to continue' : 'Enter a price to continue'}>
+      {draftSupported ? (
+        <SellButton variant="outline" onClick={() => submit(true)} disabled={!canSubmit || submitting} loading={submitting && !confirming}>
+          Save as Draft
+        </SellButton>
+      ) : null}
+      <SellButton onClick={() => setConfirming(true)} disabled={!canSubmit || submitting}>
         {parts ? `Submit (${priced.length})` : 'Submit'}
       </SellButton>
     </SellFooter>
@@ -211,6 +246,27 @@ export default function PricePage() {
               <p className="mb-2 mt-0.5 text-[12.5px] text-[#666666]">Buyers nearby will see this price.</p>
               <PriceInput id="sell-price" value={priceText} onChange={setPriceText} large />
               {priceNum > 0 ? <p className="mt-1.5 text-[12.5px] font-bold text-[#024A57]">Listing price: ₹{formatPrice(priceNum)}</p> : null}
+
+              <label htmlFor="sell-imei" className="mt-4 block text-[13.5px] font-bold text-[#111111]">
+                {isPhone ? 'IMEI number' : 'Serial number'} <span className="font-semibold text-[#666666]">(optional)</span>
+              </label>
+              <input
+                id="sell-imei"
+                value={imei}
+                onChange={(e) => setImeiText(e.target.value)}
+                inputMode={isPhone ? 'numeric' : 'text'}
+                maxLength={isPhone ? 15 : 30}
+                placeholder={isPhone ? '15-digit IMEI' : 'Serial number'}
+                aria-invalid={Boolean(imeiErr)}
+                aria-describedby="sell-imei-help"
+                className={cx(
+                  'mt-2 w-full rounded-2xl border-[1.5px] bg-white px-3.5 py-2.5 text-[15px] font-semibold text-[#111111] outline-none transition placeholder:font-normal placeholder:text-[#98A2B3] focus:border-[#035C6C] focus:ring-4 focus:ring-[#035C6C]/10',
+                  imeiErr ? 'border-[#B91C1C]' : 'border-[#ECECEC]',
+                )}
+              />
+              <p id="sell-imei-help" className={cx('mt-1.5 text-[12.5px]', imeiErr ? 'font-semibold text-[#B91C1C]' : 'text-[#666666]')}>
+                {imeiErr || 'Helps buyers trust the device. A listing with an IMEI is a single unit.'}
+              </p>
             </div>
           </section>
         )}
@@ -268,7 +324,7 @@ export default function PricePage() {
               <SellButton variant="outline" onClick={() => setConfirming(false)} disabled={submitting}>
                 Cancel
               </SellButton>
-              <SellButton onClick={submit} loading={submitting}>
+              <SellButton onClick={() => submit(false)} loading={submitting}>
                 Sell Now
               </SellButton>
             </div>
