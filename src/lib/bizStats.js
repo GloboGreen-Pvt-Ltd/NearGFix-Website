@@ -44,7 +44,7 @@ export const DASHBOARD_CARDS = {
   buy: [
     { key: 'newRequests', label: 'New Customer Requests', href: '/shop-home/buy/requests?tab=NEW' },
     { key: 'quotationsSent', label: 'Quotations Sent', href: '/shop-home/buy/quotations?tab=WAITING' },
-    { key: 'activePurchases', label: 'Active Purchase Orders', href: '/shop-home/buy/orders?tab=PROGRESS' },
+    { key: 'activePurchases', label: 'Active Purchase Orders', href: '/shop-home/buy/orders?tab=ACTIVE' },
     { key: 'pendingInspectionPayment', label: 'Pending Inspection & Payment', href: '/shop-home/buy/orders?tab=PROGRESS&stage=SHOP' },
     { key: 'completedPurchases', label: 'Completed Purchases', href: '/shop-home/buy/orders?tab=DONE' },
     { key: 'inventory', label: 'Purchased Inventory', href: '/shop-home/buy/inventory' },
@@ -119,3 +119,19 @@ const csvCell = (v) => {
 export const REPORT_COLUMNS = ['Type', 'Reference', 'Date', 'Item', 'Qty', 'Amount (INR)', 'Channel', 'Payment'];
 export const reportRows = (r) => [...r.sales, ...r.purchases].map((x) => [x.kind === 'SALE' ? 'Sale' : 'Purchase', x.ref, String(x.date || '').slice(0, 10), x.item, x.qty, x.amount, x.channel, x.payment]);
 export const reportCsv = (r) => `﻿${[REPORT_COLUMNS, ...reportRows(r)].map((row) => row.map(csvCell).join(',')).join('\r\n')}\r\n`;
+
+/**
+ * Sidebar badges for Buy & Sell (counts that need the shop's attention), from the same
+ * real lists as the dashboard. Missing sources simply give no badge.
+ */
+export function navBadges({ leads = null, quotes = null, purchases = null, summary = null, orders = null } = {}) {
+  const s = dashboardStats({ leads, quotes, purchases, summary, orders });
+  const ready = (orders || []).filter((o) => isHome(o) && ['CONFIRMED', 'DELIVERY_FAILED'].includes(up(o.status))).length;
+  return {
+    'buy-requests': s.newRequests || 0,
+    'buy-orders': s.pendingInspectionPayment || 0,
+    'sell-enquiries': s.buyerEnquiries || 0,
+    'sell-orders': s.newOrders || 0,
+    'sell-assign': orders ? ready : 0,
+  };
+}

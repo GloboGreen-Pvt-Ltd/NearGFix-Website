@@ -10,7 +10,7 @@ test('tabs map every backend status exactly once', () => {
   const all = O.ORDER_TABS.flatMap((t) => t.statuses);
   assert.equal(new Set(all).size, all.length);
   assert.deepEqual(all.sort(), ['ACCEPTED', 'ASSIGNED', 'CANCELLED', 'COMPLETED', 'CONFIRMED', 'DELIVERED', 'DELIVERY_FAILED', 'OUT_FOR_DELIVERY', 'PICKED_UP', 'PLACED', 'REJECTED', 'RETURNED']);
-  assert.deepEqual(O.orderCounts([home('PLACED'), home('DELIVERED'), visit('COMPLETED'), home('RETURNED'), home('OUT_FOR_DELIVERY'), { status: 'WEIRD' }]), { NEW: 1, PROGRESS: 1, DONE: 2, CLOSED: 1 });
+  assert.deepEqual(O.orderCounts([home('PLACED'), home('DELIVERED'), visit('COMPLETED'), home('RETURNED'), home('OUT_FOR_DELIVERY'), { status: 'WEIRD' }]), { NEW: 1, PROGRESS: 1, DONE: 2, CLOSED: 1, CANCELLED: 0, ALL: 6 });
 });
 
 test('order actions follow the server gates', () => {
@@ -136,4 +136,11 @@ test('invalid / unauthorized order actions surface server errors; unknown action
   await assert.rejects(api.sellApi.orderAction('o1', 'complete', {}));
   assert.equal(calls.length, 0);
   await assert.rejects(api.sellApi.getOrder('o1'), (e) => e.status === 403);
+});
+
+test('delivery management tabs (app Assign Pickup): home-delivery orders only', () => {
+  const list = [home('CONFIRMED'), home('DELIVERY_FAILED'), home('ASSIGNED'), home('OUT_FOR_DELIVERY'), home('DELIVERED'), visit('CONFIRMED'), home('PLACED')];
+  assert.deepEqual(O.assignCounts(list), { ALL: 4, READY: 2, ASSIGNED: 1, ACCEPTED: 1, DELIVERED: 1 });
+  assert.ok(!O.inAssignTab(visit('CONFIRMED'), 'READY'));
+  assert.deepEqual(O.ORDER_TAB_BAR.map((t) => t.key), ['ALL', 'NEW', 'PROGRESS', 'DONE', 'CLOSED', 'CANCELLED']);
 });

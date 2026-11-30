@@ -37,6 +37,9 @@ import { isLoggedIn, readShopOwner, subscribe } from '@/lib/shopAuth';
 import { fetchShopBookings, fetchShopChats, fetchTicketCounts, openEnquiries, pendingPickups, sumActiveRepairs } from '@/lib/shopDashboard';
 import Sidebar from './Sidebar';
 import TopNavbar from './TopNavbar';
+import { asList, buyApi, detectSellApiMode, sellApi } from '@/lib/buySellApi';
+import { navBadges } from '@/lib/bizStats';
+import { loadBuyFeed } from '@/lib/buyFlow';
 
 export default function DashboardShell({ children }) {
   const router = useRouter();
@@ -72,6 +75,28 @@ export default function DashboardShell({ children }) {
         setBadges((b) => ({ ...b, bookings: sumActiveRepairs(counts) }));
       })
       .catch(() => {});
+
+    // Buy & Sell badges (lib/bizStats.js navBadges): sources that fail or are not permitted add no badge.
+    (async () => {
+      const settle = (pr) => pr.then((v) => v, () => null);
+      const mode = await detectSellApiMode().catch(() => null);
+      const [feed, quotes, purchases, summary, orders] = await Promise.all([
+        settle(loadBuyFeed()),
+        settle(buyApi.myQuotations()),
+        settle(buyApi.listPurchases()),
+        mode === 'v2' ? settle(sellApi.summary()) : null,
+        mode === 'v2' ? settle(sellApi.listOrders()) : null,
+      ]);
+      if (!alive) return;
+      const b = navBadges({
+        leads: feed ? feed.items || [] : null,
+        quotes: Array.isArray(quotes) ? quotes : null,
+        purchases: Array.isArray(purchases) ? purchases : null,
+        summary,
+        orders: orders ? asList(orders) : null,
+      });
+      setBadges((cur) => ({ ...cur, ...b }));
+    })().catch(() => {});
 
     fetchShopChats()
       .then((chats) => {

@@ -144,3 +144,18 @@ test('available stock: server availableQuantity, else quantity − soldQuantity 
   assert.equal(R.listingActions(L({ quantity: 5, soldQuantity: 4 })).partialSale, false); // only 1 left
   assert.equal(R.listingActions(L({ quantity: 5, soldQuantity: 2 })).partialSale, true);
 });
+
+test('sell fulfilment (app SellStepPriceScreen rules and payload)', async () => {
+  const F = await import('../src/lib/sellFulfilment.js');
+  assert.equal(F.fulfilmentError({ audiences: [], picked: [] }), 'Choose who can buy: Customer, Shop or both');
+  assert.equal(F.fulfilmentError({ audiences: ['CUSTOMER'], picked: [] }), 'Choose at least one option');
+  assert.equal(F.fulfilmentError({ audiences: ['CUSTOMER'], picked: ['HOME'] }), 'Enter the delivery radius in KM');
+  assert.equal(F.fulfilmentError({ audiences: ['CUSTOMER'], picked: ['HOME'], radius: '5' }), null);
+  assert.equal(F.fulfilmentError({ audiences: ['SHOP'], picked: ['HOME'] }), 'Choose at least one option'); // HOME belongs to customers
+  assert.equal(F.fulfilmentError({ audiences: ['SHOP'], picked: ['SHOP'], quantity: '0' }), 'Quantity must be at least 1');
+  const f = F.fulfilmentFields({ audiences: ['CUSTOMER', 'SHOP'], picked: ['HOME', 'VISIT', 'COURIER'], radius: '8' });
+  assert.deepEqual(f.fulfilmentOptions, ['SHIPPING', 'PICKUP']);
+  assert.equal(f.negotiable, false);
+  assert.deepEqual(f.sellFulfilment, { buyerType: 'BOTH', options: ['HOME', 'VISIT', 'COURIER'], deliveryRadiusKm: 8 });
+  assert.deepEqual(JSON.parse(F.withSellFulfilment('{"conditions":[1]}', f.sellFulfilment)).conditions, [1]);
+});

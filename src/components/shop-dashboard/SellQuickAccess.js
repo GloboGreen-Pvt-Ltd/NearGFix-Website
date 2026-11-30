@@ -14,7 +14,7 @@ const TILES = [
   { href: '/shop-home/sell/bulk', label: 'Bulk Listing', sub: 'Many at once', icon: Layers },
   { href: '/shop-home/sell/enquiries', label: 'Buyer Enquiries', sub: 'Offers & deals', icon: MessageSquare },
   { href: '/shop-home/sell/orders', label: 'Buyer Orders', sub: 'Confirm & hand over', icon: ClipboardList },
-  { href: '/shop-home/sell/orders?tab=PROGRESS', label: 'Deliveries', sub: 'Assign & track', icon: Truck },
+  { href: '/shop-home/sell/assign', label: 'Assign Pickup', sub: 'Deliveries', icon: Truck },
 ];
 
 export default function SellQuickAccess() {

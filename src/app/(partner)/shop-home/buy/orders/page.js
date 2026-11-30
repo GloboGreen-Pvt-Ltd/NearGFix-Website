@@ -18,7 +18,7 @@ import StatusBadge from '@/components/shop-dashboard/StatusBadge';
 import { rupees } from '@/components/shop-dashboard/listings/ListingDialogs';
 import { buyApi, buySellErrorMessage } from '@/lib/buySellApi';
 import { PURCHASE_STATUS } from '@/lib/buySellStatus';
-import { FULFILMENT, PURCHASE_TABS, purchaseCounts, purchaseTab, searchPurchases } from '@/lib/buyLeads';
+import { FULFILMENT, PURCHASE_TAB_BAR, inPurchaseTab, purchaseCounts, searchPurchases } from '@/lib/buyLeads';
 import { PENDING_INSPECTION_PAYMENT } from '@/lib/bizStats';
 import { paginate } from '@/lib/listingRules';
 import { fmtDateTime } from '@/lib/sellOrders';
@@ -52,9 +52,9 @@ export default function PurchaseOrdersPage() {
   useEffect(() => setPage(1), [tab, q, fil]);
 
   const all = useMemo(() => rows || [], [rows]);
-  const counts = useMemo(() => purchaseCounts(all), [all]);
+  const counts = useMemo(() => ({ ...purchaseCounts(all), ACTIVE: all.filter((p) => inPurchaseTab(p, 'ACTIVE')).length }), [all]);
   const shown = useMemo(
-    () => searchPurchases(all, q).filter((p) => purchaseTab(p.status) === tab && (fil === 'ALL' || p.fulfilment === fil) && (!stage || PENDING_INSPECTION_PAYMENT.includes(String(p.status).toUpperCase()))),
+    () => searchPurchases(all, q).filter((p) => inPurchaseTab(p, tab) && (fil === 'ALL' || p.fulfilment === fil) && (!stage || PENDING_INSPECTION_PAYMENT.includes(String(p.status).toUpperCase()))),
     [all, q, tab, fil, stage],
   );
   const view = paginate(shown, page, 10);
@@ -74,7 +74,7 @@ export default function PurchaseOrdersPage() {
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Purchase status">
-        {PURCHASE_TABS.map((t) => (
+        {PURCHASE_TAB_BAR.map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cx('shrink-0 rounded-2xl border px-5 py-2.5 text-[14px] transition', tab === t.key ? 'border-[#035C6C] bg-[#035C6C] font-bold text-white' : 'border-[#ECECEC] bg-white font-semibold text-[#111111] hover:bg-[#F3F3F3]')}>
             {t.label} ({rows ? counts[t.key] : '…'})
           </button>

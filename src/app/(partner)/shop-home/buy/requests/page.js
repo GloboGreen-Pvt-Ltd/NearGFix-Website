@@ -64,13 +64,14 @@ export default function CustomerRequestsPage() {
   const rows = useMemo(() => {
     const leads = data?.leads || [];
     // Saved: live feed rows first, then saved snapshots no longer in the feed.
-    const base = tab === 'SAVED' ? [...leads.filter((l) => savedIds.has(String(l.id))), ...cart.filter((c) => !leads.some((l) => String(l.id) === String(c.id)))] : leads.filter((l) => requestBucket(l, quotes.get(String(l.id)), purchases.get(String(l.id))) === tab);
+    const base = tab === 'ALL' ? leads : tab === 'SAVED' ? [...leads.filter((l) => savedIds.has(String(l.id))), ...cart.filter((c) => !leads.some((l) => String(l.id) === String(c.id)))] : leads.filter((l) => requestBucket(l, quotes.get(String(l.id)), purchases.get(String(l.id))) === tab);
     return searchLeads(base, q).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
   }, [data, tab, q, quotes, purchases, savedIds, cart]);
   const counts = useMemo(() => {
     const c = Object.fromEntries(REQUEST_TABS.map((t) => [t.key, 0]));
     for (const l of data?.leads || []) c[requestBucket(l, quotes.get(String(l.id)), purchases.get(String(l.id)))] += 1;
     c.SAVED = cart.length;
+    c.ALL = (data?.leads || []).length;
     return c;
   }, [data, quotes, purchases, cart]);
   const view = paginate(rows, page, PAGE);
@@ -113,14 +114,14 @@ export default function CustomerRequestsPage() {
           <EmptyState icon={Inbox} title="No requests here" description={tab === 'NEW' ? 'New customer sell requests near your shop appear here.' : tab === 'SAVED' ? 'Save requests to review them later.' : 'Try another tab or search.'} />
         </div>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
           {view.rows.map((l) => {
             const quote = quotes.get(String(l.id));
             const st = quoteState(quote, quote?.orderStatus);
             const meta = QUOTE_STATE[purchases.get(String(l.id)) ? 'ACCEPTED' : st];
             const saved = savedIds.has(String(l.id));
             return (
-              <article key={l.id} className="flex gap-3 rounded-2xl border border-[#ECECEC] bg-white p-3.5">
+              <article key={l.id} className="flex min-w-0 gap-3 rounded-2xl border border-[#ECECEC] bg-white p-3.5">
                 <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F3F3F3]">
                   {l.productImage ? (
                     // eslint-disable-next-line @next/next/no-img-element -- customer listing photo
@@ -139,7 +140,12 @@ export default function CustomerRequestsPage() {
                   <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
                     <span className={cx('rounded-full px-2.5 py-0.5 text-xs font-semibold', TONE[meta.tone])}>{meta.label}</span>
                     {quote?.quotationPrice != null ? <span className="text-[13px] font-bold text-[#111111]">Your quote {rupees(quote.quotationPrice)}</span> : null}
-                    <Link href={`/shop-home/buy/requests/view?id=${encodeURIComponent(l.id)}`} className="ml-auto rounded-xl bg-[#035C6C] px-4 py-2 text-[13.5px] font-bold text-white hover:bg-[#024A57]">
+                    {purchases.get(String(l.id)) ? (
+                      <Link href={`/shop-home/buy/orders/view?id=${encodeURIComponent(purchases.get(String(l.id)).id)}`} className="ml-auto rounded-xl border border-[#035C6C] px-3 py-2 text-[13px] font-bold text-[#035C6C] hover:bg-[#E5F3F5]">
+                        {purchases.get(String(l.id)).fulfilment === 'SHOP_VISIT' ? 'Track' : 'Pickup / Track'}
+                      </Link>
+                    ) : null}
+                    <Link href={`/shop-home/buy/requests/view?id=${encodeURIComponent(l.id)}`} className={`${purchases.get(String(l.id)) ? '' : 'ml-auto '}rounded-xl bg-[#035C6C] px-4 py-2 text-[13.5px] font-bold text-white hover:bg-[#024A57]`}>
                       {st === 'NONE' ? 'Send Quote' : st === 'WAITING' ? 'Revise Quote' : 'View'}
                     </Link>
                   </div>

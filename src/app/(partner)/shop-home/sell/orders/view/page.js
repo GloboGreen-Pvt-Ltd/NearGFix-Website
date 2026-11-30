@@ -9,7 +9,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from '@/components/PortalLink';
-import { useSearchParams } from '@/lib/portalNavigation';
+import { useRouter, useSearchParams } from '@/lib/portalNavigation';
 import { ArrowLeft, CheckCircle2, Circle, Copy, Eye, EyeOff, Loader2, Package, Phone, Receipt, Store, Truck, UserCheck, XCircle } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
@@ -86,7 +86,9 @@ function AssignDialog({ order, busy, onAssign, onClose }) {
 }
 
 export default function OrderDetailPage() {
-  const id = useSearchParams()?.get('id');
+  const params = useSearchParams();
+  const id = params?.get('id');
+  const router = useRouter();
   const [order, setOrder] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -106,9 +108,13 @@ export default function OrderDetailPage() {
     }
   }, [id]);
   useEffect(() => { load(); }, [load]);
+  const wantAssign = params?.get('assign') === '1';
+  useEffect(() => {
+    if (wantAssign && order && orderActions(order).assign) setDialog((d) => d ?? 'assign');
+  }, [wantAssign, order]);
 
   async function act(action, body, success) {
-    if (busy) return; // duplicate-click guard; the server is idempotent too
+    if (busy) return false; // duplicate-click guard; the server is idempotent too
     setBusy(true);
     try {
       const res = await sellApi.orderAction(id, action, body);
@@ -116,9 +122,11 @@ export default function OrderDetailPage() {
       setDialog(null);
       if (res && res.id) setOrder((cur) => ({ ...cur, ...res }));
       await load();
+      return true;
     } catch (err) {
       notifyError(buySellErrorMessage(err, 'Action failed.'));
       if (err?.status === 409) load();
+      return false;
     } finally {
       setBusy(false);
     }
@@ -227,7 +235,7 @@ export default function OrderDetailPage() {
                 </div>
               ) : null}
               <div className="flex flex-wrap gap-2">
-                {a.confirm ? <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={() => act('confirm', {}, 'Order confirmed')}>Confirm Order</button> : null}
+                {a.confirm ? <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={() => act('confirm', {}, 'Order confirmed').then((ok) => { if (ok && home) router.push('/shop-home/sell/assign?tab=READY'); })}>Confirm Order</button> : null}
                 {a.assign ? <button type="button" className={a.confirm ? BTN_OUTLINE : BTN_PRIMARY} disabled={busy} onClick={() => setDialog('assign')}>{order.assignedStaffUserId ? 'Reassign Delivery Employee' : 'Assign Delivery Employee'}</button> : null}
                 {a.returnReceived ? <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={() => setDialog('return')}>Return Received</button> : null}
                 {a.reject ? <button type="button" className={BTN_DANGER} disabled={busy} onClick={() => setDialog('reject')}>Reject Order</button> : null}

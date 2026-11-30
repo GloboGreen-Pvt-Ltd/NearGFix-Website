@@ -34,13 +34,17 @@ export const ORDER_TABS = [
   { key: 'NEW', label: 'New', statuses: ['PLACED'] },
   { key: 'PROGRESS', label: 'In Progress', statuses: ['CONFIRMED', 'ASSIGNED', 'ACCEPTED', 'PICKED_UP', 'OUT_FOR_DELIVERY', 'DELIVERY_FAILED'] },
   { key: 'DONE', label: 'Completed', statuses: ['DELIVERED', 'COMPLETED'] },
-  { key: 'CLOSED', label: 'Closed', statuses: ['RETURNED', 'REJECTED', 'CANCELLED'] },
+  { key: 'CLOSED', label: 'Closed', statuses: ['RETURNED', 'REJECTED'] },
+  { key: 'CANCELLED', label: 'Cancelled', statuses: ['CANCELLED'] },
 ];
+/** Tab bar incl. "All" (app SellBuyOrdersScreen); ALL is a view, not a status bucket. */
+export const ORDER_TAB_BAR = [{ key: 'ALL', label: 'All', statuses: [] }, ...ORDER_TABS];
 
 export const orderTab = (status) => ORDER_TABS.find((t) => t.statuses.includes(up(status)))?.key || null;
 
 export function orderCounts(orders) {
   const c = Object.fromEntries(ORDER_TABS.map((t) => [t.key, 0]));
+  c.ALL = (orders || []).length;
   for (const o of orders || []) {
     const k = orderTab(o.status);
     if (k) c[k] += 1;
@@ -195,3 +199,21 @@ export function historyLine(step) {
   const amt = step?.amount != null ? ` ₹${Number(step.amount).toLocaleString('en-IN')}` : '';
   return `${who} ${word}${['OFFER', 'COUNTER', 'ACCEPT', 'CONFIRM', 'ENQUIRY'].includes(up(step?.action)) ? amt : ''}`.trim();
 }
+
+/* ------------------------------------------------------ delivery management */
+
+/** Partner app SellBuyAssignListScreen tabs (home-delivery orders only). */
+export const ASSIGN_TABS = [
+  { key: 'ALL', label: 'All', statuses: ['CONFIRMED', 'ASSIGNED', 'ACCEPTED', 'PICKED_UP', 'OUT_FOR_DELIVERY', 'DELIVERY_FAILED'] },
+  { key: 'READY', label: 'Ready', statuses: ['CONFIRMED', 'DELIVERY_FAILED'] },
+  { key: 'ASSIGNED', label: 'Assigned', statuses: ['ASSIGNED'] },
+  { key: 'ACCEPTED', label: 'Accepted', statuses: ['ACCEPTED', 'PICKED_UP', 'OUT_FOR_DELIVERY'] },
+  { key: 'DELIVERED', label: 'Delivered', statuses: ['DELIVERED', 'COMPLETED'] },
+];
+
+export function assignCounts(orders) {
+  const home = (orders || []).filter(isHome);
+  return Object.fromEntries(ASSIGN_TABS.map((t) => [t.key, home.filter((o) => t.statuses.includes(up(o.status))).length]));
+}
+
+export const inAssignTab = (o, tab) => isHome(o) && (ASSIGN_TABS.find((t) => t.key === tab)?.statuses || []).includes(up(o.status));

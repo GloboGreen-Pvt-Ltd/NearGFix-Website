@@ -40,11 +40,12 @@ export function requestBucket(lead, quote, purchase) {
 }
 
 export const REQUEST_TABS = [
+  { key: 'ALL', label: 'All' },
   { key: 'NEW', label: 'New' },
   { key: 'QUOTED', label: 'Quoted' },
   { key: 'ACCEPTED', label: 'Accepted' },
   { key: 'CLOSED', label: 'Closed' },
-  { key: 'SAVED', label: 'Saved' },
+  { key: 'SAVED', label: 'Cart' }, // app label "Cart": leads saved on this device
 ];
 
 /** Partner app BuyLeadQuoteScreen.stateOf → NONE | WAITING | ACCEPTED | LOST | CANCELLED. */
@@ -129,6 +130,9 @@ export const PURCHASE_TABS = [
   { key: 'DONE', label: 'Completed', statuses: ['COMPLETED'] },
   { key: 'CLOSED', label: 'Cancelled', statuses: ['CANCELLED'] },
 ];
+/** Tab bar incl. "Active" (New + In Progress) — a view, not a status bucket. */
+export const PURCHASE_TAB_BAR = [{ key: 'ACTIVE', label: 'Active', statuses: [] }, ...PURCHASE_TABS];
+export const inPurchaseTab = (p, tab) => (tab === 'ACTIVE' ? !['COMPLETED', 'CANCELLED'].includes(up(p?.status)) : purchaseTab(p?.status) === tab);
 export const purchaseTab = (status) => PURCHASE_TABS.find((t) => t.statuses.includes(up(status)))?.key || 'PROGRESS';
 export function purchaseCounts(list) {
   const c = Object.fromEntries(PURCHASE_TABS.map((t) => [t.key, 0]));

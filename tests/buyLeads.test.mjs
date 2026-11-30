@@ -149,3 +149,11 @@ test('duplicate / closed quotation and unauthorized responses surface the server
   api = await fresh('../src/lib/buySellApi.js');
   await assert.rejects(api.buyApi.purchaseStep('P', 'assign', { technicianId: '9' }), (e) => /checked in today/.test(e.message));
 });
+
+test('purchase "Active" view = New + In Progress; request tabs include All and Cart', () => {
+  assert.ok(B.inPurchaseTab({ status: 'SELL_CONFIRMED' }, 'ACTIVE'));
+  assert.ok(B.inPurchaseTab({ status: 'PAYMENT_PENDING' }, 'ACTIVE'));
+  assert.ok(!B.inPurchaseTab({ status: 'COMPLETED' }, 'ACTIVE'));
+  assert.ok(B.inPurchaseTab({ status: 'COMPLETED' }, 'DONE'));
+  assert.deepEqual(B.REQUEST_TABS.map((t) => t.label), ['All', 'New', 'Quoted', 'Accepted', 'Closed', 'Cart']);
+});

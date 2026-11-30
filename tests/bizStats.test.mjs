@@ -63,3 +63,9 @@ test('references never show a doubled # (backend numbers may already carry one)'
   const { receiptNo } = await import('../src/lib/purchaseFlow.js');
   assert.equal(receiptNo({ orderNumber: '#CSPQX1' }), 'CSPQX1');
 });
+
+test('sidebar badges come from real lists', () => {
+  const b = S.navBadges({ leads: [{ id: 'l', sellerType: 'CUSTOMER' }], quotes: [], purchases: [{ status: 'INSPECTED' }], summary: { enquiriesOpen: 2 }, orders: [{ status: 'PLACED', fulfilmentType: 'VISIT_SHOP' }, { status: 'CONFIRMED', fulfilmentType: 'HOME_DELIVERY' }] });
+  assert.deepEqual(b, { 'buy-requests': 1, 'buy-orders': 1, 'sell-enquiries': 2, 'sell-orders': 1, 'sell-assign': 1 });
+  assert.deepEqual(S.navBadges({}), { 'buy-requests': 0, 'buy-orders': 0, 'sell-enquiries': 0, 'sell-orders': 0, 'sell-assign': 0 });
+});

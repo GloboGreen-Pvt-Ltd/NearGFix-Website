@@ -20,7 +20,7 @@ import { rupees } from '@/components/shop-dashboard/listings/ListingDialogs';
 import { asList, buySellErrorMessage, detectSellApiMode, sellApi } from '@/lib/buySellApi';
 import { SELL_ORDER_STATUS } from '@/lib/buySellStatus';
 import { paginate } from '@/lib/listingRules';
-import { ORDER_TABS, fmtDateTime, fulfilmentLabel, isHome, orderCounts, orderTab, searchOrders } from '@/lib/sellOrders';
+import { ORDER_TAB_BAR, fmtDateTime, fulfilmentLabel, isHome, orderCounts, orderTab, searchOrders } from '@/lib/sellOrders';
 
 const PAGE_SIZE = 10;
 const STATS = [
@@ -74,7 +74,7 @@ export default function BuyerOrdersPage() {
   const all = useMemo(() => orders || [], [orders]);
   const counts = useMemo(() => orderCounts(all), [all]);
   const filtered = useMemo(
-    () => searchOrders(all, q).filter((o) => orderTab(o.status) === tab && (filter === 'ALL' || String(o.fulfilmentType).toUpperCase() === filter)),
+    () => searchOrders(all, q).filter((o) => (tab === 'ALL' || orderTab(o.status) === tab) && (filter === 'ALL' || String(o.fulfilmentType).toUpperCase() === filter)),
     [all, q, tab, filter],
   );
   const view = paginate(filtered, page, PAGE_SIZE);
@@ -91,9 +91,12 @@ export default function BuyerOrdersPage() {
             <p className="text-[14px] text-[#475467]">Manage customer orders and deliveries.</p>
           </div>
         </div>
+        <div className="flex gap-2">
+        <Link href="/shop-home/sell/assign" className="inline-flex items-center gap-2 rounded-2xl border border-[#035C6C] px-4 text-[14px] font-bold text-[#035C6C] hover:bg-[#E5F3F5]"><Truck className="h-4 w-4" aria-hidden="true" />Assign Pickup</Link>
         <button type="button" onClick={load} disabled={loading} aria-label="Refresh orders" className="rounded-2xl border border-[#ECECEC] bg-white p-3 text-[#111111] hover:bg-[#F3F3F3] disabled:opacity-50">
           <RefreshCw className={cx('h-5 w-5', loading && 'animate-spin')} />
         </button>
+        </div>
       </div>
 
       {legacy ? (
@@ -131,7 +134,7 @@ export default function BuyerOrdersPage() {
       </div>
 
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Order status">
-        {ORDER_TABS.map((t) => (
+        {ORDER_TAB_BAR.map((t) => (
           <button
             key={t.key}
             type="button"

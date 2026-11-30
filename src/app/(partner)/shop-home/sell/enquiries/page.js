@@ -69,9 +69,12 @@ export default function BuyerEnquiriesPage() {
             <p className="text-[14px] text-[#475467]">Answer buyers, negotiate prices and confirm deals.</p>
           </div>
         </div>
+        <div className="flex gap-2">
+        <Link href="/shop-home/services/enquiries" className="inline-flex items-center rounded-2xl border border-[#035C6C] px-4 text-[14px] font-bold text-[#035C6C] hover:bg-[#E5F3F5]">Open Buyer Chats</Link>
         <button type="button" onClick={load} disabled={loading} aria-label="Refresh enquiries" className="rounded-2xl border border-[#ECECEC] bg-white p-3 hover:bg-[#F3F3F3] disabled:opacity-50">
           <RefreshCw className={cx('h-5 w-5', loading && 'animate-spin')} />
         </button>
+        </div>
       </div>
 
       {legacy ? <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">Buyer enquiries need the latest NearGFix marketplace server. Your server is on an older version.</p> : null}

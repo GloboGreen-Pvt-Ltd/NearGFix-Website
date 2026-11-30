@@ -126,6 +126,7 @@ export const PARTNER_NAV = [
       { key: 'sell-my-listings', label: 'My Listings', slug: 'sell/my-listings', icon: ListChecks, description: 'Manage your products and listings.' },
       { key: 'sell-bulk', label: 'Bulk Listing', slug: 'sell/bulk', icon: Package, description: 'Add multiple products at once.' },
       { key: 'sell-enquiries', label: 'Buyer Enquiries', slug: 'sell/enquiries', icon: MessageSquare, description: 'Answer buyers, negotiate prices and confirm deals.' },
+      { key: 'sell-assign', label: 'Assign Pickup', slug: 'sell/assign', icon: Truck, description: 'Home deliveries — assign an employee and track delivery.' },
       { key: 'sell-orders', label: 'Buyer Orders', slug: 'sell/orders', icon: ClipboardList, description: 'Manage customer orders and deliveries.' },
     ],
   },
