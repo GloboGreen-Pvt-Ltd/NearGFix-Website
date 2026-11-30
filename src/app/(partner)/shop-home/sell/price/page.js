@@ -46,6 +46,7 @@ import {
 import { notifyError, notifySuccess } from '@/lib/toast';
 import { detectSellApiMode } from '@/lib/buySellApi';
 import { imeiError, newClientRef } from '@/lib/listingRules';
+import { PART_QUALITY } from '@/lib/sellAccessory';
 import { FULFIL, fulfilmentError, fulfilmentFields, withSellFulfilment } from '@/lib/sellFulfilment';
 
 const firstOf = (obj) => Object.values(obj || {}).find(Boolean) || null;
@@ -88,6 +89,7 @@ export default function PricePage() {
   const [picked, setPicked] = useState([]);
   const [radius, setRadius] = useState('');
   const [qtyText, setQtyText] = useState('1');
+  const [partQuality, setPartQuality] = useState(null); // app PART_QUALITY: required for spare parts
   const dialogRef = useRef(null);
 
   // "Save as Draft" only where the server keeps drafts (v2). Errors just hide the button.
@@ -122,7 +124,8 @@ export default function PricePage() {
   const imei = String(imeiText ?? device.imei ?? '').trim();
   const imeiErr = parts ? null : imeiError(imei, { mobile: isPhone });
   const fulErr = fulfilmentError({ audiences, picked, radius, quantity: imei ? '1' : qtyText });
-  const canSubmit = (parts ? priced.length > 0 : priceNum > 0) && !imeiErr && !fulErr;
+  const qualityErr = parts && !partQuality ? 'Select part quality' : null;
+  const canSubmit = (parts ? priced.length > 0 : priceNum > 0) && !imeiErr && !fulErr && !qualityErr;
   const ff = fulfilmentFields({ audiences, picked, radius });
   const withFulfilment = (body, qty) => ({ ...body, fulfilmentOptions: ff.fulfilmentOptions, negotiable: ff.negotiable, quantity: qty, assessmentJson: withSellFulfilment(body.assessmentJson, ff.sellFulfilment) });
   const modalImage = parts ? firstOf(draft.partImages) : device.imageUrl;
@@ -141,7 +144,7 @@ export default function PricePage() {
       if (parts) {
         for (const p of priced) {
           if (done[p.idx]) continue;
-          done[p.idx] = await createSellListing(withFulfilment(buildSparePartListing(p.part, p.price, draft.partImages, shopId), 1), opts(`${clientRef}-p${p.idx}`));
+          done[p.idx] = await createSellListing(withFulfilment(buildSparePartListing({ ...p.part, partQuality }, p.price, draft.partImages, shopId), 1), opts(`${clientRef}-p${p.idx}`));
           setPosted({ ...done });
         }
         const results = priced.map((p) => done[p.idx]);
@@ -177,7 +180,7 @@ export default function PricePage() {
   }
 
   const footer = (
-    <SellFooter caption={canSubmit ? null : imeiErr ? imeiErr : fulErr && (parts ? priced.length > 0 : priceNum > 0) ? fulErr : parts ? 'Price at least one part to continue' : 'Enter a price to continue'}>
+    <SellFooter caption={canSubmit ? null : imeiErr ? imeiErr : qualityErr && priced.length > 0 ? qualityErr : fulErr && (parts ? priced.length > 0 : priceNum > 0) ? fulErr : parts ? 'Price at least one part to continue' : 'Enter a price to continue'}>
       {draftSupported ? (
         <SellButton variant="outline" onClick={() => submit(true)} disabled={!canSubmit || submitting} loading={submitting && !confirming}>
           Save as Draft
@@ -285,6 +288,16 @@ export default function PricePage() {
               <label htmlFor="sell-qty" className="block text-[13.5px] font-bold text-[#111111]">Quantity</label>
               <input id="sell-qty" inputMode="numeric" value={imei ? '1' : qtyText} disabled={Boolean(imei)} onChange={(e) => setQtyText(e.target.value.replace(/\D/g, ''))} className="mt-2 w-full rounded-2xl border-[1.5px] border-[#ECECEC] bg-white px-3.5 py-2.5 text-[15px] font-semibold text-[#111111] outline-none focus:border-[#035C6C] disabled:bg-[#F8F8F8]" />
               {imei ? <p className="mt-1 text-[12px] text-[#666666]">A listing with an IMEI is one unit.</p> : null}
+            </div>
+          ) : null}
+          {parts ? (
+            <div className="mb-4">
+              <p className="text-[13.5px] font-bold text-[#111111]">Part Quality <span className="text-[#B91C1C]">*</span></p>
+              <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Part Quality">
+                {PART_QUALITY.map(([v, l]) => (
+                  <button key={v} type="button" role="radio" aria-checked={partQuality === v} onClick={() => setPartQuality(v)} className={cx('rounded-xl border-[1.5px] px-4 py-2 text-[13.5px] font-semibold', partQuality === v ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#ECECEC]')}>{l}</button>
+                ))}
+              </div>
             </div>
           ) : null}
           <p className="text-[13.5px] font-bold text-[#111111]">Who can buy?</p>
