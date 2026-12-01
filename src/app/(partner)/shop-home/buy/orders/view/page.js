@@ -26,7 +26,7 @@ import { FULFILMENT, STAFF_STATE, cancelError, nextDays, pickupStaff, pickupStep
 import PurchaseLifecycle from '@/components/shop-dashboard/purchase/PurchaseLifecycle';
 import { notifyError, notifySuccess } from '@/lib/toast';
 
-const CARD = 'rounded-3xl border border-[#ECECEC] bg-white p-4 sm:p-5';
+const CARD = 'rounded-xl border border-[#E5E7EB] bg-white p-4 sm:p-5';
 const INPUT = 'w-full rounded-xl border border-[#ECECEC] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#035C6C] focus:ring-4 focus:ring-[#035C6C]/10';
 const dayLabel = (d) => new Date(`${d}T00:00:00+05:30`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 
@@ -39,7 +39,7 @@ function Locked({ title, text }) {
   return (
     <section>
       <h2 className="mb-2 text-[16px] font-extrabold text-[#111111]">{title}</h2>
-      <div className="flex items-center gap-3 rounded-3xl border border-dashed border-[#D0D5DD] bg-[#F9FAFB] p-4">
+      <div className="flex items-center gap-3 min-h-[64px] rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF0F3]"><Lock className="h-4 w-4 text-[#98A2B3]" /></span>
         <p className="text-[13.5px] text-[#667085]">{text}</p>
       </div>
@@ -253,7 +253,7 @@ export default function PurchaseDetailPage() {
 
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4">
+    <div className="mx-auto max-w-[1280px] space-y-6">
       <div className="-mx-4 -mt-4 flex items-center gap-3 border-b border-[#E6EAEE] bg-white px-4 py-3 sm:-mx-6 sm:-mt-6 sm:px-6">
         <Link href="/shop-home/buy/orders" aria-label="Back to Purchase Orders" className="rounded-full p-1.5 hover:bg-[#F3F4F6]"><ArrowLeft className="h-5 w-5" /></Link>
         <div className="min-w-0 flex-1 text-center"><h1 className="text-[20px] font-extrabold text-[#111111] sm:text-[22px]">Order Details</h1><p className="text-[13px] text-[#6B7280]">{number}</p></div>
@@ -266,8 +266,8 @@ export default function PurchaseDetailPage() {
         <span className="min-w-0 flex-1"><span className="block text-[15.5px] font-extrabold text-[#111111]">{HERO[0]}</span>{HERO[1] ? <span className="block text-[13px] text-[#6B7280]">{HERO[1]}</span> : null}</span>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="space-y-4">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="min-w-0 space-y-6">
           <section>
             <h2 className={H2}>Order Summary</h2>
             <div className={cx(CARD, 'flex items-center gap-3')}>
@@ -312,7 +312,7 @@ export default function PurchaseDetailPage() {
 
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-6">
           <section>
             <h2 className={H2}>{visit ? 'Shop Visit' : 'Manage Pickup'}</h2>
             <div className={cx(CARD, 'space-y-3')}>

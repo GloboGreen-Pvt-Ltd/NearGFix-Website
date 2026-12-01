@@ -41,7 +41,7 @@ import {
 import { uploadSellPhoto } from '@/lib/sellListing';
 import { fmtDateTime } from '@/lib/sellOrders';
 
-const CARD = 'rounded-3xl border border-[#ECECEC] bg-white p-4 sm:p-5';
+const CARD = 'rounded-xl border border-[#E5E7EB] bg-white p-4 sm:p-5';
 const INPUT = 'w-full rounded-xl border border-[#ECECEC] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#035C6C] focus:ring-4 focus:ring-[#035C6C]/10';
 const LABEL = 'mb-1 block text-xs font-semibold text-[#475467]';
 const Err = ({ children }) => (children ? <span role="alert" className="mt-1 block text-xs font-semibold text-[#B91C1C]">{children}</span> : null);
