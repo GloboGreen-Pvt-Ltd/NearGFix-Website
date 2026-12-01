@@ -18,7 +18,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from '@/components/PortalLink';
 import { useRouter, useSearchParams } from '@/lib/portalNavigation';
-import { ArrowLeft, Barcode, Check, Cpu, Database, Hash, Layers, MessageSquareText, Palette, ShieldCheck, Smartphone, Wrench, ChevronDown, ChevronRight, ChevronUp, CircleCheck, ClipboardList, Clock, Loader2, MapPin, Package, Pencil, Phone, Send, ShoppingCart, Store, Truck, X, XCircle } from 'lucide-react';
+import { ArrowLeft, Navigation, Barcode, Check, Cpu, Database, Hash, Layers, MessageSquareText, Palette, ShieldCheck, Smartphone, Wrench, ChevronDown, ChevronRight, ChevronUp, CircleCheck, ClipboardList, Clock, Loader2, MapPin, Package, Pencil, Phone, Send, ShoppingCart, Store, Truck, X, XCircle } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
@@ -103,7 +103,8 @@ export default function RequestDetailPage() {
   const [prev, setPrev] = useState(null);
   const [now, setNow] = useState(Date.now());
   const [slide, setSlide] = useState(0);
-  const [summaryOpen, setSummaryOpen] = useState(true); // app: everything the customer submitted, shown up front
+  const [summaryOpen, setSummaryOpen] = useState(true);
+  const [purchase, setPurchase] = useState(null); // shop purchase once the quote is accepted // app: everything the customer submitted, shown up front
 
   const load = useCallback(async () => {
     if (!id) return setError('No request selected.');
@@ -118,6 +119,7 @@ export default function RequestDetailPage() {
       const fromPage = passed && String(passed.id) === String(id) ? passed : null;
       setLead(live ? { ...fromPage, ...live, image: fromPage?.image || live.productImage, extraImageUrls: fromPage?.extraImageUrls || live.extraImageUrls } : fromPage || snap || null);
       setInfo(q);
+      if (q?.purchaseOrderId) buyApi.getPurchase(q.purchaseOrderId).then(setPurchase).catch(() => setPurchase(null));
       const quote = q?.quotation;
       if (quote) setForm({ amount: String(quote.quotationPrice ?? ''), fulfilment: fulfilmentFromNote(quote.note) });
       try { setPrev(window.localStorage.getItem(prevKey(id))); } catch { /* ignore */ }
@@ -346,7 +348,24 @@ export default function RequestDetailPage() {
     );
   }
 
-  /* ---------------- Product Details (no quote yet) ---------------- */
+  /* ---------------- Product Details ---------------- */
+  const accepted = state === 'ACCEPTED';
+  const visit = quote ? fulfilmentFromNote(quote.note) === 'SHOP_VISIT' : false;
+  const buyer = purchase?.address || {};
+  const sellerName = buyer.contactName || purchase?.customer?.name || info?.customer?.name || lead?.sellerName || 'Customer';
+  const sellerPlace = buyer.line || place;
+  const sellerPhone = buyer.contactPhone || purchase?.customer?.phone || info?.customer?.phone || null;
+  const orderHref = info?.purchaseOrderId ? `/shop-home/buy/orders/view?id=${encodeURIComponent(info.purchaseOrderId)}` : '#';
+  const timeAgo = (iso) => {
+    const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    if (!iso || !Number.isFinite(m)) return null;
+    return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
+  };
+  const scheduleLabel = (p) => {
+    if (!p?.pickupDate) return null;
+    const d = new Date(`${p.pickupDate}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+    return [d, p.pickupSlotStart ? String(p.pickupSlotStart).slice(0, 5) : null].filter(Boolean).join(' · ');
+  };
   return (
     <div className="mx-auto max-w-5xl">
       <Header title="Product Details" sub="Lead information" onBack={back} />
@@ -415,21 +434,47 @@ export default function RequestDetailPage() {
           ) : null}
           <section>
             <h3 className="mb-2 text-[17px] font-extrabold text-[#111111]">Seller Details</h3>
-            <div className={CARD}><p className="text-[17px] font-extrabold text-[#111111]">{lead?.sellerName || 'Customer'}</p><p className="text-[14px] text-[#6B7280]">{['Customer', place].filter(Boolean).join(' · ')}</p></div>
+            <div className={cx(CARD, 'flex items-center gap-2')}>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[17px] font-extrabold text-[#111111]">{sellerName}</p>
+                <p className="text-[14px] text-[#6B7280]">{['Customer', sellerPlace].filter(Boolean).join(' · ')}</p>
+                {sellerPhone ? <p className="text-[14px] text-[#111111]">{sellerPhone}</p> : null}
+              </div>
+              {sellerPhone ? <a href={`tel:${String(sellerPhone).replace(/[^\d+]/g, '')}`} aria-label="Call seller" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E6F7F0]"><Phone className="h-[18px] w-[18px] text-[#01AC77]" /></a> : null}
+              {lead?.latitude != null && lead?.longitude != null ? <a href={`https://www.google.com/maps/dir/?api=1&destination=${lead.latitude},${lead.longitude}`} target="_blank" rel="noopener noreferrer" aria-label="Directions to seller" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5]"><Navigation className="h-[18px] w-[18px] text-[#035C6C]" /></a> : null}
+            </div>
           </section>
-          {state === 'CANCELLED' || state === 'LOST' ? (
+          {accepted ? (
+            <section>
+              <h3 className="mb-2 text-[17px] font-extrabold text-[#111111]">Accepted Quote</h3>
+              <dl className={cx(CARD, 'space-y-2.5 text-[14.5px]')}>
+                {[
+                  ['Status', purchase ? human(purchase.status) : 'Quote Accepted'],
+                  ['Accepted Price', money(quote.quotationPrice)],
+                  ['Fulfilment', visit ? 'Customer will visit my shop' : 'Pickup from Customer'],
+                  ['Order No.', purchase?.orderNumber],
+                  [visit ? 'Visit Schedule' : 'Pickup Schedule', scheduleLabel(purchase) || 'Not scheduled yet'],
+                  visit ? null : ['Pickup Employee', purchase?.pickup?.personName ? [purchase.pickup.personName, purchase.pickup.personPhone, purchase.pickup.acceptedAt ? 'Accepted' : 'Not accepted yet'].filter(Boolean).join(' · ') : 'Not assigned yet'],
+                  ['Accepted', timeAgo(quote.updatedAt || quote.createdAt)],
+                ].filter((r) => r && r[1]).map(([k, v]) => (
+                  <div key={k} className="flex gap-4"><dt className="w-[40%] shrink-0 text-[#6B7280]">{k}</dt><dd className="font-semibold text-[#111111]">{v}</dd></div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
+          {accepted ? (
+            <Link href={orderHref} aria-disabled={!info?.purchaseOrderId} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#035C6C] text-[15.5px] font-extrabold text-white"><ClipboardList className="h-5 w-5" />Order Details</Link>
+          ) : quote && canQuote(state) ? (
+            <button type="button" onClick={() => setShowQuote(true)} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#035C6C] text-[15.5px] font-extrabold text-white">View Quotation Status <ChevronRight className="h-5 w-5" /></button>
+          ) : state === 'CANCELLED' || state === 'LOST' ? (
             <div className="space-y-2">
               <p className="rounded-xl bg-[#F3F4F6] p-3 text-[13.5px] text-[#475467]">This request is closed for quoting.</p>
               {quote ? <button type="button" onClick={() => setShowQuote(true)} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15.5px] font-extrabold text-[#035C6C]"><ClipboardList className="h-5 w-5" />View Quotation</button> : null}
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3">
-              <button type="button" aria-pressed={saved} onClick={() => { toggleLead(store(), lead); setSaved((v) => !v); rememberBuyItem(lead); }} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15.5px] font-extrabold text-[#035C6C]"><ShoppingCart className="h-5 w-5" />{saved ? 'In Cart' : 'Add to Cart'}</button>
-              {quote ? (
-                <button type="button" onClick={() => setShowQuote(true)} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#035C6C] text-[15.5px] font-extrabold text-white"><ClipboardList className="h-5 w-5" />View Quotation</button>
-              ) : (
-                <button type="button" onClick={() => setEditing(true)} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#035C6C] text-[15.5px] font-extrabold text-white"><Send className="h-5 w-5" />Send Quotation</button>
-              )}
+              <button type="button" aria-pressed={saved} onClick={() => { toggleLead(store(), lead); setSaved((v) => !v); rememberBuyItem(lead); }} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15.5px] font-extrabold text-[#035C6C]">{saved ? <Check className="h-5 w-5" /> : <ShoppingCart className="h-5 w-5" />}{saved ? 'In Cart' : 'Add to Cart'}</button>
+              <button type="button" onClick={() => setEditing(true)} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#035C6C] text-[15.5px] font-extrabold text-white"><Send className="h-5 w-5" />Send Quotation</button>
             </div>
           )}
         </div>
