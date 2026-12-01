@@ -627,7 +627,9 @@ export default function MarketplacePage() {
 
   function openDetails(item) {
     rememberBuyItem(item);
-    router.push(BUY_HREF.details);
+    // App: a customer's sell request opens Product Details / its quotation; shop listings the listing page.
+    if (String(item.sellerType || '').toUpperCase() === 'CUSTOMER' && item.id) router.push(`/shop-home/buy/requests/view/?id=${encodeURIComponent(item.id)}`);
+    else router.push(BUY_HREF.details);
   }
 
   async function quickAdd(item) {

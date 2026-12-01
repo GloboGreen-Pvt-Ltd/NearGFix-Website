@@ -1,45 +1,106 @@
 'use client';
 
 /**
- * /shop-home/buy/requests/view/?id=<listingId> — one customer sell request + my quote
- * (Partner app BuyLeadDetailScreen / BuyLeadQuoteScreen).
- * The request itself comes from the nearby feed (there is no per-request endpoint for
- * shops); the quote state from GET /sell-orders/listing-quotations/{listingId}.
- * POST /sell-orders/listing-quotations creates or revises the one quote this shop
- * has on the request (server locks the rows, so a double submit cannot duplicate).
- * The customer's screening answers / condition / issues become readable only after
- * the customer accepts this shop's quote (purchase detail) — a backend rule.
+ * /shop-home/buy/requests/view/?id=<listingId> — one customer sell request, as the Partner App:
+ *   • no quote yet  → "Product Details" (BuyLeadDetailScreen): photos (auto-scroll), name,
+ *                      Expected Price, condition badge, Device Details, Device Condition Summary,
+ *                      Seller Details, Add to Cart + Send Quotation
+ *   • quoting       → "Product Quotation · Send or revise your quote" form (BuyLeadQuoteScreen)
+ *   • quote exists  → "Product Quotation · Lead #…" tracking: status card + Respond-within
+ *                      countdown (24 h from the quote's own updatedAt/createdAt, as the app),
+ *                      Your Quote / Expected Price, Lead Details + Fulfilment Method,
+ *                      Quotation Timeline, Revise Quote / Call; read-only when closed.
+ * Data: the nearby feed (no per-request endpoint for shops) + GET /sell-orders/listing-quotations/{id};
+ * POST /sell-orders/listing-quotations creates or revises the one quote (server row lock → no duplicates).
+ * Accepted quotes go to the purchase order.
  */
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from '@/components/PortalLink';
-import { useSearchParams } from '@/lib/portalNavigation';
-import { ArrowLeft, Bookmark, BookmarkCheck, Loader2, MapPin, Package, Phone, ShieldAlert } from 'lucide-react';
+import { useRouter, useSearchParams } from '@/lib/portalNavigation';
+import { ArrowLeft, Check, ChevronDown, ChevronRight, ChevronUp, CircleCheck, ClipboardList, Clock, Loader2, MapPin, Package, Pencil, Phone, Send, ShoppingCart, Store, Truck, X, XCircle } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
-import { BTN_OUTLINE, BTN_PRIMARY, rupees, shortDate } from '@/components/shop-dashboard/listings/ListingDialogs';
 import { buyApi, buySellErrorMessage } from '@/lib/buySellApi';
-import { TONE } from '@/lib/buySellStatus';
-import { FULFILMENT, QUOTE_STATE, canQuote, fulfilmentFromNote, noteText, quoteError, quoteState, readLeadCart, toggleLead } from '@/lib/buyLeads';
-import { loadBuyFeed } from '@/lib/buyFlow';
+import { FULFILMENT, canQuote, fulfilmentFromNote, noteText, quoteError, quoteState, readLeadCart, toggleLead } from '@/lib/buyLeads';
+import { loadBuyFeed, rememberBuyItem, useBuyItem } from '@/lib/buyFlow';
 import { notifyError, notifySuccess } from '@/lib/toast';
 
-const CARD = 'rounded-3xl border border-[#ECECEC] bg-white p-4 sm:p-5';
-const INPUT = 'w-full rounded-xl border border-[#ECECEC] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#035C6C] focus:ring-4 focus:ring-[#035C6C]/10';
+const TEAL = '#035C6C';
+const RESPONSE_MS = 24 * 3600 * 1000; // app BuyLeadQuoteScreen.RESPONSE_MS
+const REVISED_MS = 60 * 1000;
+const CARD = 'rounded-[18px] border border-[#E6EAEE] bg-white p-4 sm:p-5';
 const store = () => (typeof window !== 'undefined' ? window.localStorage : null);
 const prevKey = (id) => `ggfix.buy.prevQuote.${id}`;
+const money = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+const dateTime = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const today = new Date().toDateString() === d.toDateString();
+  const t = d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  return today ? `Today, ${t}` : `${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, ${t}`;
+};
+const posted = (iso) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '-') : null);
+
+const HERO = {
+  WAITING: { Icon: Clock, title: 'Quote Sent', sub: 'Awaiting customer response', tint: '#E6F4F1' },
+  ACCEPTED: { Icon: CircleCheck, title: 'Quote Accepted', sub: 'The customer accepted your quote', tint: '#E6F7F0' },
+  LOST: { Icon: XCircle, title: 'Quote Not Selected', sub: 'The customer chose another shop', tint: '#F1F2F4' },
+  CANCELLED: { Icon: XCircle, title: 'Request Closed', sub: 'The customer cancelled this sell request', tint: '#F1F2F4' },
+};
+const FUL = {
+  SHOP_VISIT: { label: 'Customer will visit my shop', Icon: Store },
+  PICKUP: { label: 'Pickup from Customer', Icon: Truck },
+};
+
+function Header({ title, sub, onBack }) {
+  return (
+    <div className="-mx-4 -mt-4 mb-4 flex items-center gap-3 border-b border-[#E6EAEE] bg-white px-4 py-3 sm:-mx-6 sm:-mt-6 sm:px-6">
+      <button type="button" onClick={onBack} aria-label="Back" className="rounded-full p-1.5 hover:bg-[#F3F4F6]"><ArrowLeft className="h-5 w-5" /></button>
+      <div className="min-w-0 flex-1 text-center">
+        <h1 className="text-[20px] font-extrabold text-[#111111] sm:text-[22px]">{title}</h1>
+        {sub ? <p className="truncate text-[13px] text-[#6B7280]">{sub}</p> : null}
+      </div>
+      <span className="w-8" />
+    </div>
+  );
+}
+
+function Step({ title, sub, mode, last }) {
+  const ring = mode === 'todo' ? '#D0D5DD' : mode === 'failed' ? '#D92D20' : TEAL;
+  return (
+    <div className="flex">
+      <div className="flex w-6 flex-col items-center">
+        <span className="flex h-6 w-6 items-center justify-center rounded-full border-2" style={{ borderColor: ring, background: mode === 'done' ? TEAL : mode === 'failed' ? '#D92D20' : '#fff' }}>
+          {mode === 'done' ? <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} /> : mode === 'failed' ? <X className="h-3.5 w-3.5 text-white" strokeWidth={3} /> : mode === 'active' ? <span className="h-2.5 w-2.5 rounded-full" style={{ background: TEAL }} /> : null}
+        </span>
+        {!last ? <span className="min-h-[18px] w-0.5 flex-1" style={{ background: mode === 'done' ? TEAL : '#E6EAEE' }} /> : null}
+      </div>
+      <div className={cx('mb-3 ml-3 flex-1', mode === 'active' && 'rounded-xl bg-[#E5F3F5] px-3 py-2')}>
+        <p className={cx('text-[14.5px] font-extrabold', mode === 'todo' ? 'text-[#6B7280]' : 'text-[#111111]')}>{title}</p>
+        {sub ? <p className={cx('text-[13px]', mode === 'failed' ? 'text-[#D92D20]' : 'text-[#6B7280]')}>{sub}</p> : null}
+      </div>
+    </div>
+  );
+}
 
 export default function RequestDetailPage() {
   const id = useSearchParams()?.get('id');
+  const router = useRouter();
+  const passed = useBuyItem();
   const [lead, setLead] = useState(undefined);
-  const [info, setInfo] = useState(null); // GET /listing-quotations/{id}
+  const [info, setInfo] = useState(null);
   const [error, setError] = useState('');
-  const [form, setForm] = useState({ amount: '', fulfilment: 'PICKUP', note: '' });
-  const [touched, setTouched] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState({ amount: '', fulfilment: 'SHOP_VISIT' });
+  const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [prev, setPrev] = useState(null);
+  const [now, setNow] = useState(Date.now());
+  const [slide, setSlide] = useState(0);
+  const [summaryOpen, setSummaryOpen] = useState(false);
 
   const load = useCallback(async () => {
     if (!id) return setError('No request selected.');
@@ -51,37 +112,42 @@ export default function RequestDetailPage() {
       ]);
       const live = (feed.items || []).find((x) => String(x.id) === String(id) && x.source === 'listing');
       const snap = readLeadCart(store()).find((x) => String(x.id) === String(id));
-      setLead(live || snap || null);
+      const fromPage = passed && String(passed.id) === String(id) ? passed : null;
+      setLead(live ? { ...fromPage, ...live, image: fromPage?.image || live.productImage, extraImageUrls: fromPage?.extraImageUrls || live.extraImageUrls } : fromPage || snap || null);
       setInfo(q);
       const quote = q?.quotation;
-      if (quote) setForm({ amount: String(quote.quotationPrice ?? ''), fulfilment: fulfilmentFromNote(quote.note), note: noteText(quote.note) });
+      if (quote) setForm({ amount: String(quote.quotationPrice ?? ''), fulfilment: fulfilmentFromNote(quote.note) });
       try { setPrev(window.localStorage.getItem(prevKey(id))); } catch { /* ignore */ }
     } catch (err) {
       setLead((l) => (l === undefined ? null : l));
       setError(buySellErrorMessage(err, 'Could not load this request.'));
     }
-  }, [id]);
+  }, [id, passed]);
+  useEffect(() => { load(); setSaved(readLeadCart(store()).some((x) => String(x.id) === String(id))); }, [load, id]);
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
+
+  const photos = lead ? [...new Set([lead.image, lead.productImage, ...(lead.extraImageUrls || []), ...(lead.images || [])].filter(Boolean))] : [];
   useEffect(() => {
-    load();
-    setSaved(readLeadCart(store()).some((x) => String(x.id) === String(id)));
-  }, [load, id]);
+    if (photos.length < 2) return undefined;
+    const t = setTimeout(() => setSlide((i) => (i + 1) % photos.length), 3000);
+    return () => clearTimeout(t);
+  }, [slide, photos.length]);
 
   const quote = info?.quotation || null;
   const state = quoteState(quote, info?.orderStatus);
-  const meta = QUOTE_STATE[state];
-  const err = quoteError(form.amount);
-  const unchanged = quote && Number(form.amount) === Number(quote.quotationPrice) && form.fulfilment === fulfilmentFromNote(quote.note) && form.note.trim() === noteText(quote.note);
+  const amountErr = quoteError(form.amount);
+  const unchanged = quote && Number(form.amount) === Number(quote.quotationPrice) && form.fulfilment === fulfilmentFromNote(quote.note);
 
   async function submit() {
-    if (busy || err || unchanged) return;
+    if (busy || amountErr || unchanged) return;
     setBusy(true);
     try {
-      const res = await buyApi.submitQuotation({ listingId: id, quotationPrice: Number(String(form.amount).replace(/[,\s₹]/g, '')), note: form.note.trim() || null, fulfilment: form.fulfilment });
+      const res = await buyApi.submitQuotation({ listingId: id, quotationPrice: Number(String(form.amount).replace(/[,\s₹]/g, '')), note: quote ? noteText(quote.note) || null : null, fulfilment: form.fulfilment });
       if (quote?.quotationPrice != null && Number(quote.quotationPrice) !== Number(form.amount)) {
         try { window.localStorage.setItem(prevKey(id), String(quote.quotationPrice)); } catch { /* ignore */ }
       }
       notifySuccess(res?.revised ? 'Quote updated · the customer is notified' : 'Quote sent · the customer is notified');
-      setTouched(false);
+      setEditing(false);
       await load();
     } catch (e) {
       notifyError(buySellErrorMessage(e, 'Could not send the quote.'));
@@ -91,102 +157,218 @@ export default function RequestDetailPage() {
     }
   }
 
+  const back = () => (editing ? setEditing(false) : router.back());
   if (lead === undefined && !error) return <div className="h-64 animate-pulse rounded-3xl bg-[#F8F8F8]" />;
-  const back = <Link href="/shop-home/buy/requests" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#035C6C]"><ArrowLeft className="h-4 w-4" />Customer Requests</Link>;
-  if (!lead && !info) return <div className="space-y-3">{back}<ErrorBanner message={error || 'This request is no longer available (it may have been closed or is outside your 20 km area).'} onRetry={id ? load : undefined} /></div>;
+  if (!lead && !info) {
+    return (
+      <div className="space-y-3">
+        <Header title="Product Details" sub="Lead information" onBack={() => router.back()} />
+        <ErrorBanner message={error || 'This request is no longer available (it may have been closed or is outside your 20 km area).'} onRetry={id ? load : undefined} />
+      </div>
+    );
+  }
 
-  const photos = lead ? [lead.productImage, ...(lead.images || []), ...(lead.extraImageUrls || [])].filter(Boolean) : [];
+  const name = lead?.productName || 'Device';
+  const expectedOpen = !(Number(lead?.expectedPrice) > 0);
+  const place = [lead?.city, lead?.state].filter(Boolean).join(', ') || lead?.address || null;
+  const specParts = String(lead?.description || '').split('·').map((s) => s.trim()).filter(Boolean);
+  const summary = [lead?.condition ? `Condition: ${lead.condition}` : null, ...specParts].filter(Boolean);
+  const condBadge = lead?.condition ? <span className="rounded-lg bg-[#E6F7F0] px-3 py-1 text-[14px] font-extrabold text-[#05603A]">{lead.condition}</span> : null;
+  const thumb = photos[0];
+  const leadRef = String(info?.sellNumber || '').replace(/^#/, '') || (id ? `CSPQ${String(id).replace(/-/g, '').slice(0, 9).toUpperCase()}` : '');
+  const ful = FUL[form.fulfilment] || FUL.SHOP_VISIT;
+  const priceLine = (
+    <div className="flex items-center gap-2">
+      <p className="flex-1 text-[15px] text-[#111111]">Expected Price: <b className={expectedOpen ? 'text-[#B54708]' : 'text-[#035C6C]'}>{expectedOpen ? 'Open for quotation' : money(lead.expectedPrice)}</b></p>
+      {condBadge}
+    </div>
+  );
 
-  return (
-    <div className="space-y-4">
-      {back}
-      {error ? <ErrorBanner message={error} onRetry={load} /> : null}
-      <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
-        <section className={CARD}>
-          <div className="flex items-start gap-2">
-            <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-semibold text-[#475467]">Customer sell request{info?.sellNumber ? ` · ${info.sellNumber}` : ''}</p>
-              <h1 className="text-[22px] font-extrabold text-[#111111]">{lead?.productName || 'Device'}</h1>
+  /* ---------------- Quote form ("Send or revise your quote") ---------------- */
+  if (editing || (!quote && editing)) {
+    return (
+      <div className="mx-auto max-w-3xl">
+        <Header title="Product Quotation" sub="Send or revise your quote" onBack={back} />
+        <div className="space-y-4">
+          <div className="flex items-center gap-4">
+            <span className="flex h-[76px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F3F4F6]">
+              {/* eslint-disable-next-line @next/next/no-img-element -- customer photo */}
+              {thumb ? <img src={thumb} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} className="h-full w-full object-cover" /> : <Package className="h-8 w-8 text-[#035C6C]/50" />}
+            </span>
+            <p className="text-[14.5px] text-[#475467]">Quote a fixed buying price and how you will collect the device.</p>
+          </div>
+          <h2 className="text-[22px] font-extrabold text-[#111111]">{name}</h2>
+          {priceLine}
+          <label className="block">
+            <span className="mb-2 block text-[15px] font-extrabold text-[#111111]">Your Quote <span className="text-[#D92D20]">*</span></span>
+            <span className="relative block">
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[16px] font-bold text-[#111111]">₹</span>
+              <input inputMode="numeric" autoFocus placeholder="Enter your buying price" maxLength={9} value={form.amount} onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value.replace(/\D/g, '') }))} className="h-12 w-full rounded-xl border-[1.5px] border-[#E6EAEE] bg-white pl-9 pr-3 text-[16px] font-semibold outline-none focus:border-[#035C6C]" />
+            </span>
+            {form.amount && amountErr ? <span role="alert" className="mt-1 block text-[12px] font-semibold text-[#B91C1C]">{amountErr}</span> : null}
+          </label>
+          <div>
+            <p className="text-[15px] font-extrabold text-[#111111]">Order Fulfillment</p>
+            <div className="mt-2 flex items-center gap-3">
+              <p className="flex-1 text-[15px] font-bold text-[#111111]">{ful.label}</p>
+              <button type="button" onClick={() => setPicking(true)} className="text-[15px] font-extrabold text-[#035C6C]">Change</button>
             </div>
-            {lead ? (
-              <button type="button" aria-pressed={saved} onClick={() => { toggleLead(store(), lead); setSaved((v) => !v); }} className={BTN_OUTLINE}>
-                {saved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}{saved ? 'Saved' : 'Save'}
-              </button>
+          </div>
+          <button type="button" onClick={submit} disabled={busy || Boolean(amountErr) || unchanged} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#035C6C] text-[16px] font-extrabold text-white disabled:opacity-50">
+            {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}{quote ? 'Update Quotation' : 'Submit Quotation'}
+          </button>
+          {unchanged ? <p className="text-center text-[12.5px] text-[#6B7280]">Change the price or fulfilment to update your quote.</p> : null}
+        </div>
+        {picking ? (
+          <div role="dialog" aria-modal="true" aria-label="Order Fulfillment" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={() => setPicking(false)}>
+            <div className="w-full max-w-md rounded-t-3xl bg-white p-5 sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+              <p className="mb-3 text-[17px] font-extrabold text-[#111111]">Order Fulfillment</p>
+              {Object.entries(FUL).map(([k, f]) => (
+                <button key={k} type="button" role="radio" aria-checked={form.fulfilment === k} onClick={() => { setForm((x) => ({ ...x, fulfilment: k })); setPicking(false); }} className={cx('mb-2 flex w-full items-center gap-3 rounded-xl border-[1.5px] p-3 text-left', form.fulfilment === k ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#E6EAEE]')}>
+                  <f.Icon className="h-5 w-5 text-[#035C6C]" /><span className="flex-1 text-[14.5px] font-bold">{f.label}</span>{form.fulfilment === k ? <Check className="h-5 w-5 text-[#035C6C]" /> : null}
+                </button>
+              ))}
+              <p className="mt-1 text-[12px] text-[#6B7280]">{FULFILMENT[form.fulfilment]?.label}</p>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  /* ---------------- Quotation tracking / closed ---------------- */
+  if (quote) {
+    const hero = HERO[state] || HERO.WAITING;
+    const waiting = state === 'WAITING';
+    const revised = quote.updatedAt && quote.createdAt && new Date(quote.updatedAt) - new Date(quote.createdAt) > REVISED_MS;
+    const previous = revised && prev && Number(prev) > 0 && Number(prev) !== Number(quote.quotationPrice) ? Number(prev) : null;
+    const leftMs = new Date(quote.updatedAt || quote.createdAt).getTime() + RESPONSE_MS - now;
+    const left = waiting && Number.isFinite(leftMs) && leftMs > 0 ? `${Math.floor(leftMs / 3600000)}h ${Math.floor((leftMs % 3600000) / 60000)}m` : null;
+    const qFul = FUL[fulfilmentFromNote(quote.note)];
+    const steps = [
+      { title: 'Quote Submitted', sub: [previous ? money(previous) : !revised ? money(quote.quotationPrice) : null, dateTime(quote.createdAt)].filter(Boolean).join(' · '), mode: 'done' },
+      revised ? { title: 'Quote Revised', sub: `${money(quote.quotationPrice)} · ${dateTime(quote.updatedAt)}`, mode: 'done' } : null,
+      waiting ? { title: 'Awaiting Customer Response', sub: 'Waiting for acceptance or negotiation...', mode: 'active' } : { title: 'Customer Responded', mode: 'done' },
+      state === 'ACCEPTED' ? { title: 'Final Decision', sub: `Accepted at ${money(quote.quotationPrice)}`, mode: 'done' }
+        : state === 'LOST' ? { title: 'Final Decision', sub: 'Customer chose another shop', mode: 'failed' }
+          : state === 'CANCELLED' ? { title: 'Final Decision', sub: 'Request cancelled by the customer', mode: 'failed' }
+            : { title: 'Final Decision', sub: 'Accept / Reject', mode: 'todo' },
+    ].filter(Boolean);
+    const phone = info?.customer?.phone || lead?.contactPhone || null;
+
+    return (
+      <div className="mx-auto max-w-4xl">
+        <Header title="Product Quotation" sub={leadRef ? `Lead #${leadRef}` : null} onBack={back} />
+        {error ? <ErrorBanner message={error} onRetry={load} /> : null}
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3 rounded-[18px] p-4" style={{ background: hero.tint }}>
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full" style={{ background: waiting ? TEAL : '#fff' }}><hero.Icon className={cx('h-6 w-6', waiting ? 'text-white' : 'text-[#6B7280]')} /></span>
+              <span className="min-w-0 flex-1"><span className="block text-[17px] font-extrabold text-[#111111]">{hero.title}</span><span className="block text-[13.5px] text-[#6B7280]">{hero.sub}</span></span>
+              {left ? <span className="shrink-0 rounded-xl bg-[#FFF4E5] px-3 py-2 text-center"><span className="block text-[11.5px] text-[#111111]">Respond within</span><span className="flex items-center gap-1 text-[16px] font-extrabold text-[#B54708]"><Clock className="h-4 w-4" />{left}</span></span> : null}
+            </div>
+            <div className="grid grid-cols-2 divide-x divide-[#E6EAEE] rounded-[18px] border border-[#E6EAEE] bg-white p-4">
+              <div><p className="text-[13.5px] text-[#6B7280]">Your Quote</p><p className="text-[26px] font-extrabold text-[#035C6C]">{money(quote.quotationPrice)}</p></div>
+              <div className="text-center"><p className="text-[13.5px] text-[#6B7280]">Expected Price</p><p className="mt-1 text-[20px] font-extrabold text-[#111111]">{expectedOpen ? 'Open' : money(lead?.expectedPrice)}</p></div>
+            </div>
+            <section>
+              <h2 className="mb-2 text-[17px] font-extrabold text-[#111111]">Lead Details</h2>
+              <div className={CARD}>
+                <div className="flex items-center gap-3 border-b border-[#F3F4F6] pb-3">
+                  <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F3F4F6]">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- customer photo */}
+                    {thumb ? <img src={thumb} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} className="h-full w-full object-cover" /> : <Package className="h-7 w-7 text-[#035C6C]/50" />}
+                  </span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-extrabold text-[#111111]">{name}</span><span className="block truncate text-[13px] text-[#6B7280]">{[lead?.condition, ...specParts].filter(Boolean).join(' · ')}</span></span>
+                  <ChevronRight className="h-5 w-5 text-[#6B7280]" />
+                </div>
+                <div className="flex items-center gap-2 py-3">
+                  <MapPin className="h-4 w-4 text-[#6B7280]" /><span className="flex-1 text-[14px] text-[#111111]">{place || 'Nearby'}</span>
+                  <span className="rounded-full bg-[#E6F7F0] px-3 py-1 text-[12.5px] font-extrabold text-[#05603A]">Buy Lead</span>
+                </div>
+                <div className="flex items-center gap-3 rounded-xl bg-[#E5F3F5] p-3">
+                  <qFul.Icon className="h-5 w-5 shrink-0 text-[#035C6C]" />
+                  <span className="min-w-0 flex-1"><span className="block text-[12.5px] text-[#111111]">Fulfilment Method</span><span className="block text-[15px] font-extrabold text-[#111111]">{qFul.label}</span></span>
+                  {canQuote(state) ? <button type="button" onClick={() => { setEditing(true); setPicking(true); }} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border-[1.5px] border-[#035C6C] bg-white px-3 py-1.5 text-[13.5px] font-extrabold text-[#035C6C]"><Pencil className="h-4 w-4" />Change</button> : null}
+                </div>
+              </div>
+            </section>
+          </div>
+          <div className="space-y-4">
+            <section>
+              <h2 className="mb-2 text-[17px] font-extrabold text-[#111111]">Quotation Timeline</h2>
+              <div className={CARD}>{steps.map((s, i) => <Step key={s.title + i} {...s} last={i === steps.length - 1} />)}</div>
+            </section>
+            {state === 'ACCEPTED' && info?.purchaseOrderId ? (
+              <Link href={`/shop-home/buy/orders/view?id=${encodeURIComponent(info.purchaseOrderId)}`} className="flex h-12 items-center justify-center rounded-xl bg-[#035C6C] text-[15.5px] font-extrabold text-white">Open Purchase Order</Link>
+            ) : null}
+            {canQuote(state) ? (
+              <div className="grid grid-cols-2 gap-3">
+                <button type="button" onClick={() => setEditing(true)} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15px] font-extrabold text-[#035C6C]"><Pencil className="h-5 w-5" />Revise Quote</button>
+                {phone ? <a href={`tel:${phone}`} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15px] font-extrabold text-[#035C6C]"><Phone className="h-5 w-5" />Call</a> : <span className="inline-flex h-12 items-center justify-center rounded-xl border border-dashed border-[#D0D5DD] px-2 text-center text-[12px] text-[#6B7280]">Phone shared after the customer accepts</span>}
+              </div>
             ) : null}
           </div>
-          <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-            {photos.length ? photos.map((src) => (
+        </div>
+      </div>
+    );
+  }
+
+  /* ---------------- Product Details (no quote yet) ---------------- */
+  return (
+    <div className="mx-auto max-w-5xl">
+      <Header title="Product Details" sub="Lead information" onBack={back} />
+      {error ? <ErrorBanner message={error} onRetry={load} /> : null}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-[#F3F4F6]">
+            {photos.length ? photos.map((src, i) => (
               // eslint-disable-next-line @next/next/no-img-element -- customer photo
-              <img key={src} src={src} alt="" className="h-40 w-40 shrink-0 rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] object-contain" />
-            )) : <span className="flex h-40 w-40 items-center justify-center rounded-2xl bg-[#F3F3F3]"><Package className="h-10 w-10 text-[#035C6C]/50" /></span>}
+              <img key={src} src={src} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} className={cx('absolute inset-0 h-full w-full object-contain transition-opacity duration-500', i === slide % photos.length ? 'opacity-100' : 'opacity-0')} />
+            )) : <span className="flex h-full items-center justify-center"><Package className="h-12 w-12 text-[#035C6C]/50" /></span>}
           </div>
-          <dl className="mt-3 divide-y divide-[#ECECEC] text-[14px]">
-            {[
-              ['Condition', lead?.condition],
-              ['Description', lead?.description],
-              ['Customer expects', lead?.expectedPrice ? rupees(lead.expectedPrice) : 'Waiting for quotes'],
-              ['Location', [lead?.city, lead?.state, lead?.pincode].filter(Boolean).join(', ')],
-              ['Distance', lead?.distanceKm != null ? `${Number(lead.distanceKm).toFixed(1)} km` : null],
-              ['Customer', lead?.sellerName],
-              ['Posted', lead?.createdAt ? shortDate(lead.createdAt) : null],
-            ].filter(([, v]) => v).map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-4 py-2"><dt className="text-[#666666]">{k}</dt><dd className="text-right font-semibold text-[#111111]">{v}</dd></div>
-            ))}
-          </dl>
-          <p className="mt-3 flex gap-2 rounded-2xl bg-[#F8F8F8] p-3 text-[12.5px] text-[#475467]">
-            <ShieldAlert className="h-4 w-4 shrink-0 text-[#035C6C]" />
-            The customer’s phone, address and full device check (screening answers, condition and issues) are shared after they accept your quote.
-          </p>
-        </section>
-
-        <section className={cx(CARD, 'space-y-3')}>
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[16px] font-extrabold text-[#111111]">Your Quotation</h2>
-            <span className={cx('rounded-full px-2.5 py-0.5 text-xs font-semibold', TONE[meta.tone])}>{meta.label}</span>
-          </div>
-          {quote ? (
-            <p className="text-[14px] text-[#111111]">
-              Current quote <b>{rupees(quote.quotationPrice)}</b>
-              {prev && Number(prev) !== Number(quote.quotationPrice) ? <span className="text-[#666666]"> (was {rupees(prev)})</span> : null}
-              <span className="block text-[12.5px] text-[#666666]">{FULFILMENT[fulfilmentFromNote(quote.note)].short} · updated {shortDate(quote.updatedAt || quote.createdAt)}</span>
-            </p>
-          ) : null}
-
-          {state === 'ACCEPTED' ? (
-            <div className="space-y-2 rounded-2xl bg-[#E3F6EA] p-3.5 text-[14px] text-[#15803D]">
-              <p className="font-bold">The customer accepted your quote.</p>
-              {info?.customer?.name ? <p className="text-[#111111]">{info.customer.name}{info.customer.phone ? <> · <a href={`tel:${info.customer.phone}`} className="inline-flex items-center gap-1 text-[#035C6C]"><Phone className="h-3.5 w-3.5" />{info.customer.phone}</a></> : null}</p> : null}
-              {info?.purchaseOrderId ? <Link href={`/shop-home/buy/orders/view?id=${encodeURIComponent(info.purchaseOrderId)}`} className={BTN_PRIMARY}>Open Purchase Order</Link> : null}
+          {photos.length > 1 ? (
+            <div className="mt-2 flex justify-center gap-1.5">
+              {photos.map((src, i) => <button key={src} type="button" aria-label={`Photo ${i + 1}`} onClick={() => setSlide(i)} className={cx('h-2 rounded-full transition-all', i === slide % photos.length ? 'w-5 bg-[#035C6C]' : 'w-2 bg-[#D0D5DD]')} />)}
             </div>
-          ) : canQuote(state) ? (
-            <>
-              <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-[#475467]">Your buying price (₹)</span>
-                <input className={INPUT} inputMode="decimal" maxLength={11} value={form.amount} onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))} onBlur={() => setTouched(true)} />
-                {touched && err ? <span role="alert" className="mt-1 block text-xs font-semibold text-[#B91C1C]">{err}</span> : null}
-              </label>
-              <div role="radiogroup" aria-label="Collection" className="grid gap-2 sm:grid-cols-2">
-                {Object.entries(FULFILMENT).map(([k, f]) => (
-                  <button key={k} type="button" role="radio" aria-checked={form.fulfilment === k} onClick={() => setForm((x) => ({ ...x, fulfilment: k }))} className={cx('flex items-center gap-2 rounded-2xl border-[1.5px] p-3 text-left text-[13.5px] font-semibold', form.fulfilment === k ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#ECECEC]')}>
-                    <MapPin className="h-4 w-4 text-[#035C6C]" />{f.label}
-                  </button>
-                ))}
+          ) : null}
+        </div>
+        <div className="space-y-4">
+          <h2 className="text-[24px] font-extrabold text-[#111111]">{name}</h2>
+          {priceLine}
+          <section>
+            <h3 className="mb-2 text-[17px] font-extrabold text-[#111111]">Device Details</h3>
+            <dl className={cx(CARD, 'space-y-2.5 text-[15px]')}>
+              {[['Condition', lead?.condition], ['Description', specParts.join(' · ') || lead?.description], ['Location', place], ['Posted', posted(lead?.createdAt)]].filter(([, v]) => v).map(([k, v]) => (
+                <div key={k} className="flex gap-4"><dt className="w-[38%] shrink-0 text-[#6B7280]">{k}</dt><dd className="font-semibold text-[#111111]">{v}</dd></div>
+              ))}
+            </dl>
+          </section>
+          {summary.length ? (
+            <section>
+              <h3 className="mb-2 text-[17px] font-extrabold text-[#111111]">Device Condition Summary</h3>
+              <div className={CARD}>
+                <button type="button" onClick={() => setSummaryOpen((v) => !v)} aria-expanded={summaryOpen} className="flex w-full items-center gap-2.5">
+                  <ClipboardList className="h-5 w-5 text-[#035C6C]" /><span className="flex-1 text-left text-[15.5px] font-extrabold text-[#111111]">{summaryOpen ? 'Hide details' : `Show all ${summary.length} details`}</span>
+                  {summaryOpen ? <ChevronUp className="h-5 w-5 text-[#035C6C]" /> : <ChevronDown className="h-5 w-5 text-[#035C6C]" />}
+                </button>
+                {summaryOpen ? <ul className="mt-3 space-y-2">{summary.map((s) => <li key={s} className="flex items-center gap-2 text-[14px] text-[#111111]"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#035C6C]"><Check className="h-3 w-3 text-white" strokeWidth={3} /></span>{s}</li>)}</ul> : null}
               </div>
-              <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-[#475467]">Note to customer (optional)</span>
-                <textarea rows={2} maxLength={500} className={INPUT} value={form.note} onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))} />
-              </label>
-              <button type="button" className={BTN_PRIMARY} disabled={busy || Boolean(err) || unchanged} onClick={submit}>
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}{quote ? 'Update Quote' : 'Send Quote'}
-              </button>
-              {unchanged ? <p className="text-[12px] text-[#666666]">Change the price, collection or note to update your quote.</p> : null}
-            </>
+            </section>
+          ) : null}
+          <section>
+            <h3 className="mb-2 text-[17px] font-extrabold text-[#111111]">Seller Details</h3>
+            <div className={CARD}><p className="text-[17px] font-extrabold text-[#111111]">{lead?.sellerName || 'Customer'}</p><p className="text-[14px] text-[#6B7280]">{['Customer', place].filter(Boolean).join(' · ')}</p></div>
+          </section>
+          {state === 'CANCELLED' || state === 'LOST' ? (
+            <p className="rounded-xl bg-[#F3F4F6] p-3 text-[13.5px] text-[#475467]">This request is closed for quoting.</p>
           ) : (
-            <p className="rounded-2xl bg-[#F8F8F8] p-3 text-[13.5px] text-[#475467]">
-              {state === 'LOST' ? 'The customer chose another shop’s quote. This request is closed for quoting.' : 'This request was cancelled by the customer.'}
-            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <button type="button" aria-pressed={saved} onClick={() => { toggleLead(store(), lead); setSaved((v) => !v); rememberBuyItem(lead); }} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15.5px] font-extrabold text-[#035C6C]"><ShoppingCart className="h-5 w-5" />{saved ? 'In Cart' : 'Add to Cart'}</button>
+              <button type="button" onClick={() => setEditing(true)} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#035C6C] text-[15.5px] font-extrabold text-white"><Send className="h-5 w-5" />Send Quotation</button>
+            </div>
           )}
-        </section>
+        </div>
       </div>
     </div>
   );
