@@ -19,6 +19,7 @@ import { ArrowRight, Check, CircleCheck, CircleHelp, Loader2, Plus, Power, X } f
 import { cx } from '@/components/site/ui';
 import { SellButton, SellFooter, SellLoading, SellMissingDraft, SellShell } from '@/components/shop-dashboard/SellStep';
 import SellStepper from '@/components/shop-dashboard/SellStepper';
+import ConditionArt, { artFor, conditionArtFor } from '@/components/shop-dashboard/ConditionArt';
 import SellVideoPicker from '@/components/shop-dashboard/SellVideoPicker';
 import { notifyError } from '@/lib/toast';
 import { useRouter } from '@/lib/portalNavigation';
@@ -100,10 +101,14 @@ function Section({ title, sub, error, children }) {
 }
 const Label = ({ children, required }) => <p className="mb-2 text-[13.5px] font-bold text-[#111111]">{children} {required ? <span className="text-[#B91C1C]">*</span> : null}</p>;
 
-function CheckCard({ label, on, onClick, danger }) {
+/** App ArtCard: the condition / accessory drawing on top, the label strip below, a tick when selected. */
+function CheckCard({ label, kind, on, onClick, danger }) {
   return (
-    <button type="button" role="checkbox" aria-checked={on} onClick={onClick} className={cx('relative flex min-h-[56px] items-center justify-center rounded-xl border px-3 py-2 text-center text-[12.5px] font-bold leading-snug text-[#111111] transition', on ? (danger ? 'border-[#D92D20] bg-[#FEF3F2]' : 'border-[#035C6C] bg-[#E5F3F5]') : 'border-[#E6EAEE] bg-[#F7F8FA] hover:border-[#035C6C]/40')}>
-      {label}
+    <button type="button" role="checkbox" aria-checked={on} onClick={onClick} className={cx('relative flex flex-col overflow-hidden rounded-xl bg-white text-left transition', on ? (danger ? 'border-[1.6px] border-[#D92D20]' : 'border-[1.6px] border-[#035C6C]') : 'border border-[#E6EAEE] hover:border-[#035C6C]/40')}>
+      <span className={cx('flex items-center justify-center pb-2 pt-3', on ? (danger ? 'bg-[#FEF3F2]' : 'bg-[#E9F7F2]') : 'bg-white')}>
+        <ConditionArt kind={kind} size={56} />
+      </span>
+      <span className="flex min-h-[42px] items-center justify-center bg-[#F7F8FA] px-1.5 py-1.5 text-center text-[11.5px] font-bold leading-snug text-[#111111]">{label}</span>
       {on ? <span className={cx('absolute right-1.5 top-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full', danger ? 'bg-[#D92D20]' : 'bg-[#035C6C]')}><Check className="h-3 w-3 text-white" strokeWidth={3} /></span> : null}
     </button>
   );
@@ -321,8 +326,8 @@ export default function ConditionPage() {
             {groups === null ? <SellLoading /> : groups.map((g) => (
               <div key={g.code} className="mb-4 last:mb-0">
                 <p className="mb-2 text-[13.5px] font-bold text-[#111111]">{g.name}</p>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-                  {g.opts.map((o) => <CheckCard key={o.id} label={o.label} on={String(c.picks[g.code]) === String(o.id)} onClick={() => setC((x) => ({ ...x, picks: { ...x.picks, [g.code]: o.id } }))} />)}
+                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+                  {g.opts.map((o) => <CheckCard key={o.id} label={o.label} kind={conditionArtFor(o.label)} on={String(c.picks[g.code]) === String(o.id)} onClick={() => setC((x) => ({ ...x, picks: { ...x.picks, [g.code]: o.id } }))} />)}
                 </div>
               </div>
             ))}
@@ -332,8 +337,8 @@ export default function ConditionPage() {
 
       {issueList.length ? (
         <Section title={c.working === 'DEAD' ? "What's not working?" : 'Functional or Physical Problems'} sub="Select every problem the device has" error={e.issues}>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-            {issueList.map((i) => <CheckCard key={i.id} label={i.name} danger on={c.issues.includes(i.name)} onClick={() => toggle('issues', i.name)} />)}
+          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+            {issueList.map((i) => <CheckCard key={i.id} label={i.name} kind={artFor(i.name)} danger on={c.issues.includes(i.name)} onClick={() => toggle('issues', i.name)} />)}
           </div>
         </Section>
       ) : null}
@@ -343,8 +348,8 @@ export default function ConditionPage() {
       </Section>
 
       <Section title="Do you have the following?" sub="Select the accessories included with the device">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-          {ACCESSORY_SETS[family].map((a) => <CheckCard key={a} label={a} on={c.accessories.includes(a)} onClick={() => toggle('accessories', a)} />)}
+        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+          {ACCESSORY_SETS[family].map((a) => <CheckCard key={a} label={a} kind={artFor(a)} on={c.accessories.includes(a)} onClick={() => toggle('accessories', a)} />)}
         </div>
         <input className={cx(input, 'mt-3')} maxLength={80} placeholder="Other (specify)" value={c.accessoriesOther} onChange={(ev) => set({ accessoriesOther: ev.target.value })} />
       </Section>
