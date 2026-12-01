@@ -692,6 +692,12 @@ export default function MarketplacePage() {
     const extras = [...(Array.isArray(l.extraImageUrls) ? l.extraImageUrls : []), modelImg].filter((u) => u && u !== own);
     return { ...l, _key: l._key || `lead-${l.id}`, images: [...new Set([modelImg, own].filter(Boolean))], image: own || modelImg, extraImageUrls: [...new Set(extras)] };
   })];
+  // App feed order: newest first (Recommended); the price sorts apply to the whole list.
+  const when = (it) => new Date(it.createdAt || 0).getTime() || 0;
+  const priceN = (it) => Number(it.expectedPrice) || 0;
+  if (sort === 'price_asc') feed.sort((x, y) => priceN(x) - priceN(y));
+  else if (sort === 'price_desc') feed.sort((x, y) => priceN(y) - priceN(x));
+  else if (sort !== 'nearest') feed.sort((x, y) => when(y) - when(x));
   const stageCount = (k) => (k === 'ALL' ? feed.length : feed.filter((it) => stageOf(it) === k).length);
   const staged = stage === 'ALL' ? feed : feed.filter((it) => stageOf(it) === stage);
   const stageTag = (it) => {
