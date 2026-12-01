@@ -111,7 +111,7 @@ export default function SelectVariantPage() {
     };
   }, [modelId]);
 
-  const shell = { title: 'Your Device', subtitle: draft?.model?.name };
+  const shell = { title: 'Add Product Details', subtitle: [draft?.brand?.name, draft?.model?.name].filter(Boolean).join(' · ') };
   if (draft === undefined) return <SellShell {...shell}><SellLoading /></SellShell>;
   if (!draft?.model) return <SellShell {...shell}><SellMissingDraft /></SellShell>;
   if (!opts) return <SellShell {...shell}><SellLoading label="Loading variants…" /></SellShell>;

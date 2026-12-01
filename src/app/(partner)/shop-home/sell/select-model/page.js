@@ -73,8 +73,9 @@ export default function SelectModelPage() {
       category: { id: category?.id || null, code: params.code, name: category?.name || '' },
       brand: { id: brand?.id || params.brandId, name: brand?.name || '' },
       model: { id: m.id, name: m.name, imageUrl: modelImageSrc(m) || null },
+      mode: 'device', // app: the type was chosen on Add Listing, so go straight to Add Product Details
     });
-    router.push(SELL_STEP_HREF.salesCategory);
+    router.push(SELL_STEP_HREF.variant);
   }
 
   return (
