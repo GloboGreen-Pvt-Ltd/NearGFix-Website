@@ -169,7 +169,7 @@ function BuyBanner({ banners, onBroken, onBrowse, heroImage }) {
 
   useEffect(() => {
     if (count < 2 || paused || prefersReducedMotion()) return undefined;
-    const t = setTimeout(() => setIndex((i) => (i + 1) % count), 2500); // loops last → first
+    const t = setTimeout(() => setIndex((i) => (i + 1) % count), 1500); // loops last → first
     return () => clearTimeout(t);
   }, [count, current, paused]);
 
@@ -193,7 +193,7 @@ function BuyBanner({ banners, onBroken, onBrowse, heroImage }) {
   return (
     <section aria-label="Buy offers" aria-roledescription="carousel" className="flex w-full flex-col items-center" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div className="w-full touch-pan-y overflow-hidden rounded-[22px] border border-[#E6EAEE] bg-white shadow-[0_4px_14px_rgba(3,92,108,0.08)] sm:h-[200px] lg:h-[230px]" onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { drag.x = null; setPaused(false); }}>
-        <div className="flex h-full transition-transform duration-[400ms] ease-out motion-reduce:transition-none" style={{ transform: `translateX(-${current * 100}%)` }}>
+        <div className="flex h-full transition-transform duration-300 ease-out motion-reduce:transition-none" style={{ transform: `translateX(-${current * 100}%)` }}>
           {slides.map((x, i) => (
             <div key={x.id || x.src} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${count}`} aria-hidden={i === current ? undefined : 'true'} className="h-full w-full shrink-0">
               {x.id === '__hero' ? (
