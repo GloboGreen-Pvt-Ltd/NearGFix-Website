@@ -167,47 +167,124 @@ export default function PurchaseDetailPage() {
   const ans = p.customerAnswers || {};
   const slot = p.pickupDate ? `${dayLabel(p.pickupDate)} · ${String(p.pickupSlotStart || '').slice(0, 5)}${p.pickupSlotEnd ? `–${String(p.pickupSlotEnd).slice(0, 5)}` : ''}` : null;
 
+  // App PurchaseWorkflow.purchaseHero: one status card per purchase state.
+  const who = p.pickup?.personName || p.pickupPersonName;
+  const rev = p.revision || {};
+  const HERO = (() => {
+    const st = String(p.status || '').toUpperCase();
+    if (st === 'COMPLETED') return ['Purchase Completed', 'Device received & payment confirmed', '#E6F7F0', '#01AC77'];
+    if (st === 'CANCELLED') return ['Purchase Cancelled', p.cancelledBy === 'SHOP' ? `You cancelled: ${p.cancelReason || ''}` : 'The customer cancelled this sale', '#FEF3F2', '#D92D20'];
+    if (['PICKUP_ACCEPTED', 'PICKUP_STARTED', 'PICKUP_ARRIVED', 'PICKUP_IN_PROGRESS'].includes(st) || p.pickup?.acceptedAt && !p.pickup?.pickedUpAt && st !== 'PICKED_UP' && !['DEVICE_RECEIVED', 'INSPECTED', 'PRICE_CONFIRMED', 'PAYMENT_PENDING', 'PAID'].includes(st)) {
+      if (rev.status === 'SHOP_PENDING') return ['Approve Revised Price', `${who || 'The employee'} asks ${rupees(rev.amount)} after the inspection`, '#FFF6E6', '#B54708'];
+      if (p.payment?.recordedAt) return ['Customer Paid', `${who || 'The employee'} paid at the doorstep and is collecting the device`, '#E5F3F5', '#035C6C'];
+      if (rev.status === 'SHOP_APPROVED') return ['Waiting for Customer', `Final offer ${rupees(rev.amount)} is with the customer`, '#FFF6E6', '#B54708'];
+      if (rev.status === 'APPROVED' || rev.status === 'SHOP_CONFIRMED') return ['Price Approved', `${who || 'The employee'} pays ${rupees(p.amount)} next`, '#E6F7F0', '#01AC77'];
+      if (rev.status === 'REJECTED') return ['Customer Rejected Offer', `Declined ${rupees(rev.amount)} — keep the quote or offer another price`, '#FEF3F2', '#D92D20'];
+      if (rev.status === 'REINSPECT') return ['Re-check Requested', rev.shopNote || `${who || 'The employee'} inspects the device again`, '#FFF6E6', '#B54708'];
+      if (p.pickup?.inspectedAt) return ['Approve Final Price', 'Review the doorstep inspection and approve the price', '#FFF6E6', '#B54708'];
+      if (p.pickup?.otpVerifiedAt) return ['Inspecting at Customer', `${who || 'The employee'} verified the OTP`, '#E5F3F5', '#035C6C'];
+      return ['Pickup On the Way', `${who || 'The employee'} is going to the customer`, '#E5F3F5', '#035C6C'];
+    }
+    if (st === 'PICKED_UP') return ['Device Picked Up', 'Verify the handover when it reaches the shop', '#E5F3F5', '#035C6C'];
+    if (st === 'DEVICE_RECEIVED') return ['Device Received', 'Inspect the device next', '#FFF6E6', '#B54708'];
+    if (st === 'INSPECTED') return ['Inspection Done', 'Confirm the quote or revise the price', '#FFF6E6', '#B54708'];
+    if (st === 'PRICE_REVISION_PENDING') return ['Waiting for Customer', `Revised price ${rupees(rev.amount)} sent for approval`, '#FFF6E6', '#B54708'];
+    if (st === 'REVISION_REJECTED') return ['Revised Price Rejected', 'Keep the quote, offer another price, or cancel', '#FEF3F2', '#D92D20'];
+    if (st === 'PRICE_CONFIRMED') return ['Final Price Agreed', p.payment?.disputeNote ? 'Customer reported a payment problem' : 'Pay the customer and record it', '#FFF6E6', '#B54708'];
+    if (st === 'PAYMENT_PENDING') return ['Payment Sent', 'Waiting for the customer to confirm receipt', '#FFF6E6', '#B54708'];
+    if (st === 'PAID') return ['Payment Confirmed', 'Complete the purchase', '#E6F7F0', '#01AC77'];
+    if (st === 'PICKUP_ASSIGNED') return ['Pickup Assigned', `${who || 'The employee'} will collect the device`, '#E5F3F5', '#035C6C'];
+    return ['Quote Accepted', visit ? 'The customer will bring the device to the shop' : 'Assign an employee to pick up the device', '#FFF6E6', '#B54708'];
+  })();
+  const number = `#${String(p.orderNumber || String(p.id).slice(0, 8)).replace(/^#+/, '')}`;
+  const H2 = 'mb-2 text-[16px] font-extrabold text-[#111111]';
+  const hasGeo = p.address?.latitude != null && p.address?.longitude != null;
+
   return (
-    <div className="space-y-4">
-      <Link href="/shop-home/buy/orders" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#035C6C]"><ArrowLeft className="h-4 w-4" />Purchase Orders</Link>
+    <div className="mx-auto max-w-6xl space-y-4">
+      <div className="-mx-4 -mt-4 flex items-center gap-3 border-b border-[#E6EAEE] bg-white px-4 py-3 sm:-mx-6 sm:-mt-6 sm:px-6">
+        <Link href="/shop-home/buy/orders" aria-label="Back to Purchase Orders" className="rounded-full p-1.5 hover:bg-[#F3F4F6]"><ArrowLeft className="h-5 w-5" /></Link>
+        <div className="min-w-0 flex-1 text-center"><h1 className="text-[20px] font-extrabold text-[#111111] sm:text-[22px]">Order Details</h1><p className="text-[13px] text-[#6B7280]">{number}</p></div>
+        <span className="w-8" />
+      </div>
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
-      <section className={cx(CARD, 'flex flex-col gap-4 sm:flex-row sm:items-center')}>
-        <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#ECECEC] bg-[#F8F8F8]">
-          {p.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- device photo
-            <img src={p.imageUrl} alt="" className="h-full w-full object-contain p-1" />
-          ) : <Package className="h-8 w-8 text-[#035C6C]/50" />}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-extrabold text-[#035C6C]">#{String(p.orderNumber || String(p.id).slice(0, 8)).replace(/^#+/, '')}</p>
-          <h1 className="text-[20px] font-extrabold text-[#111111]">{p.productName || p.modelName || 'Device'}</h1>
-          <p className="text-[13.5px] text-[#475467]">{[p.storage, p.color, p.condition].filter(Boolean).join(' • ')}</p>
-        </div>
-        <div className="text-left sm:text-right">
-          <p className="text-[13px] text-[#666666]">Accepted quote</p>
-          <p className="text-[24px] font-extrabold text-[#111111]">{rupees(p.quotedPrice ?? p.amount)}</p>
-          <StatusBadge map={PURCHASE_STATUS} status={p.status} />
-        </div>
-      </section>
+      <div className="flex items-center gap-3 rounded-[14px] p-3.5" style={{ background: HERO[2] }}>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px]" style={{ background: HERO[3] }}><Package className="h-5 w-5 text-white" /></span>
+        <span className="min-w-0 flex-1"><span className="block text-[15.5px] font-extrabold text-[#111111]">{HERO[0]}</span>{HERO[1] ? <span className="block text-[13px] text-[#6B7280]">{HERO[1]}</span> : null}</span>
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
         <div className="space-y-4">
-          <section className={CARD}>
-            <h2 className="mb-1 text-[16px] font-extrabold text-[#111111]">Customer &amp; Collection</h2>
-            <div className="divide-y divide-[#ECECEC]">
-              <Row label="Customer">{p.customer?.name}</Row>
-              <Row label="Phone">{p.customer?.phone ? <a href={`tel:${p.customer.phone}`} className="inline-flex items-center gap-1 text-[#035C6C]"><Phone className="h-3.5 w-3.5" />{p.customer.phone}</a> : null}</Row>
-              <Row label="Collection"><span className="inline-flex items-center gap-1">{visit ? <Store className="h-4 w-4" /> : <Truck className="h-4 w-4" />}{FULFILMENT[visit ? 'SHOP_VISIT' : 'PICKUP'].short}</span></Row>
-              {!visit ? <Row label="Pickup address">{p.address?.line ? <span className="inline-flex items-start gap-1"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />{p.address.line}</span> : null}</Row> : null}
-              <Row label={visit ? 'Visit time' : 'Pickup time'}>{slot || 'Not scheduled'}</Row>
-              {!visit ? <Row label="Pickup person">{p.pickup?.personName || p.pickupPersonName || 'Not assigned'}</Row> : null}
-              <Row label="Customer expected">{p.expectedPrice ? rupees(p.expectedPrice) : null}</Row>
-              <Row label="IMEI">{p.imei}</Row>
+          <section>
+            <h2 className={H2}>Order Summary</h2>
+            <div className={cx(CARD, 'flex items-center gap-3')}>
+              <span className="flex h-[58px] w-[58px] shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[#F3F4F6]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- device photo */}
+                {p.imageUrl ? <img src={p.imageUrl} alt="" className="h-full w-full object-contain" /> : <Package className="h-6 w-6 text-[#035C6C]/50" />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-start gap-2"><span className="min-w-0 flex-1 text-[14.5px] font-extrabold text-[#111111]">{p.productName || p.modelName || 'Device'}</span><span className="shrink-0 text-[15px] font-extrabold text-[#035C6C]">{rupees(p.amount ?? p.quotedPrice)}</span></span>
+                <span className="mt-0.5 block text-[12.5px] text-[#6B7280]">{[p.condition ? `Condition: ${p.condition}` : null, p.color ? `Color: ${p.color}` : null].filter(Boolean).join('  •  ')}</span>
+                {p.storage ? <span className="block text-[12.5px] text-[#6B7280]">Storage: {p.storage}</span> : null}
+              </span>
+            </div>
+          </section>
+
+          {p.customer?.name ? (
+            <section>
+              <h2 className={H2}>Customer</h2>
+              <div className={cx(CARD, 'flex items-center gap-3')}>
+                <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-[#E6F7F0] text-[16px] font-extrabold text-[#035C6C]">{String(p.customer.name).trim().charAt(0).toUpperCase()}</span>
+                <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-extrabold text-[#111111]">{p.customer.name}</span>{p.customer.phone ? <span className="block text-[13px] text-[#6B7280]">{p.customer.phone}</span> : null}</span>
+                {p.customer.phone ? <a href={`tel:${p.customer.phone}`} aria-label={`Call ${p.customer.name}`} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E5F3F5]"><Phone className="h-[18px] w-[18px] text-[#035C6C]" /></a> : null}
+              </div>
+            </section>
+          ) : null}
+
+          <section>
+            <h2 className={H2}>Fulfillment Details</h2>
+            <div className={cx(CARD, 'divide-y divide-[#F1F2F4] py-1')}>
+              <Row label="Method"><span className="inline-flex items-center gap-1">{visit ? <Store className="h-4 w-4" /> : <Truck className="h-4 w-4" />}{visit ? 'Customer will visit my shop' : 'Pickup from Customer'}</span></Row>
+              <Row label="Sell Order ID">{number}</Row>
+              <Row label={visit ? 'Visit Schedule' : 'Pickup Schedule'}>{slot || 'Not scheduled yet'}</Row>
+              {!visit && p.address?.line ? (
+                <Row label="Address">
+                  <span className="block">{p.address.line}</span>
+                  {hasGeo ? <a href={`https://www.google.com/maps/dir/?api=1&destination=${p.address.latitude},${p.address.longitude}`} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-[12.5px] font-extrabold text-[#035C6C]"><MapPin className="h-3.5 w-3.5" />Directions</a> : null}
+                </Row>
+              ) : null}
               {p.cancelReason ? <Row label="Cancelled">{`${p.cancelReason}${p.cancelledBy ? ` (by ${String(p.cancelledBy).toLowerCase()})` : ''}`}</Row> : null}
             </div>
           </section>
 
+          <section>
+            <h2 className={H2}>{visit ? 'Shop Visit' : 'Manage Pickup'}</h2>
+            <div className={cx(CARD, 'space-y-3')}>
+              {!visit ? <p className="text-[14px] text-[#111111]"><span className="text-[#6B7280]">Pickup person: </span><b>{who || 'Not assigned yet'}</b>{p.pickup?.personName ? <span className="text-[#6B7280]"> · {p.pickup.acceptedAt ? 'Accepted' : 'Not accepted yet'}</span> : null}</p> : null}
+              {a.fulfilment ? (
+                <div role="radiogroup" aria-label="Collection method" className="grid gap-2 sm:grid-cols-2">
+                  {['PICKUP', 'SHOP_VISIT'].map((k) => (
+                    <button key={k} type="button" role="radio" aria-checked={(visit ? 'SHOP_VISIT' : 'PICKUP') === k} disabled={busy} onClick={() => (visit ? 'SHOP_VISIT' : 'PICKUP') !== k && setDialog('fulfilment')} className={cx('flex items-center gap-2 rounded-xl border-[1.5px] p-3 text-left text-[13.5px] font-bold', (visit ? 'SHOP_VISIT' : 'PICKUP') === k ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#E6EAEE]')}>
+                      {k === 'PICKUP' ? <Truck className="h-4 w-4 text-[#035C6C]" /> : <Store className="h-4 w-4 text-[#035C6C]" />}{FULFILMENT[k].label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              {a.schedule || a.assign ? (
+                <div className="grid grid-cols-2 gap-2">
+                  {a.assign ? <button type="button" className={BTN_OUTLINE} disabled={busy} onClick={() => setDialog('assign')}><UserCheck className="h-4 w-4" />{p.pickup?.personId || p.pickupPersonId ? 'Reassign' : 'Assign'}</button> : null}
+                  {a.schedule ? <button type="button" className={BTN_OUTLINE} disabled={busy} onClick={() => setDialog('schedule')}><CalendarClock className="h-4 w-4" />{p.pickupDate ? 'Reschedule' : visit ? 'Schedule Visit' : 'Schedule Pickup'}</button> : null}
+                </div>
+              ) : null}
+              <PurchaseTimeline p={p} />
+            </div>
+          </section>
+          <PurchaseLifecycle p={p} busy={busy} step={step} />
+          {a.cancel ? <button type="button" className={cx(BTN_DANGER, 'w-full')} disabled={busy} onClick={() => setDialog('cancel')}>Cancel Purchase</button> : null}
+        </div>
+
+        <div className="space-y-4">
           <section className={CARD}>
             <h2 className="mb-1 text-[16px] font-extrabold text-[#111111]">Customer’s Device Check</h2>
             <div className="divide-y divide-[#ECECEC]">
@@ -221,31 +298,6 @@ export default function PurchaseDetailPage() {
             {!Object.keys(ans).length ? <p className="text-[13px] text-[#666666]">The customer did not share a device check.</p> : null}
           </section>
 
-          {a.schedule || a.assign || a.cancel || a.fulfilment ? (
-            <section className={cx(CARD, 'space-y-3')}>
-              <h2 className="text-[16px] font-extrabold text-[#111111]">Actions</h2>
-              {a.fulfilment ? (
-                <div role="radiogroup" aria-label="Collection method" className="grid gap-2 sm:grid-cols-2">
-                  {['PICKUP', 'SHOP_VISIT'].map((k) => (
-                    <button key={k} type="button" role="radio" aria-checked={(visit ? 'SHOP_VISIT' : 'PICKUP') === k} disabled={busy} onClick={() => (visit ? 'SHOP_VISIT' : 'PICKUP') !== k && setDialog(`switch:${k}`)} className={cx('flex items-center gap-2 rounded-2xl border-[1.5px] p-3 text-left text-[13.5px] font-semibold', (visit ? 'SHOP_VISIT' : 'PICKUP') === k ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#ECECEC]')}>
-                      {k === 'PICKUP' ? <Truck className="h-4 w-4 text-[#035C6C]" /> : <Store className="h-4 w-4 text-[#035C6C]" />}{FULFILMENT[k].label}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-              <div className="flex flex-wrap gap-2">
-                {a.schedule ? <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={() => setDialog('schedule')}><CalendarClock className="h-4 w-4" />{p.pickupDate ? 'Reschedule' : visit ? 'Schedule Visit' : 'Schedule Pickup'}</button> : null}
-                {a.assign ? <button type="button" className={BTN_OUTLINE} disabled={busy} onClick={() => setDialog('assign')}><UserCheck className="h-4 w-4" />{p.pickup?.personId || p.pickupPersonId ? 'Reassign Pickup' : 'Assign Pickup'}</button> : null}
-                {a.cancel ? <button type="button" className={BTN_DANGER} disabled={busy} onClick={() => setDialog('cancel')}>Cancel Purchase</button> : null}
-              </div>
-            </section>
-          ) : null}
-
-          <PurchaseLifecycle p={p} busy={busy} step={step} />
-        </div>
-
-        <div className="space-y-4">
-          <PurchaseTimeline p={p} />
         </div>
       </div>
 
