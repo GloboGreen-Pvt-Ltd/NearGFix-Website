@@ -79,6 +79,7 @@ import {
   telHref,
 } from '@/lib/buyFlow';
 import { loadCatalog, resolveMediaUrl } from '@/lib/deviceImage';
+import { sellCategoryArt } from '@/lib/sellFlow';
 import { DEVICE_CATEGORIES, sortDeviceCategories } from '@/lib/siteContent';
 import { notifyError, notifySuccess, toast } from '@/lib/toast';
 
@@ -101,6 +102,13 @@ const BENEFITS = [
   { icon: BadgeCheck, title: 'Warranty', subtitle: 'Brand Warranty', card: 'from-[#F5EFFF] to-[#E4D6FF]', chip: 'from-[#A48AFB] to-[#7F56D9]', text: 'text-[#6941C6]' },
   { icon: Lock, title: 'Secure Payments', subtitle: 'Safe checkout', card: 'from-[#E8FAF8] to-[#C8F1EC]', chip: 'from-[#2ED3B7] to-[#0E9384]', text: 'text-[#107569]' },
   { icon: Truck, title: 'Fast Delivery', subtitle: 'Quick doorstep handover', card: 'from-[#FFF0F3] to-[#FFD9E1]', chip: 'from-[#FD6F8E] to-[#E31B54]', text: 'text-[#C01048]' },
+];
+
+const STAGES = [
+  { key: 'ALL', label: 'All' },
+  { key: 'QUOTE', label: 'For Quote' },
+  { key: 'PROGRESS', label: 'In Progress' },
+  { key: 'DONE', label: 'Completed' },
 ];
 
 const SORTS = [
@@ -146,11 +154,15 @@ const fallbackIconFor = (item) => (isSparePart(item) ? Wrench : CATEGORY_ICONS[i
 /* -------------------------------------------------------------------------- */
 
 /** The admin's Buy banners (each at its own aspect ratio), else the app's Nearby Deals card. */
-function BuyBanner({ banners, onBroken, onBrowse }) {
+const HERO_IMAGE = 'https://cdn.neargfix.com/buy&sell-categories-image/Sell-Phone.png';
+
+/** App OwnerBuyHomeScreen carousel: built-in "Upgrade Your Business" + admin BUY banners, auto-scrolling with dots. */
+function BuyBanner({ banners, onBroken, onBrowse, heroImage }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const count = banners.length;
-  const current = Math.min(index, Math.max(count - 1, 0));
+  const slides = [{ id: '__hero' }, ...banners];
+  const count = slides.length;
+  const current = Math.min(index, count - 1);
 
   useEffect(() => {
     if (count < 2 || paused || prefersReducedMotion()) return undefined;
@@ -158,70 +170,43 @@ function BuyBanner({ banners, onBroken, onBrowse }) {
     return () => clearTimeout(t);
   }, [count, current, paused]);
 
-  if (!count) {
-    return (
-      <section aria-label="Nearby deals" className="flex flex-col gap-4 overflow-hidden rounded-[18px] border border-[#ECECEC] bg-gradient-to-br from-[#E5F3F5] via-white to-white p-4 sm:flex-row sm:items-center sm:p-5">
-        <div className="min-w-0 flex-1">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#035C6C] px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-white">
-            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-            NEARBY DEALS
-          </span>
-          <h2 className="mt-3 text-[20px] font-extrabold leading-tight tracking-tight text-[#111111] sm:text-[22px]">Buy refurbished &amp; spares</h2>
-          <p className="mt-1 text-[14px] text-[#666666]">From verified shops &amp; customers within your area.</p>
-        </div>
-        <button
-          type="button"
-          onClick={onBrowse}
-          className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-xl bg-[#F3BF23] px-4 text-[13.5px] font-bold text-[#1E1E1E] transition hover:bg-[#E5B11A] sm:self-center"
-        >
-          Browse all
-          <ChevronRight className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </section>
-    );
-  }
-
-  // A banner with a web link opens it; any other banner browses the full list.
-  const b = banners[current];
-  const openBanner = () => {
+  const open = (b) => {
     if (b?.link && /^https?:\/\//i.test(b.link)) window.open(b.link, '_blank', 'noopener,noreferrer');
     else onBrowse();
   };
 
   return (
     <section aria-label="Buy offers" className="flex w-full flex-col items-center" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <button
-        type="button"
-        onClick={openBanner}
-        aria-label="Open offer"
-        className="grid w-full overflow-hidden rounded-[20px] border border-[#ECECEC] bg-[#F8F8F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] focus-visible:ring-offset-2"
-      >
-        {banners.map((x, i) => (
-          <span
-            key={x.id || x.src}
-            aria-hidden={i === current ? undefined : 'true'}
-            className={cx(
-              'col-start-1 row-start-1 flex transition-opacity duration-700 motion-reduce:transition-none',
-              i === current ? 'opacity-100' : 'pointer-events-none opacity-0',
+      <div className="grid w-full overflow-hidden rounded-[22px] border border-[#E6EAEE] bg-[#F8F8F8] shadow-[0_4px_14px_rgba(3,92,108,0.08)]">
+        {slides.map((x, i) => (
+          <div key={x.id || x.src} aria-hidden={i === current ? undefined : 'true'} className={cx('col-start-1 row-start-1 flex transition-opacity duration-700 motion-reduce:transition-none', i === current ? 'opacity-100' : 'pointer-events-none opacity-0')}>
+            {x.id === '__hero' ? (
+              <div className="relative flex min-h-[170px] w-full items-center overflow-hidden bg-gradient-to-r from-[#EEF7F7] to-[#E2F1F1] p-5 sm:min-h-[230px] sm:p-8 lg:min-h-[260px] lg:px-12">
+                <span aria-hidden="true" className="absolute -right-[10%] top-1/2 h-[150%] w-[52%] -translate-y-1/2 rounded-full bg-[#A3D8D3]" />
+                <span aria-hidden="true" className="absolute -right-[18%] top-[35%] h-[150%] w-[50%] rounded-full bg-[#1E6E78]" />
+                <div className="relative z-10 min-w-0 flex-1">
+                  <h2 className="text-[22px] font-extrabold leading-tight text-[#111111] sm:text-[32px] lg:text-[38px]">Upgrade Your Business</h2>
+                  <p className="mt-1.5 max-w-[340px] text-[13px] text-[#333333] sm:text-[17px]">Get the best deals on pre-owned devices</p>
+                  <button type="button" onClick={onBrowse} aria-label="Explore deals" className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#035C6C] px-5 py-2.5 text-[14px] font-extrabold text-white sm:text-[17px]">
+                    Explore Deals <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element -- app Buy art on cdn.neargfix.com / category menu. */}
+                <img src={heroImage || HERO_IMAGE} alt="" className="relative z-10 h-[130px] w-[38%] max-w-[380px] object-contain sm:h-[190px] lg:h-[230px]" />
+              </div>
+            ) : (
+              <button type="button" onClick={() => open(x)} aria-label="Open offer" className="block w-full">
+                {/* eslint-disable-next-line @next/next/no-img-element -- admin banner from the media service. */}
+                <img src={x.src} alt="" loading="lazy" decoding="async" onError={() => onBroken(x.id)} className="block h-auto w-full" />
+              </button>
             )}
-          >
-            {/* Whole picture at its own shape — the hero column sets the width. */}
-            {/* eslint-disable-next-line @next/next/no-img-element -- admin banner from the media service, not an app asset. */}
-            <img src={x.src} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" onError={() => onBroken(x.id)} className="block h-auto w-full" />
-          </span>
+          </div>
         ))}
-      </button>
+      </div>
       {count > 1 ? (
         <div className="mt-2.5 flex items-center justify-center gap-1.5">
-          {banners.map((x, i) => (
-            <button
-              key={x.id || x.src}
-              type="button"
-              onClick={() => setIndex(i)}
-              aria-label={`Show banner ${i + 1} of ${count}`}
-              aria-current={i === current ? 'true' : undefined}
-              className={cx('h-1.5 rounded-full transition-all', i === current ? 'w-[18px] bg-[#035C6C]' : 'w-1.5 bg-[#ECECEC] hover:bg-[#98A2B3]')}
-            />
+          {slides.map((x, i) => (
+            <button key={x.id || x.src} type="button" onClick={() => setIndex(i)} aria-label={`Show banner ${i + 1} of ${count}`} aria-current={i === current ? 'true' : undefined} className={cx('h-2 rounded-full transition-all', i === current ? 'w-2 bg-[#035C6C]' : 'w-2 bg-[#D0D5DD] hover:bg-[#98A2B3]')} />
           ))}
         </div>
       ) : null}
@@ -463,6 +448,8 @@ export default function MarketplacePage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [banners, setBanners] = useState([]);
   const [cartCount, setCartCount] = useState(0);
+  const [ops, setOps] = useState(null); // { quotes, purchases } from BuyOpsPanel (same APIs as the app)
+  const [stage, setStage] = useState('ALL');
   const [addingId, setAddingId] = useState(null);
 
   useEffect(() => {
@@ -617,11 +604,12 @@ export default function MarketplacePage() {
       return { code: device?.code || `MENU_${m.id}`, name: label, imageUrl: m.imageUrl };
     });
   }, [buyMenu, categories]);
-  const tabs = [{ code: 'ALL', name: 'All', imageUrl: null }, ...(menuTabs || categories)];
+  // App: the BUY category menu when the admin set one up, else every device category.
+  const tabs = [{ code: 'ALL', name: 'All', imageUrl: null }, ...(menuTabs?.length ? menuTabs : categories)];
 
   // A ?category= link to a category that isn't on the Buy menu (e.g. a switched-off one) falls back to All.
   useEffect(() => {
-    if (menuTabs && active !== 'ALL' && !menuTabs.some((t) => t.code === active)) setActive('ALL');
+    if (menuTabs?.length && active !== 'ALL' && !menuTabs.some((t) => t.code === active)) setActive('ALL');
   }, [menuTabs, active]);
 
   function clearFilters() {
@@ -681,15 +669,41 @@ export default function MarketplacePage() {
     adding: addingId === item._key,
   });
 
+  // App stageOf: For Quote (no accepted quote), In Progress (accepted / purchase running), Completed. Shop listings: All only.
+  const quoteBy = new Map((ops?.quotes || []).map((q) => [String(q.listingId), q]));
+  const buyBy = new Map((ops?.purchases || []).map((x) => [String(x.listingId || ''), x]));
+  const isCustomer = (it) => String(it.sellerType || '').toUpperCase() === 'CUSTOMER';
+  const stageOf = (it) => {
+    if (!isCustomer(it)) return null;
+    const b = buyBy.get(String(it.id));
+    const st = String(b?.status || '').toUpperCase();
+    if (b) return st === 'COMPLETED' ? 'DONE' : st === 'CANCELLED' ? null : 'PROGRESS';
+    return String(quoteBy.get(String(it.id))?.quotationStatus || '').toUpperCase() === 'ACCEPTED' ? 'PROGRESS' : 'QUOTE';
+  };
+  const needle = query.trim().toLowerCase();
+  const leadsShown = customerRequests.filter((it) => (active === 'ALL' || String(it.categoryCode || '').toUpperCase() === active) && (!needle || `${it.title || ''} ${it.productName || ''} ${it.description || ''}`.toLowerCase().includes(needle)));
+  const feed = [...visible, ...leadsShown.filter((l) => !visible.some((v) => v._key === l._key)).map((l) => ({ ...l, _key: l._key || `lead-${l.id}` }))];
+  const stageCount = (k) => (k === 'ALL' ? feed.length : feed.filter((it) => stageOf(it) === k).length);
+  const staged = stage === 'ALL' ? feed : feed.filter((it) => stageOf(it) === stage);
+  const stageTag = (it) => {
+    if (!isCustomer(it)) return null;
+    const b = buyBy.get(String(it.id));
+    if (b) return String(b.status).toUpperCase() === 'COMPLETED' ? { text: 'Completed', cls: 'bg-[#E6F7F0] text-[#05603A]' } : { text: 'Order in progress', cls: 'bg-[#FFF4E0] text-[#B45309]' };
+    const q = String(quoteBy.get(String(it.id))?.quotationStatus || '').toUpperCase();
+    if (q === 'ACCEPTED') return { text: 'Quote Accepted', cls: 'bg-[#E6F7F0] text-[#05603A]' };
+    if (q) return { text: 'Quote Sent', cls: 'bg-[#E8F4FB] text-[#0788C9]' };
+    return { text: 'For Customer', cls: 'bg-[#FFF1E0] text-[#B45309]' };
+  };
+
   return (
-    <div className="-m-4 min-h-full space-y-3 bg-white p-3 sm:-m-6 sm:p-4">
+    <div className="-m-4 min-h-full space-y-4 bg-white p-4 sm:-m-6 sm:space-y-5 sm:p-6">
       {/* ---- Header ------------------------------------------------------ */}
       {/* Title, search, Filters and My Cart share one toolbar row. */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="mr-2 min-w-0">
-            <h1 className="text-[20px] font-extrabold leading-tight tracking-tight text-[#111111]">Buy</h1>
-            <p className="hidden text-[12px] text-[#666666] md:block">Devices, spares &amp; more from shops and customers near you.</p>
+            <h1 className="text-[24px] font-extrabold leading-tight tracking-tight text-[#111111] sm:text-[28px]">Buy</h1>
+            <p className="text-[13px] text-[#666666]">Source devices and spares</p>
           </div>
           <label className={cx(CONTROL, 'order-last flex h-10 w-full min-w-0 items-center gap-2.5 px-3.5 transition sm:order-none sm:w-auto sm:flex-1 focus-within:border-[#035C6C] focus-within:ring-4 focus-within:ring-[#035C6C]/10')}>
             <Search className="h-4 w-4 shrink-0 text-[#98A2B3]" aria-hidden="true" />
@@ -789,6 +803,8 @@ export default function MarketplacePage() {
         ) : null}
       </div>
 
+      <BuyBanner banners={banners} onBroken={(id) => setBanners((list) => list.filter((b) => b.id !== id))} onBrowse={browseAll} />
+
       {/* ---- Category cards ----------------------------------------------
           Fixed-size tiles spread edge to edge when they fit (space-between
           falls back to start once they overflow, so narrow screens scroll).
@@ -797,12 +813,11 @@ export default function MarketplacePage() {
       <div
         role="tablist"
         aria-label="Categories"
-        className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-6 [&::-webkit-scrollbar]:hidden"
+        className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((c, i) => {
           const selected = active === c.code;
           const Fallback = c.code === 'ALL' ? LayoutGrid : CATEGORY_ICONS[c.code] || Smartphone;
-          const n = counts[c.code] || 0;
           return (
             <button
               key={c.code}
@@ -810,59 +825,32 @@ export default function MarketplacePage() {
               role="tab"
               aria-selected={selected}
               onClick={() => selectCategory(c.code)}
-              className={cx(
-                'flex min-w-[150px] shrink-0 items-center gap-2.5 rounded-xl border p-2 text-left transition sm:min-w-0',
-                selected ? 'border-[#035C6C] bg-[#E5F3F5] ring-1 ring-[#035C6C]' : 'border-[#ECECEC] bg-white hover:border-[#035C6C]/50',
-              )}
+              className="group flex w-[76px] shrink-0 flex-col items-center sm:w-[110px]"
             >
-              <span className={cx('flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg p-1', selected ? 'bg-white' : TINTS[i % TINTS.length])}>
-                <Img src={resolveMediaUrl(c.imageUrl)} fallbackIcon={Fallback} iconClassName="h-5 w-5" />
+              <span className={cx('flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-[18px] bg-white p-2 shadow-[0_3px_10px_rgba(0,0,0,0.06)] transition sm:h-[96px] sm:w-[96px]', selected ? 'border-[2.5px] border-[#035C6C]' : 'border border-[#F0F0F0] group-hover:border-[#035C6C]/40')}>
+                <Img src={resolveMediaUrl(c.imageUrl) || sellCategoryArt(c.code) || sellCategoryArt(c.name)} fallbackIcon={Fallback} iconClassName={cx('h-8 w-8', c.code === 'ALL' && 'text-[#035C6C]')} />
               </span>
-              <span className="min-w-0">
-                <span className={cx('block truncate text-[13px] font-bold', selected ? 'text-[#024A57]' : 'text-[#111111]')}>{c.name}</span>
-                <span className="block text-[11.5px] text-[#666666]">{loading ? '…' : `${n} item${n === 1 ? '' : 's'}`}</span>
-              </span>
+              <span className={cx('mt-2 w-full truncate text-center text-[13px] sm:text-[14.5px]', selected ? 'font-extrabold text-[#035C6C]' : 'font-semibold text-[#035C6C]/90')}>{c.name}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Hero: the banner at its own shape (never stretched) beside the trust badges. */}
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,880px)_minmax(0,1fr)]">
-        <BuyBanner banners={banners} onBroken={(id) => setBanners((list) => list.filter((b) => b.id !== id))} onBrowse={browseAll} />
-        <div className="flex flex-col gap-3">
-          <Benefits />
-        </div>
-      </div>
-
-      <BuyOpsPanel requests={customerRequests} loading={loading} />
+      <BuyOpsPanel requests={customerRequests} loading={loading} onOps={setOps} />
 
       {error ? <ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} /> : null}
-
-      {/* ---- Rails (the app's home view) ---------------------------------- */}
-      {/* Flash Deals / Trending only when there is more than one screen of listings — otherwise they just repeat All Items. */}
-      {!browsing && !loading && !error && rows.length > 12 && flashDeals.length ? (
-        <>
-          <Rail title="Flash Deals" items={flashDeals} onViewAll={browseAll} renderItem={(it) => <RailCard key={it._key} {...cardProps(it)} />} />
-          {trending.length ? (
-            <Rail title="Trending Near You" items={trending} onViewAll={browseAll} renderItem={(it) => <RailCard key={it._key} {...cardProps(it)} />} />
-          ) : null}
-        </>
-      ) : null}
 
       {/* ---- Section header + products ------------------------------------ */}
       <section ref={gridRef} className="scroll-mt-4 space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-[15px] font-extrabold tracking-tight text-[#111111]">{sectionName}</h2>
-          <span className="rounded-full bg-[#F3F3F3] px-2.5 py-0.5 text-[12.5px] font-bold text-[#024A57]">
-            {loading ? '…' : `${visible.length} item${visible.length === 1 ? '' : 's'}`}
-          </span>
+          <h2 className="text-[20px] font-extrabold tracking-tight text-[#111111] sm:text-[24px]">Top Listings</h2>
+          <Link href="/shop-home/buy/requests?tab=ALL" className="ml-auto inline-flex items-center gap-1 text-[14px] font-extrabold text-[#035C6C] sm:text-[16px]">View All <ChevronRight className="h-4 w-4" aria-hidden="true" /></Link>
           <select
             value={brandFilter}
             onChange={(e) => setBrandFilter(e.target.value)}
             aria-label="Filter by brand"
             disabled={!brandOptions.length}
-            className={cx(selectCls, 'ml-auto h-10 min-w-[150px] disabled:cursor-not-allowed disabled:text-[#98A2B3]')}
+            className={cx(selectCls, 'h-10 min-w-[150px] disabled:cursor-not-allowed disabled:text-[#98A2B3]')}
           >
             <option value="">Brand</option>
             {brandOptions.map(([id, name]) => (
@@ -871,6 +859,13 @@ export default function MarketplacePage() {
               </option>
             ))}
           </select>
+        </div>
+        <div role="tablist" aria-label="Listing status" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {STAGES.map((t) => (
+            <button key={t.key} type="button" role="tab" aria-selected={stage === t.key} onClick={() => setStage(t.key)} className={cx('shrink-0 rounded-full border px-4 py-2 text-[14px] font-bold transition sm:text-[15px]', stage === t.key ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#E6EAEE] bg-white text-[#111111] hover:border-[#035C6C]/40')}>
+              {t.label} ({loading ? '…' : stageCount(t.key)})
+            </button>
+          ))}
         </div>
         {!loading && !error ? (
           <p className="flex items-center gap-1.5 text-[12.5px] text-[#666666]">
@@ -887,7 +882,7 @@ export default function MarketplacePage() {
               <div key={i} className="h-[300px] w-[240px] shrink-0 animate-pulse rounded-[18px] border border-[#ECECEC] bg-[#F8F8F8]" />
             ))}
           </div>
-        ) : error ? null : visible.length === 0 ? (
+        ) : error ? null : staged.length === 0 ? (
           <div className="flex flex-col items-center rounded-[20px] border border-[#ECECEC] bg-[#F8F8F8] px-4 py-14 text-center">
             <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F3F3F3] text-[#035C6C]">
               <Store className="h-8 w-8" aria-hidden="true" />
@@ -914,13 +909,14 @@ export default function MarketplacePage() {
             ) : null}
           </div>
         ) : (
-          <HScroll label="items">
-            {visible.map((it) => (
-              <div key={it._key} className="w-[220px] shrink-0 snap-start sm:w-[240px]">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            {staged.map((it) => (
+              <div key={it._key} className="relative">
                 <BuyCard {...cardProps(it)} />
+                {stageTag(it) ? <span className={cx('pointer-events-none absolute left-3 top-3 rounded-full px-2.5 py-0.5 text-[11.5px] font-extrabold', stageTag(it).cls)}>{stageTag(it).text}</span> : null}
               </div>
             ))}
-          </HScroll>
+          </div>
         )}
       </section>
     </div>
