@@ -122,18 +122,6 @@ export default function PurchaseOrdersPage() {
             const visit = p.fulfilment === 'SHOP_VISIT';
             return (
               <li key={p.id} className="flex flex-col gap-3 rounded-xl border border-[#E5E7EB] bg-white px-4 py-3 lg:flex-row lg:items-center lg:gap-5">
-                <div className="flex min-w-0 items-center gap-3 lg:w-[24%] lg:border-r lg:border-[#E5E7EB] lg:pr-4">
-                  <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#ECECEC] bg-[#F8F8F8]">
-                    {p.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- order photo
-                      <img src={p.imageUrl} alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} className="h-full w-full object-cover" />
-                    ) : <ClipboardCheck className="h-6 w-6 text-[#035C6C]/60" aria-hidden="true" />}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-[15px] font-extrabold text-[#035C6C]">#{String(p.orderNumber || String(p.id).slice(0, 8)).replace(/^#+/, '')}</span>
-                    <span className="flex items-center gap-1 text-[12.5px] text-[#475467]"><Calendar className="h-3.5 w-3.5" />{fmtDateTime(p.createdAt)}</span>
-                  </span>
-                </div>
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <span className="flex h-14 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#F8F8F8]">
                     {p.imageUrl ? (
