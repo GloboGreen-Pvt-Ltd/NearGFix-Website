@@ -200,6 +200,7 @@ const FLOW_PAGES = {
   '/shop-home/sell/sales-category': sellStep('What are you selling?'),
   '/shop-home/sell/select-variant': sellStep('Add Product Details'),
   '/shop-home/sell/condition': sellStep('Condition & Description'),
+  '/shop-home/sell/publish': sellStep('Price & Publish'),
   '/shop-home/sell/description': sellStep('Condition & Description'),
   '/shop-home/sell/screening': sellStep('Screening Question'),
   '/shop-home/sell/screen-condition': sellStep('Screen Condition'),

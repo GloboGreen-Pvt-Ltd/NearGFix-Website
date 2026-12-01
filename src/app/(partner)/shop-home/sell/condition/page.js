@@ -244,7 +244,7 @@ export default function ConditionPage() {
       videoUrl: c.videoUrl || null,
       warrantyValidTill: c.warrantyType !== 'NONE' && d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : null,
     });
-    router.push(SELL_STEP_HREF.price);
+    router.push(SELL_STEP_HREF.publish);
   }
 
   async function addPhotos(files) {

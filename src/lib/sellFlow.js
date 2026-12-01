@@ -359,6 +359,7 @@ export const SELL_STEP_HREF = {
   images: '/shop-home/sell/images/',
   spareParts: '/shop-home/sell/spare-parts/',
   price: '/shop-home/sell/price/',
+  publish: '/shop-home/sell/publish/', // app SellStepPriceScreen (Price & Publish)
   listed: '/shop-home/sell/listed/',
 };
 
