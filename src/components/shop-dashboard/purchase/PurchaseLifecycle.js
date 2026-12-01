@@ -11,7 +11,7 @@
 
 import { useState } from 'react';
 import Link from '@/components/PortalLink';
-import { AlertTriangle, CheckCircle2, Circle, ImagePlus, Loader2, Lock, Receipt, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Circle, ClipboardCheck, Clock, CreditCard, ImagePlus, IndianRupee, Loader2, Lock, PackageCheck, Receipt, ShieldCheck, X } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import { BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, ConfirmDialog, Modal, rupees } from '@/components/shop-dashboard/listings/ListingDialogs';
@@ -45,7 +45,11 @@ const CARD = 'rounded-xl border border-[#E5E7EB] bg-white p-4 sm:p-5';
 const INPUT = 'w-full rounded-xl border border-[#ECECEC] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#035C6C] focus:ring-4 focus:ring-[#035C6C]/10';
 const LABEL = 'mb-1 block text-xs font-semibold text-[#475467]';
 const Err = ({ children }) => (children ? <span role="alert" className="mt-1 block text-xs font-semibold text-[#B91C1C]">{children}</span> : null);
-const H2 = ({ children }) => <h2 className="mb-2 text-[16px] font-extrabold text-[#111111]">{children}</h2>;
+const H2_ICON = { 'Employee Inspection Review': ClipboardCheck, 'Shop Inspection': ClipboardCheck, 'Final Price': IndianRupee, 'Payment to Customer': CreditCard, 'Verify Shop Handover': ShieldCheck, 'Device Received': PackageCheck, 'Purchase Completed': Receipt, 'Complete Purchase': Receipt };
+const H2 = ({ children }) => {
+  const I = H2_ICON[children];
+  return <h2 className="mb-2 flex items-center gap-2 text-[16px] font-extrabold text-[#111111]">{I ? <I className="h-[18px] w-[18px] text-[#035C6C]" aria-hidden="true" /> : null}{children}</h2>;
+};
 
 /* ------------------------------------------------------------ shared */
 
@@ -111,7 +115,7 @@ function ReviseDialog({ title, quote, validate, busy, onSubmit, onClose }) {
 
 /* --------------------------------------------- doorstep inspection review */
 
-function InspectionReview({ p }) {
+export function InspectionReview({ p }) {
   const pin = p.pickupInspection;
   if (!pin || isVisit(p)) return null;
   const rows = compareRows(p);
@@ -172,14 +176,14 @@ function PriceDecision({ p, a, busy, step, onMobile }) {
   return (
     <section className={cx(CARD, 'space-y-3')}>
       <H2>Final Price</H2>
-      <div className="grid grid-cols-2 gap-3 text-[13.5px] sm:grid-cols-3">
-        <div className="rounded-2xl bg-[#F8F8F8] p-3"><span className="block text-[#666666]">Original quote</span><b className="text-[18px]">{rupees(quote)}</b></div>
-        {rev?.amount != null ? <div className="rounded-2xl bg-[#F8F8F8] p-3"><span className="block text-[#666666]">{rev.status === 'SHOP_PENDING' ? 'Employee suggested' : 'Revised price'}</span><b className="text-[18px]">{rupees(rev.amount)}</b></div> : null}
-        {p.amount != null ? <div className="rounded-2xl bg-[#F8F8F8] p-3"><span className="block text-[#666666]">Current final price</span><b className="text-[18px]">{rupees(p.amount)}</b></div> : null}
+      <div className="grid grid-cols-3 gap-2 text-[13px]">
+        <div className="rounded-xl bg-[#F8F8F8] p-3"><span className="block text-[#666666]">Original quote</span><b className="text-[18px]">{rupees(quote)}</b></div>
+        {rev?.amount != null ? <div className="rounded-xl bg-[#F8F8F8] p-3"><span className="block text-[#666666]">{rev.status === 'SHOP_PENDING' ? 'Employee suggested' : 'Revised price'}</span><b className="text-[18px]">{rupees(rev.amount)}</b></div> : null}
+        {p.amount != null ? <div className="rounded-xl bg-[#E6F7F0] p-3"><span className="block text-[#666666]">Current final price</span><b className="text-[18px]">{rupees(p.amount)}</b></div> : null}
       </div>
       {rev ? (
         <div className="rounded-2xl border border-[#ECECEC] p-3 text-[13.5px]">
-          <p className="font-bold text-[#111111]">{REVISION_LABEL[rev.status] || rev.status}</p>
+          <p className="flex items-center gap-1.5 font-bold text-[#111111]">{['APPROVED', 'SHOP_CONFIRMED'].includes(rev.status) ? <CheckCircle2 className="h-4 w-4 text-[#01AC77]" /> : null}{REVISION_LABEL[rev.status] || rev.status}</p>
           {rev.reason ? <p className="text-[#475467]">Reason: {rev.reason}</p> : null}
           {rev.pickupNote ? <p className="text-[#475467]">Employee: {rev.pickupNote}</p> : null}
           {rev.customerNote ? <p className="text-[#475467]">Customer: {rev.customerNote}</p> : null}
@@ -379,8 +383,8 @@ function PaymentPanel({ p, a, busy, step }) {
       <H2>Payment to Customer</H2>
       {pay.disputeNote ? <p className="flex gap-2 rounded-2xl bg-red-50 p-3 text-[13px] text-[#B91C1C]"><AlertTriangle className="h-4 w-4 shrink-0" />Customer reported a problem: {pay.disputeNote}. Check and record the payment again.</p> : null}
       {pay.recordedAt ? (
-        <div className="grid grid-cols-2 gap-2 text-[13.5px]">
-          <span className="text-[#666666]">Status</span><b className={pay.status === 'PAID' ? 'text-[#15803D]' : 'text-amber-700'}>{PAYMENT_LABEL[pay.status] || pay.status}</b>
+        <div className="grid grid-cols-[120px_1fr] gap-x-3 gap-y-2 text-[14px]">
+          <span className="text-[#666666]">Status</span><span><span className={cx('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12.5px] font-bold', pay.status === 'PAID' ? 'bg-[#E6F7F0] text-[#15803D]' : 'bg-[#FFF6E6] text-[#B54708]')}>{pay.status === 'PAID' ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />}{PAYMENT_LABEL[pay.status] || pay.status}</span></span>
           <span className="text-[#666666]">Amount</span><b>{rupees(pay.amount)}</b>
           <span className="text-[#666666]">Paid by</span><b>{pay.method}{pay.account ? ` · ${pay.account}` : ''}</b>
           {pay.reference ? <><span className="text-[#666666]">Reference</span><b>{pay.reference}</b></> : null}
@@ -478,7 +482,6 @@ export default function PurchaseLifecycle({ p, busy, step, onMobile = () => {} }
   const a = purchaseActionsP5(p);
   return (
     <>
-      <InspectionReview p={p} />
       <ReceivePanel p={p} a={a} onMobile={onMobile} />
       <ShopInspection p={p} a={a} busy={busy} step={step} onMobile={onMobile} />
       <PriceDecision p={p} a={a} busy={busy} step={step} onMobile={onMobile} />
