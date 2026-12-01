@@ -193,8 +193,8 @@ export default function ConditionPage() {
     if (imei && isMobile && !/^\d{15}$/.test(imei)) e.imei = 'IMEI must be 15 digits';
     else if (imei && !isMobile && !/^[A-Za-z0-9-]{4,30}$/.test(imei)) e.imei = 'Serial number: 4-30 letters or digits';
     const len = c.description.trim().length;
-    if (len < DESC_MIN[c.descriptionMode]) e.description = `Write at least ${DESC_MIN[c.descriptionMode]} characters`;
-    if (c.working === 'DEAD' && !c.issues.length && !c.description.trim()) e.issues = 'Tell buyers what is not working';
+    // App: Description shows only for Dead / Unverified (showDescription).
+    if (deadFlow && len < DESC_MIN[c.descriptionMode]) e.description = `Write at least ${DESC_MIN[c.descriptionMode]} characters`;
     if (!deadFlow && (questions || []).some((q) => !c.answers[q.id])) e.screening = 'Answer every device check question';
     if (!deadFlow && (groups || []).some((g) => !c.picks[g.code])) e.physical = 'Pick the condition for every part';
     if ((c.photos || []).length < MIN_PHOTOS) e.photos = `Add at least ${MIN_PHOTOS} photos`;
@@ -218,13 +218,13 @@ export default function ConditionPage() {
     if (uploading || firstErr) return;
     const d = parseDmy(c.warrantyValidTill);
     const accessories = uniq([...c.accessories, c.accessoriesOther.trim()]);
-    const issues = issueList.filter((i) => c.issues.includes(i.name)).map((i) => ({ issueId: i.id, name: i.name }));
+    const issues = deadFlow ? [] : issueList.filter((i) => c.issues.includes(i.name)).map((i) => ({ issueId: i.id, name: i.name }));
     saveSellDraft({
       workingCondition: c.working,
       itemCondition: c.itemCondition,
       device: { ...draft.device, imei: c.imei.trim() || null },
       descriptionType: c.descriptionMode,
-      deviceDescription: c.description.trim(),
+      deviceDescription: deadFlow ? c.description.trim() : '',
       screeningAnswers: deadFlow ? [] : (questions || []).map((q) => ({ questionId: q.id, answer: c.answers[q.id], question: q.question })),
       conditions: deadFlow ? [] : (groups || []).map((g) => { const o = g.opts.find((x) => String(x.id) === String(c.picks[g.code])); return { groupCode: g.code, groupName: g.name, optionId: o?.id, optionLabel: o?.label }; }),
       issues,
@@ -269,7 +269,7 @@ export default function ConditionPage() {
       }
     >
       <SellStepper step={2} />
-      <Section title="Item Condition" error={e.working}>
+      <Section title="Item Condition *" error={e.working}>
         <div className="grid grid-cols-3 gap-2 sm:gap-3" role="radiogroup" aria-label="Item Condition">
           {WORKING.map(({ value, label, sub, Icon }) => {
             const on = c.working === value;
@@ -298,13 +298,15 @@ export default function ConditionPage() {
         </div>
       </Section>
 
-      <Section title="Description" error={e.description}>
+      {deadFlow ? (
+      <Section title="Description *" error={e.description}>
         <div className="mb-2 flex gap-2" role="radiogroup" aria-label="Description type">
           {[['DETAILED', 'Detailed (Recommended)'], ['SHORT', 'Short']].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={c.descriptionMode === v} onClick={() => set({ descriptionMode: v, description: c.description.slice(0, DESC_LIMIT[v]) })} className={chip(c.descriptionMode === v)}>{l}</button>)}
         </div>
         <textarea className={cx(input, 'min-h-[110px] font-medium')} maxLength={limit} placeholder={c.descriptionMode === 'SHORT' ? 'A line or two about the device' : 'Describe the condition, usage, repairs and anything a buyer should know'} value={c.description} onChange={(ev) => set({ description: ev.target.value })} />
         <p className="mt-1 text-right text-[11.5px] text-[#6B7280]">{c.description.length}/{limit}</p>
       </Section>
+      ) : null}
 
       {!deadFlow ? (
         <>
@@ -335,15 +337,15 @@ export default function ConditionPage() {
         </>
       ) : null}
 
-      {issueList.length ? (
-        <Section title={c.working === 'DEAD' ? "What's not working?" : 'Functional or Physical Problems'} sub="Select every problem the device has" error={e.issues}>
+      {!deadFlow && issueList.length ? (
+        <Section title="Functional or Physical Problems" sub="Select every problem the device has" error={e.issues}>
           <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
             {issueList.map((i) => <CheckCard key={i.id} label={i.name} kind={artFor(i.name)} danger on={c.issues.includes(i.name)} onClick={() => toggle('issues', i.name)} />)}
           </div>
         </Section>
       ) : null}
 
-      <Section title="Missing or Damaged Parts">
+      <Section title="Missing or Damaged Parts (Optional)">
         <input className={input} maxLength={160} placeholder="e.g. Back glass cracked, SIM tray missing" value={c.missingParts} onChange={(ev) => set({ missingParts: ev.target.value })} />
       </Section>
 
