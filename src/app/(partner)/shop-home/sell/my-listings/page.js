@@ -302,34 +302,32 @@ const TAG = {
 function GroupCard({ g, expanded, onToggle }) {
   const first = g.listings[0];
   const price = g.lo == null ? '—' : g.lo === g.hi ? rupees(g.lo) : `From ${rupees(g.lo)} – ${rupees(g.hi)}`;
+  const tag = g.status === 'MIXED' ? { bg: 'bg-[#98A2B3]', fg: 'text-[#667085]' } : TAG[g.status] || TAG.INACTIVE;
+  const label = g.status === 'MIXED' ? 'Mixed' : LISTING_STATUS[g.status]?.label || g.status;
+  // Same tile as ListingCard: image panel + details, status row; the toggle sits in the status row.
   return (
-    <article className="flex flex-col rounded-2xl border border-[#035C6C]/25 bg-white p-3.5">
-      <div className="flex items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E5F3F5] px-2.5 py-0.5 text-xs font-semibold text-[#035C6C]">
-          <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-          {g.label}
+    <article className="overflow-hidden rounded-2xl border border-[#035C6C]/30 bg-white">
+      <button type="button" onClick={onToggle} aria-expanded={expanded} className="flex w-full text-left hover:bg-[#FAFBFB]">
+        <span className="relative flex min-h-[124px] w-[118px] shrink-0 items-center justify-center border-r border-[#E5E7EB] bg-white">
+          {first?.image ? (
+            // eslint-disable-next-line @next/next/no-img-element -- hosted listing / catalog photo
+            <img src={first.image} alt="" loading="lazy" className="h-[88px] w-[88px] object-contain" />
+          ) : <Package className="h-9 w-9 text-[#035C6C]/50" aria-hidden="true" />}
+          <span className={cx('absolute left-0 top-0 max-w-[86%] truncate rounded-br-xl px-2 py-1 text-[10.5px] font-extrabold text-white', tag.bg)}>{label}</span>
         </span>
-        <span className="ml-auto">
-          {g.status === 'MIXED' ? <span className="rounded-full bg-[#F3F3F3] px-2.5 py-0.5 text-xs font-semibold text-[#666666]">Mixed</span> : <StatusBadge map={LISTING_STATUS} status={g.status} />}
+        <span className="flex min-w-0 flex-1 flex-col px-3 py-2.5 pr-9">
+          <span className="line-clamp-2 text-[14px] font-bold leading-[18px] text-[#111111]">{g.title}</span>
+          <span className="mt-0.5 inline-flex items-center gap-1 truncate text-[12.5px] text-[#6B7280]"><Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />{g.label} · {g.listings.length} items</span>
+          <span className="flex-1" />
+          <span className="mt-1.5 truncate text-[12px] font-semibold text-[#6B7280]">Qty: {g.qty}</span>
+          <span className="truncate text-[16px] font-extrabold text-[#035C6C]">{price}</span>
         </span>
-      </div>
-      <div className="mt-2 flex h-40 items-center justify-center overflow-hidden rounded-xl bg-[#F3F3F3]">
-        {first?.image ? (
-          // eslint-disable-next-line @next/next/no-img-element -- hosted listing / catalog photo
-          <img src={first.image} alt="" loading="lazy" className="h-full w-full object-contain p-2" />
-        ) : (
-          <Package className="h-10 w-10 text-[#035C6C]/50" aria-hidden="true" />
-        )}
-      </div>
-      <h3 className="mt-3 line-clamp-1 text-[16px] font-extrabold text-[#111111]">{g.title}</h3>
-      <dl className="mt-2.5 space-y-1.5 text-[13px] text-[#475467]">
-        <div className="flex items-center gap-2"><Boxes className="h-4 w-4 shrink-0" aria-hidden="true" /><dt>Total quantity:</dt><dd className="font-semibold text-[#111111]">{g.qty}</dd></div>
-        <div className="flex items-center gap-2"><Tag className="h-4 w-4 shrink-0" aria-hidden="true" /><dt>Price:</dt><dd className="font-semibold text-[#111111]">{price}</dd></div>
-      </dl>
-      <div className="mt-auto pt-3.5">
-        <button type="button" onClick={onToggle} aria-expanded={expanded} className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#ECECEC] px-2 py-2 text-[13px] font-semibold text-[#111111] hover:bg-[#F3F3F3]">
-          {expanded ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
-          {expanded ? 'Hide items' : `View ${g.listings.length} items`}
+      </button>
+      <div className="flex items-center gap-1.5 border-t border-[#F1F1F1] px-3 py-1.5">
+        <span className={cx('h-1.5 w-1.5 shrink-0 rounded-full', tag.bg)} />
+        <span className={cx('min-w-0 flex-1 truncate text-[11.5px] font-bold', tag.fg)}>Bulk · {label}</span>
+        <button type="button" onClick={onToggle} aria-expanded={expanded} className="inline-flex items-center gap-1 text-[12px] font-extrabold text-[#035C6C]">
+          {expanded ? 'Hide items' : `View ${g.listings.length} items`}{expanded ? <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" /> : <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />}
         </button>
       </div>
     </article>
@@ -360,7 +358,7 @@ function Pager({ page, totalPages, onPage }) {
 
 function SkeletonCards() {
   return (
-    <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+    <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-[420px] animate-pulse rounded-2xl border border-[#ECECEC] bg-[#F8F8F8]" />)}
     </div>
   );
@@ -520,7 +518,7 @@ export default function MyListingsPage() {
           />
         </div>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+        <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
           {view.rows.flatMap((e) =>
             e.kind === 'single'
               ? [<ListingCard key={e.listing.id} l={e.listing} order={orderIdx.get(e.listing.id)} rules={listingActions(e.listing, { mode, orderIdx })} open={open} />]
