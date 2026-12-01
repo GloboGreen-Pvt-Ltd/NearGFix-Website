@@ -18,7 +18,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from '@/components/PortalLink';
 import { useRouter, useSearchParams } from '@/lib/portalNavigation';
-import { ArrowLeft, Check, ChevronDown, ChevronRight, ChevronUp, CircleCheck, ClipboardList, Clock, Loader2, MapPin, Package, Pencil, Phone, Send, ShoppingCart, Store, Truck, X, XCircle } from 'lucide-react';
+import { ArrowLeft, Barcode, Check, Cpu, Database, Hash, Layers, MessageSquareText, Palette, ShieldCheck, Smartphone, Wrench, ChevronDown, ChevronRight, ChevronUp, CircleCheck, ClipboardList, Clock, Loader2, MapPin, Package, Pencil, Phone, Send, ShoppingCart, Store, Truck, X, XCircle } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
@@ -103,7 +103,7 @@ export default function RequestDetailPage() {
   const [prev, setPrev] = useState(null);
   const [now, setNow] = useState(Date.now());
   const [slide, setSlide] = useState(0);
-  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(true); // app: everything the customer submitted, shown up front
 
   const load = useCallback(async () => {
     if (!id) return setError('No request selected.');
@@ -178,7 +178,33 @@ export default function RequestDetailPage() {
   const expectedOpen = !(Number(lead?.expectedPrice) > 0);
   const place = [lead?.city, lead?.state].filter(Boolean).join(', ') || lead?.address || null;
   const specParts = String(lead?.description || '').split('·').map((s) => s.trim()).filter(Boolean);
-  const summary = [lead?.condition ? `Condition: ${lead.condition}` : null, ...specParts].filter(Boolean);
+  // App ConditionSummaryCard: rows from the quotation's device block (GET /listing-quotations/{id}.device).
+  const dv = info?.device || {};
+  // Some values arrive as a JSON list string (e.g. model numbers): show them as plain text.
+  const plainList = (v) => {
+    if (typeof v !== 'string' || !v.trim().startsWith('[')) return Array.isArray(v) ? v.join(', ') : v;
+    try { return JSON.parse(v).filter(Boolean).join(', '); } catch { return v; }
+  };
+  const human = (v) => String(v || '').toLowerCase().replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const issues = (dv.issues || []).map((i) => human(i));
+  const accessories = (dv.accessories || []).map((a) => (typeof a === 'string' ? a : a?.label || human(a?.accessoryCode || a?.accessory_code))).filter(Boolean);
+  const summaryRows = [
+    [Smartphone, 'Brand', dv.brandName],
+    [Smartphone, 'Model', dv.modelName || lead?.productName],
+    [Hash, 'Model Number', plainList(dv.modelNumber)],
+    [CircleCheck, 'Device Status', dv.workingCondition ? human(dv.workingCondition) : null],
+    [Cpu, 'RAM', dv.ramLabel],
+    [Database, 'Storage', dv.storageLabel],
+    [Palette, 'Colour', dv.color],
+    [Barcode, 'IMEI', dv.imei],
+    [ShieldCheck, 'Warranty', dv.warrantyCode ? human(dv.warrantyCode) : null],
+    [Package, 'Accessories', accessories.join(', ') || null],
+    ...(dv.conditions || []).map((c) => [Layers, c.group || c.groupName, c.option || c.optionLabel]),
+    [Wrench, 'Functional Issues', info?.device ? (issues.length ? issues.join(', ') : 'None reported') : null],
+    [MessageSquareText, 'Remarks', dv.remarks],
+  ].filter(([, , v]) => v);
+  const screening = dv.screening || [];
+  const summaryCount = summaryRows.length + screening.length;
   const condBadge = lead?.condition ? <span className="rounded-lg bg-[#E6F7F0] px-3 py-1 text-[14px] font-extrabold text-[#05603A]">{lead.condition}</span> : null;
   const thumb = photos[0];
   const leadRef = String(info?.sellNumber || '').replace(/^#/, '') || (id ? `CSPQ${String(id).replace(/-/g, '').slice(0, 9).toUpperCase()}` : '');
@@ -350,15 +376,40 @@ export default function RequestDetailPage() {
               ))}
             </dl>
           </section>
-          {summary.length ? (
+          {summaryCount ? (
             <section>
               <h3 className="mb-2 text-[17px] font-extrabold text-[#111111]">Device Condition Summary</h3>
               <div className={CARD}>
                 <button type="button" onClick={() => setSummaryOpen((v) => !v)} aria-expanded={summaryOpen} className="flex w-full items-center gap-2.5">
-                  <ClipboardList className="h-5 w-5 text-[#035C6C]" /><span className="flex-1 text-left text-[15.5px] font-extrabold text-[#111111]">{summaryOpen ? 'Hide details' : `Show all ${summary.length} details`}</span>
+                  <ClipboardList className="h-5 w-5 text-[#035C6C]" /><span className="flex-1 text-left text-[15.5px] font-extrabold text-[#111111]">{summaryOpen ? 'Hide details' : `Show all ${summaryCount} details`}</span>
                   {summaryOpen ? <ChevronUp className="h-5 w-5 text-[#035C6C]" /> : <ChevronDown className="h-5 w-5 text-[#035C6C]" />}
                 </button>
-                {summaryOpen ? <ul className="mt-3 space-y-2">{summary.map((s) => <li key={s} className="flex items-center gap-2 text-[14px] text-[#111111]"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#035C6C]"><Check className="h-3 w-3 text-white" strokeWidth={3} /></span>{s}</li>)}</ul> : null}
+                {summaryOpen ? (
+                  <div className="mt-2 border-t border-[#F1F2F4]">
+                    {summaryRows.map(([Icon, label, value], i) => (
+                      <div key={label + i} className={cx('flex items-center py-2.5 text-[13.5px]', (i < summaryRows.length - 1 || screening.length) && 'border-b border-[#F1F2F4]')}>
+                        <Icon className="h-[17px] w-[17px] shrink-0 text-[#035C6C]" aria-hidden="true" />
+                        <span className="ml-2.5 w-[42%] text-[#6B7280]">{label}</span>
+                        <span className="mx-1.5 text-[#6B7280]">:</span>
+                        <span className="min-w-0 flex-1 font-bold text-[#111111]">{value}</span>
+                      </div>
+                    ))}
+                    {screening.length ? (
+                      <div className="pt-2.5">
+                        <p className="mb-1 text-[14px] font-extrabold text-[#111111]">Screening Questions&nbsp;&nbsp;{screening.length} / {screening.length}</p>
+                        {screening.map((q, i) => {
+                          const no = /^no\b/i.test(String(q.answer || '').trim());
+                          return (
+                            <div key={i} className="flex items-center gap-2.5 py-1.5">
+                              <span className={cx('flex h-5 w-5 shrink-0 items-center justify-center rounded-full', no ? 'bg-[#D92D20]' : 'bg-[#035C6C]')}>{no ? <X className="h-3 w-3 text-white" strokeWidth={3} /> : <Check className="h-3 w-3 text-white" strokeWidth={3} />}</span>
+                              <span className="text-[13.5px] text-[#111111]">{[q.answer, q.question].filter(Boolean).join(', ')}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             </section>
           ) : null}
