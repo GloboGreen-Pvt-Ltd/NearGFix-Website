@@ -9,20 +9,26 @@
  *   · Do you have the following? (accessories) · Warranty Information
  * Questions, condition groups and issues are the live master lists
  * (/master/screening-questions, /master/condition-groups, /master/functional-issues),
- * with the app's built-ins when a list is empty. Next → photos.
+ * with the app's built-ins when a list is empty. Photos (3–10) and an optional
+ * video are on this screen too, as in the app. Next → Price.
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, CircleCheck, CircleHelp, Power } from 'lucide-react';
+import { ArrowRight, Check, CircleCheck, CircleHelp, Loader2, Plus, Power, X } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import { SellButton, SellFooter, SellLoading, SellMissingDraft, SellShell } from '@/components/shop-dashboard/SellStep';
+import SellStepper from '@/components/shop-dashboard/SellStepper';
+import SellVideoPicker from '@/components/shop-dashboard/SellVideoPicker';
+import { notifyError } from '@/lib/toast';
 import { useRouter } from '@/lib/portalNavigation';
 import { SELL_STEP_HREF, fetchConditionGroups, fetchFunctionalIssues, fetchScreeningQuestions } from '@/lib/sellFlow';
-import { draftCategoryCode, saveSellDraft, useSellDraft } from '@/lib/sellListing';
+import { draftCategoryCode, draftPhotoList, saveSellDraft, uploadSellPhoto, useSellDraft } from '@/lib/sellListing';
 import { ITEM_CONDITIONS } from '@/lib/sellAccessory';
 
-const WIDE = 'max-w-5xl';
+const WIDE = 'max-w-3xl'; // the app's single column, centred in the content area
+const MIN_PHOTOS = 3; // app minPhotos(DEVICE)
+const MAX_PHOTOS = 10;
 const WORKING = [
   { value: 'WORKING', label: 'Working', sub: 'Fully functional', Icon: CircleCheck },
   { value: 'DEAD', label: 'Dead', sub: 'Not working / for parts', Icon: Power },
@@ -117,6 +123,7 @@ export default function ConditionPage() {
   const [groups, setGroups] = useState(null);
   const [issueList, setIssueList] = useState([]);
   const [showErr, setShowErr] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const set = (v) => setC((x) => ({ ...x, ...v }));
 
   // Coming back keeps what was entered (draft = the app's sellDraftStore).
@@ -136,8 +143,17 @@ export default function ConditionPage() {
       accessoriesOther: draft.accessoriesOther || '',
       warrantyType: ['NONE', 'MANUFACTURER', 'SHOP'].includes(draft.warranty) ? draft.warranty : 'NONE',
       warrantyValidTill: showDate(draft.warrantyValidTill),
+      photos: draftPhotoList(draft),
+      videoUrl: draft.videoUrl || null,
     });
   }, [ready, draft, c]);
+
+  // Uploads are saved to the draft at once (app sellDraftStore), so leaving the page keeps them.
+  const photosKey = c ? c.photos.join('|') : null;
+  const videoUrl = c?.videoUrl || null;
+  useEffect(() => {
+    if (photosKey !== null) saveSellDraft({ photos: photosKey ? photosKey.split('|') : [], videoUrl });
+  }, [photosKey, videoUrl]);
 
   const flow = c?.working === 'DEAD' ? 'DEAD' : 'WORKING';
   const deadFlow = c?.working === 'DEAD' || c?.working === 'UNVERIFIED';
@@ -176,6 +192,7 @@ export default function ConditionPage() {
     if (c.working === 'DEAD' && !c.issues.length && !c.description.trim()) e.issues = 'Tell buyers what is not working';
     if (!deadFlow && (questions || []).some((q) => !c.answers[q.id])) e.screening = 'Answer every device check question';
     if (!deadFlow && (groups || []).some((g) => !c.picks[g.code])) e.physical = 'Pick the condition for every part';
+    if ((c.photos || []).length < MIN_PHOTOS) e.photos = `Add at least ${MIN_PHOTOS} photos`;
     if (c.warrantyType !== 'NONE') {
       const d = parseDmy(c.warrantyValidTill);
       if (!d) e.warranty = 'Enter the warranty end date, e.g. 12/10/2026';
@@ -184,7 +201,7 @@ export default function ConditionPage() {
     return e;
   }, [c, isMobile, deadFlow, questions, groups]);
 
-  const shell = { title: 'Condition & Description', subtitle: draft?.model?.name ? `${draft.model.name} · Condition & info` : 'Condition & info', width: WIDE };
+  const shell = { title: 'Condition & Description', subtitle: 'Step 2 of 3 • Condition, info & photos', width: WIDE };
   if (draft === undefined || (ready && !c)) return <SellShell {...shell}><SellLoading /></SellShell>;
   if (!ready) return <SellShell {...shell}><SellMissingDraft /></SellShell>;
 
@@ -193,7 +210,7 @@ export default function ConditionPage() {
 
   function next() {
     setShowErr(true);
-    if (firstErr) return;
+    if (uploading || firstErr) return;
     const d = parseDmy(c.warrantyValidTill);
     const accessories = uniq([...c.accessories, c.accessoriesOther.trim()]);
     const issues = issueList.filter((i) => c.issues.includes(i.name)).map((i) => ({ issueId: i.id, name: i.name }));
@@ -211,10 +228,27 @@ export default function ConditionPage() {
       accessoriesOther: c.accessoriesOther,
       warranty: c.warrantyType,
       warrantyLabel: WARRANTY.find((w) => w.id === c.warrantyType)?.label || null,
+      photos: c.photos,
+      videoUrl: c.videoUrl || null,
       warrantyValidTill: c.warrantyType !== 'NONE' && d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : null,
     });
-    router.push(SELL_STEP_HREF.images);
+    router.push(SELL_STEP_HREF.price);
   }
+
+  async function addPhotos(files) {
+    setUploading(true);
+    try {
+      for (const f of Array.from(files || []).slice(0, MAX_PHOTOS - c.photos.length)) {
+        const url = await uploadSellPhoto(f, 'sell');
+        if (url) setC((x) => ({ ...x, photos: [...x.photos, url].slice(0, MAX_PHOTOS) }));
+      }
+    } catch (err) {
+      notifyError(err?.message || 'Upload failed. Try again.');
+    } finally {
+      setUploading(false);
+    }
+  }
+  const makeCover = (u) => setC((x) => ({ ...x, photos: [u, ...x.photos.filter((y) => y !== u)] }));
 
   const toggle = (key, v) => setC((x) => ({ ...x, [key]: x[key].includes(v) ? x[key].filter((y) => y !== v) : [...x[key], v] }));
   const limit = DESC_LIMIT[c.descriptionMode];
@@ -224,17 +258,18 @@ export default function ConditionPage() {
     <SellShell
       {...shell}
       footer={
-        <SellFooter width={WIDE} caption={showErr && firstErr ? firstErr : null}>
-          <SellButton onClick={next} icon={ArrowRight}>Next</SellButton>
+        <SellFooter width={WIDE} caption={uploading ? 'Uploading…' : showErr && firstErr ? firstErr : null}>
+          <SellButton onClick={next} disabled={uploading} icon={ArrowRight}>Next</SellButton>
         </SellFooter>
       }
     >
+      <SellStepper step={2} />
       <Section title="Item Condition" error={e.working}>
         <div className="grid grid-cols-3 gap-2 sm:gap-3" role="radiogroup" aria-label="Item Condition">
           {WORKING.map(({ value, label, sub, Icon }) => {
             const on = c.working === value;
             return (
-              <button key={value} type="button" role="radio" aria-checked={on} onClick={() => set({ working: value })} className={cx('flex flex-col items-center rounded-2xl border-[1.5px] px-2 py-3 text-center transition', on ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#E6EAEE] bg-white hover:border-[#035C6C]/40')}>
+              <button key={value} type="button" role="radio" aria-checked={on} onClick={() => set({ working: value })} className={cx('flex flex-col items-center rounded-2xl border-[1.5px] px-2 py-3 text-center transition', on ? (value === 'WORKING' ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#D92D20] bg-[#FEF3F2]') : 'border-[#E6EAEE] bg-white hover:border-[#035C6C]/40')}>
                 <Icon className={cx('h-5 w-5', value === 'WORKING' ? 'text-[#01AC77]' : 'text-[#D92D20]')} aria-hidden="true" />
                 <span className="mt-1 text-[14px] font-extrabold text-[#111111]">{label}</span>
                 <span className="text-[11.5px] text-[#6B7280]">{sub}</span>
@@ -242,7 +277,7 @@ export default function ConditionPage() {
             );
           })}
         </div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid gap-4">
           <div>
             <Label required>Condition Type</Label>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Condition Type">
@@ -260,7 +295,7 @@ export default function ConditionPage() {
 
       <Section title="Description" error={e.description}>
         <div className="mb-2 flex gap-2" role="radiogroup" aria-label="Description type">
-          {[['DETAILED', 'Detailed'], ['SHORT', 'Short']].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={c.descriptionMode === v} onClick={() => set({ descriptionMode: v, description: c.description.slice(0, DESC_LIMIT[v]) })} className={chip(c.descriptionMode === v)}>{l}</button>)}
+          {[['DETAILED', 'Detailed (Recommended)'], ['SHORT', 'Short']].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={c.descriptionMode === v} onClick={() => set({ descriptionMode: v, description: c.description.slice(0, DESC_LIMIT[v]) })} className={chip(c.descriptionMode === v)}>{l}</button>)}
         </div>
         <textarea className={cx(input, 'min-h-[110px] font-medium')} maxLength={limit} placeholder={c.descriptionMode === 'SHORT' ? 'A line or two about the device' : 'Describe the condition, usage, repairs and anything a buyer should know'} value={c.description} onChange={(ev) => set({ description: ev.target.value })} />
         <p className="mt-1 text-right text-[11.5px] text-[#6B7280]">{c.description.length}/{limit}</p>
@@ -315,7 +350,7 @@ export default function ConditionPage() {
       </Section>
 
       <Section title="Warranty Information" error={e.warranty}>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4">
           <div>
             <Label>Warranty</Label>
             <select className={input} value={c.warrantyType} onChange={(ev) => set({ warrantyType: ev.target.value })} aria-label="Select warranty">
@@ -328,6 +363,36 @@ export default function ConditionPage() {
               <input className={input} inputMode="numeric" placeholder="DD/MM/YYYY" value={c.warrantyValidTill} onChange={(ev) => set({ warrantyValidTill: maskDate(ev.target.value) })} />
             </div>
           ) : null}
+        </div>
+      </Section>
+
+      <Section title="Photos" sub="Camera or gallery · tap a photo to set it as cover, or remove it" error={e.photos}>
+        <div className="mb-2 flex items-center justify-between text-[13px] font-bold text-[#111111]">
+          <span>Photos <span className="font-medium text-[#6B7280]">(Min. {MIN_PHOTOS}, Max. {MAX_PHOTOS})</span></span>
+          <span className="text-[#6B7280]">{c.photos.length}/{MAX_PHOTOS}</span>
+        </div>
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+          {c.photos.map((u, i) => (
+            <div key={u} className="relative aspect-square overflow-hidden rounded-2xl border border-[#E6EAEE]">
+              <button type="button" onClick={() => makeCover(u)} aria-label={i === 0 ? 'Cover photo' : 'Make this photo the cover'} className="h-full w-full">
+                {/* eslint-disable-next-line @next/next/no-img-element -- uploaded photo URL. */}
+                <img src={u} alt="" className="h-full w-full object-cover" />
+              </button>
+              {i === 0 ? <span className="absolute bottom-1.5 left-1.5 rounded-md bg-[#01AC77] px-1.5 text-[10.5px] font-bold text-white">COVER</span> : null}
+              <button type="button" aria-label="Remove photo" onClick={() => setC((x) => ({ ...x, photos: x.photos.filter((y) => y !== u) }))} className="absolute right-1.5 top-1.5 rounded-full bg-black/60 p-1"><X className="h-3.5 w-3.5 text-white" /></button>
+            </div>
+          ))}
+          {c.photos.length < MAX_PHOTOS ? (
+            <label className={cx('flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl border-[1.5px] border-dashed border-[#01AC77] bg-[#F3FBF8] text-[12.5px] font-bold text-[#01AC77]', uploading ? 'cursor-wait' : 'cursor-pointer')}>
+              {uploading ? <Loader2 className="h-7 w-7 animate-spin" /> : <Plus className="h-7 w-7" />}
+              Add More
+              <input type="file" accept="image/*" multiple className="sr-only" disabled={uploading} onChange={(ev) => { addPhotos(ev.target.files); ev.target.value = ''; }} />
+            </label>
+          ) : null}
+        </div>
+        <p className="mt-2 text-[11.5px] text-[#6B7280]">Front, back, sides and any damage help buyers decide.</p>
+        <div className="mt-4">
+          <SellVideoPicker value={c.videoUrl} onChange={(v) => set({ videoUrl: v })} disabled={uploading} />
         </div>
       </Section>
     </SellShell>

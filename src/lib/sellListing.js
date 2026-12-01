@@ -182,7 +182,9 @@ export const toPrice = (s) => {
 export const deviceSpecs = (device) => [device?.ramLabel, device?.storageLabel].filter(Boolean).join(' / ');
 
 /** The uploaded device photos, in slot order. */
-export const draftPhotoList = (draft) => PHOTO_SLOTS.map((s) => draft?.images?.[s.key]).filter(Boolean);
+// Photos from Condition & Description (app order, cover first); else the older per-slot photos.
+export const draftPhotoList = (draft) =>
+  Array.isArray(draft?.photos) && draft.photos.length ? draft.photos.filter(Boolean).slice(0, 10) : PHOTO_SLOTS.map((s) => draft?.images?.[s.key]).filter(Boolean);
 
 /**
  * The whole-device listing — the app's OwnerSellGadgetPriceScreen payload,

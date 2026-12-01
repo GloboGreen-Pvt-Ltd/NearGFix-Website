@@ -15,38 +15,18 @@ import { ArrowRight, Boxes, CircleCheck, Headphones, ShoppingCart, Smartphone, W
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import { SellButton, SellFooter, SellLoading, SellShell } from '@/components/shop-dashboard/SellStep';
+import SellStepper from '@/components/shop-dashboard/SellStepper';
 import { useRouter } from '@/lib/portalNavigation';
 import { resolveMediaUrl } from '@/lib/deviceImage';
 import { fetchSellCategories, sellBrandHref, sellCategoryArt, sortSellCategories } from '@/lib/sellFlow';
 
 const GREEN = '#01AC77';
-const STEPS = ['Device', 'Details', 'Price', 'Publish'];
 const TYPES = [
   { key: 'DEVICE', title: 'Device', sub: '(Mobile, Laptop etc.)', Icon: ShoppingCart },
   { key: 'SPARE_PART', title: 'Spare Part', Icon: Wrench, href: '/shop-home/sell/accessory?type=SPARE_PART' },
   { key: 'ACCESSORY', title: 'Accessory', Icon: Headphones, href: '/shop-home/sell/accessory' },
 ];
 const WIDE = 'max-w-none';
-
-/** App Stepper with labels: numbered circles joined by a line, green up to the current step. */
-function Stepper({ step }) {
-  return (
-    <ol className="mx-auto flex w-full max-w-[560px]" aria-label={`Step ${step} of ${STEPS.length}`}>
-      {STEPS.map((label, i) => {
-        const n = i + 1;
-        const on = n <= step;
-        return (
-          <li key={label} className="relative flex flex-1 flex-col items-center">
-            {i > 0 ? <span aria-hidden="true" className="absolute left-0 right-1/2 top-3 h-0.5" style={{ backgroundColor: on ? GREEN : '#E6EAEE' }} /> : null}
-            {i < STEPS.length - 1 ? <span aria-hidden="true" className="absolute left-1/2 right-0 top-3 h-0.5" style={{ backgroundColor: n < step ? GREEN : '#E6EAEE' }} /> : null}
-            <span className="relative z-10 flex h-6 w-6 items-center justify-center rounded-full border-[1.5px] text-[11px] font-extrabold" style={on ? { backgroundColor: GREEN, borderColor: GREEN, color: '#fff' } : { backgroundColor: '#fff', borderColor: '#C9CED6', color: '#6B7280' }}>{n}</span>
-            <span className={cx('mt-1 text-[11px] sm:text-[12px]', on ? 'font-semibold text-[#111111]' : 'text-[#6B7280]')}>{label}</span>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
 
 function TypeTile({ t, on, onPick }) {
   return (
@@ -117,7 +97,7 @@ export default function AddListingPage() {
 
   return (
     <SellShell title="Add New Listing" subtitle={step === 'category' ? 'Device · Select category' : 'Choose what you are selling'} width={WIDE} footer={footer}>
-      <Stepper step={1} />
+      <SellStepper step={1} />
       {step === 'type' ? (
         <>
           <h2 className="pt-2 text-[16px] font-extrabold text-[#111111] sm:text-[18px]">Choose Type</h2>
