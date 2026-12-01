@@ -139,7 +139,8 @@ function productToCard(p, shop) {
     modelId: p.modelId,
     brandId: p.brandId,
     shopId: p.shopId,
-    categoryId: null,
+    // App productCat: the listing's own category (assessmentJson.listing.category), else its model's (page fallback).
+    categoryId: listingCategoryOf(p),
     // Shown on the details page (the app's card drops them).
     extraImageUrls: (Array.isArray(p.extraImageUrls) ? p.extraImageUrls : []).map((u) => resolveMediaUrl(u) || u).filter(Boolean),
     color: p.color || null,
@@ -192,6 +193,16 @@ export async function loadBuyFeed() {
     .filter(notMine)
     .map((p) => productToCard(p, shopOf(p)));
   return { items: [...listings, ...products], located: origin.lat != null && origin.lng != null };
+}
+
+/** Category id (or code) saved with a sell listing, or null. */
+function listingCategoryOf(p) {
+  try {
+    const c = JSON.parse(p?.assessmentJson || '{}')?.listing?.category || {};
+    return c.id || c.code || null;
+  } catch {
+    return null;
+  }
 }
 
 /** The admin's Buy banners: active rows titled "Buy", in sortOrder. Never rejects. */

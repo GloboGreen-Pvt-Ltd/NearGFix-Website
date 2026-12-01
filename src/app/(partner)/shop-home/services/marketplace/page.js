@@ -681,8 +681,11 @@ export default function MarketplacePage() {
     if (b) return st === 'COMPLETED' ? 'DONE' : st === 'CANCELLED' ? null : 'PROGRESS';
     return String(quoteBy.get(String(it.id))?.quotationStatus || '').toUpperCase() === 'ACCEPTED' ? 'PROGRESS' : 'QUOTE';
   };
+  // Customer requests carry the category id (sometimes only the code / name).
+  const activeCat = categories.find((c) => String(c.code || '').toUpperCase() === active);
+  const inActiveCat = (it) => String(it.categoryCode || '').toUpperCase() === active || (activeCat && [it.categoryId, it.category?.id].some((v) => v && String(v) === String(activeCat.id))) || (activeCat && String(it.categoryName || '').toLowerCase() === String(activeCat.name || '').toLowerCase());
   const needle = query.trim().toLowerCase();
-  const leadsShown = customerRequests.filter((it) => (active === 'ALL' || (active === 'SPARES' ? isSparePart(it) : !isSparePart(it) && String(it.categoryCode || '').toUpperCase() === active)) && (!needle || `${it.title || ''} ${it.productName || ''} ${it.description || ''}`.toLowerCase().includes(needle)));
+  const leadsShown = customerRequests.filter((it) => (active === 'ALL' || (active === 'SPARES' ? isSparePart(it) : !isSparePart(it) && inActiveCat(it))) && (!needle || `${it.title || ''} ${it.productName || ''} ${it.description || ''}`.toLowerCase().includes(needle)));
   const feed = [...visible, ...leadsShown.filter((l) => !visible.some((v) => v._key === l._key)).map((l) => ({ ...l, _key: l._key || `lead-${l.id}` }))];
   const stageCount = (k) => (k === 'ALL' ? feed.length : feed.filter((it) => stageOf(it) === k).length);
   const staged = stage === 'ALL' ? feed : feed.filter((it) => stageOf(it) === stage);
