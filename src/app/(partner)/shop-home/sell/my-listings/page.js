@@ -421,7 +421,9 @@ export default function MyListingsPage() {
   const view = paginate(entries, page, PAGE_SIZE);
 
   const open = (kind, listing, order) =>
-    kind === 'order' && order?.id ? router.push(`/shop-home/sell/orders/view?id=${encodeURIComponent(order.id)}`) : setDialog({ kind, listing });
+    kind === 'order' && order?.id ? router.push(`/shop-home/sell/orders/view?id=${encodeURIComponent(order.id)}`)
+      : kind === 'details' ? router.push(`/shop-home/sell/listing?id=${encodeURIComponent(listing.id)}`) // full Listing Details page, no popup
+      : setDialog({ kind, listing });
   const close = () => !busy && setDialog(null);
 
   async function run(fn, success) {
@@ -539,7 +541,6 @@ export default function MyListingsPage() {
         </div>
       ) : null}
 
-      {d?.kind === 'details' ? <DetailsDialog listing={l} order={orderIdx.get(id)} onClose={close} /> : null}
       {d?.kind === 'price' ? (
         <PriceDialog listing={l} busy={busy} onClose={close} onSave={(price) => run(() => listingService.update(mode, id, { price }), 'Price updated.')} />
       ) : null}
