@@ -193,9 +193,9 @@ export const ALL_STUB_SLUGS = PARTNER_NAV_FLAT.map((item) => item.slug);
  * Resolve the current pathname to { title, breadcrumb, sectionKey }.
  * sectionKey tells the sidebar which section to keep expanded.
  */
-const sellStep = (title) => ({ title, breadcrumb: ['Dashboard', 'Sell on NearGFix', title] });
+const sellStep = (title) => ({ title, breadcrumb: ['Dashboard', 'Sell', title] });
 const FLOW_PAGES = {
-  '/shop-home/sell/select-brand': { title: 'Sell on NearGFix', breadcrumb: ['Dashboard', 'Sell on NearGFix'] },
+  '/shop-home/sell/select-brand': { title: 'Sell', breadcrumb: ['Dashboard', 'Sell'] },
   '/shop-home/sell/select-model': sellStep('Select Model'),
   '/shop-home/sell/sales-category': sellStep('What are you selling?'),
   '/shop-home/sell/select-variant': sellStep('Your Device'),
