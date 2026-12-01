@@ -9,13 +9,15 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { Check, ChevronDown, ChevronUp, Clock, FileText, Images, Palette, ShieldCheck, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Clock, FileText, Images, Palette, ShieldCheck, X, CheckCircle2, GitCommitVertical, User, XCircle } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import { SellLoading, SellShell } from '@/components/shop-dashboard/SellStep';
 import { useSearchParams } from '@/lib/portalNavigation';
 import { detectSellApiMode, listingService } from '@/lib/buySellApi';
+import Link from '@/components/PortalLink';
+import { fmtDateTime, orderTimeline } from '@/lib/sellOrders';
 
 const WIDE = 'max-w-3xl';
 const PHOTO_LABELS = ['Front Side', 'Back Side', 'Side & Center', 'Camera', 'Other Angle'];
@@ -48,6 +50,7 @@ function SummaryGroup({ title, rows }) {
 export default function ListingDetailsPage() {
   const id = useSearchParams().get('id') || '';
   const [item, setItem] = useState(null);
+  const [orders, setOrders] = useState([]);
   const [error, setError] = useState('');
   const [showDetails, setShowDetails] = useState(true);
   const [summaryOpen, setSummaryOpen] = useState(true);
@@ -61,6 +64,7 @@ export default function ListingDetailsPage() {
       const mode = await detectSellApiMode();
       const res = await listingService.get(mode, id);
       setItem(res?.data || res);
+      listingService.openOrders(mode).then((all) => setOrders((all || []).filter((o) => String(o.productId || o.product?.id || o.listingId) === String(id)).sort((x, y) => String(y.createdAt || '').localeCompare(String(x.createdAt || ''))))).catch(() => setOrders([]));
     } catch (e) {
       setError(e?.message || 'Could not load this listing.');
     }
@@ -165,6 +169,61 @@ export default function ListingDetailsPage() {
           ) : null}
         </section>
       ) : null}
+
+      {orders[0] ? (
+        <section className="rounded-[20px] border border-[#E6EAEE] bg-white p-4">
+          <div className="mb-2 flex items-center">
+            <GitCommitVertical className="mr-2 h-5 w-5 text-[#035C6C]" aria-hidden="true" />
+            <span className="flex-1 text-[16px] font-extrabold text-[#111111]">Order Status Timeline</span>
+            <Link href={`/shop-home/sell/orders/view?id=${encodeURIComponent(orders[0].id)}`} className="text-[13px] font-extrabold text-[#035C6C]">{orders[0].orderNumber || 'View order'} ›</Link>
+          </div>
+          <ol className="space-y-2">
+            {orderTimeline(orders[0]).steps.map((st) => (
+              <li key={st.status} className="flex items-start gap-2.5">
+                {st.state === 'done' ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#01AC77]" /> : <span className={`mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 ${st.state === 'current' ? 'border-[#035C6C]' : 'border-[#D0D5DD]'}`} />}
+                <span><span className={`block text-[13.5px] font-bold ${st.state === 'pending' ? 'text-[#98A2B3]' : 'text-[#111111]'}`}>{st.label}</span>{st.at ? <span className="block text-[12px] text-[#6B7280]">{fmtDateTime(st.at)}</span> : null}</span>
+              </li>
+            ))}
+          </ol>
+          {orders.slice(1).map((o) => (
+            <Link key={o.id} href={`/shop-home/sell/orders/view?id=${encodeURIComponent(o.id)}`} className="mt-2 flex items-center border-t border-[#F1F2F4] pt-2 text-[13px]">
+              <span className="flex-1 text-[#111111]">{o.orderNumber || 'Order'} · {o.customerName || 'Customer'}</span>
+              <span className="text-[12px] text-[#6B7280]">{o.status} ›</span>
+            </Link>
+          ))}
+        </section>
+      ) : null}
+
+      {orders.length ? (
+        <section className="rounded-[20px] border border-[#E6EAEE] bg-white p-4">
+          <p className="mb-2 text-[11px] font-extrabold tracking-[0.08em] text-[#6B7280]">BUYER DETAILS</p>
+          {orders.map((o, i) => (
+            <div key={o.id} className={`flex gap-3 ${i ? 'mt-2 border-t border-[#F1F2F4] pt-2' : ''}`}>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E6F7F0]"><User className="h-4 w-4 text-[#01AC77]" /></span>
+              <span className="min-w-0 flex-1 text-[13px]">
+                <span className="block font-bold text-[#111111]">{o.customerName || 'Customer'}{o.orderNumber ? `  ·  ${o.orderNumber}` : ''}</span>
+                {o.customerPhone ? <span className="block text-[#6B7280]">{o.customerPhone}</span> : null}
+                {o.deliveryAddress?.line || o.address ? <span className="block text-[#6B7280]">{o.deliveryAddress?.line || o.address}</span> : null}
+              </span>
+            </div>
+          ))}
+        </section>
+      ) : null}
+
+      {['SOLD', 'COMPLETED', 'CANCELLED', 'CANCELED'].includes(String(item.status).toUpperCase()) ? (() => {
+        const sold = ['SOLD', 'COMPLETED'].includes(String(item.status).toUpperCase());
+        const when = item.updatedAt ? new Date(item.updatedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+        return (
+          <section className={`flex items-center gap-3 rounded-[20px] p-4 ${sold ? 'bg-[#E6F7F0]' : 'bg-[#FEF3F2]'}`}>
+            {sold ? <CheckCircle2 className="h-7 w-7 shrink-0 text-[#01AC77]" /> : <XCircle className="h-7 w-7 shrink-0 text-[#D92D20]" />}
+            <span className="min-w-0 flex-1">
+              <span className={`block text-[15px] font-extrabold ${sold ? 'text-[#01AC77]' : 'text-[#D92D20]'}`}>{sold ? 'Selling Completed' : 'Listing Cancelled'}</span>
+              <span className="block text-[12.5px] text-[#6B7280]">{[sold ? `Sold for ₹${price}` : null, when ? `${sold ? 'on' : 'Cancelled on'} ${when}` : null].filter(Boolean).join(' ')}</span>
+              {sold && orders[0]?.customerName ? <span className="block truncate text-[12.5px] text-[#111111]">Buyer: {orders[0].customerName}</span> : null}
+            </span>
+          </section>
+        );
+      })() : null}
 
       {viewer ? (
         <div role="dialog" aria-modal="true" aria-label="Photo" className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={() => setViewer(null)}>
