@@ -12,7 +12,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
 import { useSearchParams } from '@/lib/portalNavigation';
-import { Bookmark, BookmarkCheck, Inbox, MapPin, Package, RefreshCw, Search } from 'lucide-react';
+import { Bookmark, BookmarkCheck, CheckCircle2, FileText, Inbox, MapPin, Package, RefreshCw, Search, Users, XCircle } from 'lucide-react';
+import BuyStatCards from '@/components/shop-dashboard/BuyStatCards';
+
 
 import { cx } from '@/components/site/ui';
 import EmptyState from '@/components/shop-dashboard/EmptyState';
@@ -94,6 +96,13 @@ export default function CustomerRequestsPage() {
       {denied ? <ErrorBanner message="Only the shop owner account can send quotations and manage purchases. Sign in as the owner to continue." /> : null}
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
+      <BuyStatCards active={tab} onPick={setTab} items={[
+        { key: 'ALL', label: 'Total Requests', value: data ? counts.ALL : null, Icon: Users, tone: 'grey' },
+        { key: 'NEW', label: 'New Requests', value: data ? counts.NEW : null, Icon: Inbox },
+        { key: 'QUOTED', label: 'Quoted', value: data ? counts.QUOTED : null, Icon: FileText, tone: 'amber' },
+        { key: 'ACCEPTED', label: 'Accepted', value: data ? counts.ACCEPTED : null, Icon: CheckCircle2, tone: 'green' },
+        { key: 'CLOSED', label: 'Closed', value: data ? counts.CLOSED : null, Icon: XCircle, tone: 'red' },
+      ]} />
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Request status">
         {REQUEST_TABS.map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cx('shrink-0 rounded-2xl border px-5 py-2.5 text-[14px] transition', tab === t.key ? 'border-[#035C6C] bg-[#035C6C] font-bold text-white' : 'border-[#ECECEC] bg-white font-semibold text-[#111111] hover:bg-[#F3F3F3]')}>

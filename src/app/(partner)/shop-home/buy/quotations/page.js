@@ -12,7 +12,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
 import { useSearchParams } from '@/lib/portalNavigation';
-import { FileText, Package, RefreshCw, Search } from 'lucide-react';
+import { Archive, CheckCircle2, FileText, Package, RefreshCw, Search, Send, XCircle } from 'lucide-react';
+import BuyStatCards from '@/components/shop-dashboard/BuyStatCards';
+
 
 import { cx } from '@/components/site/ui';
 import EmptyState from '@/components/shop-dashboard/EmptyState';
@@ -78,6 +80,13 @@ export default function QuotationsPage() {
       </div>
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
+      <BuyStatCards active={tab} onPick={(k) => k !== 'ALL' && setTab(k)} items={[
+        { key: 'ALL', label: 'Total Quotations', value: rows.length, Icon: FileText, tone: 'grey' },
+        { key: 'WAITING', label: 'Sent', value: counts.WAITING, Icon: Send },
+        { key: 'ACCEPTED', label: 'Accepted', value: counts.ACCEPTED, Icon: CheckCircle2, tone: 'green' },
+        { key: 'LOST', label: 'Lost', value: counts.LOST, Icon: XCircle, tone: 'red' },
+        { key: 'CANCELLED', label: 'Closed', value: counts.CANCELLED, Icon: Archive, tone: 'grey' },
+      ]} />
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Quotation status">
         {TABS.map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cx('shrink-0 rounded-2xl border px-5 py-2.5 text-[14px] transition', tab === t.key ? 'border-[#035C6C] bg-[#035C6C] font-bold text-white' : 'border-[#ECECEC] bg-white font-semibold text-[#111111] hover:bg-[#F3F3F3]')}>

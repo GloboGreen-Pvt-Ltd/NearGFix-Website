@@ -8,7 +8,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
-import { Boxes, RefreshCw, Search } from 'lucide-react';
+import { Boxes, IndianRupee, RefreshCw, Search } from 'lucide-react';
+import BuyStatCards from '@/components/shop-dashboard/BuyStatCards';
+
 
 import { cx } from '@/components/site/ui';
 import EmptyState from '@/components/shop-dashboard/EmptyState';
@@ -53,12 +55,13 @@ export default function PurchaseInventoryPage() {
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E5F3F5] text-[#035C6C]"><Boxes className="h-7 w-7" aria-hidden="true" /></span>
           <div>
             <h1 className="text-[26px] font-extrabold text-[#111111] sm:text-[30px]">Purchased Inventory</h1>
-            <p className="text-[14px] text-[#475467]">Devices bought from customers and added to stock.{rows?.length ? ` ${rows.length} items · ${rupees(total)}` : ''}</p>
+            <p className="text-[14px] text-[#475467]">Devices bought from customers and added to stock.</p>
           </div>
         </div>
         <button type="button" onClick={load} disabled={loading} aria-label="Refresh inventory" className="rounded-2xl border border-[#ECECEC] bg-white p-3 hover:bg-[#F3F3F3] disabled:opacity-50"><RefreshCw className={cx('h-5 w-5', loading && 'animate-spin')} /></button>
       </div>
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
+      {rows?.length ? <BuyStatCards items={[{ key: "n", label: "Total Items", value: rows.length, Icon: Boxes }, { key: "v", label: "Total Value", value: rupees(total), Icon: IndianRupee, tone: "green" }]} /> : null}
       <label className="flex h-11 items-center gap-2 rounded-full border border-[#ECECEC] bg-white px-4 focus-within:border-[#035C6C]">
         <Search className="h-4 w-4 text-[#98A2B3]" aria-hidden="true" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search device, IMEI or SKU..." aria-label="Search inventory" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#98A2B3]" />

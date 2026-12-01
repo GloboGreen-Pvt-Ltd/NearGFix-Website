@@ -9,7 +9,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
 import { useSearchParams } from '@/lib/portalNavigation';
-import { ArrowRight, Calendar, ClipboardCheck, Package, RefreshCw, Search, Store, Truck } from 'lucide-react';
+import { ArrowRight, Calendar, CheckCircle2, ClipboardCheck, Hourglass, Package, RefreshCw, Search, Store, Truck, XCircle } from 'lucide-react';
+import BuyStatCards from '@/components/shop-dashboard/BuyStatCards';
+
 
 import { cx } from '@/components/site/ui';
 import EmptyState from '@/components/shop-dashboard/EmptyState';
@@ -73,6 +75,12 @@ export default function PurchaseOrdersPage() {
       </div>
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
+      <BuyStatCards active={tab} onPick={setTab} items={[
+        { key: 'ACTIVE', label: 'Active Orders', value: rows ? counts.ACTIVE : null, Icon: ClipboardCheck },
+        { key: 'PROGRESS', label: 'In Progress', value: rows ? counts.PROGRESS : null, Icon: Hourglass, tone: 'amber' },
+        { key: 'DONE', label: 'Completed', value: rows ? counts.DONE : null, Icon: CheckCircle2, tone: 'green' },
+        { key: 'CLOSED', label: 'Cancelled', value: rows ? counts.CLOSED : null, Icon: XCircle, tone: 'red' },
+      ]} />
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Purchase status">
         {PURCHASE_TAB_BAR.map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cx('shrink-0 rounded-2xl border px-5 py-2.5 text-[14px] transition', tab === t.key ? 'border-[#035C6C] bg-[#035C6C] font-bold text-white' : 'border-[#ECECEC] bg-white font-semibold text-[#111111] hover:bg-[#F3F3F3]')}>
