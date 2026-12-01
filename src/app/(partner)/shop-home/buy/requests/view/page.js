@@ -18,7 +18,7 @@
 import { useCallback, useEffect, useState, useRef } from 'react';
 import Link from '@/components/PortalLink';
 import { useRouter, useSearchParams } from '@/lib/portalNavigation';
-import { ArrowLeft, Navigation, Barcode, Check, Cpu, Database, Hash, Layers, MessageSquareText, Palette, ShieldCheck, Smartphone, Wrench, ChevronDown, ChevronRight, ChevronUp, CircleCheck, ClipboardList, Clock, FileText, Tag, Loader2, MapPin, Package, Pencil, Phone, Send, ShoppingCart, Store, Truck, X, XCircle } from 'lucide-react';
+import { ArrowLeft, Navigation, Barcode, Check, Cpu, Database, Hash, Layers, MessageSquareText, Palette, ShieldCheck, Smartphone, Wrench, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, ClipboardList, Clock, FileText, Tag, Loader2, MapPin, Package, Pencil, Phone, Send, ShoppingCart, Store, Truck, X, XCircle } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
@@ -108,6 +108,7 @@ export default function RequestDetailPage() {
   const [now, setNow] = useState(Date.now());
   const [slide, setSlide] = useState(0);
   const [summaryOpen, setSummaryOpen] = useState(true);
+  const [zoom, setZoom] = useState(false);
   const [purchase, setPurchase] = useState(null); // shop purchase once the quote is accepted // app: everything the customer submitted, shown up front
 
   const load = useCallback(async () => {
@@ -379,24 +380,48 @@ export default function RequestDetailPage() {
     return [d, p.pickupSlotStart ? String(p.pickupSlotStart).slice(0, 5) : null].filter(Boolean).join(' · ');
   };
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-[1400px]">
       <Header title="Product Details" sub="Lead information" onBack={back} />
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div>
+      <div className="grid items-start gap-5 lg:grid-cols-[45fr_55fr]">
+        <div className="min-w-0 space-y-4">
+          <div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-[#F3F4F6]">
             {photos.length ? photos.map((src, i) => (
               // eslint-disable-next-line @next/next/no-img-element -- customer photo
               <img key={src} src={src} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} className={cx('absolute inset-0 h-full w-full object-contain transition-opacity duration-500', i === slide % photos.length ? 'opacity-100' : 'opacity-0')} />
             )) : <span className="flex h-full items-center justify-center"><Package className="h-12 w-12 text-[#035C6C]/50" /></span>}
+            {photos.length ? <button type="button" aria-label="View full screen" onClick={() => setZoom(true)} className="absolute inset-0" /> : null}
+            {photos.length > 1 ? (
+              <>
+                <button type="button" aria-label="Previous photo" onClick={() => setSlide((i) => (i - 1 + photos.length) % photos.length)} className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow"><ChevronLeft className="h-5 w-5" /></button>
+                <button type="button" aria-label="Next photo" onClick={() => setSlide((i) => (i + 1) % photos.length)} className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow"><ChevronRight className="h-5 w-5" /></button>
+              </>
+            ) : null}
           </div>
           {photos.length > 1 ? (
             <div className="mt-2 flex justify-center gap-1.5">
               {photos.map((src, i) => <button key={src} type="button" aria-label={`Photo ${i + 1}`} onClick={() => setSlide(i)} className={cx('h-2 rounded-full transition-all', i === slide % photos.length ? 'w-5 bg-[#035C6C]' : 'w-2 bg-[#D0D5DD]')} />)}
             </div>
           ) : null}
+          {photos.length > 1 ? (
+            <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+              {photos.map((src, i) => (
+                <button key={src} type="button" aria-label={`Show photo ${i + 1}`} onClick={() => setSlide(i)} className={cx('h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-[#F3F4F6]', i === slide % photos.length ? 'border-[#035C6C]' : 'border-transparent')}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- customer photo */}
+                  <img src={src} alt="" className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {zoom && photos.length ? (
+            <div role="dialog" aria-modal="true" aria-label="Photo preview" className="fixed inset-0 z-50 flex items-center justify-center bg-black/90" onClick={() => setZoom(false)}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- customer photo */}
+              <img src={photos[slide % photos.length]} alt="" className="max-h-[90vh] max-w-[92vw] object-contain" onClick={(e) => e.stopPropagation()} />
+              <button type="button" aria-label="Close preview" onClick={() => setZoom(false)} className="absolute right-4 top-4 rounded-full bg-white/15 p-2 text-white"><X className="h-6 w-6" /></button>
+            </div>
+          ) : null}
         </div>
-        <div className="space-y-4">
           <h2 className="text-[24px] font-extrabold text-[#111111]">{name}</h2>
           {priceLine}
           <section>
@@ -407,6 +432,20 @@ export default function RequestDetailPage() {
               ))}
             </dl>
           </section>
+          <section>
+            <h3 className="mb-2 text-[17px] font-extrabold text-[#111111]">Seller Details</h3>
+            <div className={cx(CARD, 'flex items-center gap-2')}>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[17px] font-extrabold text-[#111111]">{sellerName}</p>
+                <p className="text-[14px] text-[#6B7280]">{['Customer', sellerPlace].filter(Boolean).join(' · ')}</p>
+                {sellerPhone ? <p className="text-[14px] text-[#111111]">{sellerPhone}</p> : null}
+              </div>
+              {sellerPhone ? <a href={`tel:${String(sellerPhone).replace(/[^\d+]/g, '')}`} aria-label="Call seller" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E6F7F0]"><Phone className="h-[18px] w-[18px] text-[#01AC77]" /></a> : null}
+              {lead?.latitude != null && lead?.longitude != null ? <a href={`https://www.google.com/maps/dir/?api=1&destination=${lead.latitude},${lead.longitude}`} target="_blank" rel="noopener noreferrer" aria-label="Directions to seller" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5]"><Navigation className="h-[18px] w-[18px] text-[#035C6C]" /></a> : null}
+            </div>
+          </section>
+        </div>
+        <div className="min-w-0 space-y-4">
           {summaryCount ? (
             <section>
               <h3 className="mb-2 text-[17px] font-extrabold text-[#111111]">Device Condition Summary</h3>
@@ -444,18 +483,6 @@ export default function RequestDetailPage() {
               </div>
             </section>
           ) : null}
-          <section>
-            <h3 className="mb-2 text-[17px] font-extrabold text-[#111111]">Seller Details</h3>
-            <div className={cx(CARD, 'flex items-center gap-2')}>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[17px] font-extrabold text-[#111111]">{sellerName}</p>
-                <p className="text-[14px] text-[#6B7280]">{['Customer', sellerPlace].filter(Boolean).join(' · ')}</p>
-                {sellerPhone ? <p className="text-[14px] text-[#111111]">{sellerPhone}</p> : null}
-              </div>
-              {sellerPhone ? <a href={`tel:${String(sellerPhone).replace(/[^\d+]/g, '')}`} aria-label="Call seller" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E6F7F0]"><Phone className="h-[18px] w-[18px] text-[#01AC77]" /></a> : null}
-              {lead?.latitude != null && lead?.longitude != null ? <a href={`https://www.google.com/maps/dir/?api=1&destination=${lead.latitude},${lead.longitude}`} target="_blank" rel="noopener noreferrer" aria-label="Directions to seller" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5]"><Navigation className="h-[18px] w-[18px] text-[#035C6C]" /></a> : null}
-            </div>
-          </section>
           {accepted ? (
             <section>
               <h3 className="mb-2 text-[17px] font-extrabold text-[#111111]">Accepted Quote</h3>
@@ -484,7 +511,7 @@ export default function RequestDetailPage() {
               {quote ? <button type="button" onClick={() => setShowQuote(true)} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15.5px] font-extrabold text-[#035C6C]"><ClipboardList className="h-5 w-5" />View Quotation</button> : null}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="sticky bottom-0 z-10 grid grid-cols-2 gap-3 border-t border-[#E5E7EB] bg-white py-3">
               <button type="button" aria-pressed={saved} onClick={() => { toggleLead(store(), lead); setSaved((v) => !v); rememberBuyItem(lead); }} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15.5px] font-extrabold text-[#035C6C]">{saved ? <Check className="h-5 w-5" /> : <ShoppingCart className="h-5 w-5" />}{saved ? 'In Cart' : 'Add to Cart'}</button>
               <button type="button" onClick={() => setEditing(true)} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#035C6C] text-[15.5px] font-extrabold text-white"><Send className="h-5 w-5" />Send Quotation</button>
             </div>
