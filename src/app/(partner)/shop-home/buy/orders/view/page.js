@@ -43,7 +43,7 @@ function Locked({ title, text }) {
       <h2 className="mb-2 flex items-center gap-2 text-[16px] font-extrabold text-[#111111]"><I className="h-[18px] w-[18px] text-[#035C6C]" />{title}</h2>
       <div className="flex items-center gap-3 min-h-[64px] rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF0F3]"><Lock className="h-4 w-4 text-[#98A2B3]" /></span>
-        <p className="text-[13.5px] text-[#667085]">{text}</p>
+        <span className="block text-left text-[13.5px] text-[#667085]" style={{ textAlign: "left" }}>{text}</span>
       </div>
     </section>
   );
@@ -391,7 +391,7 @@ export default function PurchaseDetailPage() {
           {visit && !a.receive && !a.inspect && !p.inspection && !cancelled ? <Locked title="Shop Inspection" text="Unlocks when the customer brings the device to your shop." /> : null}
           {!inspected && !cancelled ? <Locked title="Final Price" text="Available after device inspection." /> : null}
           {!priceSettled && !cancelled ? <Locked title="Payment Details" text="Available after final price approval." /> : null}
-          {!visit && !cancelled && !p.pickup?.handedOverAt && !a.receive && S !== 'COMPLETED' ? <Locked title="Shop Handover" text="Available after payment is completed." /> : null}
+          {!visit && !cancelled && !p.pickup?.handedOverAt && !p.pickup?.pickedUpAt && S !== "PICKED_UP" && !a.receive && S !== "COMPLETED" ? <Locked title="Shop Handover" text="Available after payment is completed." /> : null}
           {!cancelled && S !== 'COMPLETED' ? <Locked title="Receipt" text="Receipt will be available after purchase is completed." /> : null}
           </div>
           {mobile ? <ContinueInAppModal action={mobile} order={p} onClose={() => setMobile(null)} /> : null}

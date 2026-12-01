@@ -379,6 +379,8 @@ function PaymentPanel({ p, a, busy, step }) {
   const e = payoutErrors(f);
   const door = !isVisit(p) && ['OUT_FOR_PICKUP', 'PICKED_UP'].includes(st);
   if (!a.recordPayout && !pay.recordedAt && !door) return null;
+  // Before the price is settled the page shows the locked 'Payment Details' card instead.
+  if (!a.recordPayout && !pay.recordedAt && door && !['SHOP_CONFIRMED', 'APPROVED'].includes(String(p.revision?.status).toUpperCase())) return null;
   return (
     <section className={cx(CARD, 'relative space-y-3 overflow-hidden')}>
       {pay.recordedAt ? <span className="pointer-events-none absolute right-5 top-1/2 hidden h-20 w-20 -translate-y-1/2 items-center justify-center rounded-full bg-[#E6F7F0] sm:flex" aria-hidden="true"><Banknote className="h-10 w-10 text-[#01AC77]" /></span> : null}
