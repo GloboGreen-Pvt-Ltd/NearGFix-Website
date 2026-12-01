@@ -86,13 +86,16 @@ function Step({ title, sub, mode, last }) {
 }
 
 export default function RequestDetailPage() {
-  const id = useSearchParams()?.get('id');
+  const params = useSearchParams();
+  const id = params?.get('id');
   const router = useRouter();
   const passed = useBuyItem();
   const [lead, setLead] = useState(undefined);
   const [info, setInfo] = useState(null);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(false);
+  // App: a card always opens Product Details; the quotation screen opens from there (or ?view=quote).
+  const [showQuote, setShowQuote] = useState(() => params?.get('view') === 'quote');
   const [form, setForm] = useState({ amount: '', fulfilment: 'SHOP_VISIT' });
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -148,6 +151,7 @@ export default function RequestDetailPage() {
       }
       notifySuccess(res?.revised ? 'Quote updated · the customer is notified' : 'Quote sent · the customer is notified');
       setEditing(false);
+      setShowQuote(true);
       await load();
     } catch (e) {
       notifyError(buySellErrorMessage(e, 'Could not send the quote.'));
@@ -157,7 +161,7 @@ export default function RequestDetailPage() {
     }
   }
 
-  const back = () => (editing ? setEditing(false) : router.back());
+  const back = () => (editing ? setEditing(false) : showQuote && quote && !params?.get('view') ? setShowQuote(false) : router.back());
   if (lead === undefined && !error) return <div className="h-64 animate-pulse rounded-3xl bg-[#F8F8F8]" />;
   if (!lead && !info) {
     return (
@@ -237,7 +241,7 @@ export default function RequestDetailPage() {
   }
 
   /* ---------------- Quotation tracking / closed ---------------- */
-  if (quote) {
+  if (quote && showQuote) {
     const hero = HERO[state] || HERO.WAITING;
     const waiting = state === 'WAITING';
     const revised = quote.updatedAt && quote.createdAt && new Date(quote.updatedAt) - new Date(quote.createdAt) > REVISED_MS;
@@ -361,11 +365,18 @@ export default function RequestDetailPage() {
             <div className={CARD}><p className="text-[17px] font-extrabold text-[#111111]">{lead?.sellerName || 'Customer'}</p><p className="text-[14px] text-[#6B7280]">{['Customer', place].filter(Boolean).join(' · ')}</p></div>
           </section>
           {state === 'CANCELLED' || state === 'LOST' ? (
-            <p className="rounded-xl bg-[#F3F4F6] p-3 text-[13.5px] text-[#475467]">This request is closed for quoting.</p>
+            <div className="space-y-2">
+              <p className="rounded-xl bg-[#F3F4F6] p-3 text-[13.5px] text-[#475467]">This request is closed for quoting.</p>
+              {quote ? <button type="button" onClick={() => setShowQuote(true)} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15.5px] font-extrabold text-[#035C6C]"><ClipboardList className="h-5 w-5" />View Quotation</button> : null}
+            </div>
           ) : (
             <div className="grid grid-cols-2 gap-3">
               <button type="button" aria-pressed={saved} onClick={() => { toggleLead(store(), lead); setSaved((v) => !v); rememberBuyItem(lead); }} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15.5px] font-extrabold text-[#035C6C]"><ShoppingCart className="h-5 w-5" />{saved ? 'In Cart' : 'Add to Cart'}</button>
-              <button type="button" onClick={() => setEditing(true)} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#035C6C] text-[15.5px] font-extrabold text-white"><Send className="h-5 w-5" />Send Quotation</button>
+              {quote ? (
+                <button type="button" onClick={() => setShowQuote(true)} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#035C6C] text-[15.5px] font-extrabold text-white"><ClipboardList className="h-5 w-5" />View Quotation</button>
+              ) : (
+                <button type="button" onClick={() => setEditing(true)} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#035C6C] text-[15.5px] font-extrabold text-white"><Send className="h-5 w-5" />Send Quotation</button>
+              )}
             </div>
           )}
         </div>

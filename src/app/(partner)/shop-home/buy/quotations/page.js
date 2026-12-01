@@ -117,7 +117,7 @@ export default function QuotationsPage() {
                 {r.purchase ? (
                   <Link href={`/shop-home/buy/orders/view?id=${encodeURIComponent(r.purchase.id)}`} className="rounded-xl bg-[#035C6C] px-4 py-2 text-center text-[13.5px] font-bold text-white hover:bg-[#024A57]">Purchase Order</Link>
                 ) : r.lead ? (
-                  <Link href={`/shop-home/buy/requests/view?id=${encodeURIComponent(r.listingId)}`} className="rounded-xl border border-[#035C6C] px-4 py-2 text-center text-[13.5px] font-bold text-[#035C6C] hover:bg-[#E5F3F5]">{r.state === 'WAITING' ? 'Revise' : 'View'}</Link>
+                  <Link href={`/shop-home/buy/requests/view?id=${encodeURIComponent(r.listingId)}&view=quote`} className="rounded-xl border border-[#035C6C] px-4 py-2 text-center text-[13.5px] font-bold text-[#035C6C] hover:bg-[#E5F3F5]">{r.state === 'WAITING' ? 'Revise' : 'View'}</Link>
                 ) : null}
               </li>
             );
