@@ -113,21 +113,27 @@ export default function PurchaseOrdersPage() {
             const visit = p.fulfilment === 'SHOP_VISIT';
             return (
               <li key={p.id} className="flex flex-col gap-3 rounded-2xl border border-[#ECECEC] bg-white p-3.5 lg:flex-row lg:items-center lg:gap-5">
-                <div className="flex min-w-0 items-center gap-3 lg:w-[32%]">
+                <div className="flex min-w-0 items-center gap-3 lg:w-[22%]">
                   <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#ECECEC] bg-[#F8F8F8]">
-                    {p.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- device photo
-                      <img src={p.imageUrl} alt="" className="h-full w-full object-contain p-1" />
-                    ) : <Package className="h-6 w-6 text-[#035C6C]/50" />}
+                    <ClipboardCheck className="h-6 w-6 text-[#035C6C]/60" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[15px] font-extrabold text-[#035C6C]">#{String(p.orderNumber || String(p.id).slice(0, 8)).replace(/^#+/, '')}</span>
                     <span className="flex items-center gap-1 text-[12.5px] text-[#475467]"><Calendar className="h-3.5 w-3.5" />{fmtDateTime(p.createdAt)}</span>
                   </span>
                 </div>
-                <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <span className="flex h-14 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#F8F8F8]">
+                    {p.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- device photo
+                      <img src={p.imageUrl} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'block'; }} className="h-full w-full object-contain" />
+                    ) : null}
+                    <Package className="h-5 w-5 text-[#035C6C]/50" style={{ display: p.imageUrl ? 'none' : 'block' }} aria-hidden="true" />
+                  </span>
+                  <span className="block min-w-0 flex-1">
                   <p className="truncate text-[15px] font-extrabold text-[#111111]">{p.productName || p.modelName || 'Device'}</p>
                   <p className="text-[13px] text-[#475467]">{[p.storage, p.color, p.condition].filter(Boolean).join(' • ') || '—'}</p>
+                  </span>
                 </div>
                 <span className={cx('inline-flex w-fit items-center gap-1.5 rounded-xl px-3 py-1.5 text-[13px] font-bold', visit ? 'bg-[#E3F6EA] text-[#15803D]' : 'bg-[#E0F2FE] text-[#0369A1]')}>
                   {visit ? <Store className="h-4 w-4" /> : <Truck className="h-4 w-4" />}{FULFILMENT[visit ? 'SHOP_VISIT' : 'PICKUP'].short}
