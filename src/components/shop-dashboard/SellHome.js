@@ -23,7 +23,7 @@ import { fetchMySellListings, fetchSellBanners, sellCategoryArt } from '@/lib/se
 
 const START_HREF = '/shop-home/sell/add-listing';
 const RECENT_LIMIT = 6; // app: listMyListings size 6
-const RECENT_GRID = 'grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4';
+const RECENT_GRID = 'grid grid-cols-1 gap-4 md:grid-cols-2 min-[1800px]:grid-cols-3';
 
 /** Brand + model, without doubling the brand when the model name already starts with it. */
 function listingName(p) {
