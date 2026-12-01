@@ -177,11 +177,11 @@ function BuyBanner({ banners, onBroken, onBrowse, heroImage }) {
 
   return (
     <section aria-label="Buy offers" className="flex w-full flex-col items-center" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div className="grid h-[160px] w-full overflow-hidden rounded-[22px] border border-[#E6EAEE] bg-[#F8F8F8] shadow-[0_4px_14px_rgba(3,92,108,0.08)] sm:h-[190px] lg:h-[220px]">
+      <div className="mx-auto grid w-full max-w-full overflow-hidden sm:h-[190px] sm:w-fit lg:h-[240px] rounded-[22px] border border-[#E6EAEE] bg-white shadow-[0_4px_14px_rgba(3,92,108,0.08)]">
         {slides.map((x, i) => (
           <div key={x.id || x.src} aria-hidden={i === current ? undefined : 'true'} className={cx('col-start-1 row-start-1 flex transition-opacity duration-700 motion-reduce:transition-none', i === current ? 'opacity-100' : 'pointer-events-none opacity-0')}>
             {x.id === '__hero' ? (
-              <div className="relative flex h-full w-full items-center overflow-hidden bg-gradient-to-r from-[#EEF7F7] to-[#E2F1F1] p-5 sm:p-7 lg:px-12">
+              <div className="relative flex aspect-[2/1] w-full items-center sm:aspect-[3/1] sm:h-full sm:w-auto overflow-hidden bg-gradient-to-r from-[#EEF7F7] to-[#E2F1F1] p-5 sm:p-7 lg:px-10">
                 <span aria-hidden="true" className="absolute -right-[10%] top-1/2 h-[150%] w-[52%] -translate-y-1/2 rounded-full bg-[#A3D8D3]" />
                 <span aria-hidden="true" className="absolute -right-[18%] top-[35%] h-[150%] w-[50%] rounded-full bg-[#1E6E78]" />
                 <div className="relative z-10 min-w-0 flex-1">
@@ -195,9 +195,9 @@ function BuyBanner({ banners, onBroken, onBrowse, heroImage }) {
                 <img src={heroImage || HERO_IMAGE} alt="" className="relative z-10 h-[120px] w-[38%] max-w-[320px] object-contain sm:h-[160px] lg:h-[190px]" />
               </div>
             ) : (
-              <button type="button" onClick={() => open(x)} aria-label="Open offer" className="block h-full w-full bg-[#F8F8F8]">
+              <button type="button" onClick={() => open(x)} aria-label="Open offer" className="mx-auto block w-full sm:h-full sm:w-auto">
                 {/* eslint-disable-next-line @next/next/no-img-element -- admin banner from the media service. */}
-                <img src={x.src} alt="" loading="lazy" decoding="async" onError={() => onBroken(x.id)} className="block h-full w-full object-contain" />
+                <img src={x.src} alt="" loading="lazy" decoding="async" onError={() => onBroken(x.id)} className="block h-auto w-full object-contain sm:h-full sm:w-auto sm:max-w-full" />
               </button>
             )}
           </div>
