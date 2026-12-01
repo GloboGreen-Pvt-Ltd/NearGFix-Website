@@ -18,7 +18,7 @@
 import { useCallback, useEffect, useState, useRef } from 'react';
 import Link from '@/components/PortalLink';
 import { useRouter, useSearchParams } from '@/lib/portalNavigation';
-import { ArrowLeft, Navigation, Barcode, Check, Cpu, Database, Hash, Layers, MessageSquareText, Palette, ShieldCheck, Smartphone, Wrench, ChevronDown, ChevronRight, ChevronUp, CircleCheck, ClipboardList, Clock, Loader2, MapPin, Package, Pencil, Phone, Send, ShoppingCart, Store, Truck, X, XCircle } from 'lucide-react';
+import { ArrowLeft, Navigation, Barcode, Check, Cpu, Database, Hash, Layers, MessageSquareText, Palette, ShieldCheck, Smartphone, Wrench, ChevronDown, ChevronRight, ChevronUp, CircleCheck, ClipboardList, Clock, FileText, Tag, Loader2, MapPin, Package, Pencil, Phone, Send, ShoppingCart, Store, Truck, X, XCircle } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
@@ -226,34 +226,41 @@ export default function RequestDetailPage() {
   /* ---------------- Quote form ("Send or revise your quote") ---------------- */
   if (editing || (!quote && editing)) {
     return (
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-5xl">
         <Header title="Product Quotation" sub="Send or revise your quote" onBack={back} />
-        <div className="space-y-4">
-          <div className="flex items-center gap-4">
-            <span className="flex h-[76px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F3F4F6]">
+        <div className="space-y-4 rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-sm sm:p-6">
+          <div className="relative flex items-center gap-4 overflow-hidden rounded-xl bg-gradient-to-r from-[#E5F3F5] to-[#F5FAFB] p-3">
+            <span className="flex h-[88px] w-[88px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F3F4F6]">
               {/* eslint-disable-next-line @next/next/no-img-element -- customer photo */}
               {thumb ? <img src={thumb} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} className="h-full w-full object-cover" /> : <Package className="h-8 w-8 text-[#035C6C]/50" />}
             </span>
-            <p className="text-[14.5px] text-[#475467]">Quote a fixed buying price and how you will collect the device.</p>
+            <p className="flex-1 text-[15px] text-[#111111]">Quote a fixed buying price and how you will collect the device.</p>
+            <FileText className="hidden h-14 w-14 shrink-0 text-[#035C6C]/15 sm:block" aria-hidden="true" />
           </div>
-          <h2 className="text-[22px] font-extrabold text-[#111111]">{name}</h2>
-          {priceLine}
-          <label className="block">
-            <span className="mb-2 block text-[15px] font-extrabold text-[#111111]">Your Quote <span className="text-[#D92D20]">*</span></span>
-            <span className="relative block">
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[16px] font-bold text-[#111111]">₹</span>
-              <input inputMode="numeric" autoFocus placeholder="Enter your buying price" maxLength={9} value={form.amount} onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value.replace(/\D/g, '') }))} className="h-12 w-full rounded-xl border-[1.5px] border-[#E6EAEE] bg-white pl-9 pr-3 text-[16px] font-semibold outline-none focus:border-[#035C6C]" />
-            </span>
-            {form.amount && amountErr ? <span role="alert" className="mt-1 block text-[12px] font-semibold text-[#B91C1C]">{amountErr}</span> : null}
-          </label>
           <div>
-            <p className="text-[15px] font-extrabold text-[#111111]">Order Fulfillment</p>
-            <div className="mt-2 flex items-center gap-3">
-              <p className="flex-1 text-[15px] font-bold text-[#111111]">{ful.label}</p>
-              <button type="button" onClick={() => setPicking(true)} className="text-[15px] font-extrabold text-[#035C6C]">Change</button>
+            <h2 className="text-[24px] font-extrabold text-[#111111]">{name}</h2>
+            {priceLine}
+          </div>
+          <label className="flex flex-col gap-3 rounded-xl border border-[#E5E7EB] bg-[#F5FAFB] p-4 sm:flex-row sm:items-center">
+            <span className="flex items-center gap-2 text-[16px] font-extrabold text-[#111111] sm:w-56"><Tag className="h-5 w-5 text-[#035C6C]" />Your Quote <span className="text-[#D92D20]">*</span></span>
+            <span className="relative block flex-1">
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[16px] font-bold text-[#111111]">₹</span>
+              <input inputMode="numeric" autoFocus placeholder="Enter your buying price" maxLength={9} value={form.amount} onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value.replace(/D/g, '') }))} className="h-12 w-full rounded-xl border-[1.5px] border-[#035C6C] bg-white pl-9 pr-3 text-[16px] font-semibold outline-none focus:ring-4 focus:ring-[#035C6C]/10" />
+              {form.amount && amountErr ? <span role="alert" className="mt-1 block text-[12px] font-semibold text-[#B91C1C]">{amountErr}</span> : null}
+            </span>
+          </label>
+          <div className="rounded-xl border border-[#E5E7EB] p-4">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5]"><Store className="h-5 w-5 text-[#035C6C]" /></span>
+              <span><span className="block text-[17px] font-extrabold text-[#111111]">Order Fulfillment</span><span className="block text-[13.5px] text-[#475467]">Select how you will receive the device from the customer.</span></span>
+            </div>
+            <div className="mt-3 flex items-center gap-3 rounded-xl bg-[#F5FAFB] p-3">
+              <ful.Icon className="h-6 w-6 text-[#035C6C]" />
+              <p className="flex-1 text-[15.5px] font-extrabold text-[#111111]">{ful.label}</p>
+              <button type="button" onClick={() => setPicking(true)} className="inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#035C6C] bg-white px-3 py-1.5 text-[14px] font-extrabold text-[#035C6C]"><Pencil className="h-4 w-4" />Change</button>
             </div>
           </div>
-          <button type="button" onClick={submit} disabled={busy || Boolean(amountErr) || unchanged} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#035C6C] text-[16px] font-extrabold text-white disabled:opacity-50">
+          <button type="button" onClick={submit} disabled={busy || Boolean(amountErr) || unchanged} className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0A7A8C] to-[#035C6C] text-[17px] font-extrabold text-white disabled:opacity-50">
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}{quote ? 'Update Quotation' : 'Submit Quotation'}
           </button>
           {unchanged ? <p className="text-center text-[12.5px] text-[#6B7280]">Change the price or fulfilment to update your quote.</p> : null}
