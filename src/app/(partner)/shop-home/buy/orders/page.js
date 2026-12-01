@@ -9,8 +9,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
 import { useSearchParams } from '@/lib/portalNavigation';
-import { ArrowRight, Calendar, CheckCircle2, ClipboardCheck, Hourglass, Package, RefreshCw, Search, Store, Truck, XCircle } from 'lucide-react';
-import BuyStatCards from '@/components/shop-dashboard/BuyStatCards';
+import { ArrowRight, Calendar, ClipboardCheck, Download, Filter, MapPin, Package, RefreshCw, Search, Store, Truck } from 'lucide-react';
 
 
 import { cx } from '@/components/site/ui';
@@ -60,6 +59,18 @@ export default function PurchaseOrdersPage() {
     [all, q, tab, fil, stage],
   );
   const view = paginate(shown, page, 10);
+  function exportCsv() {
+    const esc = (x) => `"${String(x ?? '').replace(/"/g, '""')}"`;
+    const lines = [['Order No', 'Date', 'Device', 'Storage', 'Colour', 'Condition', 'Collection', 'Amount', 'Status'].join(',')].concat(shown.map((p) => [
+      String(p.orderNumber || p.id).replace(/^#+/, ''), p.createdAt, p.productName || p.modelName, p.storage, p.color, p.condition,
+      p.fulfilment === 'SHOP_VISIT' ? 'Shop Visit' : 'Doorstep Pickup', p.amount, PURCHASE_STATUS[String(p.status).toUpperCase()]?.label || p.status,
+    ].map(esc).join(',')));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+    a.download = `purchase-orders-${tab.toLowerCase()}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
 
   return (
     <div className="space-y-5">
@@ -71,19 +82,16 @@ export default function PurchaseOrdersPage() {
             <p className="text-[14px] text-[#475467]">Devices customers agreed to sell to your shop.</p>
           </div>
         </div>
-        <button type="button" onClick={load} disabled={loading} aria-label="Refresh purchase orders" className="rounded-2xl border border-[#ECECEC] bg-white p-3 hover:bg-[#F3F3F3] disabled:opacity-50"><RefreshCw className={cx('h-5 w-5', loading && 'animate-spin')} /></button>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={load} disabled={loading} aria-label="Refresh purchase orders" className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E5E7EB] bg-white hover:bg-[#F3F3F3] disabled:opacity-50"><RefreshCw className={cx('h-5 w-5', loading && 'animate-spin')} /></button>
+          <button type="button" onClick={exportCsv} disabled={!shown.length} className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-5 text-[14px] font-bold text-[#111111] hover:bg-[#F3F3F3] disabled:opacity-50"><Download className="h-4 w-4" />Export</button>
+        </div>
       </div>
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
-      <BuyStatCards active={tab} onPick={setTab} items={[
-        { key: 'ACTIVE', label: 'Active Orders', value: rows ? counts.ACTIVE : null, Icon: ClipboardCheck },
-        { key: 'PROGRESS', label: 'In Progress', value: rows ? counts.PROGRESS : null, Icon: Hourglass, tone: 'amber' },
-        { key: 'DONE', label: 'Completed', value: rows ? counts.DONE : null, Icon: CheckCircle2, tone: 'green' },
-        { key: 'CLOSED', label: 'Cancelled', value: rows ? counts.CLOSED : null, Icon: XCircle, tone: 'red' },
-      ]} />
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Purchase status">
         {PURCHASE_TAB_BAR.map((t) => (
-          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cx('shrink-0 rounded-2xl border px-5 py-2.5 text-[14px] transition', tab === t.key ? 'border-[#035C6C] bg-[#035C6C] font-bold text-white' : 'border-[#ECECEC] bg-white font-semibold text-[#111111] hover:bg-[#F3F3F3]')}>
+          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cx('shrink-0 rounded-full border px-5 py-2 text-[14px] font-bold transition', tab === t.key ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#E5E7EB] bg-white text-[#111111] hover:bg-[#F3F3F3]')}>
             {t.label} ({rows ? counts[t.key] : '…'})
           </button>
         ))}
@@ -91,16 +99,17 @@ export default function PurchaseOrdersPage() {
       <div className="flex flex-col gap-2.5 sm:flex-row">
         <label className="flex h-11 flex-1 items-center gap-2 rounded-full border border-[#ECECEC] bg-white px-4 focus-within:border-[#035C6C]">
           <Search className="h-4 w-4 text-[#98A2B3]" aria-hidden="true" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search order no., device, pickup person..." aria-label="Search purchase orders" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#98A2B3]" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search order no., device, customer or pickup person..." aria-label="Search purchase orders" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#98A2B3]" />
         </label>
-        {stage ? (
-          <button type="button" onClick={() => setStage('')} className="h-11 rounded-2xl border border-[#035C6C] bg-[#E5F3F5] px-4 text-[13.5px] font-semibold text-[#035C6C]">Pending inspection &amp; payment ✕</button>
-        ) : null}
-        <select value={fil} onChange={(e) => setFil(e.target.value)} aria-label="Collection method" className="h-11 rounded-2xl border border-[#ECECEC] bg-white px-4 text-[14px] font-semibold">
-          <option value="ALL">All collection</option>
-          <option value="PICKUP">Doorstep Pickup</option>
-          <option value="SHOP_VISIT">Shop Visit</option>
-        </select>
+        <label className="flex h-11 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white pl-4 pr-2 sm:w-56">
+          <MapPin className="h-4 w-4 shrink-0 text-[#475467]" aria-hidden="true" />
+          <select value={fil} onChange={(e) => setFil(e.target.value)} aria-label="Collection method" className="min-w-0 flex-1 bg-transparent text-[14px] font-semibold outline-none">
+            <option value="ALL">All Collection</option>
+            <option value="PICKUP">Doorstep Pickup</option>
+            <option value="SHOP_VISIT">Shop Visit</option>
+          </select>
+        </label>
+        <button type="button" aria-pressed={Boolean(stage)} title="Pending inspection & payment" onClick={() => setStage((s) => (s ? '' : 'SHOP'))} className={cx('inline-flex h-11 items-center justify-center gap-2 rounded-full border px-5 text-[14px] font-bold', stage ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#E5E7EB] bg-white text-[#111111]')}><Filter className="h-4 w-4" />Filters{stage ? ' · Pending' : ''}</button>
       </div>
 
       {rows === null ? (
@@ -108,14 +117,17 @@ export default function PurchaseOrdersPage() {
       ) : !view.total ? (
         <div className="rounded-3xl border border-[#ECECEC] bg-[#F8F8F8]"><EmptyState icon={ClipboardCheck} title="No purchase orders here" description="When a customer accepts your quote, the purchase appears here." /></div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-2.5">
           {view.rows.map((p) => {
             const visit = p.fulfilment === 'SHOP_VISIT';
             return (
-              <li key={p.id} className="flex flex-col gap-3 rounded-2xl border border-[#ECECEC] bg-white p-3.5 lg:flex-row lg:items-center lg:gap-5">
-                <div className="flex min-w-0 items-center gap-3 lg:w-[22%]">
+              <li key={p.id} className="flex flex-col gap-3 rounded-xl border border-[#E5E7EB] bg-white px-4 py-3 lg:flex-row lg:items-center lg:gap-5">
+                <div className="flex min-w-0 items-center gap-3 lg:w-[24%] lg:border-r lg:border-[#E5E7EB] lg:pr-4">
                   <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#ECECEC] bg-[#F8F8F8]">
-                    <ClipboardCheck className="h-6 w-6 text-[#035C6C]/60" aria-hidden="true" />
+                    {p.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- order photo
+                      <img src={p.imageUrl} alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} className="h-full w-full object-cover" />
+                    ) : <ClipboardCheck className="h-6 w-6 text-[#035C6C]/60" aria-hidden="true" />}
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[15px] font-extrabold text-[#035C6C]">#{String(p.orderNumber || String(p.id).slice(0, 8)).replace(/^#+/, '')}</span>
@@ -140,7 +152,7 @@ export default function PurchaseOrdersPage() {
                 </span>
                 <span className="text-[18px] font-extrabold text-[#111111] lg:w-28 lg:text-right">{rupees(p.amount)}</span>
                 <span className="lg:w-40 lg:text-center"><StatusBadge map={PURCHASE_STATUS} status={p.status} /></span>
-                <Link href={`/shop-home/buy/orders/view?id=${encodeURIComponent(p.id)}`} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#035C6C] px-4 py-2.5 text-[14px] font-bold text-white hover:bg-[#024A57]">
+                <Link href={`/shop-home/buy/orders/view?id=${encodeURIComponent(p.id)}`} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#035C6C] px-6 text-[14px] font-bold text-white hover:bg-[#024A57]">
                   View Order<ArrowRight className="h-4 w-4" />
                 </Link>
               </li>
