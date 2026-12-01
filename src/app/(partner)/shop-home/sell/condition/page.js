@@ -342,7 +342,12 @@ export default function ConditionPage() {
                 <div key={g.code} className="mb-4 last:mb-0">
                   <p className="mb-2 text-[13.5px] font-bold text-[#111111]">{g.name}</p>
                   <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-                    {g.opts.map((o) => <CheckCard key={o.id} label={o.label} kind={conditionArtFor(o.label)} on={String(c.picks[g.code]) === String(o.id)} onClick={() => { setC((x) => ({ ...x, picks: { ...x.picks, [g.code]: o.id } })); setOpenPick((x) => ({ ...x, [g.code]: false })); }} />)}
+                    {g.opts.map((o) => <CheckCard key={o.id} label={o.label} kind={conditionArtFor(o.label)} on={String(c.picks[g.code]) === String(o.id)} onClick={() => {
+                      // Click the picked option again to unselect it (cards stay open); a new pick collapses the part.
+                      const again = String(c.picks[g.code]) === String(o.id);
+                      setC((x) => { const picks = { ...x.picks }; if (again) delete picks[g.code]; else picks[g.code] = o.id; return { ...x, picks }; });
+                      setOpenPick((x) => ({ ...x, [g.code]: again }));
+                    }} />)}
                   </div>
                 </div>
               );
