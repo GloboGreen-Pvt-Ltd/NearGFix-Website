@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
 import { useSearchParams } from '@/lib/portalNavigation';
-import { ArrowLeft, CalendarClock, CheckCircle2, Loader2, Lock, MapPin, Navigation, Package, Phone, Smartphone, Store, Truck, UserCheck } from 'lucide-react';
+import { ArrowLeft, CalendarClock, CheckCircle2, ClipboardCheck, CreditCard, FileText, Handshake, IndianRupee, User, Loader2, Lock, MapPin, Navigation, Package, Phone, Smartphone, Store, Truck, UserCheck } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
@@ -35,10 +35,12 @@ function Row({ label, children }) {
   return <div className="flex justify-between gap-4 py-2 text-[14px]"><span className="text-[#666666]">{label}</span><span className="text-right font-semibold text-[#111111]">{children}</span></div>;
 }
 
+const LOCK_ICON = { 'Doorstep Inspection': ClipboardCheck, 'Shop Inspection': ClipboardCheck, 'Final Price': IndianRupee, 'Payment Details': CreditCard, 'Shop Handover': Handshake, Receipt: FileText };
 function Locked({ title, text }) {
+  const I = LOCK_ICON[title] || Lock;
   return (
     <section>
-      <h2 className="mb-2 text-[16px] font-extrabold text-[#111111]">{title}</h2>
+      <h2 className="mb-2 flex items-center gap-2 text-[16px] font-extrabold text-[#111111]"><I className="h-[18px] w-[18px] text-[#035C6C]" />{title}</h2>
       <div className="flex items-center gap-3 min-h-[64px] rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF0F3]"><Lock className="h-4 w-4 text-[#98A2B3]" /></span>
         <p className="text-[13.5px] text-[#667085]">{text}</p>
@@ -249,6 +251,10 @@ export default function PurchaseDetailPage() {
   const priceSettled = ['PRICE_CONFIRMED', 'PAYMENT_PENDING', 'PAID', 'COMPLETED'].includes(S) || Boolean(p.payment?.recordedAt) || (!visit && S === 'OUT_FOR_PICKUP' && ['SHOP_CONFIRMED', 'APPROVED'].includes(rev.status));
   const tracking = !visit && Boolean(p.pickup?.assignedAt || p.pickup?.personId) && !cancelled && S !== 'COMPLETED';
   // Doorstep journey / OTP / inspection run in the Employee App once someone is assigned.
+  const STEPS = ['Quote Accepted', visit ? 'Shop Visit' : 'Pickup', 'Inspection', 'Final Price', 'Payment', ...(visit ? [] : ['Handover']), 'Completed'];
+  const stage = S === 'COMPLETED' ? STEPS.length - 1
+    : !visit && (p.pickup?.handedOverAt || S === 'PAID') ? STEPS.length - 2
+    : priceSettled ? 4 : inspected ? 3 : (p.pickup?.otpVerifiedAt || p.receivedAt || S === 'DEVICE_RECEIVED') ? 2 : 1; // quote accepted is done; scheduling is the current step
   const pickupHandoff = tracking && !p.pickup?.inspectedAt && !p.pickup?.pickedUpAt;
 
 
@@ -256,20 +262,33 @@ export default function PurchaseDetailPage() {
     <div className="mx-auto max-w-[1280px] space-y-6">
       <div className="-mx-4 -mt-4 flex items-center gap-3 border-b border-[#E6EAEE] bg-white px-4 py-3 sm:-mx-6 sm:-mt-6 sm:px-6">
         <Link href="/shop-home/buy/orders" aria-label="Back to Purchase Orders" className="rounded-full p-1.5 hover:bg-[#F3F4F6]"><ArrowLeft className="h-5 w-5" /></Link>
-        <div className="min-w-0 flex-1 text-center"><h1 className="text-[20px] font-extrabold text-[#111111] sm:text-[22px]">Order Details</h1><p className="text-[13px] text-[#6B7280]">{number}</p></div>
-        <span className="w-8" />
+        <div className="min-w-0 flex-1"><h1 className="text-[20px] font-extrabold text-[#111111] sm:text-[22px]">Order Details</h1><p className="text-[13px] text-[#6B7280]">{number}</p></div>
+        <span className={cx('rounded-full px-3 py-1 text-[12.5px] font-extrabold', cancelled ? 'bg-[#FEF3F2] text-[#D92D20]' : S === 'COMPLETED' ? 'bg-[#E6F7F0] text-[#01AC77]' : 'bg-[#E5F3F5] text-[#035C6C]')}>{cancelled ? 'Cancelled' : S === 'COMPLETED' ? 'Completed' : 'In Progress'}</span>
       </div>
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
       <div className="flex items-center gap-3 rounded-[14px] p-3.5" style={{ background: HERO[2] }}>
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px]" style={{ background: HERO[3] }}><Package className="h-5 w-5 text-white" /></span>
         <span className="min-w-0 flex-1"><span className="block text-[15.5px] font-extrabold text-[#111111]">{HERO[0]}</span>{HERO[1] ? <span className="block text-[13px] text-[#6B7280]">{HERO[1]}</span> : null}</span>
+        {!cancelled ? (
+          <ol className="hidden items-start lg:flex" aria-label="Order progress">
+            {STEPS.map((s, i) => (
+              <li key={s} className="flex w-[84px] flex-col items-center text-center">
+                <span className="relative flex w-full justify-center">
+                  {i ? <span className={cx('absolute right-1/2 top-1/2 h-0.5 w-full -translate-y-1/2', i <= stage ? 'bg-[#035C6C]' : 'bg-[#D0D5DD]')} /> : null}
+                  <span className={cx('relative flex h-6 w-6 items-center justify-center rounded-full border-2', i < stage ? 'border-[#035C6C] bg-[#035C6C]' : i === stage ? 'border-[#035C6C] bg-white' : 'border-[#D0D5DD] bg-white')}>{i < stage ? <CheckCircle2 className="h-4 w-4 text-white" /> : i === stage ? <span className="h-2 w-2 rounded-full bg-[#035C6C]" /> : null}</span>
+                </span>
+                <span className={cx('mt-1 text-[11.5px] leading-tight', i <= stage ? 'font-extrabold text-[#111111]' : 'text-[#6B7280]')}>{s}</span>
+              </li>
+            ))}
+          </ol>
+        ) : null}
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className="min-w-0 space-y-6">
           <section>
-            <h2 className={H2}>Order Summary</h2>
+            <h2 className={cx(H2, 'flex items-center gap-2')}><FileText className="h-[18px] w-[18px] text-[#035C6C]" />Order Summary</h2>
             <div className={cx(CARD, 'flex items-center gap-3')}>
               <span className="flex h-[58px] w-[58px] shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[#F3F4F6]">
                 {/* eslint-disable-next-line @next/next/no-img-element -- device photo */}
@@ -285,7 +304,7 @@ export default function PurchaseDetailPage() {
 
           {p.customer?.name ? (
             <section>
-              <h2 className={H2}>Customer Info</h2>
+              <h2 className={cx(H2, 'flex items-center gap-2')}><User className="h-[18px] w-[18px] text-[#035C6C]" />Customer Info</h2>
               <div className={cx(CARD, 'flex items-center gap-3')}>
                 <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-[#E6F7F0] text-[16px] font-extrabold text-[#035C6C]">{String(p.customer.name).trim().charAt(0).toUpperCase()}</span>
                 <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-extrabold text-[#111111]">{p.customer.name}</span>{p.customer.phone ? <span className="block text-[13px] text-[#6B7280]">{p.customer.phone}</span> : null}</span>
@@ -295,7 +314,7 @@ export default function PurchaseDetailPage() {
           ) : null}
 
           <section>
-            <h2 className={H2}>Fulfilment Details</h2>
+            <h2 className={cx(H2, 'flex items-center gap-2')}><Truck className="h-[18px] w-[18px] text-[#035C6C]" />Fulfilment Details</h2>
             <div className={cx(CARD, 'divide-y divide-[#F1F2F4] py-1')}>
               <Row label="Method"><span className="inline-flex items-center gap-1">{visit ? <Store className="h-4 w-4" /> : <Truck className="h-4 w-4" />}{visit ? 'Customer will visit my shop' : 'Pickup from Customer'}</span></Row>
               <Row label="Sell Order ID">{number}</Row>
@@ -314,7 +333,7 @@ export default function PurchaseDetailPage() {
 
         <div className="min-w-0 space-y-6">
           <section>
-            <h2 className={H2}>{visit ? 'Shop Visit' : 'Manage Pickup'}</h2>
+            <h2 className={cx(H2, 'flex items-center gap-2')}>{visit ? <Store className="h-[18px] w-[18px] text-[#035C6C]" /> : <Truck className="h-[18px] w-[18px] text-[#035C6C]" />}{visit ? 'Shop Visit' : 'Manage Pickup'}</h2>
             <div className={cx(CARD, 'space-y-3')}>
               {!visit ? (
                 <div className="flex items-center gap-3">
@@ -348,6 +367,8 @@ export default function PurchaseDetailPage() {
           {visit && !a.receive && !a.inspect && !p.inspection && !cancelled ? <Locked title="Shop Inspection" text="Unlocks when the customer brings the device to your shop." /> : null}
           {!inspected && !cancelled ? <Locked title="Final Price" text="Available after device inspection." /> : null}
           {!priceSettled && !cancelled ? <Locked title="Payment Details" text="Available after final price approval." /> : null}
+          {!visit && !cancelled && !p.pickup?.handedOverAt && !a.receive && S !== 'COMPLETED' ? <Locked title="Shop Handover" text="Available after payment is completed." /> : null}
+          {!cancelled && S !== 'COMPLETED' ? <Locked title="Receipt" text="Receipt will be available after purchase is completed." /> : null}
           {mobile ? <ContinueInAppModal action={mobile} order={p} onClose={() => setMobile(null)} /> : null}
 
         </div>

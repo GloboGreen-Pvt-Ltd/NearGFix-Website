@@ -15,7 +15,7 @@
  * Accepted quotes go to the purchase order.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import Link from '@/components/PortalLink';
 import { useRouter, useSearchParams } from '@/lib/portalNavigation';
 import { ArrowLeft, Navigation, Barcode, Check, Cpu, Database, Hash, Layers, MessageSquareText, Palette, ShieldCheck, Smartphone, Wrench, ChevronDown, ChevronRight, ChevronUp, CircleCheck, ClipboardList, Clock, Loader2, MapPin, Package, Pencil, Phone, Send, ShoppingCart, Store, Truck, X, XCircle } from 'lucide-react';
@@ -23,6 +23,8 @@ import { ArrowLeft, Navigation, Barcode, Check, Cpu, Database, Hash, Layers, Mes
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import { buyApi, buySellErrorMessage } from '@/lib/buySellApi';
+// Saved method: the quote's own field when the API sends it, else the note prefix.
+const quoteFulfilment = (q) => (['PICKUP', 'SHOP_VISIT'].includes(String(q?.fulfilment || '').toUpperCase()) ? String(q.fulfilment).toUpperCase() : fulfilmentFromNote(q?.note));
 import { FULFILMENT, canQuote, fulfilmentFromNote, noteText, quoteError, quoteState, readLeadCart, toggleLead } from '@/lib/buyLeads';
 import { loadBuyFeed, rememberBuyItem, useBuyItem } from '@/lib/buyFlow';
 import { notifyError, notifySuccess } from '@/lib/toast';
@@ -90,10 +92,12 @@ export default function RequestDetailPage() {
   const id = params?.get('id');
   const router = useRouter();
   const passed = useBuyItem();
+  const editingRef = useRef(false);
   const [lead, setLead] = useState(undefined);
   const [info, setInfo] = useState(null);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(false);
+  useEffect(() => { editingRef.current = editing; }, [editing]);
   // App: a card always opens Product Details; the quotation screen opens from there (or ?view=quote).
   const [showQuote, setShowQuote] = useState(() => params?.get('view') === 'quote');
   const [form, setForm] = useState({ amount: '', fulfilment: 'SHOP_VISIT' });
@@ -121,7 +125,8 @@ export default function RequestDetailPage() {
       setInfo(q);
       if (q?.purchaseOrderId) buyApi.getPurchase(q.purchaseOrderId).then(setPurchase).catch(() => setPurchase(null));
       const quote = q?.quotation;
-      if (quote) setForm({ amount: String(quote.quotationPrice ?? ''), fulfilment: fulfilmentFromNote(quote.note) });
+      // Keep what the shop is typing: a reload only seeds the form when it is not being edited.
+      if (quote && !editingRef.current) setForm({ amount: String(quote.quotationPrice ?? ''), fulfilment: quoteFulfilment(quote) });
       try { setPrev(window.localStorage.getItem(prevKey(id))); } catch { /* ignore */ }
     } catch (err) {
       setLead((l) => (l === undefined ? null : l));
@@ -143,7 +148,7 @@ export default function RequestDetailPage() {
   const quote = info?.quotation || null;
   const state = quoteState(quote, info?.orderStatus);
   const amountErr = quoteError(form.amount);
-  const unchanged = quote && Number(form.amount) === Number(quote.quotationPrice) && form.fulfilment === fulfilmentFromNote(quote.note);
+  const unchanged = quote && Number(form.amount) === Number(quote.quotationPrice) && form.fulfilment === quoteFulfilment(quote);
 
   async function submit() {
     if (busy || amountErr || unchanged) return;
