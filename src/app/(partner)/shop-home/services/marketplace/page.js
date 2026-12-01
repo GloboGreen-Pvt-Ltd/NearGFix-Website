@@ -55,6 +55,9 @@ import {
   Wrench,
   X,
   Zap,
+  CheckCircle2,
+  FileText,
+  UserRound,
 } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
@@ -322,47 +325,39 @@ function SellerBadge({ item }) {
 }
 
 /** The browsing card — the app's list card: photo, seller, name, condition, place, distance, price and two actions. */
-/** App OwnerBuyHomeScreen listing card: photo left; name, colour | RAM | storage • condition, status + place, price, actions. */
-function BuyCard({ item, onOpen, onAdd, onContact, adding, tag }) {
-  const name = item.productName || 'Untitled';
-  const place = placeOf(item);
-  const product = item.source === 'product';
+/**
+ * App OwnerBuyHomeScreen HomeLeadCard: one tap target (opens Product Details / the listing);
+ * photo · name · colour | RAM | storage • condition · status tag + city • distance · price or (Open for Quote).
+ */
+function BuyCard({ item, onOpen, tag }) {
+  const name = item.productName || 'Device';
   const specs = [[item.color, item.ramLabel, item.storageLabel].filter(Boolean).join(' | '), item.condition].filter(Boolean).join('  •  ');
+  const km = item.distanceKm != null ? Number(item.distanceKm) : null;
+  const dist = km != null && Number.isFinite(km) && km > 0 ? `${km < 10 ? Math.round(km * 10) / 10 : Math.round(km)} km` : null;
+  const place = [item.city || item.state || null, dist].filter(Boolean).join(' • ');
+  const price = Number(item.expectedPrice) > 0 ? formatRupees(item.expectedPrice) : null;
+  const t = tag || (String(item.sellerType || '').toUpperCase() === 'CUSTOMER' ? { text: 'For Customer', cls: 'bg-[#FFF1E0] text-[#B45309]', Icon: UserRound } : { text: 'Shop Listing', cls: 'bg-[#E7F6EE] text-[#0B6B4B]', Icon: Store });
+  const TagIcon = t.Icon || FileText;
   return (
-    <article className="flex gap-3 rounded-[18px] border border-[#E6EAEE] bg-white p-3 shadow-[0_2px_10px_rgba(0,0,0,0.04)] transition hover:border-[#D0D5DD]">
-      <button type="button" onClick={onOpen} aria-label={`View details of ${name}`} className="relative flex h-[104px] w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F7F8FA] p-1.5 sm:h-[120px] sm:w-[120px]">
-        <Img src={item.images} fallbackIcon={fallbackIconFor(item)} iconClassName="h-10 w-10" />
-      </button>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <p className="truncate text-[15px] font-extrabold leading-snug text-[#111111]" title={name}>{name}</p>
-        {specs ? <p className="mt-0.5 truncate text-[12.5px] text-[#475467]">{specs}</p> : null}
-        <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          {tag ? <span className={cx('rounded-md px-2 py-0.5 text-[11.5px] font-extrabold', tag.cls)}>{tag.text}</span> : <SellerBadge item={item} />}
-          {isSparePart(item) ? <span className="rounded-md bg-[#FFF5E8] px-1.5 py-0.5 text-[10.5px] font-extrabold uppercase text-[#B54708]">Spare part</span> : null}
-          {place || item.distanceKm != null ? (
-            <span className="flex min-w-0 items-center gap-1 text-[12px] text-[#666666]">
-              <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">{place || 'Nearby'}{item.distanceKm != null ? ` · ${item.distanceKm} km` : ''}</span>
-            </span>
-          ) : null}
-        </div>
-        <p className="mt-1 text-[15px]"><PriceTag item={item} /></p>
-        <div className="mt-auto flex gap-2 pt-1.5">
-          <button type="button" onClick={onOpen} className="inline-flex h-8 flex-1 items-center justify-center rounded-lg border border-[#E6EAEE] bg-white px-2 text-[12.5px] font-bold text-[#111111] transition hover:border-[#035C6C] hover:text-[#035C6C]">View Details</button>
-          {product ? (
-            <button type="button" onClick={onAdd} disabled={adding} aria-label={`Add ${name} to cart`} className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#035C6C] px-2 text-[12.5px] font-bold text-white transition hover:bg-[#024A57] disabled:opacity-60">
-              {adding ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ShoppingCart className="h-4 w-4" aria-hidden="true" />}
-              Add
-            </button>
-          ) : (
-            <button type="button" onClick={onContact} className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#035C6C] px-2 text-[12.5px] font-bold text-white transition hover:bg-[#024A57]">
-              <Phone className="h-4 w-4" aria-hidden="true" />
-              Contact
-            </button>
-          )}
-        </div>
-      </div>
-    </article>
+    <button type="button" onClick={onOpen} aria-label={name} className="flex w-full items-center gap-3 rounded-[18px] border border-[#E6EAEE] bg-white p-3 text-left shadow-[0_2px_10px_rgba(0,0,0,0.04)] transition hover:border-[#035C6C]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C]">
+      <span className="flex h-[104px] w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-white">
+        <Img src={item.images} fallbackIcon={fallbackIconFor(item)} className="h-[88%] w-[88%]" iconClassName="h-8 w-8" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[16px] font-extrabold text-[#111111]" title={name}>{name}</span>
+        {specs ? <span className="mt-0.5 block truncate text-[12.5px] text-[#4B5563]">{specs}</span> : null}
+        <span className="mt-1.5 flex min-w-0 items-center gap-2">
+          <span className={cx('inline-flex max-w-[58%] shrink-0 items-center gap-1 rounded-[7px] px-2 py-0.5 text-[11px] font-extrabold', t.cls)}>
+            <TagIcon className="h-3 w-3 shrink-0" strokeWidth={2.2} aria-hidden="true" /><span className="truncate">{t.text}</span>
+          </span>
+          {isSparePart(item) ? <span className="shrink-0 rounded-[7px] bg-[#FFF5E8] px-1.5 py-0.5 text-[10.5px] font-extrabold text-[#B54708]">Spare part</span> : null}
+          {place ? <span className="flex min-w-0 items-center gap-1 text-[11.5px] text-[#6B7280]"><MapPin className="h-3 w-3 shrink-0" aria-hidden="true" /><span className="truncate">{place}</span></span> : null}
+        </span>
+        <span className="mt-1.5 block truncate">
+          {price ? <span className="text-[18px] font-extrabold text-[#035C6C]">{price}</span> : <span className="text-[13px] font-bold text-[#E08A00]">(Open for Quote)</span>}
+        </span>
+      </span>
+    </button>
   );
 }
 
@@ -702,11 +697,11 @@ export default function MarketplacePage() {
   const stageTag = (it) => {
     if (!isCustomer(it)) return null;
     const b = buyBy.get(String(it.id));
-    if (b) return String(b.status).toUpperCase() === 'COMPLETED' ? { text: 'Completed', cls: 'bg-[#E6F7F0] text-[#05603A]' } : { text: 'Order in progress', cls: 'bg-[#FFF4E0] text-[#B45309]' };
+    if (b) return String(b.status).toUpperCase() === 'COMPLETED' ? { text: 'Completed', cls: 'bg-[#E6F7F0] text-[#05603A]', Icon: CheckCircle2 } : { text: 'Order in progress', cls: 'bg-[#FFF4E0] text-[#B45309]', Icon: ShoppingCart };
     const q = String(quoteBy.get(String(it.id))?.quotationStatus || '').toUpperCase();
-    if (q === 'ACCEPTED') return { text: 'Quote Accepted', cls: 'bg-[#E6F7F0] text-[#05603A]' };
-    if (q) return { text: 'Quote Sent', cls: 'bg-[#E8F4FB] text-[#0788C9]' };
-    return { text: 'For Customer', cls: 'bg-[#FFF1E0] text-[#B45309]' };
+    if (q === 'ACCEPTED') return { text: 'Quote Accepted', cls: 'bg-[#E6F7F0] text-[#05603A]', Icon: CheckCircle2 };
+    if (q) return { text: 'Quote Sent', cls: 'bg-[#E8F4FB] text-[#0788C9]', Icon: FileText };
+    return { text: 'For Customer', cls: 'bg-[#FFF1E0] text-[#B45309]', Icon: UserRound };
   };
 
   return (
