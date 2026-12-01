@@ -125,7 +125,7 @@ export function InspectionReview({ p }) {
   return (
     <section className={CARD}>
       <H2>Employee Inspection Review</H2>
-      <p className={cx('mb-3 rounded-2xl px-3 py-2 text-[13px] font-semibold', mism ? 'bg-red-50 text-[#B91C1C]' : 'bg-[#E3F6EA] text-[#15803D]')}>
+      <p className={cx('mb-3 flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-semibold', mism ? 'bg-red-50 text-[#B91C1C]' : 'bg-[#E3F6EA] text-[#15803D]')}>{mism ? <AlertTriangle className="h-4 w-4 shrink-0" /> : <CheckCircle2 className="h-4 w-4 shrink-0" />}
         {mism ? `${mism} mismatch${mism > 1 ? 'es' : ''} / failed check${mism > 1 ? 's' : ''}` : 'Everything matches the listing'}
         {p.pickup?.personName ? ` · by ${p.pickup.personName}` : ''}{p.pickup?.inspectedAt ? `, ${fmtDateTime(p.pickup.inspectedAt)}` : ''}
       </p>
@@ -139,7 +139,7 @@ export function InspectionReview({ p }) {
                   <td className="py-2 pr-2 text-[#475467]">{r.label}</td>
                   <td className="py-2 pr-2 font-semibold text-[#111111]">{String(r.customer)}</td>
                   <td className={cx('py-2 font-semibold', r.mismatch ? 'text-[#B91C1C]' : 'text-[#111111]')}>
-                    {String(r.employee)}{r.mismatch ? <span className="ml-1.5 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold">Mismatched</span> : null}
+                    {/condition/i.test(`${r.key} ${r.label}`) ? <span className="rounded-full bg-[#E6F7F0] px-2.5 py-0.5 text-[12px] font-bold text-[#15803D]">{String(r.employee)}</span> : String(r.employee)}{r.mismatch ? <span className="ml-1.5 rounded-full bg-red-50 px-2.5 py-0.5 text-[12px] font-bold text-[#B91C1C]">Mismatched</span> : null}
                   </td>
                 </tr>
               ))}

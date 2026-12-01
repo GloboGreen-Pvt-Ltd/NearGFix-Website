@@ -263,7 +263,6 @@ export default function PurchaseDetailPage() {
       <div className="-mx-4 -mt-4 flex items-center gap-3 border-b border-[#E6EAEE] bg-white px-4 py-3 sm:-mx-6 sm:-mt-6 sm:px-6">
         <Link href="/shop-home/buy/orders" aria-label="Back to Purchase Orders" className="rounded-full p-1.5 hover:bg-[#F3F4F6]"><ArrowLeft className="h-5 w-5" /></Link>
         <div className="min-w-0 flex-1"><h1 className="text-[20px] font-extrabold text-[#111111] sm:text-[22px]">Order Details</h1><p className="text-[13px] text-[#6B7280]">{number}</p></div>
-        {p.customer?.phone ? <a href={`tel:${p.customer.phone}`} className="hidden h-10 items-center gap-2 rounded-xl border border-[#E5E7EB] px-4 text-[14px] font-bold text-[#111111] hover:border-[#035C6C] sm:inline-flex"><Phone className="h-4 w-4 text-[#035C6C]" />Call Customer</a> : null}
       </div>
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
