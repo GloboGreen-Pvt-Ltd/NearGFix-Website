@@ -161,7 +161,7 @@ function InspectionReview({ p }) {
 
 /* ---------------------------------------------------------- price */
 
-function PriceDecision({ p, a, busy, step }) {
+function PriceDecision({ p, a, busy, step, onMobile }) {
   const [dlg, setDlg] = useState(null);
   const rev = p.revision;
   const quote = Number(p.quotedPrice ?? p.amount);
@@ -193,7 +193,7 @@ function PriceDecision({ p, a, busy, step }) {
         {a.rejectPickupRevision ? <button type="button" className={BTN_DANGER} disabled={busy} onClick={() => setDlg('rejectRev')}>Send Back to Employee</button> : null}
         {a.confirmPickupQuote ? <button type="button" className={a.approvePickupRevision ? BTN_OUTLINE : BTN_PRIMARY} disabled={busy} onClick={() => setDlg('confirmQuote')}>Keep Quote {rupees(quote)}</button> : null}
         {a.revisePickupPrice ? <button type="button" className={BTN_OUTLINE} disabled={busy} onClick={() => setDlg('revisePickup')}>Revise Price</button> : null}
-        {a.requestReinspection ? <button type="button" className={BTN_OUTLINE} disabled={busy} onClick={() => setDlg('reinspect')}>Request Re-inspection</button> : null}
+        {a.requestReinspection ? <button type="button" className={BTN_OUTLINE} disabled={busy} onClick={() => onMobile('reinspect')}>Request Re-inspection</button> : null}
         {a.confirmPrice ? <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={() => setDlg('confirmPrice')}>Confirm Price {rupees(p.amount ?? quote)}</button> : null}
         {a.revisePrice ? <button type="button" className={BTN_OUTLINE} disabled={busy} onClick={() => setDlg('reviseShop')}>Revise Price</button> : null}
       </div>
@@ -212,39 +212,15 @@ function PriceDecision({ p, a, busy, step }) {
 
 /* ------------------------------------------------------------ receive */
 
-function ReceivePanel({ p, a, busy, step }) {
-  const [f, setF] = useState({ imei: '', orderVerified: false, conditionVerified: false });
-  const [open, setOpen] = useState(false);
+// Physical steps run in the mobile apps (camera, IMEI, TPIN): the website explains and hands off.
+function ReceivePanel({ p, a, onMobile }) {
   if (!a.receive) return null;
-  if (isVisit(p)) {
-    return (
-      <section className={CARD}>
-        <H2>Device Received</H2>
-        <p className="mb-3 text-[13.5px] text-[#475467]">When the customer brings the device to your shop, mark it received to start the inspection.</p>
-        <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={() => setOpen(true)}>Mark Device Received</button>
-        {open ? <ConfirmDialog title="Device received?" message="Confirm the customer handed the device over at your shop." confirmLabel="Received" busy={busy} onClose={() => setOpen(false)} onConfirm={() => step('receive', null, 'Device received at the shop').then((ok) => ok && setOpen(false))} /> : null}
-      </section>
-    );
-  }
-  const exp = expectedImei(p);
-  const e = receiveErrors(f, p);
-  const cond = (compareRows(p).find((r) => r.key === 'condition') || {}).employee || p.pickupInspection?.condition;
+  const visit = isVisit(p);
   return (
-    <section className={cx(CARD, 'space-y-3')}>
-      <H2>Verify Shop Handover</H2>
-      <label className="flex items-center gap-2 text-[14px]"><input type="checkbox" checked={f.orderVerified} onChange={(x) => setF((s) => ({ ...s, orderVerified: x.target.checked }))} className="h-4 w-4 accent-[#035C6C]" />Order ID matches <b>#{String(p.orderNumber || String(p.id).slice(0, 8)).replace(/^#+/, '')}</b></label>
-      <label className="flex items-center gap-2 text-[14px]"><input type="checkbox" checked={f.conditionVerified} onChange={(x) => setF((s) => ({ ...s, conditionVerified: x.target.checked }))} className="h-4 w-4 accent-[#035C6C]" />Condition matches the inspection{cond ? <b>({String(cond)})</b> : null}</label>
-      {exp ? (
-        <label className="block">
-          <span className={LABEL}>IMEI on the device</span>
-          <input className={INPUT} inputMode="numeric" maxLength={17} value={f.imei} onChange={(x) => setF((s) => ({ ...s, imei: x.target.value }))} />
-          {f.imei ? <Err>{e.imei}</Err> : null}
-        </label>
-      ) : <p className="text-[12.5px] text-[#666666]">No IMEI was recorded at pickup — check the device physically.</p>}
-      <button type="button" className={BTN_PRIMARY} disabled={busy || Object.keys(e).length > 0} onClick={() => step('receive', { imei: f.imei.replace(/\D/g, '') || null, orderVerified: true, conditionVerified: true }, 'Device received at the shop')}>
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Confirm Receipt
-      </button>
-      {Object.keys(e).length && (f.orderVerified || f.conditionVerified || f.imei) ? <p className="text-[12px] text-[#666666]">Verify the order ID, IMEI and condition first.</p> : null}
+    <section className={CARD}>
+      <H2>{visit ? 'Device Received' : 'Verify Shop Handover'}</H2>
+      <p className="mb-3 text-[13.5px] text-[#475467]">{visit ? 'When the customer brings the device to your shop, mark it received in the Partner App.' : 'The pickup person hands the device over at your shop; verify it with the TPIN check in the Partner App.'}</p>
+      <button type="button" className={BTN_PRIMARY} onClick={() => onMobile(visit ? 'receive' : 'handover')}>{visit ? 'Mark Device Received' : 'Verify Shop Handover'} · in app</button>
     </section>
   );
 }
@@ -364,7 +340,7 @@ function InspectionDialog({ p, busy, onSubmit, onClose }) {
   );
 }
 
-function ShopInspection({ p, a, busy, step }) {
+function ShopInspection({ p, a, busy, step, onMobile }) {
   const [open, setOpen] = useState(false);
   if (!a.inspect && !p.inspection) return null;
   const ins = p.inspection;
@@ -382,7 +358,7 @@ function ShopInspection({ p, a, busy, step }) {
           {ins.notes ? <><span className="text-[#666666]">Notes</span><b>{ins.notes}</b></> : null}
         </div>
       ) : <p className="mb-3 text-[13.5px] text-[#475467]">Inspect the device: IMEI, model, condition, checks and 2–8 photos.</p>}
-      {a.inspect ? <button type="button" className={ins ? BTN_OUTLINE : BTN_PRIMARY} disabled={busy} onClick={() => setOpen(true)}>{ins ? 'Edit Inspection' : 'Start Inspection'}</button> : null}
+      {a.inspect ? <button type="button" className={ins ? BTN_OUTLINE : BTN_PRIMARY} disabled={busy} onClick={() => onMobile('inspect')}>{ins ? 'Edit Inspection' : 'Start Inspection'}</button> : null}
       {open ? <InspectionDialog p={p} busy={busy} onClose={() => setOpen(false)} onSubmit={(body) => step('inspection', body, 'Inspection saved').then((ok) => ok && setOpen(false))} /> : null}
     </section>
   );
@@ -498,14 +474,14 @@ export function PurchaseTimeline({ p }) {
 }
 
 /** All P5 panels in workflow order. */
-export default function PurchaseLifecycle({ p, busy, step }) {
+export default function PurchaseLifecycle({ p, busy, step, onMobile = () => {} }) {
   const a = purchaseActionsP5(p);
   return (
     <>
       <InspectionReview p={p} />
-      <ReceivePanel p={p} a={a} busy={busy} step={step} />
-      <ShopInspection p={p} a={a} busy={busy} step={step} />
-      <PriceDecision p={p} a={a} busy={busy} step={step} />
+      <ReceivePanel p={p} a={a} onMobile={onMobile} />
+      <ShopInspection p={p} a={a} busy={busy} step={step} onMobile={onMobile} />
+      <PriceDecision p={p} a={a} busy={busy} step={step} onMobile={onMobile} />
       <PaymentPanel p={p} a={a} busy={busy} step={step} />
       <CompletePanel p={p} a={a} busy={busy} step={step} />
     </>

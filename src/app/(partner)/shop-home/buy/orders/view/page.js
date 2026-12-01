@@ -20,6 +20,7 @@ import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import StatusBadge from '@/components/shop-dashboard/StatusBadge';
 import { BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, ConfirmDialog, Modal, rupees } from '@/components/shop-dashboard/listings/ListingDialogs';
 import { buyApi, buySellErrorMessage, listShopStaff } from '@/lib/buySellApi';
+import ContinueInAppModal from '@/components/shop-dashboard/purchase/ContinueInAppModal';
 import { PURCHASE_STATUS } from '@/lib/buySellStatus';
 import { FULFILMENT, STAFF_STATE, cancelError, nextDays, pickupStaff, purchaseActionsP4, scheduleError, timeSlots } from '@/lib/buyLeads';
 import PurchaseLifecycle, { PurchaseTimeline } from '@/components/shop-dashboard/purchase/PurchaseLifecycle';
@@ -121,6 +122,7 @@ function AssignDialog({ p, busy, onSave, onClose }) {
 }
 
 export default function PurchaseDetailPage() {
+  const [mobile, setMobile] = useState(null); // 'inspect' | 'receive' | 'handover' | 'reinspect' → Continue in Partner App
   const id = useSearchParams()?.get('id');
   const [p, setP] = useState(null);
   const [error, setError] = useState('');
@@ -138,6 +140,12 @@ export default function PurchaseDetailPage() {
     }
   }, [id]);
   useEffect(() => { load(); }, [load]);
+  // Steps done in the mobile apps (inspection, handover, payment…) show up here on their own:
+  // refresh every 20 s while the tab is visible (status, timeline and available actions follow).
+  useEffect(() => {
+    const t = setInterval(() => { if (document.visibilityState === 'visible') load(); }, 20000);
+    return () => clearInterval(t);
+  }, [load]);
 
   /** Runs one server step; resolves true on success (dialogs close only then). */
   async function step(name, body, success) {
@@ -199,6 +207,7 @@ export default function PurchaseDetailPage() {
   const number = `#${String(p.orderNumber || String(p.id).slice(0, 8)).replace(/^#+/, '')}`;
   const H2 = 'mb-2 text-[16px] font-extrabold text-[#111111]';
   const hasGeo = p.address?.latitude != null && p.address?.longitude != null;
+
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
@@ -280,7 +289,8 @@ export default function PurchaseDetailPage() {
               <PurchaseTimeline p={p} />
             </div>
           </section>
-          <PurchaseLifecycle p={p} busy={busy} step={step} />
+          <PurchaseLifecycle p={p} busy={busy} step={step} onMobile={setMobile} />
+          {mobile ? <ContinueInAppModal action={mobile} order={p} onClose={() => setMobile(null)} /> : null}
           {a.cancel ? <button type="button" className={cx(BTN_DANGER, 'w-full')} disabled={busy} onClick={() => setDialog('cancel')}>Cancel Purchase</button> : null}
         </div>
 
