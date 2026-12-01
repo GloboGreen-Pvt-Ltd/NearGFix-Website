@@ -23,7 +23,7 @@ import { buyApi, buySellErrorMessage, listShopStaff } from '@/lib/buySellApi';
 import ContinueInAppModal from '@/components/shop-dashboard/purchase/ContinueInAppModal';
 import { PURCHASE_STATUS } from '@/lib/buySellStatus';
 import { FULFILMENT, STAFF_STATE, cancelError, nextDays, pickupStaff, pickupSteps, purchaseActionsP4, scheduleError, timeSlots } from '@/lib/buyLeads';
-import PurchaseLifecycle, { PurchaseTimeline } from '@/components/shop-dashboard/purchase/PurchaseLifecycle';
+import PurchaseLifecycle from '@/components/shop-dashboard/purchase/PurchaseLifecycle';
 import { notifyError, notifySuccess } from '@/lib/toast';
 
 const CARD = 'rounded-3xl border border-[#ECECEC] bg-white p-4 sm:p-5';
@@ -209,7 +209,6 @@ export default function PurchaseDetailPage() {
 
   const a = purchaseActionsP4(p);
   const visit = p.fulfilment === 'SHOP_VISIT';
-  const ans = p.customerAnswers || {};
   const slot = p.pickupDate ? `${dayLabel(p.pickupDate)} · ${String(p.pickupSlotStart || '').slice(0, 5)}${p.pickupSlotEnd ? `–${String(p.pickupSlotEnd).slice(0, 5)}` : ''}` : null;
 
   // App PurchaseWorkflow.purchaseHero: one status card per purchase state.
@@ -339,24 +338,11 @@ export default function PurchaseDetailPage() {
                 </div>
               ) : null}
               {pickupHandoff ? <button type="button" className={cx(BTN_PRIMARY, 'w-full')} onClick={() => setMobile('pickup')}><Smartphone className="h-4 w-4" />Doorstep Pickup · Continue in Employee App</button> : null}
-              {visit ? <PurchaseTimeline p={p} /> : null}
             </div>
           </section>
         </div>
 
         <div className="space-y-4">
-          <section className={CARD}>
-            <h2 className="mb-1 text-[16px] font-extrabold text-[#111111]">Customer’s Device Check</h2>
-            <div className="divide-y divide-[#ECECEC]">
-              <Row label="Working condition">{ans.workingCondition}</Row>
-              <Row label="Condition summary">{ans.conditionSummary}</Row>
-              {(ans.screening || []).map((s, i) => <Row key={`s${i}`} label={s.question}>{s.answer}</Row>)}
-              {(ans.conditions || []).map((c, i) => <Row key={`c${i}`} label={c.group}>{c.option}</Row>)}
-              <Row label="Issues">{(ans.issues || []).join(', ') || null}</Row>
-              <Row label="Accessories">{(ans.accessories || []).join(', ') || null}</Row>
-            </div>
-            {!Object.keys(ans).length ? <p className="text-[13px] text-[#666666]">The customer did not share a device check.</p> : null}
-          </section>
           {!visit && !p.pickup?.inspectedAt && !cancelled ? <Locked title="Doorstep Inspection" text={`Done at the customer's location after ${who || 'the pickup employee'} verifies the customer's OTP.`} /> : null}
           <PurchaseLifecycle p={p} busy={busy} step={step} onMobile={setMobile} />
           {visit && !a.receive && !a.inspect && !p.inspection && !cancelled ? <Locked title="Shop Inspection" text="Unlocks when the customer brings the device to your shop." /> : null}
