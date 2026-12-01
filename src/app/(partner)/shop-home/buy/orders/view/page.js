@@ -266,7 +266,7 @@ export default function PurchaseDetailPage() {
         <span className="min-w-0 flex-1"><span className="block text-[15.5px] font-extrabold text-[#111111]">{HERO[0]}</span>{HERO[1] ? <span className="block text-[13px] text-[#6B7280]">{HERO[1]}</span> : null}</span>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid gap-4 lg:grid-cols-2">
         <div className="space-y-4">
           <section>
             <h2 className={H2}>Order Summary</h2>
@@ -285,7 +285,7 @@ export default function PurchaseDetailPage() {
 
           {p.customer?.name ? (
             <section>
-              <h2 className={H2}>Customer</h2>
+              <h2 className={H2}>Customer Info</h2>
               <div className={cx(CARD, 'flex items-center gap-3')}>
                 <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-[#E6F7F0] text-[16px] font-extrabold text-[#035C6C]">{String(p.customer.name).trim().charAt(0).toUpperCase()}</span>
                 <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-extrabold text-[#111111]">{p.customer.name}</span>{p.customer.phone ? <span className="block text-[13px] text-[#6B7280]">{p.customer.phone}</span> : null}</span>
@@ -295,7 +295,7 @@ export default function PurchaseDetailPage() {
           ) : null}
 
           <section>
-            <h2 className={H2}>Fulfillment Details</h2>
+            <h2 className={H2}>Fulfilment Details</h2>
             <div className={cx(CARD, 'divide-y divide-[#F1F2F4] py-1')}>
               <Row label="Method"><span className="inline-flex items-center gap-1">{visit ? <Store className="h-4 w-4" /> : <Truck className="h-4 w-4" />}{visit ? 'Customer will visit my shop' : 'Pickup from Customer'}</span></Row>
               <Row label="Sell Order ID">{number}</Row>
@@ -310,6 +310,9 @@ export default function PurchaseDetailPage() {
             </div>
           </section>
 
+        </div>
+
+        <div className="space-y-4">
           <section>
             <h2 className={H2}>{visit ? 'Shop Visit' : 'Manage Pickup'}</h2>
             <div className={cx(CARD, 'space-y-3')}>
@@ -332,27 +335,25 @@ export default function PurchaseDetailPage() {
               ) : null}
               {a.schedule || a.assign ? (
                 <div className="grid grid-cols-3 gap-2">
-                  {tracking && hasGeo ? <a className={BTN_OUTLINE} target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/dir/?api=1&destination=${p.address.latitude},${p.address.longitude}`}><Navigation className="h-4 w-4" />Track</a> : null}
-                  {a.assign ? <button type="button" className={BTN_OUTLINE} disabled={busy} onClick={() => setDialog('assign')}><UserCheck className="h-4 w-4" />{p.pickup?.personId || p.pickupPersonId ? 'Reassign' : 'Assign'}</button> : null}
-                  {a.schedule ? <button type="button" className={BTN_OUTLINE} disabled={busy} onClick={() => setDialog('schedule')}><CalendarClock className="h-4 w-4" />{p.pickupDate ? 'Reschedule' : visit ? 'Schedule Visit' : 'Schedule Pickup'}</button> : null}
+                  {tracking && hasGeo ? <a className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E6EAEE] py-2.5 text-[12.5px] font-bold text-[#111111] hover:bg-[#F5FAFB] disabled:opacity-50" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/dir/?api=1&destination=${p.address.latitude},${p.address.longitude}`}><Navigation className="h-4 w-4 text-[#035C6C]" />Track</a> : null}
+                  {a.assign ? <button type="button" className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E6EAEE] py-2.5 text-[12.5px] font-bold text-[#111111] hover:bg-[#F5FAFB] disabled:opacity-50" disabled={busy} onClick={() => setDialog('assign')}><UserCheck className="h-4 w-4 text-[#035C6C]" />{p.pickup?.personId || p.pickupPersonId ? 'Reassign' : 'Assign'}</button> : null}
+                  {a.schedule ? <button type="button" className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E6EAEE] py-2.5 text-[12.5px] font-bold text-[#111111] hover:bg-[#F5FAFB] disabled:opacity-50" disabled={busy} onClick={() => setDialog('schedule')}><CalendarClock className="h-4 w-4 text-[#035C6C]" />{p.pickupDate ? 'Reschedule' : visit ? 'Schedule Visit' : 'Schedule Pickup'}</button> : null}
                 </div>
               ) : null}
               {pickupHandoff ? <button type="button" className={cx(BTN_PRIMARY, 'w-full')} onClick={() => setMobile('pickup')}><Smartphone className="h-4 w-4" />Doorstep Pickup · Continue in Employee App</button> : null}
             </div>
           </section>
-        </div>
-
-        <div className="space-y-4">
-          {!visit && !p.pickup?.inspectedAt && !cancelled ? <Locked title="Doorstep Inspection" text={`Done at the customer's location after ${who || 'the pickup employee'} verifies the customer's OTP.`} /> : null}
+          {!visit && !p.pickup?.inspectedAt && !cancelled ? <Locked title="Doorstep Inspection" text="Available after employee verifies customer OTP." /> : null}
           <PurchaseLifecycle p={p} busy={busy} step={step} onMobile={setMobile} />
           {visit && !a.receive && !a.inspect && !p.inspection && !cancelled ? <Locked title="Shop Inspection" text="Unlocks when the customer brings the device to your shop." /> : null}
-          {!inspected && !cancelled ? <Locked title="Final Price" text="Decide the final price after the inspection." /> : null}
-          {!priceSettled && !cancelled ? <Locked title="Payment Details" text="Payment unlocks after you approve the final price and the customer accepts it." /> : null}
+          {!inspected && !cancelled ? <Locked title="Final Price" text="Available after device inspection." /> : null}
+          {!priceSettled && !cancelled ? <Locked title="Payment Details" text="Available after final price approval." /> : null}
           {mobile ? <ContinueInAppModal action={mobile} order={p} onClose={() => setMobile(null)} /> : null}
-          {a.cancel ? <button type="button" className={cx(BTN_DANGER, 'w-full')} disabled={busy} onClick={() => setDialog('cancel')}>Cancel Purchase</button> : null}
 
         </div>
       </div>
+
+      {a.cancel ? <button type="button" className={cx(BTN_DANGER, 'w-full')} disabled={busy} onClick={() => setDialog('cancel')}>Cancel Purchase</button> : null}
 
       {dialog === 'schedule' ? <ScheduleDialog p={p} busy={busy} onClose={() => !busy && setDialog(null)} onSave={(body) => step('schedule', body, 'Schedule saved · customer notified')} /> : null}
       {dialog === 'assign' ? <AssignDialog p={p} busy={busy} onClose={() => !busy && setDialog(null)} onSave={(technicianId) => step('assign', { technicianId }, 'Pickup assigned')} /> : null}
