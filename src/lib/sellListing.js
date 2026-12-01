@@ -226,7 +226,10 @@ export function buildDeviceListing(draft, price, shopId) {
     modelId: device.modelId || null,
     ramOptionId: device.ramOptionId || null,
     storageOptionId: device.storageOptionId || null,
-    conditionLabel: draft.workingCondition === 'DEAD' ? 'Dead / Unknown' : draft.workingCondition === 'UNVERIFIED' ? 'Unverified' : draft.deviceCondition || 'Good',
+    // App draftToFields: 'New · Working' from Condition Type + Item Condition; older drafts keep their label.
+    conditionLabel: draft.itemCondition
+      ? [{ NEW: 'New', USED: 'Used', REFURBISHED: 'Refurbished' }[draft.itemCondition], { WORKING: 'Working', DEAD: 'Dead / Not working', UNVERIFIED: 'Unverified' }[draft.workingCondition]].filter(Boolean).join(' · ')
+      : draft.workingCondition === 'DEAD' ? 'Dead / Unknown' : draft.workingCondition === 'UNVERIFIED' ? 'Unverified' : draft.deviceCondition || 'Good',
     color: device.color || null,
     ramLabel: device.ramLabel || null,
     storageLabel: device.storageLabel || null,

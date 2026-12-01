@@ -93,7 +93,7 @@ export default function ListedPage() {
   };
   const actions = [
     { label: 'My Listings', Icon: LayoutList, href: '/shop-home/sell/my-listings/?tab=ACTIVE' },
-    { label: 'View Listing', Icon: Eye, href: '/shop-home/sell/my-listings/?tab=ACTIVE' },
+    { label: 'View Listing', Icon: Eye, href: listed.id ? `/shop-home/sell/listing/?id=${encodeURIComponent(listed.id)}` : '/shop-home/sell/my-listings/?tab=ACTIVE' },
     { label: 'Back to Sell Home', Icon: House, href: '/shop-home/sell/select-brand/' },
   ];
 
