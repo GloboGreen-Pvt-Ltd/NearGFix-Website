@@ -417,6 +417,21 @@ export default function ConditionPage() {
           ) : null}
         </div>
         <p className="mt-2 text-[11.5px] text-[#6B7280]">Front, back, sides and any damage help buyers decide.</p>
+        {c.photos.length > 1 ? (
+          // App "Cover Image": pick which photo buyers see first (shown with 2+ photos).
+          <div className="mt-4">
+            <p className="text-[14.5px] font-bold text-[#111111]">Cover Image</p>
+            <p className="mb-2 mt-0.5 text-[12.5px] text-[#6B7280]">Shown first in search and on your listing</p>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Cover Image">
+              {c.photos.map((u, i) => (
+                <button key={u} type="button" role="radio" aria-checked={i === 0} aria-label={i === 0 ? 'Current cover' : `Use photo ${i + 1} as cover`} onClick={() => makeCover(u)} className="h-[60px] w-[60px] overflow-hidden rounded-[10px]" style={{ border: i === 0 ? '2.5px solid #035C6C' : '1px solid #E6EAEE' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- uploaded photo URL. */}
+                  <img src={u} alt="" className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         <div className="mt-4">
           <SellVideoPicker value={c.videoUrl} onChange={(v) => set({ videoUrl: v })} disabled={uploading} />
         </div>
