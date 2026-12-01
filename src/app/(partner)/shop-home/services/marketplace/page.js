@@ -690,7 +690,10 @@ export default function MarketplacePage() {
     // App card photo: the catalogue model image, then the customer's own photo.
     const m = l.modelId ? catalog.modelsById.get(String(l.modelId)) : null;
     const modelImg = resolveMediaUrl(m?.imageUrl) || (m?.imageBase64 ? `data:image/png;base64,${m.imageBase64}` : null);
-    return { ...l, _key: l._key || `lead-${l.id}`, images: [...new Set([modelImg, resolveMediaUrl(l.productImage) || l.productImage].filter(Boolean))] };
+    const own = resolveMediaUrl(l.productImage) || l.productImage || null;
+    // Details page (app): the customer's own photo first, the catalogue photo after it.
+    const extras = [...(Array.isArray(l.extraImageUrls) ? l.extraImageUrls : []), modelImg].filter((u) => u && u !== own);
+    return { ...l, _key: l._key || `lead-${l.id}`, images: [...new Set([modelImg, own].filter(Boolean))], image: own || modelImg, extraImageUrls: [...new Set(extras)] };
   })];
   const stageCount = (k) => (k === 'ALL' ? feed.length : feed.filter((it) => stageOf(it) === k).length);
   const staged = stage === 'ALL' ? feed : feed.filter((it) => stageOf(it) === stage);
