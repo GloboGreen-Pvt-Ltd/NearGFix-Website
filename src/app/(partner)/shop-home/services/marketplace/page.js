@@ -166,7 +166,7 @@ function BuyBanner({ banners, onBroken, onBrowse, heroImage }) {
 
   useEffect(() => {
     if (count < 2 || paused || prefersReducedMotion()) return undefined;
-    const t = setTimeout(() => setIndex((i) => (i + 1) % count), 2500);
+    const t = setTimeout(() => setIndex((i) => (i + 1) % count), 4000); // loops last → first
     return () => clearTimeout(t);
   }, [count, current, paused]);
 
@@ -175,38 +175,52 @@ function BuyBanner({ banners, onBroken, onBrowse, heroImage }) {
     else onBrowse();
   };
 
+  // Swipe (touch or mouse drag): 40px either way moves one slide, wrapping around.
+  const drag = { x: null };
+  const onDown = (e) => { drag.x = e.clientX; setPaused(true); };
+  const onUp = (e) => {
+    if (drag.x != null) {
+      const dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 40) setIndex((i) => (i + (dx < 0 ? 1 : -1) + count) % count);
+    }
+    drag.x = null;
+    setPaused(false);
+  };
+
   return (
-    <section aria-label="Buy offers" className="flex w-full flex-col items-center" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div className="grid w-full overflow-hidden sm:h-[200px] lg:h-[230px] rounded-[22px] border border-[#E6EAEE] bg-white shadow-[0_4px_14px_rgba(3,92,108,0.08)]">
-        {slides.map((x, i) => (
-          <div key={x.id || x.src} aria-hidden={i === current ? undefined : 'true'} className={cx('col-start-1 row-start-1 flex transition-opacity duration-700 motion-reduce:transition-none', i === current ? 'opacity-100' : 'pointer-events-none opacity-0')}>
-            {x.id === '__hero' ? (
-              <div className="relative flex aspect-[2/1] w-full items-center sm:aspect-auto sm:h-full overflow-hidden bg-gradient-to-r from-[#EEF7F7] to-[#E2F1F1] p-5 sm:p-7 lg:px-10">
-                <span aria-hidden="true" className="absolute -right-[10%] top-1/2 h-[150%] w-[52%] -translate-y-1/2 rounded-full bg-[#A3D8D3]" />
-                <span aria-hidden="true" className="absolute -right-[18%] top-[35%] h-[150%] w-[50%] rounded-full bg-[#1E6E78]" />
-                <div className="relative z-10 min-w-0 flex-1">
-                  <h2 className="text-[20px] font-extrabold leading-tight text-[#111111] sm:text-[28px] lg:text-[32px]">Upgrade Your Business</h2>
-                  <p className="mt-1.5 max-w-[340px] text-[13px] text-[#333333] sm:text-[17px]">Get the best deals on pre-owned devices</p>
-                  <button type="button" onClick={onBrowse} aria-label="Explore deals" className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#035C6C] px-5 py-2 text-[13.5px] font-extrabold text-white sm:text-[15px]">
-                    Explore Deals <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
+    <section aria-label="Buy offers" aria-roledescription="carousel" className="flex w-full flex-col items-center" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <div className="w-full touch-pan-y overflow-hidden rounded-[22px] border border-[#E6EAEE] bg-white shadow-[0_4px_14px_rgba(3,92,108,0.08)] sm:h-[200px] lg:h-[230px]" onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { drag.x = null; setPaused(false); }}>
+        <div className="flex h-full transition-transform duration-500 ease-out motion-reduce:transition-none" style={{ transform: `translateX(-${current * 100}%)` }}>
+          {slides.map((x, i) => (
+            <div key={x.id || x.src} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${count}`} aria-hidden={i === current ? undefined : 'true'} className="h-full w-full shrink-0">
+              {x.id === '__hero' ? (
+                <div className="relative flex aspect-[2/1] w-full items-center overflow-hidden bg-gradient-to-r from-[#EEF7F7] to-[#E2F1F1] p-5 sm:aspect-auto sm:h-full sm:p-7 lg:px-12">
+                  <span aria-hidden="true" className="absolute -right-[10%] top-1/2 h-[150%] w-[52%] -translate-y-1/2 rounded-full bg-[#A3D8D3]" />
+                  <span aria-hidden="true" className="absolute -right-[18%] top-[35%] h-[150%] w-[50%] rounded-full bg-[#1E6E78]" />
+                  <div className="relative z-10 min-w-0 flex-1">
+                    <h2 className="text-[20px] font-extrabold leading-tight text-[#111111] sm:text-[28px] lg:text-[32px]">Upgrade Your Business</h2>
+                    <p className="mt-1.5 max-w-[340px] text-[13px] text-[#333333] sm:text-[17px]">Get the best deals on pre-owned devices</p>
+                    <button type="button" tabIndex={i === current ? 0 : -1} onClick={onBrowse} aria-label="Explore deals" className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#035C6C] px-5 py-2 text-[13.5px] font-extrabold text-white sm:text-[15px]">
+                      Explore Deals <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- app Buy art on cdn.neargfix.com. */}
+                  <img src={heroImage || HERO_IMAGE} alt="" draggable={false} className="relative z-10 h-[120px] w-[38%] max-w-[320px] object-contain sm:h-[160px] lg:h-[190px]" />
                 </div>
-                {/* eslint-disable-next-line @next/next/no-img-element -- app Buy art on cdn.neargfix.com / category menu. */}
-                <img src={heroImage || HERO_IMAGE} alt="" className="relative z-10 h-[120px] w-[38%] max-w-[320px] object-contain sm:h-[160px] lg:h-[190px]" />
-              </div>
-            ) : (
-              <button type="button" onClick={() => open(x)} aria-label="Open offer" className="block w-full bg-white sm:h-full">
-                {/* eslint-disable-next-line @next/next/no-img-element -- admin banner from the media service. */}
-                <img src={x.src} alt="" loading="lazy" decoding="async" onError={() => onBroken(x.id)} className="block h-auto w-full object-contain sm:h-full" />
-              </button>
-            )}
-          </div>
-        ))}
+              ) : (
+                <button type="button" tabIndex={i === current ? 0 : -1} onClick={() => open(x)} aria-label="Open offer" className="block h-full w-full bg-white">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- admin banner from the media service. */}
+                  <img src={x.src} alt="" draggable={false} decoding="async" onError={() => onBroken(x.id)} className="block h-auto w-full object-contain sm:h-full" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
       {count > 1 ? (
         <div className="mt-2.5 flex items-center justify-center gap-1.5">
           {slides.map((x, i) => (
-            <button key={x.id || x.src} type="button" onClick={() => setIndex(i)} aria-label={`Show banner ${i + 1} of ${count}`} aria-current={i === current ? 'true' : undefined} className={cx('h-2 rounded-full transition-all', i === current ? 'w-2 bg-[#035C6C]' : 'w-2 bg-[#D0D5DD] hover:bg-[#98A2B3]')} />
+            <button key={x.id || x.src} type="button" onClick={() => setIndex(i)} aria-label={`Show banner ${i + 1} of ${count}`} aria-current={i === current ? 'true' : undefined} className={cx('h-2 rounded-full transition-all', i === current ? 'w-5 bg-[#035C6C]' : 'w-2 bg-[#D0D5DD] hover:bg-[#98A2B3]')} />
           ))}
         </div>
       ) : null}
