@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
 import { useSearchParams } from '@/lib/portalNavigation';
-import { ArrowLeft, CalendarClock, Loader2, MapPin, Package, Phone, Store, Truck, UserCheck } from 'lucide-react';
+import { ArrowLeft, CalendarClock, CheckCircle2, Loader2, Lock, MapPin, Navigation, Package, Phone, Smartphone, Store, Truck, UserCheck } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
@@ -22,7 +22,7 @@ import { BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, ConfirmDialog, Modal, rupees } fr
 import { buyApi, buySellErrorMessage, listShopStaff } from '@/lib/buySellApi';
 import ContinueInAppModal from '@/components/shop-dashboard/purchase/ContinueInAppModal';
 import { PURCHASE_STATUS } from '@/lib/buySellStatus';
-import { FULFILMENT, STAFF_STATE, cancelError, nextDays, pickupStaff, purchaseActionsP4, scheduleError, timeSlots } from '@/lib/buyLeads';
+import { FULFILMENT, STAFF_STATE, cancelError, nextDays, pickupStaff, pickupSteps, purchaseActionsP4, scheduleError, timeSlots } from '@/lib/buyLeads';
 import PurchaseLifecycle, { PurchaseTimeline } from '@/components/shop-dashboard/purchase/PurchaseLifecycle';
 import { notifyError, notifySuccess } from '@/lib/toast';
 
@@ -33,6 +33,43 @@ const dayLabel = (d) => new Date(`${d}T00:00:00+05:30`).toLocaleDateString('en-I
 function Row({ label, children }) {
   if (children == null || children === '') return null;
   return <div className="flex justify-between gap-4 py-2 text-[14px]"><span className="text-[#666666]">{label}</span><span className="text-right font-semibold text-[#111111]">{children}</span></div>;
+}
+
+function Locked({ title, text }) {
+  return (
+    <section>
+      <h2 className="mb-2 text-[16px] font-extrabold text-[#111111]">{title}</h2>
+      <div className="flex items-center gap-3 rounded-3xl border border-dashed border-[#D0D5DD] bg-[#F9FAFB] p-4">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF0F3]"><Lock className="h-4 w-4 text-[#98A2B3]" /></span>
+        <p className="text-[13.5px] text-[#667085]">{text}</p>
+      </div>
+    </section>
+  );
+}
+
+/** App PickupStatus card: first + latest done steps, "See All Updates" expands the full track. */
+function PickupStatus({ p }) {
+  const [all, setAll] = useState(false);
+  const pk = p.pickup || {};
+  const steps = [...pickupSteps(pk), { key: 'picked', label: 'Picked up', at: pk.pickedUpAt }, { key: 'handover', label: 'Handed over at shop', at: pk.handedOverAt }, { key: 'receipt', label: 'Receipt confirmed', at: p.receivedAt }].map((s) => ({ ...s, done: Boolean(s.at) }));
+  const done = steps.filter((s) => s.done);
+  if (!done.length) return null;
+  const complete = Boolean(pk.handedOverAt || p.receivedAt) || String(p.status).toUpperCase() === 'COMPLETED';
+  const shown = all ? steps : [...new Set([done[0], done[done.length - 1]])];
+  return (
+    <div className="rounded-2xl border border-[#ECECEC] p-3">
+      <div className="mb-2 flex items-center justify-between"><span className="text-[14px] font-extrabold text-[#111111]">Pickup Status</span><span className={cx('rounded-full px-2 py-0.5 text-[11.5px] font-bold', complete ? 'bg-[#E6F7F0] text-[#01AC77]' : 'bg-[#E5F3F5] text-[#035C6C]')}>{complete ? 'Completed' : 'In Progress'}</span></div>
+      <ol className="space-y-2">
+        {shown.map((s) => (
+          <li key={s.key} className="flex items-start gap-2 text-[13px]">
+            {s.done ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#01AC77]" /> : <span className="mt-1 h-3 w-3 shrink-0 rounded-full border-2 border-[#D0D5DD]" />}
+            <span className="min-w-0 flex-1"><span className={cx('block font-bold', s.done ? 'text-[#111111]' : 'text-[#98A2B3]')}>{s.label}</span>{s.at ? <span className="block text-[12px] text-[#6B7280]">{new Date(s.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span> : null}</span>
+          </li>
+        ))}
+      </ol>
+      <button type="button" className="mt-2 text-[13px] font-extrabold text-[#035C6C]" onClick={() => setAll((x) => !x)}>{all ? 'Show Less' : 'See All Updates'}</button>
+    </div>
+  );
 }
 
 function ScheduleDialog({ p, busy, onSave, onClose }) {
@@ -207,6 +244,13 @@ export default function PurchaseDetailPage() {
   const number = `#${String(p.orderNumber || String(p.id).slice(0, 8)).replace(/^#+/, '')}`;
   const H2 = 'mb-2 text-[16px] font-extrabold text-[#111111]';
   const hasGeo = p.address?.latitude != null && p.address?.longitude != null;
+  const S = String(p.status || '').toUpperCase();
+  const cancelled = S === 'CANCELLED';
+  const inspected = Boolean(p.inspection || p.pickup?.inspectedAt);
+  const priceSettled = ['PRICE_CONFIRMED', 'PAYMENT_PENDING', 'PAID', 'COMPLETED'].includes(S) || Boolean(p.payment?.recordedAt) || (!visit && S === 'OUT_FOR_PICKUP' && ['SHOP_CONFIRMED', 'APPROVED'].includes(rev.status));
+  const tracking = !visit && Boolean(p.pickup?.assignedAt || p.pickup?.personId) && !cancelled && S !== 'COMPLETED';
+  // Doorstep journey / OTP / inspection run in the Employee App once someone is assigned.
+  const pickupHandoff = tracking && !p.pickup?.inspectedAt && !p.pickup?.pickedUpAt;
 
 
   return (
@@ -270,28 +314,34 @@ export default function PurchaseDetailPage() {
           <section>
             <h2 className={H2}>{visit ? 'Shop Visit' : 'Manage Pickup'}</h2>
             <div className={cx(CARD, 'space-y-3')}>
-              {!visit ? <p className="text-[14px] text-[#111111]"><span className="text-[#6B7280]">Pickup person: </span><b>{who || 'Not assigned yet'}</b>{p.pickup?.personName ? <span className="text-[#6B7280]"> · {p.pickup.acceptedAt ? 'Accepted' : 'Not accepted yet'}</span> : null}</p> : null}
+              {!visit ? (
+                <div className="flex items-center gap-3">
+                  <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[16px] font-extrabold text-[#035C6C]">{who ? String(who).trim().charAt(0).toUpperCase() : <UserCheck className="h-5 w-5" />}</span>
+                  <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-extrabold text-[#111111]">{who || 'No employee assigned'}</span><span className="block text-[12.5px] text-[#6B7280]">{who ? (p.pickup?.acceptedAt ? 'Pickup employee · Accepted' : 'Pickup employee · Waiting to accept') : 'Assign an employee to collect the device'}</span></span>
+                  {p.pickup?.personPhone ? <a href={`tel:${p.pickup.personPhone}`} aria-label={`Call ${who}`} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E5F3F5]"><Phone className="h-[18px] w-[18px] text-[#035C6C]" /></a> : null}
+                </div>
+              ) : null}
+              {!visit ? <PickupStatus p={p} /> : null}
               {a.fulfilment ? (
                 <div role="radiogroup" aria-label="Collection method" className="grid gap-2 sm:grid-cols-2">
                   {['PICKUP', 'SHOP_VISIT'].map((k) => (
-                    <button key={k} type="button" role="radio" aria-checked={(visit ? 'SHOP_VISIT' : 'PICKUP') === k} disabled={busy} onClick={() => (visit ? 'SHOP_VISIT' : 'PICKUP') !== k && setDialog('fulfilment')} className={cx('flex items-center gap-2 rounded-xl border-[1.5px] p-3 text-left text-[13.5px] font-bold', (visit ? 'SHOP_VISIT' : 'PICKUP') === k ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#E6EAEE]')}>
+                    <button key={k} type="button" role="radio" aria-checked={(visit ? 'SHOP_VISIT' : 'PICKUP') === k} disabled={busy} onClick={() => (visit ? 'SHOP_VISIT' : 'PICKUP') !== k && setDialog(`switch:${k}`)} className={cx('flex items-center gap-2 rounded-xl border-[1.5px] p-3 text-left text-[13.5px] font-bold', (visit ? 'SHOP_VISIT' : 'PICKUP') === k ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#E6EAEE]')}>
                       {k === 'PICKUP' ? <Truck className="h-4 w-4 text-[#035C6C]" /> : <Store className="h-4 w-4 text-[#035C6C]" />}{FULFILMENT[k].label}
                     </button>
                   ))}
                 </div>
               ) : null}
               {a.schedule || a.assign ? (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
+                  {tracking && hasGeo ? <a className={BTN_OUTLINE} target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/dir/?api=1&destination=${p.address.latitude},${p.address.longitude}`}><Navigation className="h-4 w-4" />Track</a> : null}
                   {a.assign ? <button type="button" className={BTN_OUTLINE} disabled={busy} onClick={() => setDialog('assign')}><UserCheck className="h-4 w-4" />{p.pickup?.personId || p.pickupPersonId ? 'Reassign' : 'Assign'}</button> : null}
                   {a.schedule ? <button type="button" className={BTN_OUTLINE} disabled={busy} onClick={() => setDialog('schedule')}><CalendarClock className="h-4 w-4" />{p.pickupDate ? 'Reschedule' : visit ? 'Schedule Visit' : 'Schedule Pickup'}</button> : null}
                 </div>
               ) : null}
-              <PurchaseTimeline p={p} />
+              {pickupHandoff ? <button type="button" className={cx(BTN_PRIMARY, 'w-full')} onClick={() => setMobile('pickup')}><Smartphone className="h-4 w-4" />Doorstep Pickup · Continue in Employee App</button> : null}
+              {visit ? <PurchaseTimeline p={p} /> : null}
             </div>
           </section>
-          <PurchaseLifecycle p={p} busy={busy} step={step} onMobile={setMobile} />
-          {mobile ? <ContinueInAppModal action={mobile} order={p} onClose={() => setMobile(null)} /> : null}
-          {a.cancel ? <button type="button" className={cx(BTN_DANGER, 'w-full')} disabled={busy} onClick={() => setDialog('cancel')}>Cancel Purchase</button> : null}
         </div>
 
         <div className="space-y-4">
@@ -307,6 +357,13 @@ export default function PurchaseDetailPage() {
             </div>
             {!Object.keys(ans).length ? <p className="text-[13px] text-[#666666]">The customer did not share a device check.</p> : null}
           </section>
+          {!visit && !p.pickup?.inspectedAt && !cancelled ? <Locked title="Doorstep Inspection" text={`Done at the customer's location after ${who || 'the pickup employee'} verifies the customer's OTP.`} /> : null}
+          <PurchaseLifecycle p={p} busy={busy} step={step} onMobile={setMobile} />
+          {visit && !a.receive && !a.inspect && !p.inspection && !cancelled ? <Locked title="Shop Inspection" text="Unlocks when the customer brings the device to your shop." /> : null}
+          {!inspected && !cancelled ? <Locked title="Final Price" text="Decide the final price after the inspection." /> : null}
+          {!priceSettled && !cancelled ? <Locked title="Payment Details" text="Payment unlocks after you approve the final price and the customer accepts it." /> : null}
+          {mobile ? <ContinueInAppModal action={mobile} order={p} onClose={() => setMobile(null)} /> : null}
+          {a.cancel ? <button type="button" className={cx(BTN_DANGER, 'w-full')} disabled={busy} onClick={() => setDialog('cancel')}>Cancel Purchase</button> : null}
 
         </div>
       </div>
