@@ -354,3 +354,13 @@ export const SELL_STEP_HREF = {
   price: '/shop-home/sell/price/',
   listed: '/shop-home/sell/listed/',
 };
+
+const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' });
+/** All catalogue brands (app getBrands — accessory / spare-part brand picker). */
+export async function fetchAllBrands() {
+  return unwrap(await masterApi.get('/master/brands')).filter((b) => b && b.isActive !== false).sort(byName);
+}
+/** Catalogue colours (app getColors — accessory colour picker). */
+export async function fetchColors() {
+  return unwrap(await masterApi.get('/master/colors')).filter((c) => c && c.isActive !== false).sort(byName);
+}

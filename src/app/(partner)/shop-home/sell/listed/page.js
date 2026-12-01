@@ -34,9 +34,9 @@ export default function ListedPage() {
             <Check className="h-9 w-9" strokeWidth={3} aria-hidden="true" />
           </span>
         </span>
-        <h2 className="mt-3.5 text-[22px] font-extrabold text-[#111111]">Listed successfully!</h2>
+        <h2 className="mt-3.5 text-[22px] font-extrabold text-[#111111]">Listing Published!</h2>
         <p className="mt-1 text-[13.5px] text-[#666666]">
-          {listed.count > 1 ? 'Your spare parts are now live on the marketplace.' : 'Your device is now live on the marketplace.'}
+          Your item is now live on the marketplace.
         </p>
       </div>
 
@@ -51,10 +51,8 @@ export default function ListedPage() {
       </div>
 
       <div className="flex gap-2.5">
-        <SellButton variant="outline" onClick={() => go('/shop-home')}>
-          Home
-        </SellButton>
-        <SellButton onClick={() => go('/shop-home/sell/select-brand/')}>Sell More</SellButton>
+        <SellButton variant="outline" onClick={() => go('/shop-home/sell/my-listings/?tab=ACTIVE')}>View Listing</SellButton>
+        <SellButton onClick={() => go('/shop-home/sell/select-brand/')}>Back to Sell Home</SellButton>
       </div>
     </SellShell>
   );

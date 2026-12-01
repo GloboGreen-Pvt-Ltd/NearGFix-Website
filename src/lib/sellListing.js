@@ -128,9 +128,27 @@ export async function uploadSellPhoto(file, folder) {
   if (!file) return null;
   if (!String(file.type || '').startsWith('image/')) throw new Error('Choose an image file.');
   if (file.size > MAX_PHOTO_BYTES) throw new Error('Photos must be 5 MB or smaller.');
+  return postSellMedia(file, folder);
+}
+
+// Server limit (master-data spring.servlet.multipart.max-file-size) and the app's 30 s cap.
+export const MAX_VIDEO_BYTES = 10 * 1024 * 1024;
+export const MAX_VIDEO_SEC = 30;
+
+/** Upload one listing video (app SellStepPhotosScreen: folder 'sell', slot 'video'); returns its URL. */
+export async function uploadSellVideo(file, durationSec) {
+  if (!file) return null;
+  if (!/^video\/(mp4|webm|quicktime)$/.test(String(file.type || ''))) throw new Error('Choose an MP4 or WebM video.');
+  if (file.size > MAX_VIDEO_BYTES) throw new Error('Videos must be 10 MB or smaller.');
+  if (durationSec > MAX_VIDEO_SEC + 0.5) throw new Error(`Videos can be up to ${MAX_VIDEO_SEC} seconds.`);
+  return postSellMedia(file, 'sell', 'video');
+}
+
+async function postSellMedia(file, folder, slot) {
   const fd = new FormData();
   fd.append('file', file);
   fd.append('folder', folder);
+  if (slot) fd.append('slot', slot);
   let token = null;
   try {
     token = window.localStorage.getItem(SHOP_TOKEN_KEY);
@@ -209,6 +227,9 @@ export function buildDeviceListing(draft, price, shopId) {
     descriptionType: draft.descriptionType === 'DEAD_SHORT' ? 'SHORT' : draft.descriptionType || null,
     imageUrl: device.imageUrl || photos[0] || null,
     extraImageUrls: photos.filter((u) => u !== device.imageUrl),
+    listingType: 'DEVICE',
+    itemCondition: draft.itemCondition || null,
+    videoUrl: draft.videoUrl || null,
     assessmentJson: JSON.stringify(assessment),
   };
 }

@@ -30,3 +30,19 @@ test('accessory body mirrors the app request', () => {
 test('part quality labels match the app', () => {
   assert.deepEqual(PART_QUALITY.map(([, l]) => l), ['Original Parts', 'Second Quality Parts', 'Normal Quality Parts']);
 });
+
+test('spare part needs the app fields and posts SPARE_PART with brand + model', () => {
+  const e = accessoryErrors({ listingType: 'SPARE_PART', photos: [] });
+  assert.equal(e.partType, 'Select the part type');
+  assert.equal(e.modelId, 'Select the model it fits');
+  assert.equal(e.partQuality, 'Select part quality');
+  const ok = { listingType: 'SPARE_PART', partType: 'Battery', partName: 'Battery', brandId: 'b', brandName: 'Apple', modelId: 'm', modelName: 'iPhone 13', compatibleModels: 'OEM battery', partQuality: 'OEM', itemCondition: 'NEW', photos: ['p'], price: '500', videoUrl: 'v.mp4' };
+  assert.deepEqual(accessoryErrors(ok), {});
+  const b = buildAccessoryListing(ok, 's', ful);
+  assert.equal(b.listingType, 'SPARE_PART');
+  assert.equal(b.descriptionType, 'SPARE_PARTS');
+  assert.equal(b.title, 'Battery – iPhone 13');
+  assert.equal(b.modelId, 'm');
+  assert.equal(b.videoUrl, 'v.mp4');
+  assert.equal(JSON.parse(b.assessmentJson).listing.partQuality, 'OEM');
+});

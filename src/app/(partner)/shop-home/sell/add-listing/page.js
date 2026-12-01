@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Headphones, Layers, Smartphone } from 'lucide-react';
+import { Headphones, Layers, Smartphone, Wrench } from 'lucide-react';
 
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import { SellIntro, SellLoading, SellShell, SellTile } from '@/components/shop-dashboard/SellStep';
@@ -35,6 +35,7 @@ export default function AddListingPage() {
           {(cats || []).map((c) => (
             <SellTile key={c.code} href={sellBrandHref(c.code)} name={c.name || c.code} imageUrl={resolveMediaUrl(c.imageUrl || c.iconUrl) || null} fallbackIcon={Smartphone} />
           ))}
+          <SellTile href="/shop-home/sell/accessory?type=SPARE_PART" name="Spare Part" fallbackIcon={Wrench} />
           <SellTile href="/shop-home/sell/accessory" name="Accessory" fallbackIcon={Headphones} />
           <SellTile href="/shop-home/sell/bulk" name="Bulk Listing" fallbackIcon={Layers} />
         </div>
