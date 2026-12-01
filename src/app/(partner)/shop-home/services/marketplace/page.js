@@ -177,7 +177,7 @@ function BuyBanner({ banners, onBroken, onBrowse, heroImage }) {
 
   return (
     <section aria-label="Buy offers" className="flex w-full flex-col items-center" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div className="mx-auto grid w-full max-w-full overflow-hidden sm:h-[190px] sm:w-fit lg:h-[240px] rounded-[22px] border border-[#E6EAEE] bg-white shadow-[0_4px_14px_rgba(3,92,108,0.08)]">
+      <div className="mx-auto grid w-full max-w-full overflow-hidden sm:h-[170px] sm:w-fit lg:h-[180px] rounded-[22px] border border-[#E6EAEE] bg-white shadow-[0_4px_14px_rgba(3,92,108,0.08)]">
         {slides.map((x, i) => (
           <div key={x.id || x.src} aria-hidden={i === current ? undefined : 'true'} className={cx('col-start-1 row-start-1 flex transition-opacity duration-700 motion-reduce:transition-none', i === current ? 'opacity-100' : 'pointer-events-none opacity-0')}>
             {x.id === '__hero' ? (
@@ -292,70 +292,40 @@ function SellerBadge({ item }) {
 }
 
 /** The browsing card — the app's list card: photo, seller, name, condition, place, distance, price and two actions. */
-function BuyCard({ item, onOpen, onAdd, onContact, adding }) {
+/** App OwnerBuyHomeScreen listing card: photo left; name, colour | RAM | storage • condition, status + place, price, actions. */
+function BuyCard({ item, onOpen, onAdd, onContact, adding, tag }) {
   const name = item.productName || 'Untitled';
   const place = placeOf(item);
   const product = item.source === 'product';
+  const specs = [[item.color, item.ramLabel, item.storageLabel].filter(Boolean).join(' | '), item.condition].filter(Boolean).join('  •  ');
   return (
-    <article className="flex flex-col overflow-hidden rounded-[18px] border border-[#ECECEC] bg-[#F8F8F8] transition hover:-translate-y-0.5 hover:border-[#D0D5DD]">
-      <button type="button" onClick={onOpen} aria-label={`View details of ${name}`} className="relative flex h-28 items-center justify-center bg-white p-2.5">
-        <Img src={item.images} fallbackIcon={fallbackIconFor(item)} iconClassName="h-12 w-12" />
-        <span className="absolute left-3 top-3">
-          <SellerBadge item={item} />
-        </span>
-        {isSparePart(item) ? (
-          <span className="absolute right-3 top-3 rounded-full bg-[#FFF5E8] px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wide text-[#B54708]">Spare part</span>
-        ) : null}
+    <article className="flex gap-3 rounded-[18px] border border-[#E6EAEE] bg-white p-3 shadow-[0_2px_10px_rgba(0,0,0,0.04)] transition hover:border-[#D0D5DD]">
+      <button type="button" onClick={onOpen} aria-label={`View details of ${name}`} className="relative flex h-[104px] w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F7F8FA] p-1.5 sm:h-[120px] sm:w-[120px]">
+        <Img src={item.images} fallbackIcon={fallbackIconFor(item)} iconClassName="h-10 w-10" />
       </button>
-      <div className="flex flex-1 flex-col p-2.5">
-        {item.brandName ? <p className="text-[11.5px] font-bold uppercase tracking-wide text-[#035C6C]">{item.brandName}</p> : null}
-        <p className="line-clamp-2 text-[14px] font-bold leading-snug text-[#111111]" title={name}>
-          {name}
-        </p>
-        {item.condition ? (
-          <span className="mt-1.5 self-start rounded-md bg-[#F3F3F3] px-1.5 py-0.5 text-[11px] font-semibold text-[#475467]">{item.condition}</span>
-        ) : null}
-        {item.shopName ? (
-          <p className="mt-2 flex items-center gap-1 truncate text-[12px] text-[#666666]">
-            <Store className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{item.shopName}</span>
-          </p>
-        ) : null}
-        {place || item.distanceKm != null ? (
-          <p className="mt-1 flex items-center gap-1 truncate text-[12px] text-[#666666]">
-            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{place || 'Nearby'}</span>
-            {item.distanceKm != null ? <span className="shrink-0 font-semibold text-[#344054]">· {item.distanceKm} km</span> : null}
-          </p>
-        ) : null}
-        <p className="mt-auto pt-2 text-[15px]">
-          <PriceTag item={item} />
-        </p>
-        <div className="mt-2.5 flex gap-2">
-          <button
-            type="button"
-            onClick={onOpen}
-            className="inline-flex h-9 flex-1 items-center justify-center rounded-xl border border-[#ECECEC] bg-white px-2 text-[12.5px] font-bold text-[#111111] transition hover:border-[#035C6C] hover:text-[#035C6C]"
-          >
-            View Details
-          </button>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <p className="truncate text-[15px] font-extrabold leading-snug text-[#111111]" title={name}>{name}</p>
+        {specs ? <p className="mt-0.5 truncate text-[12.5px] text-[#475467]">{specs}</p> : null}
+        <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          {tag ? <span className={cx('rounded-md px-2 py-0.5 text-[11.5px] font-extrabold', tag.cls)}>{tag.text}</span> : <SellerBadge item={item} />}
+          {isSparePart(item) ? <span className="rounded-md bg-[#FFF5E8] px-1.5 py-0.5 text-[10.5px] font-extrabold uppercase text-[#B54708]">Spare part</span> : null}
+          {place || item.distanceKm != null ? (
+            <span className="flex min-w-0 items-center gap-1 text-[12px] text-[#666666]">
+              <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{place || 'Nearby'}{item.distanceKm != null ? ` · ${item.distanceKm} km` : ''}</span>
+            </span>
+          ) : null}
+        </div>
+        <p className="mt-1 text-[15px]"><PriceTag item={item} /></p>
+        <div className="mt-auto flex gap-2 pt-1.5">
+          <button type="button" onClick={onOpen} className="inline-flex h-8 flex-1 items-center justify-center rounded-lg border border-[#E6EAEE] bg-white px-2 text-[12.5px] font-bold text-[#111111] transition hover:border-[#035C6C] hover:text-[#035C6C]">View Details</button>
           {product ? (
-            <button
-              type="button"
-              onClick={onAdd}
-              disabled={adding}
-              aria-label={`Add ${name} to cart`}
-              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#035C6C] px-2 text-[12.5px] font-bold text-white transition hover:bg-[#024A57] disabled:opacity-60"
-            >
+            <button type="button" onClick={onAdd} disabled={adding} aria-label={`Add ${name} to cart`} className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#035C6C] px-2 text-[12.5px] font-bold text-white transition hover:bg-[#024A57] disabled:opacity-60">
               {adding ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ShoppingCart className="h-4 w-4" aria-hidden="true" />}
               Add
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={onContact}
-              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#035C6C] px-2 text-[12.5px] font-bold text-white transition hover:bg-[#024A57]"
-            >
+            <button type="button" onClick={onContact} className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#035C6C] px-2 text-[12.5px] font-bold text-white transition hover:bg-[#024A57]">
               <Phone className="h-4 w-4" aria-hidden="true" />
               Contact
             </button>
@@ -601,7 +571,7 @@ export default function MarketplacePage() {
     return buyMenu.map((m) => {
       const label = String(m.menuName || '').replace(/^\s*buy\s+/i, '').trim() || m.menuName;
       const device = categories.find((c) => norm(c.name) === norm(label) || norm(c.code) === norm(label).replace(/ /g, '_'));
-      return { code: device?.code || `MENU_${m.id}`, name: label, imageUrl: m.imageUrl };
+      return { code: device?.code || `MENU_${m.id}`, name: label, imageUrl: device?.imageUrl || device?.iconUrl || m.imageUrl };
     });
   }, [buyMenu, categories]);
   // App: the BUY category menu when the admin set one up, else every device category.
@@ -696,7 +666,7 @@ export default function MarketplacePage() {
   };
 
   return (
-    <div className="-m-4 min-h-full space-y-4 bg-white p-4 sm:-m-6 sm:space-y-5 sm:p-6">
+    <div className="-m-4 min-h-full space-y-3 bg-white p-4 sm:-m-6 sm:space-y-4 sm:p-5 lg:p-6">
       {/* ---- Header ------------------------------------------------------ */}
       {/* Title, search, Filters and My Cart share one toolbar row. */}
       <div className="space-y-3">
@@ -813,7 +783,7 @@ export default function MarketplacePage() {
       <div
         role="tablist"
         aria-label="Categories"
-        className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden"
+        className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((c, i) => {
           const selected = active === c.code;
@@ -825,12 +795,12 @@ export default function MarketplacePage() {
               role="tab"
               aria-selected={selected}
               onClick={() => selectCategory(c.code)}
-              className="group flex w-[76px] shrink-0 flex-col items-center sm:w-[110px]"
+              className="group flex w-[84px] shrink-0 flex-col items-center"
             >
-              <span className={cx('flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-[18px] bg-white p-2 shadow-[0_3px_10px_rgba(0,0,0,0.06)] transition sm:h-[96px] sm:w-[96px]', selected ? 'border-[2.5px] border-[#035C6C]' : 'border border-[#F0F0F0] group-hover:border-[#035C6C]/40')}>
+              <span className={cx('flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-[18px] bg-white p-2 shadow-[0_3px_10px_rgba(0,0,0,0.06)] transition lg:h-[76px] lg:w-[76px]', selected ? 'border-[2.5px] border-[#035C6C]' : 'border border-[#F0F0F0] group-hover:border-[#035C6C]/40')}>
                 <Img src={resolveMediaUrl(c.imageUrl) || sellCategoryArt(c.code) || sellCategoryArt(c.name)} fallbackIcon={Fallback} iconClassName={cx('h-8 w-8', c.code === 'ALL' && 'text-[#035C6C]')} />
               </span>
-              <span className={cx('mt-2 w-full truncate text-center text-[13px] sm:text-[14.5px]', selected ? 'font-extrabold text-[#035C6C]' : 'font-semibold text-[#035C6C]/90')}>{c.name}</span>
+              <span className={cx('mt-1.5 line-clamp-2 w-full text-center text-[12.5px] leading-tight', selected ? 'font-extrabold text-[#035C6C]' : 'font-semibold text-[#035C6C]/90')}>{c.name}</span>
             </button>
           );
         })}
@@ -843,7 +813,7 @@ export default function MarketplacePage() {
       {/* ---- Section header + products ------------------------------------ */}
       <section ref={gridRef} className="scroll-mt-4 space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-[20px] font-extrabold tracking-tight text-[#111111] sm:text-[24px]">Top Listings</h2>
+          <h2 className="text-[18px] font-extrabold tracking-tight text-[#111111] sm:text-[20px]">Top Listings</h2>
           <Link href="/shop-home/buy/requests?tab=ALL" className="ml-auto inline-flex items-center gap-1 text-[14px] font-extrabold text-[#035C6C] sm:text-[16px]">View All <ChevronRight className="h-4 w-4" aria-hidden="true" /></Link>
           <select
             value={brandFilter}
@@ -860,21 +830,23 @@ export default function MarketplacePage() {
             ))}
           </select>
         </div>
-        <div role="tablist" aria-label="Listing status" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div role="tablist" aria-label="Listing status" className="flex max-w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {STAGES.map((t) => (
-            <button key={t.key} type="button" role="tab" aria-selected={stage === t.key} onClick={() => setStage(t.key)} className={cx('shrink-0 rounded-full border px-4 py-2 text-[14px] font-bold transition sm:text-[15px]', stage === t.key ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#E6EAEE] bg-white text-[#111111] hover:border-[#035C6C]/40')}>
+            <button key={t.key} type="button" role="tab" aria-selected={stage === t.key} onClick={() => setStage(t.key)} className={cx('shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-bold transition', stage === t.key ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#E6EAEE] bg-white text-[#111111] hover:border-[#035C6C]/40')}>
               {t.label} ({loading ? '…' : stageCount(t.key)})
             </button>
           ))}
         </div>
         {!loading && !error ? (
-          <p className="flex items-center gap-1.5 text-[12.5px] text-[#666666]">
+          <p className="flex items-center gap-1.5 text-[12px] text-[#666666]">
             <MapPin className="h-3.5 w-3.5 text-[#035C6C]" aria-hidden="true" />
             {located
               ? `Listings within ${BUY_RADIUS_KM} km of your shop, plus shop catalogue items.`
               : "Add your shop's location to see the listings nearest to you."}
           </p>
         ) : null}
+        </div>
 
         {loading ? (
           <div className="flex gap-3 overflow-hidden">
@@ -909,13 +881,8 @@ export default function MarketplacePage() {
             ) : null}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-            {staged.map((it) => (
-              <div key={it._key} className="relative">
-                <BuyCard {...cardProps(it)} />
-                {stageTag(it) ? <span className={cx('pointer-events-none absolute left-3 top-3 rounded-full px-2.5 py-0.5 text-[11.5px] font-extrabold', stageTag(it).cls)}>{stageTag(it).text}</span> : null}
-              </div>
-            ))}
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            {staged.map((it) => <BuyCard key={it._key} {...cardProps(it)} tag={stageTag(it)} />)}
           </div>
         )}
       </section>

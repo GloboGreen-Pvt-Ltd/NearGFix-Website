@@ -44,13 +44,13 @@ export default function BuyOpsPanel({ requests = [], loading = false, onOps }) {
   return (
     <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
       {CARDS.map(({ key, label, caption, href, Icon, tint, border }) => (
-        <Link key={key} href={href} style={{ borderColor: border }} className="relative flex min-w-0 flex-col rounded-[18px] border-[1.5px] bg-white p-3 shadow-[0_3px_10px_rgba(0,0,0,0.04)] transition hover:-translate-y-0.5 sm:p-4">
+        <Link key={key} href={href} style={{ borderColor: border }} className="relative flex min-h-[84px] min-w-0 flex-col justify-center rounded-[16px] border-[1.5px] bg-white px-3 py-2.5 shadow-[0_3px_10px_rgba(0,0,0,0.04)] transition hover:-translate-y-0.5 sm:px-4">
           <span className="flex items-start gap-2">
-            <span className="min-w-0 flex-1 text-[12.5px] font-bold leading-tight text-[#111111] sm:text-[15px]">{label}</span>
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-9 sm:w-9" style={{ background: tint }}><Icon className="h-4 w-4 text-white sm:h-5 sm:w-5" aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1 text-[13px] font-bold leading-tight text-[#111111] sm:text-[14px]">{label}</span>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full" style={{ background: tint }}><Icon className="h-4 w-4 text-white" aria-hidden="true" /></span>
           </span>
-          <span className="mt-1 text-[24px] font-extrabold leading-tight text-[#111111] sm:text-[30px]">{stats && !loading ? stats[key] : '…'}</span>
-          <span className="text-[12px] text-[#6B7280] sm:text-[13.5px]">{caption}</span>
+          <span className="text-[24px] font-extrabold leading-tight text-[#111111]">{stats && !loading ? stats[key] : '…'}</span>
+          <span className="text-[12px] text-[#6B7280]">{caption}</span>
         </Link>
       ))}
     </div>
