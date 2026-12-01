@@ -11,7 +11,7 @@
 
 import { useState } from 'react';
 import Link from '@/components/PortalLink';
-import { AlertTriangle, CheckCircle2, Circle, ClipboardCheck, Clock, CreditCard, ImagePlus, IndianRupee, Loader2, Lock, PackageCheck, Receipt, ShieldCheck, X } from 'lucide-react';
+import { AlertTriangle, Banknote, CheckCircle2, QrCode, Smartphone, Circle, ClipboardCheck, Clock, CreditCard, ImagePlus, IndianRupee, Loader2, Lock, PackageCheck, Receipt, ShieldCheck, X } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import { BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, ConfirmDialog, Modal, rupees } from '@/components/shop-dashboard/listings/ListingDialogs';
@@ -221,10 +221,11 @@ function ReceivePanel({ p, a, onMobile }) {
   if (!a.receive) return null;
   const visit = isVisit(p);
   return (
-    <section className={CARD}>
+    <section className={cx(CARD, 'relative overflow-hidden')}>
+      <span className="pointer-events-none absolute right-4 top-1/2 hidden h-20 w-20 -translate-y-1/2 items-center justify-center rounded-full bg-[#E5F3F5] sm:flex" aria-hidden="true"><Smartphone className="h-10 w-10 text-[#035C6C]" /><CheckCircle2 className="absolute bottom-3 right-3 h-6 w-6 rounded-full bg-white text-[#01AC77]" /></span>
       <H2>{visit ? 'Device Received' : 'Verify Shop Handover'}</H2>
-      <p className="mb-3 text-[13.5px] text-[#475467]">{visit ? 'When the customer brings the device to your shop, mark it received in the Partner App.' : 'The pickup person hands the device over at your shop; verify it with the TPIN check in the Partner App.'}</p>
-      <button type="button" className={BTN_PRIMARY} onClick={() => onMobile(visit ? 'receive' : 'handover')}>{visit ? 'Mark Device Received' : 'Verify Shop Handover'} · in app</button>
+      <p className="mb-3 text-[13.5px] text-[#475467] sm:pr-24">{visit ? 'When the customer brings the device to your shop, mark it received in the Partner App.' : 'The pickup person hands the device over at your shop; verify it with the TPIN check in the Partner App.'}</p>
+      <button type="button" className={BTN_PRIMARY} onClick={() => onMobile(visit ? 'receive' : 'handover')}><QrCode className="h-4 w-4" />{visit ? 'Mark Device Received' : 'Verify Shop Handover'} · in app</button>
     </section>
   );
 }
@@ -379,7 +380,8 @@ function PaymentPanel({ p, a, busy, step }) {
   const door = !isVisit(p) && ['OUT_FOR_PICKUP', 'PICKED_UP'].includes(st);
   if (!a.recordPayout && !pay.recordedAt && !door) return null;
   return (
-    <section className={cx(CARD, 'space-y-3')}>
+    <section className={cx(CARD, 'relative space-y-3 overflow-hidden')}>
+      {pay.recordedAt ? <span className="pointer-events-none absolute right-5 top-1/2 hidden h-20 w-20 -translate-y-1/2 items-center justify-center rounded-full bg-[#E6F7F0] sm:flex" aria-hidden="true"><Banknote className="h-10 w-10 text-[#01AC77]" /></span> : null}
       <H2>Payment to Customer</H2>
       {pay.disputeNote ? <p className="flex gap-2 rounded-2xl bg-red-50 p-3 text-[13px] text-[#B91C1C]"><AlertTriangle className="h-4 w-4 shrink-0" />Customer reported a problem: {pay.disputeNote}. Check and record the payment again.</p> : null}
       {pay.recordedAt ? (

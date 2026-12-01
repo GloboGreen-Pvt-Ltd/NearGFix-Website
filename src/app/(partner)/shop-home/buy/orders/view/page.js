@@ -264,7 +264,6 @@ export default function PurchaseDetailPage() {
         <Link href="/shop-home/buy/orders" aria-label="Back to Purchase Orders" className="rounded-full p-1.5 hover:bg-[#F3F4F6]"><ArrowLeft className="h-5 w-5" /></Link>
         <div className="min-w-0 flex-1"><h1 className="text-[20px] font-extrabold text-[#111111] sm:text-[22px]">Order Details</h1><p className="text-[13px] text-[#6B7280]">{number}</p></div>
         {p.customer?.phone ? <a href={`tel:${p.customer.phone}`} className="hidden h-10 items-center gap-2 rounded-xl border border-[#E5E7EB] px-4 text-[14px] font-bold text-[#111111] hover:border-[#035C6C] sm:inline-flex"><Phone className="h-4 w-4 text-[#035C6C]" />Call Customer</a> : null}
-        <span className={cx('rounded-full px-3 py-1 text-[12.5px] font-extrabold', cancelled ? 'bg-[#FEF3F2] text-[#D92D20]' : S === 'COMPLETED' ? 'bg-[#E6F7F0] text-[#01AC77]' : 'bg-[#E5F3F5] text-[#035C6C]')}>{cancelled ? 'Cancelled' : S === 'COMPLETED' ? 'Completed' : 'In Progress'}</span>
       </div>
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
@@ -284,6 +283,7 @@ export default function PurchaseDetailPage() {
             ))}
           </ol>
         ) : null}
+        <span className={cx('hidden shrink-0 rounded-full bg-white px-3 sm:inline-block py-1 text-[12.5px] font-extrabold', cancelled ? 'bg-[#FEF3F2] text-[#D92D20]' : S === 'COMPLETED' ? 'bg-[#E6F7F0] text-[#01AC77]' : 'text-[#035C6C]')}>{cancelled ? 'Cancelled' : S === 'COMPLETED' ? 'Completed' : 'In Progress'}</span>
       </div>
 
       <div className="grid items-start gap-5 lg:grid-cols-2">
