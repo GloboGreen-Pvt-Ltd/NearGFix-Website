@@ -129,6 +129,7 @@ export default function ConditionPage() {
   const [issueList, setIssueList] = useState([]);
   const [showErr, setShowErr] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [openPick, setOpenPick] = useState({}); // app: physical groups reopened with Change
   const set = (v) => setC((x) => ({ ...x, ...v }));
 
   // Coming back keeps what was entered (draft = the app's sellDraftStore).
@@ -325,14 +326,27 @@ export default function ConditionPage() {
             )}
           </Section>
           <Section title="Physical Condition" sub="Pick the option that best matches each part of the device" error={e.physical}>
-            {groups === null ? <SellLoading /> : groups.map((g) => (
-              <div key={g.code} className="mb-4 last:mb-0">
-                <p className="mb-2 text-[13.5px] font-bold text-[#111111]">{g.name}</p>
-                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-                  {g.opts.map((o) => <CheckCard key={o.id} label={o.label} kind={conditionArtFor(o.label)} on={String(c.picks[g.code]) === String(o.id)} onClick={() => setC((x) => ({ ...x, picks: { ...x.picks, [g.code]: o.id } }))} />)}
+            {groups === null ? <SellLoading /> : groups.map((g) => {
+              const picked = g.opts.find((o) => String(o.id) === String(c.picks[g.code]));
+              // App: once a part is picked it collapses to one row with Change.
+              if (picked && !openPick[g.code]) {
+                return (
+                  <div key={g.code} className="mb-2.5 flex items-center gap-2 py-1">
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-[#111111]">{g.name}</span>
+                    <span className="min-w-0 shrink truncate text-[13px] font-extrabold text-[#035C6C]">{picked.label}</span>
+                    <button type="button" onClick={() => setOpenPick((x) => ({ ...x, [g.code]: true }))} aria-label={`Change ${g.name}`} className="h-8 shrink-0 rounded-full border border-[#035C6C] px-3.5 text-[12px] font-extrabold text-[#035C6C] hover:bg-[#E5F3F5]">Change</button>
+                  </div>
+                );
+              }
+              return (
+                <div key={g.code} className="mb-4 last:mb-0">
+                  <p className="mb-2 text-[13.5px] font-bold text-[#111111]">{g.name}</p>
+                  <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+                    {g.opts.map((o) => <CheckCard key={o.id} label={o.label} kind={conditionArtFor(o.label)} on={String(c.picks[g.code]) === String(o.id)} onClick={() => { setC((x) => ({ ...x, picks: { ...x.picks, [g.code]: o.id } })); setOpenPick((x) => ({ ...x, [g.code]: false })); }} />)}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </Section>
         </>
       ) : null}
