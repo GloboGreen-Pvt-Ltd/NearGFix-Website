@@ -108,7 +108,7 @@ export default function PricePage() {
   }, [confirming, submitting]);
 
   const parts = draft?.mode === 'parts' && Array.isArray(draft?.spareParts) && draft.spareParts.length ? draft.spareParts : null;
-  const deviceReady = Boolean(draft?.mode !== 'parts' && draft?.device && draft?.descriptionType && draft?.images);
+  const deviceReady = Boolean(draft?.mode !== 'parts' && draft?.device && draft?.descriptionType && (draft?.images || draftPhotoList(draft).length));
   const shell = { title: 'Sell your Gadget', subtitle: parts ? 'Spare parts' : draft?.model?.name };
 
   if (draft === undefined) return <SellShell {...shell}><SellLoading /></SellShell>;

@@ -89,9 +89,9 @@ const showDate = (v) => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{
 
 const chip = (on, danger) => cx('rounded-xl border-[1.5px] px-4 py-2 text-[13.5px] font-semibold transition', on ? (danger ? 'border-[#D92D20] bg-[#FEF3F2] text-[#B42318]' : 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]') : 'border-[#E6EAEE] bg-white text-[#111111] hover:border-[#035C6C]/40');
 
-function Section({ title, sub, error, required, children }) {
+function Section({ id, title, sub, error, required, children }) {
   return (
-    <section className="rounded-[20px] border border-[#E6EAEE] bg-white p-4 sm:p-6">
+    <section id={id} className="scroll-mt-24 rounded-[20px] border border-[#E6EAEE] bg-white p-4 sm:p-6">
       <h2 className="text-[15.5px] font-extrabold text-[#111111] sm:text-[17px]">{title}{required ? <span className="text-[#B91C1C]"> *</span> : null}</h2>
       {sub ? <p className="mt-0.5 text-[12.5px] text-[#6B7280]">{sub}</p> : null}
       <div className="mt-3">{children}</div>
@@ -216,7 +216,13 @@ export default function ConditionPage() {
 
   function next() {
     setShowErr(true);
-    if (uploading || firstErr) return;
+    if (uploading) return;
+    if (firstErr) {
+      const where = { working: 'sec-item', itemCondition: 'sec-item', imei: 'sec-item', description: 'sec-description', screening: 'sec-screening', physical: 'sec-physical', photos: 'sec-photos', warranty: 'sec-warranty' };
+      const key = Object.keys(errors)[0];
+      document.getElementById(where[key])?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     const d = parseDmy(c.warrantyValidTill);
     const accessories = uniq([...c.accessories, c.accessoriesOther.trim()]);
     const issues = deadFlow ? [] : issueList.filter((i) => c.issues.includes(i.name)).map((i) => ({ issueId: i.id, name: i.name }));
@@ -270,7 +276,7 @@ export default function ConditionPage() {
       }
     >
       <SellStepper step={2} />
-      <Section title="Item Condition" required error={e.working}>
+      <Section id="sec-item" title="Item Condition" required error={e.working}>
         <div className="grid grid-cols-3 gap-2 sm:gap-3" role="radiogroup" aria-label="Item Condition">
           {WORKING.map(({ value, label, sub, Icon }) => {
             const on = c.working === value;
@@ -300,7 +306,7 @@ export default function ConditionPage() {
       </Section>
 
       {deadFlow ? (
-      <Section title="Description" required error={e.description}>
+      <Section id="sec-description" title="Description" required error={e.description}>
         <div className="mb-2 flex gap-2" role="radiogroup" aria-label="Description type">
           {[['DETAILED', 'Detailed (Recommended)'], ['SHORT', 'Short']].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={c.descriptionMode === v} onClick={() => set({ descriptionMode: v, description: c.description.slice(0, DESC_LIMIT[v]) })} className={chip(c.descriptionMode === v)}>{l}</button>)}
         </div>
@@ -311,7 +317,7 @@ export default function ConditionPage() {
 
       {!deadFlow ? (
         <>
-          <Section title="Quick Device Check" required sub="Answer each question about the device's current condition" error={e.screening}>
+          <Section id="sec-screening" title="Quick Device Check" required sub="Answer each question about the device's current condition" error={e.screening}>
             {questions === null ? <SellLoading /> : (
               <div className="grid gap-3 lg:grid-cols-2">
                 {questions.map((q) => (
@@ -325,7 +331,7 @@ export default function ConditionPage() {
               </div>
             )}
           </Section>
-          <Section title="Physical Condition" required sub="Pick the option that best matches each part of the device" error={e.physical}>
+          <Section id="sec-physical" title="Physical Condition" required sub="Pick the option that best matches each part of the device" error={e.physical}>
             {groups === null ? <SellLoading /> : groups.map((g) => {
               const picked = g.opts.find((o) => String(o.id) === String(c.picks[g.code]));
               // App: once a part is picked it collapses to one row with Change.
@@ -375,7 +381,7 @@ export default function ConditionPage() {
         <input className={cx(input, 'mt-3')} maxLength={80} placeholder="Other (specify)" value={c.accessoriesOther} onChange={(ev) => set({ accessoriesOther: ev.target.value })} />
       </Section>
 
-      <Section title="Warranty Information" error={e.warranty}>
+      <Section id="sec-warranty" title="Warranty Information" error={e.warranty}>
         <div className="grid gap-4">
           <div>
             <Label>Warranty</Label>
@@ -392,7 +398,7 @@ export default function ConditionPage() {
         </div>
       </Section>
 
-      <Section title="Photos" required sub="Camera or gallery · tap a photo to set it as cover, or remove it" error={e.photos}>
+      <Section id="sec-photos" title="Photos" required sub="Camera or gallery · tap a photo to set it as cover, or remove it" error={e.photos}>
         <div className="mb-2 flex items-center justify-between text-[13px] font-bold text-[#111111]">
           <span>Photos <span className="font-medium text-[#6B7280]">(Min. {MIN_PHOTOS}, Max. {MAX_PHOTOS})</span></span>
           <span className="text-[#6B7280]">{c.photos.length}/{MAX_PHOTOS}</span>
