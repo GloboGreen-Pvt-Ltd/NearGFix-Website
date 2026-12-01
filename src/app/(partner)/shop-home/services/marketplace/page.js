@@ -553,7 +553,7 @@ export default function MarketplacePage() {
     return c;
   }, [rows]);
 
-  const inCategory = useMemo(() => rows.filter((r) => active === 'ALL' || r.categoryCode === active), [rows, active]);
+  const inCategory = useMemo(() => rows.filter((r) => active === 'ALL' || (active === 'SPARES' ? isSparePart(r) : !isSparePart(r) && r.categoryCode === active)), [rows, active]);
 
   // Brand options come from what's actually listed in this category.
   const brandOptions = useMemo(() => {
@@ -605,11 +605,12 @@ export default function MarketplacePage() {
     });
   }, [buyMenu, categories]);
   // App: the BUY category menu when the admin set one up, else every device category.
-  const tabs = [{ code: 'ALL', name: 'All', imageUrl: null }, ...(menuTabs?.length ? menuTabs : categories)];
+  // App rail: All, the device categories, then Spares (spare-part listings only).
+  const tabs = [{ code: 'ALL', name: 'All', imageUrl: null }, ...(menuTabs?.length ? menuTabs : categories).filter((c) => c.code !== 'SPARES'), { code: 'SPARES', name: 'Spares', imageUrl: null }];
 
   // A ?category= link to a category that isn't on the Buy menu (e.g. a switched-off one) falls back to All.
   useEffect(() => {
-    if (menuTabs?.length && active !== 'ALL' && !menuTabs.some((t) => t.code === active)) setActive('ALL');
+    if (menuTabs?.length && active !== 'ALL' && active !== 'SPARES' && !menuTabs.some((t) => t.code === active)) setActive('ALL');
   }, [menuTabs, active]);
 
   function clearFilters() {
@@ -681,7 +682,7 @@ export default function MarketplacePage() {
     return String(quoteBy.get(String(it.id))?.quotationStatus || '').toUpperCase() === 'ACCEPTED' ? 'PROGRESS' : 'QUOTE';
   };
   const needle = query.trim().toLowerCase();
-  const leadsShown = customerRequests.filter((it) => (active === 'ALL' || String(it.categoryCode || '').toUpperCase() === active) && (!needle || `${it.title || ''} ${it.productName || ''} ${it.description || ''}`.toLowerCase().includes(needle)));
+  const leadsShown = customerRequests.filter((it) => (active === 'ALL' || (active === 'SPARES' ? isSparePart(it) : !isSparePart(it) && String(it.categoryCode || '').toUpperCase() === active)) && (!needle || `${it.title || ''} ${it.productName || ''} ${it.description || ''}`.toLowerCase().includes(needle)));
   const feed = [...visible, ...leadsShown.filter((l) => !visible.some((v) => v._key === l._key)).map((l) => ({ ...l, _key: l._key || `lead-${l.id}` }))];
   const stageCount = (k) => (k === 'ALL' ? feed.length : feed.filter((it) => stageOf(it) === k).length);
   const staged = stage === 'ALL' ? feed : feed.filter((it) => stageOf(it) === stage);
@@ -817,7 +818,7 @@ export default function MarketplacePage() {
       >
         {tabs.map((c, i) => {
           const selected = active === c.code;
-          const Fallback = c.code === 'ALL' ? LayoutGrid : CATEGORY_ICONS[c.code] || Smartphone;
+          const Fallback = c.code === 'ALL' ? LayoutGrid : c.code === 'SPARES' ? Wrench : CATEGORY_ICONS[c.code] || Smartphone;
           return (
             <button
               key={c.code}
