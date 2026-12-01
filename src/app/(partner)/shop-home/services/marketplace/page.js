@@ -686,7 +686,12 @@ export default function MarketplacePage() {
   const inActiveCat = (it) => String(it.categoryCode || '').toUpperCase() === active || (activeCat && [it.categoryId, it.category?.id].some((v) => v && String(v) === String(activeCat.id))) || (activeCat && String(it.categoryName || '').toLowerCase() === String(activeCat.name || '').toLowerCase());
   const needle = query.trim().toLowerCase();
   const leadsShown = customerRequests.filter((it) => (active === 'ALL' || (active === 'SPARES' ? isSparePart(it) : !isSparePart(it) && inActiveCat(it))) && (!needle || `${it.title || ''} ${it.productName || ''} ${it.description || ''}`.toLowerCase().includes(needle)));
-  const feed = [...visible, ...leadsShown.filter((l) => !visible.some((v) => v._key === l._key)).map((l) => ({ ...l, _key: l._key || `lead-${l.id}` }))];
+  const feed = [...visible, ...leadsShown.filter((l) => !visible.some((v) => v._key === l._key)).map((l) => {
+    // App card photo: the catalogue model image, then the customer's own photo.
+    const m = l.modelId ? catalog.modelsById.get(String(l.modelId)) : null;
+    const modelImg = resolveMediaUrl(m?.imageUrl) || (m?.imageBase64 ? `data:image/png;base64,${m.imageBase64}` : null);
+    return { ...l, _key: l._key || `lead-${l.id}`, images: [...new Set([modelImg, resolveMediaUrl(l.productImage) || l.productImage].filter(Boolean))] };
+  })];
   const stageCount = (k) => (k === 'ALL' ? feed.length : feed.filter((it) => stageOf(it) === k).length);
   const staged = stage === 'ALL' ? feed : feed.filter((it) => stageOf(it) === stage);
   const stageTag = (it) => {
