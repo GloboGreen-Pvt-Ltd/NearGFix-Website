@@ -250,7 +250,7 @@ function StatusBoard({ view, onSelect }) {
           ) : (
             <BookingTilesGrid>
               {filtered.map((r) => (
-                <BookingTile key={r.id} row={r} variant={variantLabel(r, options)} onOpenStatus={() => setUpdating(r)} onAssign={() => setAssigning(r)} />
+                <BookingTile key={r.id} row={r} hideActions variant={variantLabel(r, options)} onOpenStatus={() => setUpdating(r)} onAssign={() => setAssigning(r)} />
               ))}
             </BookingTilesGrid>
           )}

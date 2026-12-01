@@ -387,7 +387,7 @@ function IconAction({ icon: Icon, label, tone, href, onClick, disabled, title })
  * ticket. Variant / colour, mobile and technician sit in tooltips, since the
  * app card doesn't print them.
  */
-export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule, reEstimateHref, invoiceView = false }) {
+export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule, reEstimateHref, invoiceView = false, hideActions = false }) {
   const [previewing, setPreviewing] = useState(false);
   const closePreview = useCallback(() => setPreviewing(false), []);
   const id = encodeURIComponent(row.id);
@@ -488,6 +488,7 @@ export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule
 
       {/* VIEW (Details) · History · Receipt · Barcode · Assign · Re-Schedule (Bookings) / Re-Est (Pickups) · Call — Invoice page: VIEW · History · Invoice. */}
       {/* Spread across the full card width so the row uses its space (no bunching on the left). */}
+      {hideActions ? null : (
       <div className="flex items-center justify-between gap-1 border-t border-[#E5E7EB] px-2.5 py-2">
         <Link
           href={`/shop-home/services/bookings/view/details/?id=${id}`}
@@ -545,6 +546,7 @@ export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule
         ) : null}
         {mobile ? <IconAction icon={Phone} label={`Call ${mobile}`} tone={ICON_TONE.call} href={`tel:${mobile}`} /> : null}
       </div>
+      )}
 
       <ImagePreviewModal
         open={previewing}
