@@ -210,7 +210,7 @@ const FLOW_PAGES = {
   '/shop-home/sell/images': sellStep('Device Photos'),
   '/shop-home/sell/spare-parts': sellStep('Spare Parts'),
   '/shop-home/sell/price': sellStep('Sell your Gadget'),
-  '/shop-home/sell/listed': sellStep('Listed'),
+  '/shop-home/sell/listed': sellStep('Listing Published'),
   '/shop-home/sell/orders/view': { title: 'Order Details', breadcrumb: ['Sell', 'Buyer Orders', 'Order Details'] },
   '/shop-home/sell/orders/receipt': { title: 'Sale Receipt', breadcrumb: ['Sell', 'Buyer Orders', 'Receipt'] },
   '/shop-home/sell/enquiries/view': { title: 'Enquiry', breadcrumb: ['Sell', 'Buyer Enquiries', 'Enquiry'] },

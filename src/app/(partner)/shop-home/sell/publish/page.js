@@ -121,7 +121,7 @@ export default function PublishPage() {
       const ff = fulfilmentFields({ audiences: aud, picked: keys, radius: km });
       const body = buildDeviceListing(draft, priceNum, currentShopId());
       const res = await createSellListing({ ...body, fulfilmentOptions: ff.fulfilmentOptions, negotiable: false, quantity, imei: imei || null, assessmentJson: withSellFulfilment(body.assessmentJson, ff.sellFulfilment) }, { clientRef });
-      startSellDraft({ listed: { id: res?.id || null, title, price: priceNum, image: photos[0] } });
+      startSellDraft({ listed: { id: res?.id || null, title, price: priceNum, image: photos[0], specs: [device.storageLabel, conditionLine].filter(Boolean).join(' · '), status: 'ACTIVE' } });
       router.replace(SELL_STEP_HREF.listed);
     } catch (err) {
       notifyError(err?.message || 'Could not publish the listing.');
