@@ -1,41 +1,54 @@
 'use client';
 
 /**
- * Sell Home quick access — compact tiles to the implemented Sell pages.
- * Buyer Orders also covers home-delivery management (assign / track / return).
+ * Sell Home quick actions — the Partner App OwnerSellHubScreen cards (same
+ * titles, subtitles, colours and counters). Counts are live: My Listings =
+ * active listings, Orders = all buyer orders, Assign Pickup = home deliveries
+ * in the assign pipeline (app SellBuyAssignList "All"). Unknown counts show none.
  */
 
+import { useEffect, useState } from 'react';
 import Link from '@/components/PortalLink';
-import { ClipboardList, Layers, ListChecks, MessageSquare, PlusCircle, Truck } from 'lucide-react';
+import { CirclePlus, LayoutList, ShoppingBag, Truck } from 'lucide-react';
 
-const TILES = [
-  { href: '/shop-home/sell/add-listing', label: 'Add Listing', sub: 'List a device', icon: PlusCircle },
-  { href: '/shop-home/sell/my-listings', label: 'My Listings', sub: 'Manage listings', icon: ListChecks },
-  { href: '/shop-home/sell/bulk', label: 'Bulk Listing', sub: 'Many at once', icon: Layers },
-  { href: '/shop-home/sell/enquiries', label: 'Buyer Enquiries', sub: 'Offers & deals', icon: MessageSquare },
-  { href: '/shop-home/sell/orders', label: 'Buyer Orders', sub: 'Confirm & hand over', icon: ClipboardList },
-  { href: '/shop-home/sell/assign', label: 'Assign Pickup', sub: 'Deliveries', icon: Truck },
-];
+import { asList, detectSellApiMode, sellApi } from '@/lib/buySellApi';
+import { assignCounts } from '@/lib/sellOrders';
 
-export default function SellQuickAccess() {
+export default function SellQuickAccess({ listings }) {
+  const [orders, setOrders] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    detectSellApiMode()
+      .then((m) => (m === 'v2' ? sellApi.listOrders() : null))
+      .then((r) => alive && setOrders(r == null ? null : asList(r)))
+      .catch(() => alive && setOrders(null));
+    return () => { alive = false; };
+  }, []);
+
+  const active = Array.isArray(listings) ? listings.filter((l) => String(l?.status || '').toUpperCase() === 'ACTIVE').length : null;
+  const cards = [
+    { href: '/shop-home/sell/add-listing', title: 'Add Listing', sub: 'List your device for sale', Icon: CirclePlus, bg: '#ECF8F3', ring: '#D3F0E3', fg: '#01AC77' },
+    { href: '/shop-home/sell/my-listings', title: 'My Listings', sub: 'View & manage your listings', Icon: LayoutList, bg: '#EEF3FD', ring: '#DCE6FB', fg: '#2F6FE0', count: active, badge: '#2F6FE0' },
+    { href: '/shop-home/sell/orders', title: 'Orders', sub: 'View your orders', Icon: ShoppingBag, bg: '#FFF2EC', ring: '#FFE1D3', fg: '#F2622E', count: orders ? orders.length : null, badge: '#EF4444' },
+    { href: '/shop-home/sell/assign', title: 'Assign Pickup', sub: 'Schedule pickup for orders', Icon: Truck, bg: '#F2F0FD', ring: '#E2DDFA', fg: '#5B47D6', count: orders ? assignCounts(orders).ALL : null, badge: '#01AC77' },
+  ];
+
   return (
-    <nav aria-label="Sell quick access" className="grid grid-cols-3 gap-2.5 sm:grid-cols-6">
-      {TILES.map((t) => {
-        const Icon = t.icon;
-        return (
-          <Link
-            key={t.label}
-            href={t.href}
-            className="flex flex-col items-center rounded-[18px] border border-[#ECECEC] bg-white px-2 py-3 text-center transition hover:-translate-y-0.5 hover:border-[#035C6C]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C]"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]">
-              <Icon className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="mt-1.5 text-[13px] font-extrabold leading-tight text-[#111111]">{t.label}</span>
-            <span className="text-[11.5px] leading-tight text-[#666666]">{t.sub}</span>
-          </Link>
-        );
-      })}
+    <nav aria-label="Sell quick actions" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {cards.map(({ href, title, sub, Icon, bg, ring, fg, count, badge }) => (
+        <Link key={title} href={href} style={{ backgroundColor: bg, borderColor: ring }} className="relative flex min-w-0 items-center gap-3 rounded-[18px] border p-3 transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white" style={{ color: fg }}>
+            <Icon className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[14px] font-extrabold leading-tight text-[#111111]">{title}</span>
+            <span className="block text-[11.5px] leading-tight text-[#666666]">{sub}</span>
+          </span>
+          {count ? (
+            <span className="absolute right-2 top-2 min-w-[20px] rounded-full px-1.5 text-center text-[11px] font-bold leading-5 text-white" style={{ backgroundColor: badge }} aria-label={`${count} ${title}`}>{count > 99 ? '99+' : count}</span>
+          ) : null}
+        </Link>
+      ))}
     </nav>
   );
 }

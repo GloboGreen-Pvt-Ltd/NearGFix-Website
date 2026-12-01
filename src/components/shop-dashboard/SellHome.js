@@ -91,7 +91,7 @@ const CHIP = 'group flex w-[68px] shrink-0 snap-start flex-col items-center roun
 const CHIP_TILE = 'flex h-[60px] w-full items-center justify-center overflow-hidden rounded-2xl transition sm:h-[72px]';
 const CHIP_LABEL = 'mt-1.5 w-full truncate text-center text-[11.5px] sm:text-[12.5px]';
 
-const LISTING_GRID = 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4';
+const LISTING_GRID = 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5';
 
 /* -------------------------------------------------------------------------- */
 /* Helpers                                                                     */
@@ -554,7 +554,7 @@ export default function SellHome() {
         <FallbackHero startHref={startHref} />
       )}
 
-      <SellQuickAccess />
+      <SellQuickAccess listings={listings} />
 
       <Benefits />
 
