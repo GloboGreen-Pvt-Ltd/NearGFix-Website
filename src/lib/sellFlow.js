@@ -116,8 +116,14 @@ const SELL_ART = {
 };
 
 /** Sell art for a device-category code, or null. */
-export function sellCategoryArt(code) {
-  const file = SELL_ART[String(code || '').toUpperCase()];
+export function sellCategoryArt(codeOrName) {
+  const key = String(codeOrName || '').toUpperCase().trim();
+  let file = SELL_ART[key.replace(/[^A-Z]+/g, '_')];
+  // A name such as "TEST Mobile" or "Audio Devices": match on its keyword.
+  if (!file) {
+    const hit = [['WATCH', 'SMARTWATCH'], ['AUDIO', 'AUDIO'], ['LAPTOP', 'LAPTOP'], ['TABLET', 'TABLET'], ['MOBILE', 'MOBILE'], ['PHONE', 'MOBILE']].find(([k]) => key.includes(k));
+    file = hit ? SELL_ART[hit[1]] : null;
+  }
   return file ? `${SELL_ART_DIR}/${file}` : null;
 }
 
