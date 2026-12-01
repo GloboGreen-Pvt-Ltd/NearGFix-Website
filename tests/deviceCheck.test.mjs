@@ -61,6 +61,8 @@ test('Dead / Unverified written description: app length rules and payload', asyn
   assert.match(descriptionError('x'.repeat(151), 'SHORT'), /under 150/);
   const dead = buildDeviceListing(draft({ workingCondition: 'DEAD', deviceDescription: '  No power, for parts only  ' }), 1, 's');
   assert.equal(dead.description, 'No power, for parts only');
-  const working = buildDeviceListing(draft({ deviceDescription: 'ignored when working' }), 1, 's');
-  assert.match(working.description, /iPhone 11/);
+  // App draftToFields: the written description is sent for every condition, then defects and missing parts.
+  const working = buildDeviceListing(draft({ deviceDescription: 'Like new, battery 90%', issues: [{ issueId: 'i1', name: 'Speaker' }], missingParts: 'SIM tray' }), 1, 's');
+  assert.equal(working.description, 'Like new, battery 90%\nDefects: Speaker\nMissing / damaged parts: SIM tray');
+  assert.match(buildDeviceListing(draft({}), 1, 's').description, /iPhone 11/);
 });

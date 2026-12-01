@@ -349,7 +349,8 @@ export const sellModelHref = (categoryCode, brandId) =>
 export const SELL_STEP_HREF = {
   salesCategory: '/shop-home/sell/sales-category/',
   variant: '/shop-home/sell/select-variant/',
-  description: '/shop-home/sell/description/',
+  description: '/shop-home/sell/condition/', // app SellStepConditionScreen (one page)
+  descriptionOld: '/shop-home/sell/description/',
   screening: '/shop-home/sell/screening/',
   screenCondition: '/shop-home/sell/screen-condition/',
   functional: '/shop-home/sell/functional/',

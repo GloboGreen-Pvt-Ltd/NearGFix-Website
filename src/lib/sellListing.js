@@ -202,6 +202,9 @@ export function buildDeviceListing(draft, price, shopId) {
     accessories: draft.accessories || [],
     warranty: draft.warranty || null,
     warrantyLabel: draft.warrantyLabel || null,
+    warrantyValidTill: draft.warrantyValidTill || null,
+    missingParts: draft.missingParts || null,
+    descriptionMode: draft.descriptionType === 'SHORT' ? 'SHORT' : 'DETAILED',
     deviceConfig: draft.deviceConfig || null,
     spareParts: null,
   };
@@ -210,8 +213,11 @@ export function buildDeviceListing(draft, price, shopId) {
     type: 'SELL',
     status: 'ACTIVE',
     title: `${device.modelName || 'Device'}${specs ? ` (${specs})` : ''}`,
+    // App draftToFields: the written description, then defects and missing parts.
     description:
-      (skipsDeviceCheck(draft.workingCondition) && String(draft.deviceDescription || '').trim()) ||
+      [String(draft.deviceDescription || '').trim(), (draft.issues || []).some((i) => i.name) ? `Defects: ${draft.issues.map((i) => i.name).filter(Boolean).join(', ')}` : '', draft.missingParts ? `Missing / damaged parts: ${draft.missingParts}` : '']
+        .filter(Boolean)
+        .join('\n') ||
       `${device.modelName || ''}${device.color ? ` · ${device.color}` : ''}${specs ? ` · ${specs}` : ''}`.trim(),
     price,
     brandId: device.brandId || null,
