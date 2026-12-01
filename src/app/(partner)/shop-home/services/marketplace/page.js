@@ -54,6 +54,7 @@ import {
   Watch,
   Wrench,
   X,
+  Zap,
 } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
@@ -155,12 +156,14 @@ const fallbackIconFor = (item) => (isSparePart(item) ? Wrench : CATEGORY_ICONS[i
 
 /** The admin's Buy banners (each at its own aspect ratio), else the app's Nearby Deals card. */
 const HERO_IMAGE = 'https://cdn.neargfix.com/buy&sell-categories-image/Sell-Phone.png';
+const REPAIR_IMAGE = 'https://cdn.neargfix.com/banner/buy-a6253e97.png'; // admin "Buy" banner (Professional Device Repair)
+const REPAIR_HREF = '/shop-home/services/book-service';
 
 /** App OwnerBuyHomeScreen carousel: built-in "Upgrade Your Business" + admin BUY banners, auto-scrolling with dots. */
 function BuyBanner({ banners, onBroken, onBrowse, heroImage }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const slides = [{ id: '__hero' }, ...banners];
+  const slides = [{ id: '__hero' }, { id: '__repair', src: banners[0]?.src || REPAIR_IMAGE }];
   const count = slides.length;
   const current = Math.min(index, count - 1);
 
@@ -208,13 +211,23 @@ function BuyBanner({ banners, onBroken, onBrowse, heroImage }) {
                   <img src={heroImage || HERO_IMAGE} alt="" draggable={false} className="relative z-10 h-[120px] w-[38%] max-w-[320px] object-contain sm:h-[160px] lg:h-[190px]" />
                 </div>
               ) : (
-                <button type="button" tabIndex={i === current ? 0 : -1} onClick={() => open(x)} aria-label="Open offer" className="relative block h-full w-full overflow-hidden bg-[#E2F1F1]">
-                  {/* Full-width fill: a blurred copy of the same banner behind the whole, untouched image. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element -- admin banner from the media service. */}
-                  <img src={x.src} alt="" aria-hidden="true" draggable={false} className="absolute inset-0 hidden h-full w-full scale-110 object-cover opacity-70 blur-2xl sm:block" />
-                  {/* eslint-disable-next-line @next/next/no-img-element -- admin banner from the media service. */}
-                  <img src={x.src} alt="" draggable={false} decoding="async" onError={() => onBroken(x.id)} className="relative block h-auto w-full object-contain sm:h-full" />
-                </button>
+                // Same frame as Upgrade Your Business: text + Book Now on the left, the banner's repair photo
+                // (its right part, full height, undistorted) with the warranty badge on the right.
+                <div className="relative flex aspect-[2/1] w-full items-center overflow-hidden bg-gradient-to-r from-white via-[#F7FAFB] to-[#EEF4F6] sm:aspect-auto sm:h-full">
+                  <span aria-hidden="true" className="absolute inset-y-0 right-0 w-[44%] max-w-[360px] bg-no-repeat sm:w-[300px] lg:w-[345px]" style={{ backgroundImage: `url("${x.src}")`, backgroundSize: 'auto 100%', backgroundPosition: 'right center' }} />
+                  <span aria-hidden="true" className="absolute inset-y-0 right-[calc(min(44%,360px)-48px)] w-12 bg-gradient-to-r from-[#EEF4F6] to-transparent sm:right-[252px] lg:right-[297px]" />
+                  <div className="relative z-10 min-w-0 flex-1 p-5 pr-[46%] sm:p-7 sm:pr-[320px] lg:px-12 lg:pr-[370px]">
+                    <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-[#111111]"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#035C6C] text-[12px] text-white">G</span>GGFIX <span className="hidden text-[10.5px] font-medium text-[#475467] sm:inline">Your Tech Service Partner</span></p>
+                    <h2 className="mt-1 text-[20px] font-extrabold leading-[1.05] text-[#111111] sm:text-[28px] lg:text-[32px]">Professional <span className="block text-[#035C6C]">Device Repair</span></h2>
+                    <p className="mt-1 hidden text-[13px] font-medium text-[#111111] sm:block">Original Parts • Expert Technicians • Quick Service</p>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                      <Link href={REPAIR_HREF} tabIndex={i === current ? 0 : -1} className="inline-flex items-center gap-2 rounded-full bg-[#035C6C] px-5 py-2 text-[13.5px] font-extrabold text-white sm:text-[15px]">Book Now <ChevronRight className="h-4 w-4" aria-hidden="true" /></Link>
+                      {[[BadgeCheck, 'Original Parts'], [Wrench, 'Expert Technicians'], [Zap, 'Quick Service']].map(([Icon, label]) => (
+                        <span key={label} className="hidden items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-[#111111] shadow-[0_2px_6px_rgba(0,0,0,0.06)] lg:inline-flex"><Icon className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />{label}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               )}
             </div>
           ))}
