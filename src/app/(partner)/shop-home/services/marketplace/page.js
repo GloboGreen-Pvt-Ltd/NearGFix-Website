@@ -166,7 +166,7 @@ function BuyBanner({ banners, onBroken, onBrowse, heroImage }) {
 
   useEffect(() => {
     if (count < 2 || paused || prefersReducedMotion()) return undefined;
-    const t = setTimeout(() => setIndex((i) => (i + 1) % count), 4000); // loops last → first
+    const t = setTimeout(() => setIndex((i) => (i + 1) % count), 2500); // loops last → first
     return () => clearTimeout(t);
   }, [count, current, paused]);
 
@@ -190,7 +190,7 @@ function BuyBanner({ banners, onBroken, onBrowse, heroImage }) {
   return (
     <section aria-label="Buy offers" aria-roledescription="carousel" className="flex w-full flex-col items-center" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div className="w-full touch-pan-y overflow-hidden rounded-[22px] border border-[#E6EAEE] bg-white shadow-[0_4px_14px_rgba(3,92,108,0.08)] sm:h-[200px] lg:h-[230px]" onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { drag.x = null; setPaused(false); }}>
-        <div className="flex h-full transition-transform duration-500 ease-out motion-reduce:transition-none" style={{ transform: `translateX(-${current * 100}%)` }}>
+        <div className="flex h-full transition-transform duration-[400ms] ease-out motion-reduce:transition-none" style={{ transform: `translateX(-${current * 100}%)` }}>
           {slides.map((x, i) => (
             <div key={x.id || x.src} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${count}`} aria-hidden={i === current ? undefined : 'true'} className="h-full w-full shrink-0">
               {x.id === '__hero' ? (
@@ -208,9 +208,12 @@ function BuyBanner({ banners, onBroken, onBrowse, heroImage }) {
                   <img src={heroImage || HERO_IMAGE} alt="" draggable={false} className="relative z-10 h-[120px] w-[38%] max-w-[320px] object-contain sm:h-[160px] lg:h-[190px]" />
                 </div>
               ) : (
-                <button type="button" tabIndex={i === current ? 0 : -1} onClick={() => open(x)} aria-label="Open offer" className="block h-full w-full bg-white">
+                <button type="button" tabIndex={i === current ? 0 : -1} onClick={() => open(x)} aria-label="Open offer" className="relative block h-full w-full overflow-hidden bg-[#E2F1F1]">
+                  {/* Full-width fill: a blurred copy of the same banner behind the whole, untouched image. */}
                   {/* eslint-disable-next-line @next/next/no-img-element -- admin banner from the media service. */}
-                  <img src={x.src} alt="" draggable={false} decoding="async" onError={() => onBroken(x.id)} className="block h-auto w-full object-contain sm:h-full" />
+                  <img src={x.src} alt="" aria-hidden="true" draggable={false} className="absolute inset-0 hidden h-full w-full scale-110 object-cover opacity-70 blur-2xl sm:block" />
+                  {/* eslint-disable-next-line @next/next/no-img-element -- admin banner from the media service. */}
+                  <img src={x.src} alt="" draggable={false} decoding="async" onError={() => onBroken(x.id)} className="relative block h-auto w-full object-contain sm:h-full" />
                 </button>
               )}
             </div>
