@@ -251,7 +251,7 @@ export default function PurchaseDetailPage() {
   const priceSettled = ['PRICE_CONFIRMED', 'PAYMENT_PENDING', 'PAID', 'COMPLETED'].includes(S) || Boolean(p.payment?.recordedAt) || (!visit && S === 'OUT_FOR_PICKUP' && ['SHOP_CONFIRMED', 'APPROVED'].includes(rev.status));
   const tracking = !visit && Boolean(p.pickup?.assignedAt || p.pickup?.personId) && !cancelled && S !== 'COMPLETED';
   // Doorstep journey / OTP / inspection run in the Employee App once someone is assigned.
-  const STEPS = ['Quote Accepted', visit ? 'Shop Visit' : 'Pickup', 'Inspection', 'Final Price', 'Payment', ...(visit ? [] : ['Handover']), 'Completed'];
+  const STEPS = ['Quote Accepted', visit ? 'Shop Visit Scheduled' : 'Pickup', 'Inspection', 'Final Price', 'Payment', ...(visit ? [] : ['Handover']), 'Completed'];
   const stage = S === 'COMPLETED' ? STEPS.length - 1
     : !visit && (p.pickup?.handedOverAt || S === 'PAID') ? STEPS.length - 2
     : priceSettled ? 4 : inspected ? 3 : (p.pickup?.otpVerifiedAt || p.receivedAt || S === 'DEVICE_RECEIVED') ? 2 : 1; // quote accepted is done; scheduling is the current step
@@ -263,6 +263,7 @@ export default function PurchaseDetailPage() {
       <div className="-mx-4 -mt-4 flex items-center gap-3 border-b border-[#E6EAEE] bg-white px-4 py-3 sm:-mx-6 sm:-mt-6 sm:px-6">
         <Link href="/shop-home/buy/orders" aria-label="Back to Purchase Orders" className="rounded-full p-1.5 hover:bg-[#F3F4F6]"><ArrowLeft className="h-5 w-5" /></Link>
         <div className="min-w-0 flex-1"><h1 className="text-[20px] font-extrabold text-[#111111] sm:text-[22px]">Order Details</h1><p className="text-[13px] text-[#6B7280]">{number}</p></div>
+        {p.customer?.phone ? <a href={`tel:${p.customer.phone}`} className="hidden h-10 items-center gap-2 rounded-xl border border-[#E5E7EB] px-4 text-[14px] font-bold text-[#111111] hover:border-[#035C6C] sm:inline-flex"><Phone className="h-4 w-4 text-[#035C6C]" />Call Customer</a> : null}
         <span className={cx('rounded-full px-3 py-1 text-[12.5px] font-extrabold', cancelled ? 'bg-[#FEF3F2] text-[#D92D20]' : S === 'COMPLETED' ? 'bg-[#E6F7F0] text-[#01AC77]' : 'bg-[#E5F3F5] text-[#035C6C]')}>{cancelled ? 'Cancelled' : S === 'COMPLETED' ? 'Completed' : 'In Progress'}</span>
       </div>
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
@@ -325,6 +326,7 @@ export default function PurchaseDetailPage() {
                   {hasGeo ? <a href={`https://www.google.com/maps/dir/?api=1&destination=${p.address.latitude},${p.address.longitude}`} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-[12.5px] font-extrabold text-[#035C6C]"><MapPin className="h-3.5 w-3.5" />Directions</a> : null}
                 </Row>
               ) : null}
+              {visit && !cancelled ? <div className="my-2 flex items-center gap-3 rounded-xl bg-[#FFF6E6] p-3"><CalendarClock className="h-5 w-5 shrink-0 text-[#B54708]" /><span className="text-[13.5px]"><b className="block text-[#111111]">Visit Notes</b><span className="text-[#475467]">Customer will bring the device to the shop for inspection.</span></span></div> : null}
               {p.cancelReason ? <Row label="Cancelled">{`${p.cancelReason}${p.cancelledBy ? ` (by ${String(p.cancelledBy).toLowerCase()})` : ''}`}</Row> : null}
             </div>
           </section>
@@ -360,16 +362,39 @@ export default function PurchaseDetailPage() {
                   {a.schedule ? <button type="button" className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E6EAEE] py-2.5 text-[12.5px] font-bold text-[#111111] hover:bg-[#F5FAFB] disabled:opacity-50" disabled={busy} onClick={() => setDialog('schedule')}><CalendarClock className="h-4 w-4 text-[#035C6C]" />{p.pickupDate ? 'Reschedule' : visit ? 'Schedule Visit' : 'Schedule Pickup'}</button> : null}
                 </div>
               ) : null}
+              {visit && !cancelled ? (
+                <div className="rounded-xl border border-[#E5E7EB] p-3">
+                  <p className="mb-2 text-[14px] font-extrabold text-[#111111]">Visit Tracking</p>
+                  <ol className="space-y-2.5">
+                    {[
+                      ['Visit Scheduled', slot || 'Not scheduled yet', Boolean(p.pickupDate)],
+                      ['Awaiting Customer Visit', 'The customer brings the device to your shop.', Boolean(p.receivedAt || ['DEVICE_RECEIVED', 'INSPECTED'].includes(S) || inspected)],
+                      ['Device Inspection', 'Start inspection after the device is received.', inspected],
+                      ['Final Price', 'Decide the final price after inspection.', priceSettled],
+                    ].map(([t, d, ok], i, arr) => {
+                      const cur = !ok && (i === 0 || arr[i - 1][2]);
+                      return (
+                        <li key={t} className={cx('flex items-start gap-2.5 rounded-lg', cur && 'bg-[#E5F3F5] p-2')}>
+                          {ok ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#035C6C]" /> : <span className={cx('mt-0.5 h-5 w-5 shrink-0 rounded-full border-2', cur ? 'border-[#035C6C]' : 'border-[#D0D5DD]')} />}
+                          <span><span className={cx('block text-[13.5px] font-bold', ok || cur ? 'text-[#111111]' : 'text-[#98A2B3]')}>{t}</span><span className="block text-[12px] text-[#6B7280]">{d}</span></span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+              ) : null}
               {pickupHandoff ? <button type="button" className={cx(BTN_PRIMARY, 'w-full')} onClick={() => setMobile('pickup')}><Smartphone className="h-4 w-4" />Doorstep Pickup · Continue in Employee App</button> : null}
             </div>
           </section>
           {!visit && !p.pickup?.inspectedAt && !cancelled ? <Locked title="Doorstep Inspection" text="Available after employee verifies customer OTP." /> : null}
           <PurchaseLifecycle p={p} busy={busy} step={step} onMobile={setMobile} />
+          <div className="grid gap-4 sm:grid-cols-2 [&>section>div]:min-h-[76px]">
           {visit && !a.receive && !a.inspect && !p.inspection && !cancelled ? <Locked title="Shop Inspection" text="Unlocks when the customer brings the device to your shop." /> : null}
           {!inspected && !cancelled ? <Locked title="Final Price" text="Available after device inspection." /> : null}
           {!priceSettled && !cancelled ? <Locked title="Payment Details" text="Available after final price approval." /> : null}
           {!visit && !cancelled && !p.pickup?.handedOverAt && !a.receive && S !== 'COMPLETED' ? <Locked title="Shop Handover" text="Available after payment is completed." /> : null}
           {!cancelled && S !== 'COMPLETED' ? <Locked title="Receipt" text="Receipt will be available after purchase is completed." /> : null}
+          </div>
           {mobile ? <ContinueInAppModal action={mobile} order={p} onClose={() => setMobile(null)} /> : null}
 
         </div>
