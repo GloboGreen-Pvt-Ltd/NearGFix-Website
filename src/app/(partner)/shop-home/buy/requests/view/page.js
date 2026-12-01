@@ -131,7 +131,7 @@ export default function RequestDetailPage() {
 
   // App leadImages: every photo the lead carries, cover first (no catalogue photo), plus the customer's
   // device photos (front / back / side / camera / other) from GET /listing-quotations/{id}.photos.
-  const photos = lead ? [...new Set([lead.productImage, ...[lead.imageUrls, lead.photos, info?.photos].flatMap((x) => (Array.isArray(x) ? x : []))].map((u) => (typeof u === 'string' ? u : u?.url)).filter((u) => typeof u === 'string' && u))] : [];
+  const photos = lead ? [...new Set([lead.productImage, ...[lead.imageUrls, lead.photos, info?.photos, info?.device?.images].flatMap((x) => (Array.isArray(x) ? x : []))].map((u) => (typeof u === 'string' ? u : u?.url)).filter((u) => typeof u === 'string' && u))] : [];
   useEffect(() => {
     if (photos.length < 2) return undefined;
     const t = setTimeout(() => setSlide((i) => (i + 1) % photos.length), 3000);
