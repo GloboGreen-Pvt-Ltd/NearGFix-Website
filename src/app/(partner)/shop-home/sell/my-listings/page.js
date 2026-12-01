@@ -250,70 +250,53 @@ function ListingCard({ l, order, rules, open }) {
     { icon: Trash2, label: 'Delete listing', rule: s === 'DRAFT' ? false : rules.delete, danger: true, onClick: () => open('delete', l) },
   ];
 
+  // Partner App SellMyListings tile: image panel (status tag) left, details + teal price right,
+  // full-width status row below; every action lives in the ⋮ menu, tapping opens details / the order.
+  const actions = [...buttons, ...menu].filter((x, i, arr) => arr.findIndex((y) => y.label.toLowerCase() === x.label.toLowerCase()) === i);
+  const tag = TAG[badgeKey] || TAG.INACTIVE;
+  const stock = Math.max(0, Number(l.quantity ?? 0) - Number(l.soldQuantity ?? 0));
+  const qtyLine = [`Stock: ${s === 'SOLD' ? 0 : l.available ?? stock}`, Number(l.soldQuantity) > 0 ? `Sold ${l.soldQuantity}` : null].filter(Boolean).join(' · ');
+  const label = badgeKey === 'ORDER' ? 'Reserved' : LISTING_STATUS[badgeKey]?.label || s;
   return (
-    <article className="flex flex-col rounded-2xl border border-[#ECECEC] bg-white p-3.5">
-      <div className="flex items-center gap-2">
-        {badgeKey === 'ORDER' || PILL[badgeKey] ? (
-          <span className={cx('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold', PILL[badgeKey] || PILL.ORDER)}>
-            <span className={cx('h-2 w-2 rounded-full', DOT[badgeKey])} />
-            {badgeKey === 'ORDER' ? 'Reserved' : LISTING_STATUS[badgeKey]?.label}
+    <article className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
+      <div className="relative flex">
+        <button type="button" onClick={() => (order ? open('order', l, order) : open('details', l))} aria-label={`View ${l.title}`} className="flex min-w-0 flex-1 text-left hover:bg-[#FAFBFB]">
+          <span className="relative flex min-h-[124px] w-[118px] shrink-0 items-center justify-center border-r border-[#E5E7EB] bg-white">
+            {l.image ? (
+              // eslint-disable-next-line @next/next/no-img-element -- hosted listing / catalog photo
+              <img src={l.image} alt="" loading="lazy" className="h-[88px] w-[88px] object-contain" />
+            ) : <Package className="h-9 w-9 text-[#035C6C]/50" aria-hidden="true" />}
+            <span className={cx('absolute left-0 top-0 max-w-[86%] truncate rounded-br-xl px-2 py-1 text-[10.5px] font-extrabold text-white', tag.bg)}>{label}</span>
           </span>
-        ) : (
-          <span className="inline-flex items-center gap-1.5">
-            <span className={cx('h-2 w-2 rounded-full', DOT[badgeKey] || 'bg-[#98A2B3]')} />
-            <StatusBadge map={LISTING_STATUS} status={s} />
+          <span className="flex min-w-0 flex-1 flex-col px-3 py-2.5 pr-9">
+            <span className="line-clamp-2 text-[14px] font-bold leading-[18px] text-[#111111]" title={l.title}>
+              {l.brandName && !String(l.title || '').toLowerCase().startsWith(l.brandName.toLowerCase()) ? `${l.brandName} ` : ''}{l.title}
+            </span>
+            {variant ? <span className="mt-0.5 truncate text-[12.5px] text-[#6B7280]">{variant}</span> : null}
+            <span className="flex-1" />
+            <span className="mt-1.5 truncate text-[12px] font-semibold text-[#6B7280]">{qtyLine}</span>
+            <span className="truncate text-[16px] font-extrabold text-[#035C6C]">{rupees(l.price)}</span>
           </span>
-        )}
-        {order ? (
-          <button type="button" onClick={() => open('order', l, order)} className="ml-auto truncate rounded-full border border-[#ECECEC] bg-[#F8F8F8] px-2 py-0.5 text-[11.5px] font-semibold text-[#035C6C] hover:bg-[#E5F3F5]" title="Open buyer order">
-            Order #{String(order.orderNumber || String(order.id).slice(0, 8)).replace(/^#+/, '')}
-          </button>
-        ) : null}
-        <div className={order ? '' : 'ml-auto'}>
-          <Kebab items={menu} />
-        </div>
-      </div>
-
-      <button type="button" onClick={() => open('details', l)} className="mt-2 flex h-40 items-center justify-center overflow-hidden rounded-xl bg-[#F3F3F3]" aria-label={`View ${l.title}`}>
-        {l.image ? (
-          // eslint-disable-next-line @next/next/no-img-element -- hosted listing / catalog photo
-          <img src={l.image} alt="" loading="lazy" className="h-full w-full object-contain p-2" />
-        ) : (
-          <Package className="h-10 w-10 text-[#035C6C]/50" aria-hidden="true" />
-        )}
-      </button>
-
-      <h3 className="mt-3 line-clamp-1 text-[16px] font-extrabold text-[#111111]" title={l.title}>
-        {l.brandName && !String(l.title || '').toLowerCase().startsWith(l.brandName.toLowerCase()) ? `${l.brandName} ` : ''}
-        {l.title}
-      </h3>
-      {variant ? <p className="mt-0.5 truncate text-[13px] text-[#475467]">Variant: {variant}</p> : null}
-      <p className="flex items-center gap-1 text-[13px] text-[#475467]">
-        Listing ID:
-        <span className="font-mono text-[12.5px]" title={l.id}>{listingRef(l.id)}…</span>
-        <button
-          type="button"
-          aria-label="Copy full listing ID"
-          title="Copy full listing ID"
-          onClick={() => navigator.clipboard?.writeText(String(l.id)).then(() => notifySuccess('Listing ID copied.'), () => {})}
-          className="rounded p-0.5 text-[#98A2B3] hover:bg-[#F3F3F3] hover:text-[#035C6C]"
-        >
-          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
-      </p>
-
-      <dl className="mt-2.5 space-y-1.5 text-[13px] text-[#475467]">
-        <div className="flex items-center gap-2"><Boxes className="h-4 w-4 shrink-0" aria-hidden="true" /><dt>{s === 'SOLD' ? 'Sold:' : 'Available:'}</dt><dd className="font-semibold text-[#111111]">{s === 'SOLD' ? l.soldQuantity || l.quantity : `${l.available ?? l.quantity}${l.quantity > (l.available ?? l.quantity) ? ` of ${l.quantity}` : ''}`}</dd></div>
-        <div className="flex items-center gap-2"><Tag className="h-4 w-4 shrink-0" aria-hidden="true" /><dt>{s === 'SOLD' ? 'Sold Price:' : 'Price:'}</dt><dd className="font-semibold text-[#111111]">{rupees(l.price)}</dd></div>
-        <div className="flex items-center gap-2"><Calendar className="h-4 w-4 shrink-0" aria-hidden="true" /><dt>{dateLine[0]}:</dt><dd className="font-semibold text-[#111111]">{shortDate(dateLine[1])}</dd></div>
-      </dl>
-
-      <div className="mt-auto flex gap-2 pt-3.5">
-        {buttons.map((b) => <CardButton key={b.label} {...b} />)}
+        <div className="absolute right-1.5 top-1.5"><Kebab items={actions} /></div>
+      </div>
+      <div className="flex items-center gap-1.5 border-t border-[#F1F1F1] px-3 py-1.5">
+        <span className={cx('h-1.5 w-1.5 shrink-0 rounded-full', tag.bg)} />
+        <span className={cx('min-w-0 flex-1 truncate text-[11.5px] font-bold', tag.fg)}>
+          {order ? `Ordered · #${String(order.orderNumber || String(order.id).slice(0, 8)).replace(/^#+/, '')}` : `${label} · ${dateLine[0]} ${shortDate(dateLine[1])}`}
+        </span>
       </div>
     </article>
   );
 }
+
+const TAG = {
+  ACTIVE: { bg: 'bg-[#01AC77]', fg: 'text-[#01AC77]' },
+  ORDER: { bg: 'bg-[#F79009]', fg: 'text-[#B54708]' },
+  SOLD: { bg: 'bg-[#2E90FA]', fg: 'text-[#1570EF]' },
+  DRAFT: { bg: 'bg-[#F79009]', fg: 'text-[#B54708]' },
+  INACTIVE: { bg: 'bg-[#98A2B3]', fg: 'text-[#667085]' },
+};
 
 /** Bulk batch (rows sharing a batchId) — Partner app "Bulk · N Variants / Items"; expands to the normal cards. */
 function GroupCard({ g, expanded, onToggle }) {
@@ -377,7 +360,7 @@ function Pager({ page, totalPages, onPage }) {
 
 function SkeletonCards() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
       {Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-[420px] animate-pulse rounded-2xl border border-[#ECECEC] bg-[#F8F8F8]" />)}
     </div>
   );
@@ -537,7 +520,7 @@ export default function MyListingsPage() {
           />
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {view.rows.flatMap((e) =>
             e.kind === 'single'
               ? [<ListingCard key={e.listing.id} l={e.listing} order={orderIdx.get(e.listing.id)} rules={listingActions(e.listing, { mode, orderIdx })} open={open} />]
