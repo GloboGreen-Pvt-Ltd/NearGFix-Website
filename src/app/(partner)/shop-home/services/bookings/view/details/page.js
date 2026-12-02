@@ -35,6 +35,7 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowLeft,
+  Loader2,
   Calculator,
   Calendar,
   CalendarClock,
@@ -77,6 +78,9 @@ import ShareReceiptModal from '@/components/shop-dashboard/ShareReceiptModal';
 import ServiceStatusSheet from '@/components/shop-dashboard/ServiceStatusSheet';
 import { withHash } from '@/components/shop-dashboard/OrdersList';
 import { fetchShopBookingDetail, fetchTicket } from '@/lib/shopDashboard';
+import { shopRequest } from '@/lib/shopApi';
+import { TICKET_BASE } from '@/lib/api';
+import { notifyError, notifySuccess } from '@/lib/toast';
 import { bookingEstimatedAmount, formatPickupAddress } from '@/lib/bookingFormat';
 import { priceItemsFromTicket } from '@/lib/invoice';
 import { bookingRef } from '@/lib/orderStages';
@@ -303,6 +307,10 @@ export default function BookingDetailsPage() {
   const [assigning, setAssigning] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  // Partner App return flow: Cancel / Return / Close with a mandatory reason.
+  const [returnOpen, setReturnOpen] = useState(false);
+  const [returnReason, setReturnReason] = useState('');
+  const [returnSaving, setReturnSaving] = useState(false);
   const [rescheduling, setRescheduling] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const closePhoto = useCallback(() => setPhoto(null), []);
@@ -641,11 +649,44 @@ export default function BookingDetailsPage() {
                       return t.href && !t.disabled ? <Link key={key} href={t.href} title={t.title || l} className={cls}>{inner}</Link> : <button key={key} type="button" onClick={t.onClick} disabled={t.disabled} title={t.title || l} className={cls}>{inner}</button>;
                     })}
                   </div>
-                  {!delivered && ticketId ? (
-                    <button type="button" onClick={() => setStatusOpen(true)} className="mt-4 h-12 w-full rounded-2xl border-[1.5px] border-[#F32C26] text-[17px] font-extrabold text-[#F32C26] transition hover:bg-[#FEF3F2]">
-                      Cancel / Return / Close
-                    </button>
-                  ) : null}
+                  {(() => {
+                    const recorded = buildTimelineGroups(booking).flatMap((g) => g.steps).filter((s) => s.done).map((s) => s.key);
+                    const onReturnPath = ['REPAIR_NOT_COMPLETED', 'CUSTOMER_REJECTED', 'RETURN_DELIVERY'].some((k) => recorded.includes(k));
+                    if (!ticketId || delivered || statusKey === 'CANCELLED' || onReturnPath) return null;
+                    async function submitReturn() {
+                      const note = returnReason.trim();
+                      if (note.length < 3 || returnSaving) return;
+                      if (!window.confirm('Return device to customer? The booking moves to Return to Customer → Out for Delivery. Deliver it after handover.')) return;
+                      setReturnSaving(true);
+                      try {
+                        await shopRequest(TICKET_BASE(), `/tickets/${encodeURIComponent(ticketId)}/progress-events`, { method: 'POST', body: JSON.stringify({ statusKey: 'CUSTOMER_REJECTED', actor: 'OWNER', note }) });
+                        notifySuccess('Return started — Out for Delivery. Mark it delivered after handover.');
+                        setReturnOpen(false);
+                        setReturnReason('');
+                        reload();
+                      } catch (e) {
+                        notifyError(e, 'Could not update the booking.');
+                      } finally {
+                        setReturnSaving(false);
+                      }
+                    }
+                    return returnOpen ? (
+                      <div className="mt-4 rounded-2xl border border-[#FECACA] bg-white p-3">
+                        <p className="text-[14px] font-extrabold text-[#B91C1C]">Cancel / Return / Close — reason</p>
+                        <textarea rows={3} value={returnReason} onChange={(e) => setReturnReason(e.target.value)} placeholder="Why is the device going back? (required)" className="mt-2 w-full resize-none rounded-xl border border-[#E5E7EB] p-2.5 text-[14px] outline-none focus:border-[#DC2626]" />
+                        <div className="mt-2 flex gap-2">
+                          <button type="button" disabled={returnSaving} onClick={() => { setReturnOpen(false); setReturnReason(''); }} className="h-11 flex-1 rounded-xl border border-[#E5E7EB] text-[14px] font-bold text-[#374151]">Back</button>
+                          <button type="button" disabled={returnSaving || returnReason.trim().length < 3} onClick={submitReturn} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#DC2626] text-[14px] font-extrabold text-white disabled:bg-[#FCA5A5]">
+                            {returnSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Submit
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button type="button" onClick={() => setReturnOpen(true)} className="mt-4 h-12 w-full rounded-2xl border-[1.5px] border-[#F32C26] text-[17px] font-extrabold text-[#F32C26] transition hover:bg-[#FEF3F2]">
+                        Cancel / Return / Close
+                      </button>
+                    );
+                  })()}
                 </section>
               </div>
             </div>
