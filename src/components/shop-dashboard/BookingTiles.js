@@ -240,12 +240,10 @@ function useWindowWidth() {
 
 // JobsScreen's railW + ReportRail's railSizes, same breakpoints and numbers.
 function railGeometry(winW) {
-  const width = winW >= 680 ? 108 : winW < 360 ? 74 : 84;
-  if (winW < 360) return { width, font: 11, line: 13, disc: 46, icon: 20, badge: 10 };
-  if (winW < 400) return { width, font: 12, line: 14, disc: 52, icon: 22, badge: 10.5 };
-  if (winW < 600) return { width, font: 12.5, line: 15, disc: 54, icon: 22, badge: 11 };
-  if (winW < 900) return { width, font: 14, line: 17, disc: 58, icon: 24, badge: 13 };
-  return { width, font: 15, line: 18, disc: 62, icon: 26, badge: 14 };
+  // One compact size for every left status rail (Jobs, Pickups, Attendance, Leave, Reports…).
+  const width = winW >= 680 ? 104 : winW < 360 ? 72 : 80;
+  if (winW < 400) return { width, disc: 44, inner: 36, icon: 19, badge: 18 };
+  return { width, disc: 50, inner: 40, icon: 21, badge: 19 };
 }
 
 /**
@@ -263,27 +261,27 @@ export function StageRail({ items, value, onChange, counts, loading, ariaLabel }
         {items.map(({ key, label, icon: Icon, tone, href }) => {
           const active = !href && value === key;
           const count = loading ? '…' : counts[key] ?? 0;
-          const cls = 'my-4 flex w-full flex-col items-center px-[3px] transition active:opacity-80 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#035C6C]/15 rounded-2xl';
+          const cls = 'my-1 flex w-full flex-col items-center px-[3px] py-2 transition active:opacity-80 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#035C6C]/15 rounded-2xl';
           const style = undefined;
           const body = (
             <>
               <span className="relative">
-                <span className="flex items-center justify-center rounded-full bg-white" style={{ width: g.disc, height: g.disc, border: active ? '2px solid #035C6C' : '1px solid #EEF0F2' }}>
-                  <span className="flex items-center justify-center rounded-full" style={{ width: g.disc - 12, height: g.disc - 12, backgroundColor: active ? '#E8F3F5' : '#F7F9FA' }}>
+                <span className="flex items-center justify-center rounded-full bg-white" style={{ width: g.disc, height: g.disc, border: active ? '2px solid #035C6C' : '1px solid #F1F2F4' }}>
+                  <span className="flex items-center justify-center rounded-full" style={{ width: g.inner, height: g.inner, backgroundColor: active ? '#E8F3F5' : '#F7F9FA' }}>
                     {Icon ? <Icon size={g.icon} color={active ? '#035C6C' : '#111111'} strokeWidth={1.9} aria-hidden="true" /> : null}
                   </span>
                 </span>
                 <span
-                  className="absolute -right-3 -top-2 flex h-8 min-w-8 items-center justify-center rounded-full border-[2.5px] bg-white px-1 font-extrabold leading-none"
-                  style={{ borderColor: tone, color: tone, fontSize: g.badge }}
+                  className="absolute -right-2 -top-1 flex items-center justify-center rounded-full border-[1.5px] bg-white px-1 text-[10.5px] font-bold leading-none"
+                  style={{ borderColor: tone, color: tone, height: g.badge, minWidth: g.badge }}
                   aria-hidden="true"
                 >
                   {count}
                 </span>
               </span>
               <span
-                className="mt-1.5 line-clamp-2 text-center font-extrabold"
-                style={{ color: '#111111', fontSize: g.font, lineHeight: `${g.line}px` }}
+                className={cx('mt-1.5 whitespace-nowrap text-center text-[12px] leading-4', active ? 'font-semibold' : 'font-medium')}
+                style={{ color: active ? '#035C6C' : '#111111' }}
                 aria-hidden="true"
               >
                 {label}
