@@ -597,7 +597,13 @@ export default function EditBookingPage() {
               <div>
                 <SectionTitle title="More Details" />
                 <div className="overflow-hidden rounded-[14px] border border-[#E5E7EB] bg-white">
-                  <FoldRow title="Advance Payment" right={payment ? `${payment.label} · ${inr(payment.paid)}` : 'Not Paid'} rightColor={payment ? '#047857' : '#6B7280'} open={payOpen} onClick={() => setPayOpen((x) => !x)} />
+                  <div className="flex items-center px-3 py-3">
+                    <span className="flex-1 text-[14px] font-extrabold text-[#111111]">Advance Payment</span>
+                    <span className="mr-2.5 text-[13px] font-bold" style={{ color: payment ? '#047857' : '#6B7280' }}>{payment ? `${payment.label} · ${inr(payment.paid)}` : 'Not Paid'}</span>
+                    <button type="button" onClick={() => setPayOpen((x) => !x)} className="inline-flex items-center gap-1 rounded-full bg-[#E5F3F5] px-3 py-1 text-[12.5px] font-extrabold text-[#035C6C]">
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />{payOpen ? 'Done' : 'Edit'}
+                    </button>
+                  </div>
                   {payOpen ? (
                     <div className="px-3 pb-3">
                       {payment ? (
@@ -628,56 +634,6 @@ export default function EditBookingPage() {
                     ) : null}
                   </div>
                 
-                    </div>
-                  ) : null}
-                  <div className="h-px bg-[#E5E7EB]" />
-                  <FoldRow title="IMEI Number" right={form.imei || 'Not added'} rightColor={form.imei ? TEAL : '#6B7280'} open={imeiOpen} onClick={() => setImeiOpen((x) => !x)} />
-                  {imeiOpen ? <div className="px-3 pb-3">
-                  <Field icon={IdCard} value={form.imei} onChange={(v) => set('imei', v.replace(/\D/g, '').slice(0, 17))} placeholder="Enter 15-digit IMEI" inputMode="numeric" error={errors.imei} />
-                </div> : null}
-                  <div className="h-px bg-[#E5E7EB]" />
-                  <FoldRow title="Missing / Damaged Parts" right={flaggedCount ? `${flaggedCount} Part${flaggedCount === 1 ? '' : 's'} Flagged` : 'None'} rightColor={flaggedCount ? '#DC2626' : '#6B7280'} open={partsOpen} onClick={() => setPartsOpen((v) => !v)} />
-                  {partsOpen ? (
-                    <div className="space-y-2 px-3 pb-3">
-                      {PARTS.map((p) => {
-                        const s = form.missingParts?.[p.id] || {};
-                        return (
-                          <div key={p.id} className="rounded-xl border border-[#E5E7EB] p-2.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-[13px] font-bold text-[#111111]">{p.name}</span>
-                              <div className="flex gap-1.5">
-                                {[['missing', 'Missing'], ['damage', 'Damaged']].map(([k, lbl]) => (
-                                  <button key={k} type="button" onClick={() => setPart(p.id, { missing: k === 'missing' ? !s.missing : false, damage: k === 'damage' ? !s.damage : false })}
-                                    className={cx('rounded-full border px-3 py-1 text-xs font-bold', s[k] ? 'border-[#FECACA] bg-[#FEF2F2] text-[#DC2626]' : 'border-[#E5E7EB] text-[#6B7280]')}>
-                                    {lbl}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                            {s.missing || s.damage ? <input className={cx(INPUT, 'mt-2')} placeholder="Remark (optional)" value={s.detail || ''} onChange={(e) => setPart(p.id, { detail: e.target.value })} /> : null}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : null}
-                  <div className="h-px bg-[#E5E7EB]" />
-                  <FoldRow title="Device Security" icon={Lock} right={lockSaved ? `${lockLabel(form.lockType)} — Saved` : 'None'} rightColor={lockSaved ? TEAL : '#6B7280'} open={lockOpen} onClick={() => setLockOpen((v) => !v)} />
-                  {lockOpen ? (
-                    <div className="space-y-2.5 px-3 pb-3">
-                      <div className="flex flex-wrap gap-2">
-                        {LOCKS.filter(([k]) => k !== 'NONE').map(([k, lbl]) => (
-                          <button key={k} type="button" onClick={() => setForm((f) => ({ ...f, lockType: k, lockValue: k === f.lockType ? f.lockValue : '' }))}
-                            className={cx('rounded-full border px-3.5 py-2 text-[12.5px] font-extrabold', form.lockType === k ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#E5E7EB] text-[#6B7280]')}>
-                            {lbl}
-                          </button>
-                        ))}
-                        {lockSaved ? (
-                          <button type="button" onClick={() => setForm((f) => ({ ...f, lockType: 'NONE', lockValue: '' }))} className="rounded-full border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2 text-[12.5px] font-extrabold text-[#DC2626]">Clear Security</button>
-                        ) : null}
-                      </div>
-                      {form.lockType !== 'NONE' ? (
-                        <Field icon={Lock} value={form.lockValue} onChange={(v) => set('lockValue', v)} placeholder={form.lockType === 'PATTERN' ? 'Pattern (e.g. 1-2-3-6-9)' : `Enter ${lockLabel(form.lockType)}`} inputMode={form.lockType === 'PIN' ? 'numeric' : undefined} />
-                      ) : null}
                     </div>
                   ) : null}
                 </div>
