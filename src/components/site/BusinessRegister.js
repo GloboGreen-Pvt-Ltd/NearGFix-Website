@@ -28,7 +28,7 @@
  * /business/login door.
  */
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from '@/components/PortalLink';
 import Image from 'next/image';
 import {
@@ -203,6 +203,11 @@ function controlClasses(hasError) {
 
 export default function BusinessRegister() {
   const [mobile, setMobile] = useState('');
+  // Arriving from the business login with an unregistered number: keep the number they typed.
+  useEffect(() => {
+    const m = new URLSearchParams(window.location.search).get('mobile');
+    if (m && /^[0-9]{10}$/.test(m)) setMobile(m);
+  }, []);
   const [error, setError] = useState('');
   const [handoff, setHandoff] = useState(null);
   const inputRef = useRef(null);

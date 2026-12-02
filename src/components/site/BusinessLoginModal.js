@@ -95,12 +95,20 @@ export default function BusinessLoginModal({ open, onClose }) {
     const res = await sendMobileOtp(digits);
     setBusy(false);
     if (!res.ok) {
+      // "Login / Signup": a number with no shop or owner account is a new partner —
+      // send them to shop registration instead of a dead-end error.
+      if (/no account found|no shop registered/i.test(res.message || '')) {
+        notifyError('This number is not registered yet. Register your shop to continue.');
+        onClose?.();
+        router.push(`/business/register/?mobile=${encodeURIComponent(digits)}`);
+        return false;
+      }
       notifyError(res.message || 'Unable to send an OTP right now. Please try again.');
       return false;
     }
     setSeconds(RESEND_SECONDS);
     return true;
-  }, [digits]);
+  }, [digits, onClose, router]);
 
   async function onPhoneSubmit(e) {
     e.preventDefault();
