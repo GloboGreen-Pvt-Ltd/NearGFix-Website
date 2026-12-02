@@ -28,6 +28,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRouter } from '@/lib/portalNavigation';
 import { CheckCircle2, ClipboardCheck, Truck } from 'lucide-react';
 
 import FilterChips from '@/components/shop-dashboard/FilterChips';
@@ -70,6 +71,7 @@ function displayBucket(statusLabel) {
 }
 
 export default function PickupsPage() {
+  const router = useRouter();
   const { bookings, tickets, options, loading, error, reload, mergeTicket } = useOrderRows();
   // Live: pickup status changes made in the Employee / Partner apps show up on their own.
   useEffect(() => {
@@ -238,7 +240,7 @@ export default function PickupsPage() {
                 reEstimateHref="/shop-home/services/bookings/"
               />
             ) : (
-              <PickupTile key={r.id} row={r} onOpenMenu={() => setMenuFor(r)} />
+              <PickupTile key={r.id} row={r} onOpenMenu={() => router.push(`/shop-home/services/pickups/view/?id=${encodeURIComponent(r.id)}`)} />
             ),
           )}
         </BookingTilesGrid>
