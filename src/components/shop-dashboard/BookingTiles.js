@@ -308,8 +308,8 @@ export function StageRail({ items, value, onChange, counts, loading, ariaLabel }
 }
 
 /** Below md: one centred column (app: max 720px). md+: tiles of ~264–360px, as many as fit. */
-export function BookingTilesGrid({ children }) {
-  return <div className="mx-auto grid w-full max-w-[720px] grid-cols-1 gap-3 md:max-w-none md:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">{children}</div>;
+export function BookingTilesGrid({ children, wide = false }) {
+  return <div className={cx('mx-auto grid w-full max-w-[720px] grid-cols-1 gap-3 md:max-w-none', wide ? 'md:grid-cols-[repeat(auto-fill,minmax(400px,1fr))]' : 'md:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]')}>{children}</div>;
 }
 
 /** The app's first-load Loader. */
@@ -423,10 +423,10 @@ export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule
     <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
       <div
         onClick={openStatus ? onBodyClick : undefined}
-        className={cx('flex min-w-0 flex-1 flex-row md:flex-col', openStatus && 'cursor-pointer transition-colors hover:bg-[#F9FAFB]')}
+        className={cx('flex min-w-0 flex-1 flex-row', invoiceView && 'md:flex-col', openStatus && 'cursor-pointer transition-colors hover:bg-[#F9FAFB]')}
       >
         {/* Photo panel: 116px on the left below md, a square on top from md. */}
-        <div className="relative flex min-h-[116px] w-[116px] shrink-0 items-center justify-center self-stretch overflow-hidden border-r border-[#E5E7EB] md:aspect-[4/3] md:min-h-0 md:w-full md:border-r-0">
+        <div className={cx('relative flex min-h-[150px] w-[42%] max-w-[190px] shrink-0 items-center justify-center self-stretch overflow-hidden border-r border-[#E5E7EB]', invoiceView && 'md:aspect-[4/3] md:min-h-0 md:w-full md:max-w-none md:border-r-0')}>
           {hasImage ? (
             <button
               type="button"
@@ -441,15 +441,6 @@ export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule
           ) : (
             <Smartphone className="h-10 w-10 text-[#035C6C]" aria-hidden="true" />
           )}
-          {!hideActions && !invoiceView ? (
-            <Link
-              href={`/shop-home/services/bookings/view/details/?id=${id}`}
-              aria-label="View booking details"
-              className="absolute bottom-1.5 right-1.5 rounded-[10px] border-[1.5px] border-[#035C6C] bg-white px-2.5 py-[3px] text-[11px] font-extrabold text-[#035C6C] transition hover:bg-[#E5F3F5] md:bottom-2 md:right-2 md:px-3.5 md:py-[5px] md:text-[12px]"
-            >
-              VIEW
-            </Link>
-          ) : null}
           {/* Status tag, top-left corner. */}
           {openStatus ? (
             <button
@@ -479,7 +470,17 @@ export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule
               <span className="ml-1.5 shrink-0 rounded-lg bg-[#035C6C] px-2 py-[3px] text-[14px] font-extrabold leading-tight text-white">₹{Number(amount).toLocaleString('en-IN')}</span>
             ) : null}
           </div>
-          <p className="mt-1 line-clamp-2 text-[12px] font-extrabold leading-4 text-[#111111]" title={[deviceName, specs].filter(Boolean).join(' · ')}>
+          {amount != null ? (() => {
+            const paid = Number(row.paidAmount ?? row.amountPaid ?? row.paymentAmount ?? row.advanceAmount ?? 0) || 0;
+            const bal = Math.max(0, Number(amount || 0) - paid);
+            return (
+              <div className="mt-1 flex items-center justify-between text-[12px] font-extrabold text-[#15803D]">
+                <span>Bal ₹{bal.toLocaleString('en-IN')}</span>
+                <span>Paid ₹{paid.toLocaleString('en-IN')}</span>
+              </div>
+            );
+          })() : null}
+          <p className="mt-1 line-clamp-2 text-[14px] font-extrabold leading-[18px] text-[#111111]" title={[deviceName, specs].filter(Boolean).join(' · ')}>
             {deviceName}
           </p>
           <p className="mt-0.5 truncate text-[12px] text-[#6B7280]" title={[row.customerName, mobile].filter(Boolean).join(' · ')}>
@@ -504,24 +505,28 @@ export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule
         {row.ticketRef ? <IconAction icon={ReceiptText} label="Invoice" tone={ICON_TONE.invoice} href={`/shop-home/services/invoice/report/?ticketId=${encodeURIComponent(row.ticketRef)}`} /> : null}
       </div>
       ) : (
-      <div className="flex items-center justify-between gap-1.5 border-t border-[#E5E7EB] px-2.5 py-2">
-        <IconAction icon={History} label="History" tone={ICON_TONE.history} href={`/shop-home/services/bookings/view/?id=${id}`} />
-        {String(row.status || '').toUpperCase() === 'DELIVERED' && (row.invoiceNumber || row.invoiceId || row.hasInvoice) ? null : (
-          <IconAction icon={QrCode} label="Barcode" tone={ICON_TONE.barcode} href={`/shop-home/services/bookings/view/qr/?id=${id}`} />
-        )}
-        {mobile ? <IconAction icon={Phone} label={`Call ${mobile}`} tone={ICON_TONE.call} href={`tel:${mobile}`} /> : null}
+      <div className="flex items-center gap-2 border-t border-[#E5E7EB] px-3 py-2">
+        <span className="min-w-0 flex-1 truncate text-[13px] font-bold" style={{ color: tag.color }}>{tag.label}</span>
         {mobile ? (
-          <IconAction
-            icon={Copy}
-            label={`Copy ${mobile}`}
-            tone={ICON_TONE.copy || '#6B7280'}
+          <a href={`tel:${mobile}`} aria-label={`Call ${mobile}`} title={`Call ${mobile}`} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#FAFBFD] text-[#111111] shadow-[0_2px_6px_rgba(3,92,108,0.18)] transition hover:bg-[#E5F3F5]">
+            <Phone className="h-4 w-4" aria-hidden="true" />
+          </a>
+        ) : null}
+        {mobile ? (
+          <button
+            type="button"
+            aria-label={`Copy ${mobile}`}
+            title={`Copy ${mobile}`}
             onClick={() => {
               navigator.clipboard?.writeText(mobile).then(
                 () => notifySuccess(`Mobile number ${mobile} copied.`),
                 () => notifyError('Could not copy the mobile number.'),
               );
             }}
-          />
+            className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#FAFBFD] text-[#111111] shadow-[0_2px_6px_rgba(3,92,108,0.18)] transition hover:bg-[#E5F3F5]"
+          >
+            <Copy className="h-4 w-4" aria-hidden="true" />
+          </button>
         ) : null}
       </div>
       )}

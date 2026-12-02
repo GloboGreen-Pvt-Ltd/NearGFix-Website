@@ -229,7 +229,7 @@ export default function BookingsBoard({ fixedStage = null }) {
           <BookingsEmpty title={tab.emptyTitle} text={tab.emptyText} />
         )
       ) : (
-        <BookingTilesGrid>
+        <BookingTilesGrid wide>
           {filtered.map((r) => (
             <BookingTile
               key={r.id}

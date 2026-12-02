@@ -248,7 +248,7 @@ function StatusBoard({ view, onSelect }) {
               text={query ? 'Try a different search term.' : period === 'ALL' ? `No booking is currently in “${bucket.label}”.` : 'Nothing in this period — try All Time.'}
             />
           ) : (
-            <BookingTilesGrid>
+            <BookingTilesGrid wide>
               {filtered.map((r) => (
                 <BookingTile key={r.id} row={r} hideActions variant={variantLabel(r, options)} onOpenStatus={() => setUpdating(r)} onAssign={() => setAssigning(r)} />
               ))}
