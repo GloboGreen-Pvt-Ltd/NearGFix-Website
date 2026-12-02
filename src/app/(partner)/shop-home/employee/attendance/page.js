@@ -11,6 +11,7 @@ import Link from '@/components/PortalLink';
 import { CalendarCheck, CalendarDays, CalendarX, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Clock3, Hand, LogIn, LogOut, Search, UserX, Users } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
+import { BookingsHeader, BookingsShell, StageRail } from '@/components/shop-dashboard/BookingTiles';
 import { MONTHS, shiftMonth } from '@/components/shop-dashboard/MonthSwitcher';
 import { fetchTechnicianAttendance, fetchTechnicians } from '@/lib/shopDashboard';
 
@@ -61,10 +62,12 @@ export default function AttendancePage() {
   const [q, setQ] = useState('');
   const [day, setDay] = useState(() => isoDay(new Date()));
   const [roleF, setRoleF] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    setStaff(null);
     fetchTechnicians().then((r) => setStaff(Array.isArray(r) ? r : [])).catch((e) => { setError(e?.message || 'Could not load staff.'); setStaff([]); });
-  }, []);
+  }, [reloadKey]);
 
   useEffect(() => {
     if (!staff) return undefined;
@@ -109,22 +112,14 @@ export default function AttendancePage() {
   const pickDay = (iso) => { if (!iso) return; setDay(iso); const d = new Date(`${iso}T00:00:00`); setViewDate(new Date(d.getFullYear(), d.getMonth(), 1)); };
   const selectCls = 'h-12 appearance-none rounded-xl border border-[#E5E7EB] bg-white pl-4 pr-10 text-[15px] font-semibold text-[#111111] outline-none';
 
+  const railItems = RAIL.map((r) => ({ key: r.key, label: r.label, icon: r.icon, tone: r.color }));
+
   return (
+    <BookingsShell
+      header={<BookingsHeader eyebrow="Attendance" title={`${rows.length} Staff`} loading={!staff} onRefresh={() => setReloadKey((k) => k + 1)} searchOpen={false} onToggleSearch={() => document.getElementById('att-search')?.focus()} />}
+      rail={<StageRail items={railItems} value={tab} onChange={setTab} counts={counts} loading={!staff} ariaLabel="Attendance status" />}
+    >
     <div className="flex gap-4">
-      <nav aria-label="Attendance status" className="flex w-[150px] shrink-0 flex-col gap-2.5 self-start border-r border-[#E5E7EB] pr-3">
-        {RAIL.map((r) => {
-          const on = tab === r.key;
-          return (
-            <button key={r.key} type="button" onClick={() => setTab(r.key)} className={cx('flex flex-col items-center gap-1.5 rounded-2xl border py-3', on ? 'border-2' : 'border-[#E5E7EB]')} style={{ background: r.bg, borderColor: on ? r.color : undefined }}>
-              <span className="relative flex h-14 w-14 items-center justify-center rounded-full text-white" style={{ background: r.color }}>
-                <r.icon className="h-7 w-7" />
-                <span className="absolute -right-2 -top-1 flex h-7 w-7 items-center justify-center rounded-full border-2 bg-white text-[13px] font-extrabold" style={{ borderColor: r.color, color: r.color }}>{staff ? counts[r.key] : '·'}</span>
-              </span>
-              <span className="text-[16px] font-extrabold" style={{ color: r.color }}>{r.label}</span>
-            </button>
-          );
-        })}
-      </nav>
 
       <div className="min-w-0 flex-1 space-y-4">
         <div className="flex items-center gap-3 rounded-[22px] border border-[#E5E7EB] bg-white px-4 py-3">
@@ -156,7 +151,7 @@ export default function AttendancePage() {
           <span className="relative"><select value={roleF} onChange={(e) => setRoleF(e.target.value)} className={cx(selectCls, 'min-w-[220px]')}><option value="">All Roles</option>{roles.map((r) => <option key={r}>{r}</option>)}</select><ChevronDown className="pointer-events-none absolute right-3 top-4 h-4 w-4" /></span>
           <span className="relative"><select value={tab} onChange={(e) => setTab(e.target.value)} className={cx(selectCls, 'min-w-[180px]')}>{RAIL.map((r) => <option key={r.key} value={r.key}>{r.key === 'all' ? 'All Status' : r.label}</option>)}</select><ChevronDown className="pointer-events-none absolute right-3 top-4 h-4 w-4" /></span>
           <label className="ml-auto flex h-12 min-w-[260px] flex-1 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 sm:max-w-[380px]">
-            <Search className="h-5 w-5 text-[#6B7280]" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search employee..." className="min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
+            <Search className="h-5 w-5 text-[#6B7280]" /><input value={q} onChange={(e) => setQ(e.target.value)} id="att-search" placeholder="Search employee..." className="min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
           </label>
         </div>
 
@@ -197,5 +192,6 @@ export default function AttendancePage() {
           )}
       </div>
     </div>
+    </BookingsShell>
   );
 }
