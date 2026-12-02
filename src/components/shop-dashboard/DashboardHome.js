@@ -84,7 +84,7 @@ export function OverviewKpis({ rows, tickets, loading }) {
 const BANNERS = [
   { title: 'Repair', text: 'Get device repairs, track progress and manage deliveries.', cta: 'Manage Repairs', href: '/shop-home/services/bookings/', image: '/images/card-repair.png' },
   { title: 'Buy', text: 'Purchase pre-owned devices from customers.', cta: 'Manage Buy', href: '/shop-home/services/marketplace/', image: '/images/card-buy.png' },
-  { title: 'Sell', text: 'List, price and sell refurbished devices to customers.', cta: 'Manage Sell', href: '/shop-home/sell/', image: '/images/card-sell.png' },
+  { title: 'Sell', text: 'List, price and sell refurbished devices to customers.', cta: 'Manage Sell', href: '/shop-home/sell/select-brand/', image: '/images/card-sell.png' },
 ];
 export function ServiceBanners() {
   return (
