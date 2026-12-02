@@ -19,7 +19,7 @@
 import { useEffect, useState } from 'react';
 import Link from '@/components/PortalLink';
 import { useRouter } from '@/lib/portalNavigation';
-import { ArrowDown, ArrowRight, ArrowUp, Bike, Box, CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, Clock, ShoppingCart, Smartphone, Store, Tag, Truck, User, Wrench } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, Bike, Box, CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, CircleX, Clock, PackageCheck, ShoppingCart, Smartphone, Store, Tag, Truck, Undo2, User, Wrench } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import HeroCarousel from '@/components/site/HeroCarousel';
@@ -532,8 +532,10 @@ export default function ShopHomePage() {
     { key: 'queue', label: 'Pickup Queue', value: v(pickupCounts.all), icon: Truck, tone: 'violet', href: pickupsHref('all') },
     { key: 'requests', label: 'Pickup Requests', value: v(pickupCounts.requested), icon: Box, tone: 'red', href: pickupsHref('requested'), trend: requestsTrend, trendTitle: 'Pickup bookings created today vs yesterday' },
     { key: 'confirmed', label: 'Pickup Confirmed', value: v(pickupCounts.accepted), icon: ClipboardCheck, tone: 'mint', href: pickupsHref('accepted') },
-    { key: 'delivery-requests', label: 'Delivery Requests', value: v(stageCounts.ready), icon: Bike, tone: 'orange', href: bookingsHref('ready') },
-    { key: 'delivered', label: 'Delivery Completed', value: v(stageCounts.delivered), icon: Truck, tone: 'blue', href: bookingsHref('delivered'), trend: deliveredTrend, trendTitle: 'Bookings delivered today vs yesterday' },
+    { key: 'delivery-ready', label: 'Delivery Ready', value: v(stageCounts.ready), icon: Bike, tone: 'orange', href: bookingsHref('ready') },
+    { key: 'delivered', label: 'Delivered', value: v(stageCounts.delivered), icon: PackageCheck, tone: 'blue', href: bookingsHref('delivered'), trend: deliveredTrend, trendTitle: 'Bookings delivered today vs yesterday' },
+    { key: 'cancelled', label: 'Cancelled Orders', value: v(stageCounts.cancelled), icon: CircleX, tone: 'red', href: bookingsHref('cancelled') },
+    { key: 'returned', label: 'Return Orders', value: v(stageCounts.returned), icon: Undo2, tone: 'violet', href: bookingsHref('returned') },
   ];
 
   return (
@@ -568,7 +570,7 @@ export default function ShopHomePage() {
           </div>
         }
       >
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 min-[1360px]:grid-cols-7 max-sm:[&>*:last-child]:col-span-2">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 max-sm:[&>*:last-child]:col-span-2">
           {kpis.map(({ key, ...k }) => (
             <KpiCard key={key} {...k} />
           ))}
