@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from '@/components/PortalLink';
 import {
-  ArrowRight, Box, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock, CreditCard, Crown, ShoppingBag,
+  ArrowRight, Box, CalendarDays, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Clock, CreditCard, Crown, ShoppingBag,
   Smartphone, Triangle, Users, Wallet, Wrench, Zap,
 } from 'lucide-react';
 
@@ -48,7 +48,7 @@ function Kpi({ icon: Icon, tone, label, value, today, yesterday, href }) {
   );
 }
 
-export function OverviewKpis({ rows, tickets, loading }) {
+export function OverviewKpis({ rows, tickets, loading, hero }) {
   // Read after mount: the page is prerendered, so the date and shop come from the viewer.
   const [ctx, setCtx] = useState(null);
   useEffect(() => setCtx({ now: new Date(), shop: readShopOwner()?.shopName || '' }), []);
@@ -69,8 +69,9 @@ export function OverviewKpis({ rows, tickets, loading }) {
           <h1 className="text-[28px] font-extrabold text-[#111111]">Business overview</h1>
           <p className="text-[14px] text-[#475467]">{ctx ? `${shopName ? `${shopName} • ` : ''}Today, ${now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ' '}</p>
         </div>
-        <span className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 text-[15px] font-bold text-[#111111]"><CalendarDays className="h-5 w-5" />Today</span>
+        <span className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 text-[15px] font-bold text-[#111111]"><CalendarDays className="h-5 w-5" />Today<ChevronDown className="h-4 w-4" /></span>
       </div>
+      {hero ? <div className="mb-3">{hero}</div> : null}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon={Wrench} tone="#035C6C" label="New Bookings" value={v(count(created, now))} today={count(created, now)} yesterday={count(created, yest)} href={bookingsHref('all')} />
         <Kpi icon={CheckCircle2} tone="#15803D" label="Completed" value={v(count(delivered, now))} today={count(delivered, now)} yesterday={count(delivered, yest)} href={bookingsHref('delivered')} />

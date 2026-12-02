@@ -541,7 +541,7 @@ export default function ShopHomePage() {
 
   return (
     <div className="-m-4 min-w-0 space-y-4 overflow-x-clip bg-[#F7F8FA] p-4 sm:-m-6 sm:space-y-5 sm:p-6">
-      <OverviewKpis rows={orderRows} tickets={tickets} loading={loading} />
+      <OverviewKpis rows={orderRows} tickets={tickets} loading={loading} hero={<HeroCarousel height="short" className="w-full" />} />
       <ServiceBanners />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]">
         <AttentionPanel rows={orderRows} buyNew={buyRows ? buyRows.length : 0} readyCollection={pickupCounts.ready} />
