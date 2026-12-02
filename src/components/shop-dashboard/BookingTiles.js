@@ -268,8 +268,10 @@ export function StageRail({ items, value, onChange, counts, loading, ariaLabel }
           const body = (
             <>
               <span className="relative">
-                <span className="flex items-center justify-center rounded-full bg-white" style={{ width: g.disc, height: g.disc, border: active ? '2.5px solid #035C6C' : 'none', boxShadow: active ? 'none' : '0 5px 10px rgba(16,24,40,0.10)' }}>
-                  {Icon ? <Icon size={g.icon} color={active ? '#035C6C' : '#111111'} strokeWidth={1.9} aria-hidden="true" /> : null}
+                <span className="flex items-center justify-center rounded-full bg-white" style={{ width: g.disc, height: g.disc, border: active ? '2px solid #035C6C' : '1px solid #EEF0F2' }}>
+                  <span className="flex items-center justify-center rounded-full" style={{ width: g.disc - 12, height: g.disc - 12, backgroundColor: active ? '#E8F3F5' : '#F7F9FA' }}>
+                    {Icon ? <Icon size={g.icon} color={active ? '#035C6C' : '#111111'} strokeWidth={1.9} aria-hidden="true" /> : null}
+                  </span>
                 </span>
                 <span
                   className="absolute -right-3 -top-2 flex h-8 min-w-8 items-center justify-center rounded-full border-[2.5px] bg-white px-1 font-extrabold leading-none"
