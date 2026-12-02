@@ -26,6 +26,12 @@ const fmtDT = (v) => (v ? new Date(v).toLocaleString('en-IN', { weekday: 'short'
 const fmtD = (v) => (v ? new Date(v).toLocaleDateString('en-GB') : '—');
 const fmtShort = (v) => (v ? new Date(v).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
 const slotTime = (t) => { if (!t) return ''; const [h, m] = String(t).split(':').map(Number); const d = new Date(); d.setHours(h || 0, m || 0); return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }).toUpperCase(); };
+const PICKUP_LABEL = {
+  PICKUP_BOOKING_CREATED: 'Pickup Requested', PICKUP_REQUESTED: 'Pickup Requested', PICKUP_ACCEPTED: 'Pickup Accepted',
+  PICKUP_PERSON_ASSIGNED: 'Pickup Person Assigned', PICKUP_ASSIGNED: 'Pickup Person Assigned', PICKUP_ON_THE_WAY: 'Pickup Person On The Way',
+  REACHED_CUSTOMER_LOCATION: 'Reached Customer Location', REPAIR_ESTIMATE_PROCESSING: 'Repair Estimate Processing',
+  DEVICE_PICKED_UP: 'Device Picked Up', PICKED_UP: 'Device Picked Up', REACHED_SHOP: 'Reached Shop', RECEIVED_AT_SHOP: 'Received at Shop',
+};
 const safe = (v) => { try { return v ? JSON.parse(v) : null; } catch { return null; } };
 
 function Section({ icon: Icon, title, tone = '#035C6C', children }) {
@@ -81,7 +87,11 @@ export default function PickupDetailsPage() {
 
   const ref = booking ? withHash(bookingRef({ trackingId: ticket?.trackingId, bookingNumber: booking.bookingNumber, id: booking.id })) : '';
   const status = String(ticket?.status || booking?.status || '').toUpperCase();
-  const steps = booking ? buildTimelineGroups(booking).flatMap((g) => g.steps).filter((s) => s.done) : [];
+  // Pickup tracking = the booking's own pickup events, oldest first, in the Partner App's words.
+  const steps = booking ? (Array.isArray(booking.events) ? booking.events : [])
+    .filter((e) => PICKUP_LABEL[String(e?.status || '').toUpperCase()])
+    .sort((x, y) => new Date(x.createdAt || 0) - new Date(y.createdAt || 0))
+    .map((e, i) => ({ key: `${e.status}-${i}`, label: PICKUP_LABEL[String(e.status).toUpperCase()], event: e })) : [];
   const first = steps[0];
   const last = steps[steps.length - 1];
   const items = ticket ? priceItemsFromTicket(ticket) : (booking?.services || []).map((s) => ({ label: s.serviceName || s.serviceCode, amount: s.price ?? 0 }));
