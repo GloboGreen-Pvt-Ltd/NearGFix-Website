@@ -48,6 +48,7 @@ import {
 } from '@/components/shop-dashboard/BookingTiles';
 import { variantLabel } from '@/lib/deviceImage';
 import { PICKUP_TABS, bookingRef, buildOrderRows, countPickups, readQueryParam, writeQueryParam } from '@/lib/orderStages';
+import { enrichWithCatalog } from '@/lib/deviceImage';
 
 const TABS = PICKUP_TABS;
 const TAB_KEYS = TABS.map((t) => t.key);
@@ -104,7 +105,15 @@ export default function PickupsPage() {
     } else setSearchOpen(true);
   }
 
-  const rows = useMemo(() => buildOrderRows(bookings, tickets), [bookings, tickets]);
+  const baseRows = useMemo(() => buildOrderRows(bookings, tickets), [bookings, tickets]);
+  // Fill missing device images / names from the master catalogue (pickups often carry only brand/model ids).
+  const [rows, setRows] = useState([]);
+  useEffect(() => {
+    let live = true;
+    setRows(baseRows);
+    enrichWithCatalog(baseRows).then((r) => { if (live) setRows(r); }).catch(() => {});
+    return () => { live = false; };
+  }, [baseRows]);
   const counts = useMemo(() => countPickups(rows), [rows]);
 
   const inTab = useMemo(() => rows.filter((r) => r.isPickup && (tab === 'all' || r.pickupTabs.includes(tab))), [rows, tab]);
