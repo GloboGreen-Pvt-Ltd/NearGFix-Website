@@ -79,6 +79,8 @@ const flaggedParts = (s = {}) => {
   ];
 };
 
+// Current status in the Partner App's words (same map as Booking Details).
+const STATUS_LABEL = { CREATED: 'Order Placed', ASSIGNED: 'Technician Assigned', IN_DIAGNOSIS: 'In Diagnosis', IN_REPAIR: 'In Service', QUOTED: 'Re-Estimated', APPROVED: 'Approved', READY: 'Ready for Delivery', RETURN_DELIVERY: 'Return Delivery', INVOICE_GENERATED: 'Billing & Delivery Invoice Generated', INVOICE_READY: 'Invoice Sent', DELIVERED_PROCESSING: 'Out of Delivery', DELIVERED: 'Delivered', CANCELLED: 'Cancelled' };
 const REASONS = ['Price Correction', 'Customer Discount', 'Spare Part Price Change', 'Service Cancelled', 'Other'];
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const amountOf = (m) => Number(m?.amount ?? m?.price ?? 0) || 0;
@@ -524,12 +526,14 @@ export default function EditBookingPage() {
                       ) : <span className="text-[13px] font-extrabold text-[#111111]">{inr(x.old)}</span>}
                     </div>
                   ))}
+                  {revOpen ? (
                   <div className="mt-1 flex items-center justify-between border-t border-[#E5E7EB] pt-2.5">
                     <span className="text-[13px] font-bold text-[#6B7280]">Estimated Total</span>
                     <span className="text-[15px] font-extrabold text-[#035C6C]">
                       {revOpen && revChanges.length ? <><span className="mr-1.5 text-xs text-[#9CA3AF] line-through">{inr(currentTotal)}</span>{inr(proposed)}</> : inr(currentTotal)}
                     </span>
                   </div>
+                  ) : null}
                   {revOpen && issueItems.length ? <div className="mt-3 border-t border-[#E5E7EB] pt-3">
                       {issueItems.map((x, idx) => {
                         const l = itemLabel(x);
@@ -682,7 +686,7 @@ export default function EditBookingPage() {
                 <Card>
                   <InfoRow label="Booking" value={`#${bookingRef(ticket)}`} />
                   <InfoRow label="Booked on" value={fmtDateTime(ticket.createdAt)} />
-                  <InfoRow label="Status" value={status.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())} />
+                  <InfoRow label="Status" value={STATUS_LABEL[status] || status.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())} />
                   <InfoRow label="Technician" value={techName ? `Assigned (${techName})` : ticket.assignedTechnicianId ? 'Assigned' : 'Not Assigned'} />
                   <InfoRow label="Estimated Cost" value={ticket.estimatedPrice != null ? `₹${Number(ticket.estimatedPrice).toLocaleString('en-IN')}` : 'Not Estimated'} />
                   <InfoRow label="Delivery On" value={fmtDateTime(ticket.estimatedDeliveryAt)} last />
