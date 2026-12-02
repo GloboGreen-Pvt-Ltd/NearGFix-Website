@@ -60,7 +60,7 @@ export default function ShareReceiptModal({ open, onClose, data }) {
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-end justify-center bg-[#111111]/60 sm:items-center sm:p-4" onClick={onClose} role="presentation">
       <div role="dialog" aria-modal="true" aria-label="Share image" onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[94dvh] w-full max-w-[460px] flex-col rounded-t-[28px] bg-white shadow-[0_24px_60px_rgba(16,24,40,0.25)] sm:rounded-[24px]">
+        className="flex max-h-[94dvh] w-full max-w-[560px] flex-col rounded-t-[28px] bg-white shadow-[0_24px_60px_rgba(16,24,40,0.25)] sm:rounded-[24px]">
         <div className="flex items-start justify-between gap-3 px-5 pb-3 pt-4">
           <div>
             <h2 className="text-[19px] font-extrabold text-[#111111]">Share image</h2>
