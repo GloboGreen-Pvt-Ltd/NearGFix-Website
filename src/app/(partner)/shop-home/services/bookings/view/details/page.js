@@ -590,10 +590,16 @@ export default function BookingDetailsPage() {
                 {/* Service History (latest step) */}
                 <section className={CARDX}>
                   <Head icon={ListChecks} title="Service History" />
-                  <Link href={`/shop-home/services/bookings/view/?id=${qid}`} className="flex items-center gap-3 rounded-xl bg-[#F5F7F8] p-3 hover:bg-[#EEF2F4]">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#609138] text-white"><CheckCircle2 className="h-5 w-5" aria-hidden="true" /></span>
-                    <span className="min-w-0"><span className="block text-[17px] font-extrabold text-[#111111]">{timelineLabel}</span><span className="block text-[14px] text-[#475467]">{fmtInstant(booking.updatedAt || booking.createdAt)}</span></span>
-                  </Link>
+                  <ol className="space-y-1">
+                    {buildTimelineGroups(booking).flatMap((g) => g.steps).filter((s) => s.done).map((s) => (
+                      <li key={s.key} className={cx('flex items-center gap-3 rounded-xl p-2.5', s.current ? 'bg-[#EEF7F0]' : 'bg-[#F5F7F8]')}>
+                        <span className={cx('flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white', s.current ? 'bg-[#609138]' : 'bg-[#035C6C]')}><CheckCircle2 className="h-4 w-4" aria-hidden="true" /></span>
+                        <span className="min-w-0 flex-1"><span className="block text-[15.5px] font-extrabold text-[#111111]">{s.label}</span>{s.event?.note ? <span className="block truncate text-[13px] text-[#475467]">{s.event.note}</span> : null}</span>
+                        <span className="shrink-0 text-right text-[12.5px] text-[#475467]">{fmtInstant(s.event?.createdAt) || ''}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <Link href={`/shop-home/services/bookings/view/?id=${qid}`} className="mt-2 inline-flex items-center gap-1 text-[14px] font-extrabold text-[#035C6C]">View full history</Link>
                 </section>
 
                 {/* Technician */}
