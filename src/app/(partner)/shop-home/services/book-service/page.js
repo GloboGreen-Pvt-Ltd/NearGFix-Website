@@ -3442,16 +3442,8 @@ export default function BookServicePage() {
   const mobileSuggest = useCustomerSuggest({ value: form.customerMobile.length >= 3 ? form.customerMobile : '', directory: customerDirectory, onPick: pickExistingCustomer });
   const customerSection = (
     <Section title="Customer Details" subtitle="Search an existing customer, or enter a new one" icon={User}>
-      <CustomerSearch
-        directory={customerDirectory}
-        onPick={pickExistingCustomer}
-        onNewNumber={(n) => {
-          set('customerMobile', n);
-          if (fieldErrors.customerMobile) setFieldErrors((prev) => ({ ...prev, customerMobile: undefined }));
-        }}
-      />
 
-      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <FormField label="Customer Name" required error={fieldErrors.customerName} fieldRef={registerField(fieldRefs, 'customerName')}>
           <div ref={nameSuggest.ref} className="relative">
           <IconField icon={User}>
