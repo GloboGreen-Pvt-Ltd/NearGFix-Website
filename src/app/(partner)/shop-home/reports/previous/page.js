@@ -28,13 +28,13 @@ const MONTH_YEAR = (d) => d.toLocaleDateString('en-IN', { month: 'long', year: '
 export default function PreviousReportsPage() {
   const router = useRouter();
   const { bookings, tickets, options, loading, reload } = useOrderRows();
-  const [shift, setShift] = useState(0); // 0 = last 6 months, 1 = the 6 before, …
+  const [shift, setShift] = useState(0); // months moved back from "Last 6 months" (one month per click, within this year)
   const [tab, setTab] = useState('all');
   const [q, setQ] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
 
   const now = new Date();
-  const end = new Date(now.getFullYear(), now.getMonth() + 1 - shift * 6, 1);
+  const end = new Date(now.getFullYear(), now.getMonth() + 1 - shift, 1);
   const start = new Date(end.getFullYear(), end.getMonth() - 6, 1);
   const lastMonth = new Date(end.getFullYear(), end.getMonth() - 1, 1);
 
@@ -57,12 +57,12 @@ export default function PreviousReportsPage() {
       rail={<StageRail items={GROUPS} value={tab} onChange={setTab} counts={counts} loading={loading} ariaLabel="Report status" />}
     >
       <div className="mb-3 flex items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white px-3 py-2.5">
-        <button type="button" aria-label="Previous 6 months" disabled={shift >= 10} onClick={() => setShift((s) => s + 1)} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#035C6C] text-white disabled:opacity-40"><ChevronLeft className="h-5 w-5" /></button>
+        <button type="button" aria-label="Previous month" disabled={start.getFullYear() < now.getFullYear() || (start.getFullYear() === now.getFullYear() && start.getMonth() === 0)} onClick={() => setShift((s) => s + 1)} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#035C6C] text-white disabled:opacity-40"><ChevronLeft className="h-5 w-5" /></button>
         <div className="min-w-0 flex-1 text-center">
-          <p className="text-[18px] font-extrabold text-[#1C3053]">{shift === 0 ? 'Last 6 months' : `${shift * 6 + 1}–${shift * 6 + 6} months ago`}</p>
+          <p className="text-[18px] font-extrabold text-[#1C3053]">{shift === 0 ? 'Last 6 months' : `${MONTH(start)} – ${MONTH(lastMonth)}`}</p>
           <p className="text-[14px] text-[#475467]">{MONTH_YEAR(start)} – {MONTH_YEAR(lastMonth)} · {loading ? '…' : inWindow.length} bookings</p>
         </div>
-        <button type="button" aria-label="Next 6 months" disabled={shift === 0} onClick={() => setShift((s) => Math.max(0, s - 1))} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#035C6C] text-white disabled:bg-[#C7E6EA]"><ChevronRight className="h-5 w-5" /></button>
+        <button type="button" aria-label="Next month" disabled={shift === 0} onClick={() => setShift((s) => Math.max(0, s - 1))} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#035C6C] text-white disabled:bg-[#C7E6EA]"><ChevronRight className="h-5 w-5" /></button>
       </div>
       {loading ? <BookingsLoader /> : shown.length === 0 ? (
         <BookingsEmpty title="No bookings here" text={`Nothing in “${group.label}” for ${MONTH(start)} – ${MONTH(lastMonth)}.`} />
