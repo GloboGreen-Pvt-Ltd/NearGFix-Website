@@ -70,6 +70,11 @@ function displayBucket(statusLabel) {
 
 export default function PickupsPage() {
   const { bookings, tickets, options, loading, error, reload, mergeTicket } = useOrderRows();
+  // Live: pickup status changes made in the Employee / Partner apps show up on their own.
+  useEffect(() => {
+    const t = setInterval(() => { if (document.visibilityState === 'visible') reload(); }, 30000);
+    return () => clearInterval(t);
+  }, [reload]);
   const [tab, setTab] = useState('all');
   const [filter, setFilter] = useState('All');
   const [dateFilter, setDateFilter] = useState('');

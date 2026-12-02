@@ -598,6 +598,10 @@ export function PickupTile({ row, onOpenMenu }) {
   const slot = row.pickupSlotStart ? [formatSlotTime(row.pickupSlotStart), formatSlotTime(row.pickupSlotEnd)].filter(Boolean).join(' – ') : '';
   const pickupWhen = row.pickupDate ? `Pickup ${formatDate(row.pickupDate)}${slot ? ` · ${slot}` : ''}` : '';
   const mobile = row.customerMobile || '';
+  // Same photo source as the booking card: uploaded device photo, then the catalogue model image.
+  const image = resolveMediaUrl(row.deviceImageUrl) || resolveMediaUrl(row.frontImageUrl) || getDeviceImage(row);
+  const [broken, setBroken] = useState(false);
+  useEffect(() => setBroken(false), [image]);
 
   function onCardClick(e) {
     const hit = e.target.closest('a, button');
@@ -622,7 +626,12 @@ export function PickupTile({ row, onOpenMenu }) {
     >
       {/* Truck panel: 116px on the left below md, a square on top from md. */}
       <div className="relative flex min-h-[116px] w-[116px] shrink-0 items-center justify-center self-stretch overflow-hidden border-r border-[#E5E7EB] bg-[#E5F3F5] md:aspect-[4/3] md:min-h-0 md:w-full md:border-r-0">
-        <Truck className="h-[34px] w-[34px] text-[#035C6C] md:h-11 md:w-11" aria-hidden="true" />
+        {image && !broken ? (
+          // eslint-disable-next-line @next/next/no-img-element -- device photo / catalogue image
+          <img src={image} alt="" loading="lazy" onError={() => setBroken(true)} className="h-[82%] w-[82%] object-contain" />
+        ) : (
+          <Truck className="h-[34px] w-[34px] text-[#035C6C] md:h-11 md:w-11" aria-hidden="true" />
+        )}
         <span
           className="absolute left-0 top-0 max-w-[86%] truncate rounded-br-xl px-2 py-1 text-[9.5px] font-extrabold leading-tight text-white"
           style={{ backgroundColor: tag.color }}
