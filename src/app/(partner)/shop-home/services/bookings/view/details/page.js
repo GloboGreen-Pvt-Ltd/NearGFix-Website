@@ -73,6 +73,7 @@ import ImagePreviewModal from '@/components/shop-dashboard/ImagePreviewModal';
 import AssignTechnicianModal from '@/components/shop-dashboard/AssignTechnicianModal';
 import RescheduleModal from '@/components/shop-dashboard/RescheduleModal';
 import { BookingQrPanel } from '@/components/shop-dashboard/BookingQrPanel';
+import ShareReceiptModal from '@/components/shop-dashboard/ShareReceiptModal';
 import ServiceStatusSheet from '@/components/shop-dashboard/ServiceStatusSheet';
 import { withHash } from '@/components/shop-dashboard/OrdersList';
 import { fetchShopBookingDetail, fetchTicket } from '@/lib/shopDashboard';
@@ -301,6 +302,7 @@ export default function BookingDetailsPage() {
   const [photo, setPhoto] = useState(null);
   const [assigning, setAssigning] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [rescheduling, setRescheduling] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const closePhoto = useCallback(() => setPhoto(null), []);
@@ -471,7 +473,7 @@ export default function BookingDetailsPage() {
     { key: 'price', label: 'Price Revised', icon: Pencil, color: '#609138', t: (() => { const e = tiles.find((x) => x.key === 'edit'); return e ? { ...e, href: e.href ? `${e.href}&revise=1` : null, title: 'Revise the service prices' } : null; })() },
     { key: 'resched', label: 'Reschedule', icon: CalendarClock, color: '#FAA700', t: tiles.find((x) => x.key === 'resched') },
     { key: 'barcode', label: 'QR', icon: QrCode, color: '#1C3053', t: { onClick: () => setQrOpen(true), title: 'Print QR label' } },
-    { key: 'receipt', label: 'Receipt', icon: Receipt, color: '#F32C26', t: tiles.find((x) => x.key === 'receipt') },
+    { key: 'receipt', label: 'Receipt', icon: Receipt, color: '#F32C26', t: { onClick: () => setShareOpen(true), title: 'Share the booking receipt' } },
   ].filter((x) => x.t);
 
   return (
@@ -658,6 +660,26 @@ export default function BookingDetailsPage() {
           </div>
         </div>
       ) : null}
+      <ShareReceiptModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        data={booking ? {
+          ref,
+          statusLabel,
+          bookedAt: booking.createdAt,
+          customerName,
+          phone,
+          deviceName,
+          color: booking.color || ticket?.color,
+          image,
+          items,
+          accessories,
+          missing: flaggedParts.length ? flaggedParts.map((p) => `${p.partName || 'Part'} (${p.damage ? 'Damaged' : 'Missing'})`).join(', ') : booking.missingDamageParts || '',
+          deliveryAt,
+          total,
+          paid: payment ? payment.amount : 0,
+        } : null}
+      />
       <ImagePreviewModal open={Boolean(photo)} src={photo} title={deviceName} subtitle="Device photo" onClose={closePhoto} />
       <AssignTechnicianModal
         open={assigning}
