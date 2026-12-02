@@ -36,6 +36,8 @@ import {
   AlertTriangle,
   ArrowLeft,
   Loader2,
+  Check,
+  Share2,
   Calculator,
   Calendar,
   CalendarClock,
@@ -481,7 +483,7 @@ export default function BookingDetailsPage() {
     { key: 'price', label: 'Price Revised', icon: Pencil, color: '#609138', t: { href: ticketId ? `/shop-home/services/bookings/view/price-revised/?id=${qid}&ticket=${encodeURIComponent(ticketId)}` : null, disabled: !ticketId || delivered || statusKey === 'CANCELLED', title: 'Revise the service prices' } },
     { key: 'resched', label: 'Reschedule', icon: CalendarClock, color: '#FAA700', t: tiles.find((x) => x.key === 'resched') },
     { key: 'barcode', label: 'QR', icon: QrCode, color: '#1C3053', t: { onClick: () => setQrOpen(true), title: 'Print QR label' } },
-    { key: 'receipt', label: 'Receipt', icon: Receipt, color: '#F32C26', t: { onClick: () => setShareOpen(true), title: 'Share the booking receipt' } },
+    { key: 'receipt', label: 'Receipt', icon: Share2, color: '#C8211B', t: { onClick: () => setShareOpen(true), title: 'Share the booking receipt' } },
   ].filter((x) => x.t);
 
   return (
@@ -602,53 +604,16 @@ export default function BookingDetailsPage() {
                 {/* Service History (latest step) */}
                 <section className={CARDX}>
                   <Head icon={ListChecks} title="Service History" />
-                  <ol className="space-y-1">
-                    {buildTimelineGroups(booking).flatMap((g) => g.steps).filter((s) => s.done).map((s, i, all) => ({ ...s, latest: i === all.length - 1 })).map((s) => (
-                      <li key={s.key} className={cx('flex items-center gap-3 rounded-xl p-2.5', s.latest ? 'bg-[#EEF7F0]' : 'bg-[#F5F7F8]')}>
-                        <span className={cx('flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white', s.latest ? 'bg-[#609138]' : 'bg-[#035C6C]')}><CheckCircle2 className="h-4 w-4" aria-hidden="true" /></span>
-                        <span className="min-w-0 flex-1"><span className="block text-[15.5px] font-extrabold text-[#111111]">{s.label}</span>{s.event?.note && s.event.note.trim().toLowerCase() !== String(s.label).trim().toLowerCase() ? <span className="block truncate text-[13px] text-[#475467]">{s.event.note}</span> : null}</span>
-                        <span className="shrink-0 text-right text-[12.5px] text-[#475467]">{fmtInstant(s.event?.createdAt) || ''}</span>
-                      </li>
-                    ))}
-                  </ol>
-                  <Link href={`/shop-home/services/bookings/view/?id=${qid}`} className="mt-2 inline-flex items-center gap-1 text-[14px] font-extrabold text-[#035C6C]">View full history</Link>
-                </section>
-
-                {/* Technician */}
-                <section className={CARDX}>
-                  <Head icon={Users} title="Technician" />
-                  <div className="flex items-center gap-3">
-                    {techName ? <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-[16px] font-extrabold text-white">{initials || 'T'}</span> : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[#035C6C]/60 text-[#035C6C]"><UserPlus className="h-6 w-6" aria-hidden="true" /></span>}
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[17px] font-extrabold text-[#111111]">{techName || 'No technician assigned'}</p>
-                      <p className="text-[14px] text-[#475467]">{techName ? (techAccepted ? 'Accepted' : 'Waiting for acceptance') : delivered ? 'Delivered without a technician' : 'Assign a technician to start the repair.'}</p>
-                    </div>
-                    <button type="button" onClick={() => setAssigning(true)} disabled={!ticketId || techLocked} className={cx('inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-[15px] font-extrabold transition disabled:cursor-not-allowed disabled:opacity-50', techName ? 'border-[1.5px] border-[#035C6C] bg-white text-[#035C6C]' : 'bg-[#035C6C] text-white hover:bg-[#024A57]')}>
-                      {techName ? <RefreshCcw className="h-4 w-4" aria-hidden="true" /> : <UserPlus className="h-4 w-4" aria-hidden="true" />}{techName ? 'Change' : 'Assign'}
-                    </button>
-                  </div>
-                </section>
-
-                {/* Invoice (when billed / ready) */}
-                {ticketId && (hasInvoice || statusKey === 'READY') ? (
-                  <section className={CARDX}>
-                    <Head icon={FileText} title="Invoice" />
-                    <Link href={hasInvoice ? `/shop-home/services/invoice/report/?ticketId=${encodeURIComponent(ticketId)}` : `/shop-home/services/invoice/generate/?ticketId=${encodeURIComponent(ticketId)}`} className="flex h-11 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15px] font-extrabold text-[#035C6C] hover:bg-[#E5F3F5]">
-                      <Eye className="h-4 w-4" aria-hidden="true" />{hasInvoice ? `View Invoice ${ticket?.invoiceNo || ''}` : 'Generate Invoice'}
-                    </Link>
-                  </section>
-                ) : null}
-
-                {/* Actions */}
-                <section className={CARDX}>
-                  <Head icon={ListChecks} title="Actions" />
-                  <div className="grid grid-cols-3 gap-3">
-                    {actionTiles.map(({ key, label: l, icon: Icon, color, t }) => {
-                      const inner = (<><span className="flex h-14 w-14 items-center justify-center rounded-full text-white" style={{ background: color }}><Icon className="h-6 w-6" aria-hidden="true" /></span><span className="text-[15px] font-extrabold text-[#111111]">{l}</span></>);
-                      const cls = cx('flex flex-col items-center gap-2 rounded-2xl border border-[#E5E7EB] bg-white py-4 transition hover:border-[#035C6C]', t.disabled && 'pointer-events-none opacity-50');
-                      return t.href && !t.disabled ? <Link key={key} href={t.href} title={t.title || l} className={cls}>{inner}</Link> : <button key={key} type="button" onClick={t.onClick} disabled={t.disabled} title={t.title || l} className={cls}>{inner}</button>;
-                    })}
-                  </div>
+                  {(() => {
+                    const done = buildTimelineGroups(booking).flatMap((g) => g.steps).filter((s) => s.done);
+                    const s = done[done.length - 1];
+                    return s ? (
+                      <Link href={`/shop-home/services/bookings/view/?id=${qid}`} className="flex items-center gap-3 rounded-xl p-1 hover:bg-[#F5F7F8]" title="View full history">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#609138] text-white"><Check className="h-5 w-5" strokeWidth={3} aria-hidden="true" /></span>
+                        <span className="min-w-0"><span className="block text-[17px] font-extrabold text-[#111111]">{s.label}</span><span className="block text-[14px] text-[#475467]">{s.event?.createdAt ? new Date(s.event.createdAt).toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit' }).replace(',', ',') : ''}</span></span>
+                      </Link>
+                    ) : <p className="text-[14px] text-[#6B7280]">No updates yet.</p>;
+                  })()}
                   {(() => {
                     const recorded = buildTimelineGroups(booking).flatMap((g) => g.steps).filter((s) => s.done).map((s) => s.key);
                     const onReturnPath = ['REPAIR_NOT_COMPLETED', 'CUSTOMER_REJECTED', 'RETURN_DELIVERY'].some((k) => recorded.includes(k));
@@ -687,6 +652,43 @@ export default function BookingDetailsPage() {
                       </button>
                     );
                   })()}
+                </section>
+
+                {/* Technician */}
+                <section className={CARDX}>
+                  <Head icon={Users} title="Technician" />
+                  <div className="flex items-center gap-3">
+                    {techName ? <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-[16px] font-extrabold text-white">{initials || 'T'}</span> : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[#035C6C]/60 text-[#035C6C]"><UserPlus className="h-6 w-6" aria-hidden="true" /></span>}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[17px] font-extrabold text-[#111111]">{techName || 'No technician assigned'}</p>
+                      <p className="text-[14px] text-[#475467]">{techName ? (techAccepted ? 'Accepted' : 'Waiting for acceptance') : delivered ? 'Delivered without a technician' : 'Assign a technician to start the repair.'}</p>
+                    </div>
+                    <button type="button" onClick={() => setAssigning(true)} disabled={!ticketId || techLocked} className={cx('inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-[15px] font-extrabold transition disabled:cursor-not-allowed disabled:opacity-50', techName ? 'border-[1.5px] border-[#035C6C] bg-white text-[#035C6C]' : 'bg-[#035C6C] text-white hover:bg-[#024A57]')}>
+                      {techName ? <RefreshCcw className="h-4 w-4" aria-hidden="true" /> : <UserPlus className="h-4 w-4" aria-hidden="true" />}{techName ? 'Change' : 'Assign'}
+                    </button>
+                  </div>
+                </section>
+
+                {/* Invoice (when billed / ready) */}
+                {ticketId && (hasInvoice || statusKey === 'READY') ? (
+                  <section className={CARDX}>
+                    <Head icon={FileText} title="Invoice" />
+                    <Link href={hasInvoice ? `/shop-home/services/invoice/report/?ticketId=${encodeURIComponent(ticketId)}` : `/shop-home/services/invoice/generate/?ticketId=${encodeURIComponent(ticketId)}`} className="flex h-11 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15px] font-extrabold text-[#035C6C] hover:bg-[#E5F3F5]">
+                      <Eye className="h-4 w-4" aria-hidden="true" />{hasInvoice ? `View Invoice ${ticket?.invoiceNo || ''}` : 'Generate Invoice'}
+                    </Link>
+                  </section>
+                ) : null}
+
+                {/* Actions */}
+                <section className={CARDX}>
+                  <Head icon={ListChecks} title="Actions" />
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                    {actionTiles.map(({ key, label: l, icon: Icon, color, t }) => {
+                      const inner = (<><span className="flex h-14 w-14 items-center justify-center rounded-full text-white" style={{ background: color }}><Icon className="h-6 w-6" aria-hidden="true" /></span><span className="text-[15px] font-extrabold text-[#111111]">{l}</span></>);
+                      const cls = cx('flex flex-col items-center gap-2 rounded-2xl py-2 text-center transition hover:bg-[#F5F7F8]', t.disabled && 'pointer-events-none opacity-50');
+                      return t.href && !t.disabled ? <Link key={key} href={t.href} title={t.title || l} className={cls}>{inner}</Link> : <button key={key} type="button" onClick={t.onClick} disabled={t.disabled} title={t.title || l} className={cls}>{inner}</button>;
+                    })}
+                  </div>
                 </section>
               </div>
             </div>
