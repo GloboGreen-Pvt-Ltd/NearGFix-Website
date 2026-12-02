@@ -226,7 +226,7 @@ export default function PickupsPage() {
           <BookingsEmpty title={current.emptyTitle} text={current.emptyText} />
         )
       ) : (
-        <BookingTilesGrid>
+        <BookingTilesGrid wide>
           {/* Ready lists repair tickets, so it gets the job card (as the app's Ready tile). */}
           {filtered.map((r) =>
             tab === 'ready' ? (

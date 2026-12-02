@@ -602,75 +602,46 @@ export function PickupTile({ row, onOpenMenu }) {
     }
   }
 
+  // Partner App pickup card: photo + status tag left; ref, services, customer, address,
+  // date / time, call + copy right; status (left) and pickup person (right) below.
   return (
-    <article
-      onClick={onCardClick}
-      className="flex min-w-0 cursor-pointer flex-row overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white transition-colors hover:bg-[#F9FAFB] md:flex-col"
-    >
-      {/* Truck panel: 116px on the left below md, a square on top from md. */}
-      <div className="relative flex min-h-[116px] w-[116px] shrink-0 items-center justify-center self-stretch overflow-hidden border-r border-[#E5E7EB] bg-[#E5F3F5] md:aspect-[4/3] md:min-h-0 md:w-full md:border-r-0">
-        {image && !broken ? (
-          // eslint-disable-next-line @next/next/no-img-element -- device photo / catalogue image
-          <img src={image} alt="" loading="lazy" onError={() => setBroken(true)} className="h-[82%] w-[82%] object-contain" />
-        ) : (
-          <Truck className="h-[34px] w-[34px] text-[#035C6C] md:h-11 md:w-11" aria-hidden="true" />
-        )}
-        <span
-          className="absolute left-0 top-0 max-w-[86%] truncate rounded-br-xl px-2 py-1 text-[9.5px] font-extrabold leading-tight text-white"
-          style={{ backgroundColor: tag.color }}
-          title={tag.label}
-        >
-          {tag.label}
-        </span>
-        <button
-          type="button"
-          onClick={onOpenMenu}
-          aria-label={`Pickup actions for ${ref}`}
-          className="absolute bottom-1.5 right-1.5 rounded-[10px] border-[1.5px] border-[#035C6C] bg-white px-2.5 py-[3px] text-[11px] font-extrabold text-[#035C6C] transition hover:bg-[#E5F3F5] md:bottom-2 md:right-2 md:px-3.5 md:py-[5px] md:text-[12px]"
-        >
-          VIEW
-        </button>
-      </div>
-
-      <div className="min-w-0 flex-1 px-2.5 pb-2 md:px-2">
-        {/* Ref (left) · pickup person (right). */}
-        <div className="mt-2 flex items-center">
-          <p className="min-w-0 flex-1 truncate text-[11px] font-extrabold text-[#035C6C]" title={ref}>
-            {ref}
-          </p>
-          <span
-            className={cx('ml-1.5 max-w-[55%] truncate text-[11px] font-extrabold', person ? 'text-[#15803D]' : 'text-[#9CA3AF]')}
-            title={person ? `Pickup person: ${person}` : 'No pickup person assigned'}
-          >
-            {person || 'Not assigned'}
+    <article onClick={onCardClick} className="flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white transition-colors hover:bg-[#F9FAFB]">
+      <div className="flex min-w-0 flex-1 flex-row">
+        <div className="relative flex min-h-[150px] w-[42%] max-w-[190px] shrink-0 items-center justify-center self-stretch overflow-hidden border-r border-[#E5E7EB] bg-white">
+          {image && !broken ? (
+            // eslint-disable-next-line @next/next/no-img-element -- device photo / catalogue image
+            <img src={image} alt="" loading="lazy" onError={() => setBroken(true)} className="h-[78%] w-[78%] object-contain" />
+          ) : (
+            <Truck className="h-10 w-10 text-[#035C6C]" aria-hidden="true" />
+          )}
+          <span className="absolute left-0 top-0 max-w-[90%] truncate rounded-br-xl px-2.5 py-1 text-[11px] font-extrabold uppercase leading-tight text-white" style={{ backgroundColor: tag.color }} title={tag.label}>
+            {tag.label}
           </span>
         </div>
-        <p className="mt-1 line-clamp-2 text-[12px] font-extrabold leading-4 text-[#111111]" title={[services || row.issueSummary, device].filter(Boolean).join(' · ')}>
-          {services || row.issueSummary || 'Repair Pickup'}
-        </p>
-        <p className="mt-0.5 truncate text-[12px] text-[#6B7280]">{row.customerName || '-'}</p>
-        {address ? (
-          <p className="mt-px truncate text-[11px] text-[#6B7280]" title={address}>
-            {address}
-          </p>
-        ) : null}
-        {dateStr || timeStr ? (
-          <div className="mt-px flex items-center justify-between text-[11px] text-[#6B7280]" title={pickupWhen || undefined}>
-            <span className="truncate">{dateStr}</span>
-            <span className="ml-1.5 shrink-0">{timeStr}</span>
+        <div className="flex min-w-0 flex-1 flex-col px-3 py-2.5">
+          <p className="truncate text-[13px] font-extrabold text-[#035C6C]" title={ref}>{ref}</p>
+          <p className="mt-1 line-clamp-2 text-[14px] font-extrabold leading-[18px] text-[#111111]">{services || device || 'Repair Pickup'}</p>
+          <p className="mt-0.5 truncate text-[13px] text-[#6B7280]">{row.customerName || '-'}</p>
+          {address ? <p className="truncate text-[12.5px] text-[#6B7280]" title={address}>{address}</p> : null}
+          <div className="mt-0.5 flex items-center justify-between text-[12.5px] text-[#6B7280]">
+            <span className="truncate">{pickupWhen || dateStr}</span>
+            <span className="ml-1.5 shrink-0">{pickupWhen ? '' : timeStr}</span>
           </div>
-        ) : null}
-        {/* Call (left) + copy (right), on the line after date / time. */}
-        {mobile ? (
-          <div className="mt-1 flex items-center justify-between">
-            <a href={`tel:${mobile}`} aria-label={`Call ${mobile}`} title={`Call ${mobile}`} className={SOFT_DISC}>
-              <Phone className="h-3 w-3" aria-hidden="true" />
-            </a>
-            <button type="button" onClick={copyMobile} aria-label={`Copy mobile number ${mobile}`} title={`Copy ${mobile}`} className={SOFT_DISC}>
-              <Copy className="h-3 w-3" aria-hidden="true" />
-            </button>
-          </div>
-        ) : null}
+          {mobile ? (
+            <div className="mt-auto flex items-center justify-between pt-1.5">
+              <a href={`tel:${mobile}`} aria-label={`Call ${mobile}`} title={`Call ${mobile}`} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#FAFBFD] text-[#111111] shadow-[0_2px_6px_rgba(3,92,108,0.18)] hover:bg-[#E5F3F5]">
+                <Phone className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <button type="button" onClick={copyMobile} aria-label={`Copy ${mobile}`} title={`Copy ${mobile}`} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#FAFBFD] text-[#111111] shadow-[0_2px_6px_rgba(3,92,108,0.18)] hover:bg-[#E5F3F5]">
+                <Copy className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </div>
+      <div className="flex items-center gap-2 border-t border-[#E5E7EB] px-3 py-2">
+        <span className="min-w-0 flex-1 truncate text-[13px] font-bold" style={{ color: tag.color }}>{tag.label}</span>
+        <span className={cx('shrink-0 truncate text-[13px] font-bold', person ? 'text-[#15803D]' : 'text-[#9CA3AF]')}>{person || 'Not assigned'}</span>
       </div>
     </article>
   );
