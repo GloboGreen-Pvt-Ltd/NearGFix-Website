@@ -181,7 +181,7 @@ export default function BookingDashboard() {
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3">
-          <Link href="/shop-home/services/bookings/" className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-[#035C6C] text-[17px] font-extrabold text-white"><PencilLine className="h-5 w-5" />Update Status</Link>
+          <Link href="/shop-home/services/update-status/" className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-[#035C6C] text-[17px] font-extrabold text-white"><PencilLine className="h-5 w-5" />Update Status</Link>
           <Link href="/shop-home/reports/revenue/" className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-[#035C6C] text-[17px] font-extrabold text-white"><BarChart3 className="h-5 w-5" />View Reports</Link>
         </div>
         <p className="mt-4 flex gap-2 rounded-2xl bg-[#EEF7F8] p-4 text-[14px] text-[#475467]"><Info className="mt-0.5 h-4 w-4 shrink-0 text-[#035C6C]" />Tap any stage to view matching bookings. Total, Pending and stages count bookings made in this period; Completed, Delivered and Cancelled count what happened in this period.</p>
