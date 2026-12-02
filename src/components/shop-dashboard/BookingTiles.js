@@ -441,6 +441,15 @@ export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule
           ) : (
             <Smartphone className="h-10 w-10 text-[#035C6C]" aria-hidden="true" />
           )}
+          {!hideActions && !invoiceView ? (
+            <Link
+              href={`/shop-home/services/bookings/view/details/?id=${id}`}
+              aria-label="View booking details"
+              className="absolute bottom-1.5 right-1.5 rounded-[10px] border-[1.5px] border-[#035C6C] bg-white px-2.5 py-[3px] text-[11px] font-extrabold text-[#035C6C] transition hover:bg-[#E5F3F5] md:bottom-2 md:right-2 md:px-3.5 md:py-[5px] md:text-[12px]"
+            >
+              VIEW
+            </Link>
+          ) : null}
           {/* Status tag, top-left corner. */}
           {openStatus ? (
             <button
@@ -488,50 +497,20 @@ export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule
 
       {/* VIEW (Details) · History · Receipt · Barcode · Assign · Re-Schedule (Bookings) / Re-Est (Pickups) · Call — Invoice page: VIEW · History · Invoice. */}
       {/* Spread across the full card width so the row uses its space (no bunching on the left). */}
-      {hideActions ? null : (
+      {hideActions ? null : invoiceView ? (
       <div className="flex items-center justify-between gap-1 border-t border-[#E5E7EB] px-2.5 py-2">
-        <Link
-          href={`/shop-home/services/bookings/view/details/?id=${id}`}
-          aria-label="View booking details"
-          title="Details"
-          className="inline-flex h-[30px] shrink-0 items-center rounded-[10px] border-[1.5px] border-[#035C6C] bg-white px-3 text-[11.5px] font-extrabold text-[#035C6C] transition hover:bg-[#E5F3F5] active:opacity-70"
-        >
-          VIEW
-        </Link>
+        <Link href={`/shop-home/services/bookings/view/details/?id=${id}`} aria-label="View booking details" className="inline-flex h-[30px] shrink-0 items-center rounded-[10px] border-[1.5px] border-[#035C6C] bg-white px-3 text-[11.5px] font-extrabold text-[#035C6C] transition hover:bg-[#E5F3F5]">VIEW</Link>
         <IconAction icon={History} label="History" tone={ICON_TONE.history} href={`/shop-home/services/bookings/view/?id=${id}`} />
-        {invoiceView ? null : <IconAction icon={Receipt} label="Receipt" tone={ICON_TONE.receipt} href={`/shop-home/services/bookings/view/receipt/?id=${id}`} />}
-        {invoiceView ? null : <IconAction icon={QrCode} label="Barcode" tone={ICON_TONE.barcode} href={`/shop-home/services/bookings/view/qr/?id=${id}`} />}
-        {invoiceView && row.ticketRef ? (
-          <IconAction icon={ReceiptText} label="Invoice" tone={ICON_TONE.invoice} href={`/shop-home/services/invoice/report/?ticketId=${encodeURIComponent(row.ticketRef)}`} />
-        ) : null}
-        {invoiceView || !onAssign ? null : (
-          <IconAction
-            icon={UserCog}
-            label={tech ? 'Reassign technician' : 'Assign technician'}
-            tone={ICON_TONE.assign}
-            onClick={onAssign}
-            disabled={!row.ticketRef}
-            title={
-              row.ticketRef
-                ? tech
-                  ? `Reassign technician (now: ${tech})`
-                  : 'Assign a technician to this repair (not assigned yet)'
-                : 'This booking has no repair ticket yet — a technician can be assigned once the device is received and its ticket is created'
-            }
-          />
+        {row.ticketRef ? <IconAction icon={ReceiptText} label="Invoice" tone={ICON_TONE.invoice} href={`/shop-home/services/invoice/report/?ticketId=${encodeURIComponent(row.ticketRef)}`} /> : null}
+      </div>
+      ) : (
+      <div className="flex items-center justify-between gap-1.5 border-t border-[#E5E7EB] px-2.5 py-2">
+        <IconAction icon={History} label="History" tone={ICON_TONE.history} href={`/shop-home/services/bookings/view/?id=${id}`} />
+        {String(row.status || '').toUpperCase() === 'DELIVERED' && (row.invoiceNumber || row.invoiceId || row.hasInvoice) ? null : (
+          <IconAction icon={QrCode} label="Barcode" tone={ICON_TONE.barcode} href={`/shop-home/services/bookings/view/qr/?id=${id}`} />
         )}
-        {onReschedule ? (
-          <IconAction
-            icon={CalendarClock}
-            label="Re-Schedule"
-            tone={ICON_TONE.reschedule}
-            onClick={onReschedule}
-            disabled={!row.ticketRef}
-            title={row.ticketRef ? 'Re-Schedule: change the ready and delivery date & time' : 'This booking has no repair ticket yet'}
-          />
-        ) : null}
-        {reEstimateHref ? <IconAction icon={Pencil} label="Re-Estimate" tone={ICON_TONE.reestimate} href={reEstimateHref} /> : null}
-        {mobile && !invoiceView ? (
+        {mobile ? <IconAction icon={Phone} label={`Call ${mobile}`} tone={ICON_TONE.call} href={`tel:${mobile}`} /> : null}
+        {mobile ? (
           <IconAction
             icon={Copy}
             label={`Copy ${mobile}`}
@@ -544,7 +523,6 @@ export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule
             }}
           />
         ) : null}
-        {mobile ? <IconAction icon={Phone} label={`Call ${mobile}`} tone={ICON_TONE.call} href={`tel:${mobile}`} /> : null}
       </div>
       )}
 
