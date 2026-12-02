@@ -27,6 +27,7 @@ import BuySellOverview from '@/components/shop-dashboard/BuySellOverview';
 import { BUY_HREF, awaitingQuote, formatRupees, loadBuyFeed, priceOf, rememberBuyItem, sellerLabel } from '@/lib/buyFlow';
 import { loadCatalog, resolveMediaUrl } from '@/lib/deviceImage';
 import { fetchMySellListings, sellBrandHref } from '@/lib/sellFlow';
+import { OverviewKpis, ServiceBanners, AttentionPanel, RecentOrdersTable, EmployeeAvailability, PlanCard, TrendingBuy } from '@/components/shop-dashboard/DashboardHome';
 import { bookingRef, bookingsHref, buildOrderRows, countByStage, countPickups, onBookingsList, pickupsHref } from '@/lib/orderStages';
 import { fetchShopBookings, fetchTicketsPaged, isToday, isYesterday } from '@/lib/shopDashboard';
 
@@ -539,72 +540,18 @@ export default function ShopHomePage() {
   ];
 
   return (
-    <div className="-m-4 min-w-0 space-y-4 overflow-x-clip bg-[#F3F4F6] p-4 sm:-m-6 sm:space-y-5 sm:p-6">
-      {/* Admin-managed banners (GET /master/banners), auto-scrolling — the same HeroCarousel as the public home page. */}
-      <HeroCarousel height="short" className="mx-auto w-full max-w-[1000px]" />
-
-      <QuickActionCards />
-
-      {/* ---- Business Overview ------------------------------------------- */}
-      {/* 2 columns on phones (the 7th card spans both), 4 on tablets/laptops, all 7 in one row from 1360px. */}
-      <Panel
-        title="Business Overview"
-        subtitle="Real-time snapshot of your operations."
-        action={
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <span
-              title="Figures shown are for today"
-              className="inline-flex h-9 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3 text-[13px] font-semibold text-[#111111]"
-            >
-              <CalendarDays className="h-4 w-4 text-[#6B7280]" aria-hidden="true" />
-              {todayLabel || 'Today'}
-              <ChevronDown className="h-4 w-4 text-[#9CA3AF]" aria-hidden="true" />
-            </span>
-            <Link
-              href="/shop-home/reports"
-              className={cx('inline-flex h-9 items-center gap-2 rounded-xl bg-[#035C6C] px-3.5 text-[13px] font-bold text-white transition hover:bg-[#024A57]', FOCUS_RING)}
-            >
-              View Reports
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-        }
-      >
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 max-sm:[&>*:last-child]:col-span-2">
-          {kpis.map(({ key, ...k }) => (
-            <KpiCard key={key} {...k} />
-          ))}
-        </div>
-      </Panel>
-
-      {/* ---- Buy & Sell operations (live counts, each card opens its filtered page) ---- */}
-      <BuySellOverview />
-
-      {/* ---- Buying (Marketplace feed) ----------------------------------- */}
-      <ShowcaseSection
-        title="Buying"
-        subtitle="Devices and products to buy."
-        items={buyItems}
-        viewAllHref={BUY_HREF.list}
-        emptyText={buyRows && !buyRows.length ? 'No listings to buy near you yet.' : undefined}
-      />
-
-      {/* ---- Selling (this shop's listings) ------------------------------ */}
-      <ShowcaseSection
-        title="Selling"
-        subtitle="Devices your shop has listed for sale."
-        items={sellItems}
-        viewAllHref={sellBrandHref()}
-        emptyText={sellRows && !sellRows.length ? 'You have not listed any devices yet.' : undefined}
-        emptyAction={
-          <Link href={sellBrandHref()} className={cx('rounded-md text-[13.5px] font-bold text-[#035C6C] hover:underline', FOCUS_RING)}>
-            Sell a device
-          </Link>
-        }
-      />
-
-      {/* ---- Recent Bookings --------------------------------------------- */}
-      <RecentBookings rows={orderRows} loading={loading} />
+    <div className="-m-4 min-w-0 space-y-4 overflow-x-clip bg-[#F7F8FA] p-4 sm:-m-6 sm:space-y-5 sm:p-6">
+      <OverviewKpis rows={orderRows} tickets={tickets} loading={loading} />
+      <ServiceBanners />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]">
+        <AttentionPanel rows={orderRows} buyNew={buyRows ? buyRows.length : 0} readyCollection={pickupCounts.ready} />
+        <RecentOrdersTable rows={orderRows} loading={loading} />
+      </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <EmployeeAvailability />
+        <PlanCard />
+      </div>
+      <TrendingBuy items={buyItems} />
     </div>
   );
 }
