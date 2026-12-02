@@ -243,6 +243,8 @@ export default function HeroCarousel({ title, exclude, height = 'aspect', classN
               ? 'h-[220px] sm:h-[360px] lg:h-[480px] xl:h-[600px]'
               : height === 'short'
                 ? 'aspect-[3/1]'
+              : height === 'compact'
+                ? 'h-[150px] sm:h-[200px] lg:h-[220px]'
                 : 'aspect-[1028/366]',
           )}
         >
@@ -276,7 +278,7 @@ export default function HeroCarousel({ title, exclude, height = 'aspect', classN
                   fetchPriority={i === 0 ? 'high' : 'auto'}
                   decoding="async"
                   onError={() => setBroken((b) => (b.includes(slide.id) ? b : [...b, slide.id]))}
-                  className={cx('h-full w-full', height === 'short' ? 'object-contain' : 'object-cover')}
+                  className={cx('h-full w-full', (height === 'short' || height === 'compact') ? 'object-contain' : 'object-cover')}
                 />
               </div>
             );
