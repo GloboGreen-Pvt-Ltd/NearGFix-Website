@@ -520,49 +520,6 @@ export default function DeliverInvoicePage() {
               particulars stated above are true and correct.
             </p>
 
-            {/* Billing & handover (web): each step in order */}
-            <section className={CARD}>
-              <CardTitle icon={ListChecks} title="Billing & Handover" />
-              <p className="mb-3 text-[12px] text-[#6B7280]">Record each step as it happens: Invoice Generated → Invoice Ready → Delivered Processing → Delivered to Customer.</p>
-              <div className="space-y-2">
-                {HANDOFF_STEPS.map((step) => {
-                  const isDone = !!done[step.key];
-                  const busy = busyStep === step.key;
-                  const auto = step.key === 'INVOICE_GENERATED';
-                  return (
-                    <button
-                      key={step.key}
-                      type="button"
-                      disabled={isDone || busy || auto}
-                      onClick={() => submitStep(step)}
-                      className={cx(
-                        'flex w-full items-center gap-3 rounded-2xl border-[1.5px] p-3 text-left transition',
-                        FOCUS_RING,
-                        isDone ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#E5E7EB] bg-white hover:border-[#035C6C]',
-                        auto && !isDone && 'cursor-default opacity-70',
-                      )}
-                    >
-                      <span className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-full', isDone ? 'bg-[#035C6C] text-white' : 'bg-[#E5F3F5] text-[#035C6C]')}>
-                        <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className={cx('block text-[14px] font-extrabold', isDone ? 'text-[#035C6C]' : 'text-[#111111]')}>{step.label}</span>
-                        <span className="block text-[12px] text-[#6B7280]">{step.hint}</span>
-                      </span>
-                      <span
-                        className={cx(
-                          'flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-extrabold tracking-wide',
-                          isDone ? 'bg-[#035C6C] text-white' : 'bg-[#E5F3F5] text-[#035C6C]',
-                        )}
-                      >
-                        {busy ? <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> : null}
-                        {isDone ? 'DONE' : busy ? 'SAVING' : auto ? 'AUTO' : 'SUBMIT'}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
           </>
         )}
       </div>
