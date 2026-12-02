@@ -272,6 +272,7 @@ import { MaterialIcon } from '@/components/site/MaterialIcon';
 import AssignTechnicianModal from '@/components/shop-dashboard/AssignTechnicianModal';
 import { IssueCheckRow, IssueSheet, IssueTile, SelectedIssueRow } from '@/components/shop-dashboard/RepairIssuePieces';
 import { masterApi } from '@/lib/api';
+import { MIN_SEARCH_LENGTH, lookupCustomer, mergeCustomers, searchCustomers } from '@/lib/customerLookup';
 import { resolveMediaUrl } from '@/lib/deviceImage';
 import { iconForRepairCategory, iconForRepairService } from '@/lib/repairIcons';
 import { bookingRef } from '@/lib/orderStages';
@@ -760,17 +761,62 @@ function initials(name) {
  * before by mobile number or name (the shop's own bookings directory). A full
  * 10-digit number with no match is a new customer — "Use" puts it in Mobile.
  */
+/** Live customer matches: Partner App /customers/search (300 ms debounce) + this shop's booking directory, de-duplicated by mobile. */
+function useCustomerMatches(value, directory, enabled = true) {
+  const term = String(value || '').trim().toLowerCase();
+  const digits = term.replace(/\D/g, '');
+  const [server, setServer] = useState({ term: '', rows: [] });
+  const [loading, setLoading] = useState(false);
+  const active = enabled && term.length >= MIN_SEARCH_LENGTH;
+  useEffect(() => {
+    if (!active) { setLoading(false); return undefined; }
+    let live = true;
+    setLoading(true);
+    const t = setTimeout(() => {
+      searchCustomers(term)
+        .then((rows) => { if (live) setServer({ term, rows }); })
+        .catch(() => { if (live) setServer({ term, rows: [] }); })
+        .finally(() => { if (live) setLoading(false); });
+    }, 300);
+    return () => { live = false; clearTimeout(t); };
+  }, [term, active]);
+  if (!active) return { term, matches: [], loading: false };
+  const local = directory.filter((c) => String(c.name || '').toLowerCase().includes(term) || (digits.length >= 3 && String(c.phone || '').replace(/\D/g, '').includes(digits)));
+  return { term, matches: mergeCustomers(server.term === term ? server.rows : [], local), loading };
+}
+
+/** Autocomplete dropdown under the Customer Name / Mobile Number inputs. */
+function useCustomerSuggest({ value, directory, onPick }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const { matches, loading, term } = useCustomerMatches(value, directory, open);
+  useEffect(() => {
+    if (!open) return undefined;
+    const down = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', down);
+    return () => document.removeEventListener('mousedown', down);
+  }, [open]);
+  return {
+    props: { onFocus: () => setOpen(true), onInput: () => setOpen(true), onKeyDown: (e) => { if (e.key === 'Escape') setOpen(false); }, autoComplete: 'off' },
+    ref,
+    list: open && term.length >= MIN_SEARCH_LENGTH ? (
+      <div className="absolute left-0 top-[calc(100%+0.25rem)] z-30 w-full min-w-[260px] rounded-xl border border-[#ECECEC] bg-white p-1.5 shadow-[0_12px_28px_rgba(16,24,40,0.12)]">
+        {loading && !matches.length ? <p className="px-2 py-1.5 text-[12.5px] text-[#6B7280]">Searching…</p> : null}
+        {!loading && !matches.length ? <p className="px-2 py-1.5 text-[12.5px] text-[#6B7280]">No existing customer — continue as a new customer.</p> : null}
+        {matches.map((c) => (
+          <button key={c.key || c.phone} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { onPick(c); setOpen(false); }} className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm transition hover:bg-[#F8F8F8]">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[10px] font-bold text-[#035C6C]">{initials(c.name)}</span>
+            <span className="min-w-0 flex-1"><span className="block truncate font-medium text-[#111111]">{c.name || 'Customer'}</span><span className="block truncate text-xs text-[#666666]">{c.phone || 'No phone'}</span></span>
+          </button>
+        ))}
+      </div>
+    ) : null,
+  };
+}
+
 function CustomerSearch({ directory, onPick, onNewNumber }) {
   const [q, setQ] = useState('');
-  const term = q.trim().toLowerCase();
-  const digits = term.replace(/\D/g, '');
-  const matches =
-    term.length >= 2
-      ? directory
-          .filter((c) => String(c.name || '').toLowerCase().includes(term) || (digits.length >= 3 && String(c.phone || '').replace(/\D/g, '').includes(digits)))
-          .slice(0, 6)
-      : [];
-  return (
+  const { term, matches, loading } = useCustomerMatches(q, directory);  return (
     <div>
       <label className="flex h-11 items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 focus-within:border-[#035C6C]">
         <Search className="h-[18px] w-[18px] shrink-0 text-[#6B7280]" aria-hidden="true" />
@@ -792,7 +838,7 @@ function CustomerSearch({ directory, onPick, onNewNumber }) {
         <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2">
           {matches.map((c) => (
             <button
-              key={`${c.phone}-${c.name}`}
+              key={c.key || `${c.phone}-${c.name}`}
               type="button"
               onClick={() => {
                 onPick(c);
@@ -815,6 +861,8 @@ function CustomerSearch({ directory, onPick, onNewNumber }) {
             </button>
           ))}
         </div>
+      ) : term.length >= 2 && loading ? (
+        <p className="mt-2 text-[12px] font-semibold text-[#6B7280]">Searching customers…</p>
       ) : term.length >= 2 ? (
         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-semibold text-[#035C6C]">
           <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2108,12 +2156,16 @@ export default function BookServicePage() {
   // Partner App "More Details (Optional)" fold: Email + address.
   const [moreDetailsOpen, setMoreDetailsOpen] = useState(false);
 
+  const [existingCustomer, setExistingCustomer] = useState(null); // phone of the picked / looked-up registered customer
   const pickExistingCustomer = (customer) => {
-    const address = addressFieldsFrom(customer.addressBooking);
+    const address = customer.address || addressFieldsFrom(customer.addressBooking);
+    const phone = toTenDigitMobile(customer.phone);
+    setExistingCustomer(phone || null);
     setForm((f) => ({
       ...f,
-      customerName: customer.name,
-      customerMobile: toTenDigitMobile(customer.phone) || f.customerMobile,
+      customerName: customer.name || f.customerName,
+      customerMobile: phone || f.customerMobile,
+      customerAltMobile: toTenDigitMobile(customer.altPhone) || f.customerAltMobile,
       customerEmail: customer.email || f.customerEmail,
       ...(address || {}),
     }));
@@ -2123,6 +2175,17 @@ export default function BookServicePage() {
         : `Loaded ${customer.name}'s details. No saved address found for them yet.`,
     );
   };
+
+  useEffect(() => {
+    const m = String(form.customerMobile || '');
+    if (m.length !== 10 || m === existingCustomer) return undefined;
+    let live = true;
+    const t = setTimeout(() => {
+      lookupCustomer(m).then((c) => { if (live && c) pickExistingCustomer(c); }).catch(() => {});
+    }, 300);
+    return () => { live = false; clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on the typed number only
+  }, [form.customerMobile]);
 
   /* ---- Device: category -> brand -> model ----
    * Every fetch here used to swallow its own failure silently (`.catch(() =>
@@ -3375,6 +3438,8 @@ export default function BookServicePage() {
   // Details (Optional)" with Email and the address.
   const moreDetailsFilled = ['customerEmail', 'state', 'district', 'city', 'landmark', 'addressLine', 'pincode'].filter((k) => String(form[k] || '').trim()).length;
   const moreDetailsShown = moreDetailsOpen || Boolean(fieldErrors.state || fieldErrors.city || fieldErrors.addressLine || fieldErrors.pincode);
+  const nameSuggest = useCustomerSuggest({ value: form.customerName, directory: customerDirectory, onPick: pickExistingCustomer });
+  const mobileSuggest = useCustomerSuggest({ value: form.customerMobile.length >= 3 ? form.customerMobile : '', directory: customerDirectory, onPick: pickExistingCustomer });
   const customerSection = (
     <Section title="Customer Details" subtitle="Search an existing customer, or enter a new one" icon={User}>
       <CustomerSearch
@@ -3388,8 +3453,10 @@ export default function BookServicePage() {
 
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
         <FormField label="Customer Name" required error={fieldErrors.customerName} fieldRef={registerField(fieldRefs, 'customerName')}>
+          <div ref={nameSuggest.ref} className="relative">
           <IconField icon={User}>
             <input
+              {...nameSuggest.props}
               className={ICON_INPUT_CLS}
               value={form.customerName}
               onChange={(e) => {
@@ -3400,14 +3467,20 @@ export default function BookServicePage() {
               autoCapitalize="words"
             />
           </IconField>
+          {nameSuggest.list}
+          </div>
         </FormField>
         <FormField label="Mobile Number" required error={fieldErrors.customerMobile} fieldRef={registerField(fieldRefs, 'customerMobile')}>
+          <div ref={mobileSuggest.ref} className="relative">
           <IconField icon={Phone}>
             <input
+              {...mobileSuggest.props}
               className={ICON_INPUT_CLS}
               value={form.customerMobile}
               onChange={(e) => {
-                set('customerMobile', e.target.value.replace(/\D/g, '').slice(0, 10));
+                const next = e.target.value.replace(/\D/g, '').slice(0, 10);
+                if (next !== existingCustomer) setExistingCustomer(null);
+                set('customerMobile', next);
                 if (fieldErrors.customerMobile) setFieldErrors((prev) => ({ ...prev, customerMobile: undefined }));
               }}
               placeholder="10-digit mobile number"
@@ -3415,6 +3488,13 @@ export default function BookServicePage() {
               maxLength={10}
             />
           </IconField>
+          {mobileSuggest.list}
+          </div>
+          {existingCustomer && existingCustomer === form.customerMobile ? (
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#609138]/15 px-2 py-0.5 text-[11px] font-bold text-[#4B7A2B]"><Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />Existing Customer</span>
+          ) : form.customerMobile.length === 10 ? (
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#E5F3F5] px-2 py-0.5 text-[11px] font-bold text-[#035C6C]"><UserPlus className="h-3 w-3" aria-hidden="true" />New Customer</span>
+          ) : null}
         </FormField>
         <FormField label="Alternative Mobile Number" error={fieldErrors.customerAltMobile} fieldRef={registerField(fieldRefs, 'customerAltMobile')}>
           <IconField icon={Phone}>
