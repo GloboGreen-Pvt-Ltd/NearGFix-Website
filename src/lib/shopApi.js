@@ -42,7 +42,11 @@ export async function shopRequest(base, path, options = {}) {
     const apiMsg =
       (body && typeof body === 'object' && (body.message || body.error)) ||
       (typeof body === 'string' && body.trim() ? body : null);
-    const err = new Error(apiMsg || `Request failed (${res.status}): ${path}`);
+    // A bare 401/403 (no message) means the server no longer accepts this login session
+    // (expired, revoked, or signed in on another device) — say so instead of a raw status.
+    const sessionLost = !apiMsg && (res.status === 401 || res.status === 403);
+    const err = new Error(sessionLost ? 'Your login session has expired. Please sign out and sign in again, then retry.' : apiMsg || `Request failed (${res.status}): ${path}`);
+    err.sessionExpired = sessionLost;
     err.status = res.status;
     err.body = body;
     throw err;
