@@ -366,24 +366,17 @@ export default function BookingQrPage() {
               </div>
             </section>
 
-            {/* QR label preview — the printed label's own markup, at the chosen stock */}
-            <section className={cx(CARD, 'mt-2.5')}>
-              <div className="flex items-center">
-                <span className="mr-[9px] flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] bg-[#E5F3F5] text-[#035C6C]">
-                  <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
+            {/* Partner App "Print QR Label" sheet: Page Setup cards, each previewing its own label stock */}
+            <section className={cx(CARD, 'mt-2.5 p-4')}>
+              <div className="flex items-start">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-extrabold text-[#111111]">QR Label</p>
-                  <p className="mt-px text-[11px] text-[#6B7280]">
-                    {preset.name} · {presetSizeText(preset)}
-                  </p>
+                  <p className="text-[20px] font-extrabold text-[#111111]">Print QR Label</p>
+                  <p className="mt-0.5 text-[14px] text-[#6B7280]">{preset.name} · {presetSizeText(preset)}</p>
                 </div>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]"><QrCode className="h-5 w-5" aria-hidden="true" /></span>
               </div>
-              <div className="mb-1 mt-3 flex justify-center">
-                <LabelPreview preset={preset} markup={printQrDataUrl ? labelMarkup({ ...label, preset, qrSrc: printQrDataUrl }) : ''} trackingNo={trackingNo} />
-              </div>
-              {/* Page Setup: the label stock loaded in the printer (remembered in this browser). */}
-              <div role="radiogroup" aria-label="Page setup — label size" className="mt-3 grid grid-cols-2 gap-2 border-t border-[#F3F4F6] pt-3">
+              <p className="mb-2 mt-4 text-[16px] font-extrabold text-[#111111]">Page Setup</p>
+              <div role="radiogroup" aria-label="Page setup — label size" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {LABEL_PRESETS.map((p) => {
                   const selected = p.id === preset.id;
                   return (
@@ -393,26 +386,25 @@ export default function BookingQrPage() {
                       role="radio"
                       aria-checked={selected}
                       onClick={() => choosePreset(p.id)}
-                      className={cx(
-                        'flex min-w-0 items-center gap-2 rounded-xl border-[1.5px] px-2.5 py-2 text-left transition',
-                        selected ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#E5E7EB] bg-white hover:border-[#C7E6EA]',
-                      )}
+                      className={cx('flex min-w-0 flex-col rounded-2xl border-2 p-3 text-left transition', selected ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#C7E6EA]')}
                     >
-                      {selected ? (
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-white">
-                          <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                      <span className="flex items-start">
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[17px] font-extrabold text-[#111111]">{p.name}</span>
+                          <span className="block truncate text-[13.5px] text-[#6B7280]">{presetSizeText(p)}</span>
                         </span>
-                      ) : (
-                        <span className="h-5 w-5 shrink-0 rounded-full border-2 border-[#D1D5DB]" aria-hidden="true" />
-                      )}
-                      <span className="min-w-0">
-                        <span className="block truncate text-[12.5px] font-extrabold text-[#111111]">{p.name}</span>
-                        <span className="block truncate text-[11px] text-[#6B7280]">{presetSizeText(p)}</span>
+                        {selected ? (
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-white"><Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" /></span>
+                        ) : <span className="h-7 w-7 shrink-0 rounded-full border-2 border-[#D1D5DB] bg-white" aria-hidden="true" />}
+                      </span>
+                      <span className="mt-3 flex justify-center">
+                        <LabelPreview preset={p} markup={printQrDataUrl ? labelMarkup({ ...label, preset: p, qrSrc: printQrDataUrl }) : ''} trackingNo={trackingNo} />
                       </span>
                     </button>
                   );
                 })}
               </div>
+              <p className="mt-3 flex items-center gap-1.5 text-[12.5px] text-[#6B7280]"><Printer className="h-3.5 w-3.5" aria-hidden="true" />Prints through this computer&apos;s printer dialog — pick your label printer there.</p>
             </section>
           </div>
         )}
@@ -429,7 +421,7 @@ export default function BookingQrPage() {
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#035C6C] to-[#035C6C] py-[13px] text-[13px] font-extrabold text-white transition hover:brightness-110 disabled:opacity-70"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
-              Print QR Slip
+              Print Label
             </button>
           </div>
         </div>
