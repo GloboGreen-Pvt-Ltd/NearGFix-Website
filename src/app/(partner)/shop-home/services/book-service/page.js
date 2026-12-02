@@ -231,6 +231,7 @@ import {
   Lock,
   Mail,
   MapPin,
+  MessageSquareText,
   Package,
   CalendarClock,
   FileText,
@@ -552,15 +553,15 @@ function sectionForField(field) {
 
 /* ---- Thank-you receipt pieces (the app's ReceiptSection / ReceiptRow) ---- */
 
-function ReceiptSection({ label, last = false, children }) {
+function ReceiptSection({ label, icon: Icon, last = false, children }) {
   return (
-    <div className={last ? '' : 'mb-5'}>
-      <p className="flex items-center gap-2 text-[13.5px] font-extrabold text-[#111111]">
-        <span className="h-3.5 w-[3px] shrink-0 rounded-full bg-[#035C6C]" aria-hidden="true" />
+    <div className={cx('overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white', !last && 'mb-4')}>
+      <p className="flex items-center gap-2 border-b border-[#E5E7EB] bg-[#F7FAFB] px-4 py-2.5 text-[17px] font-extrabold text-[#111111]">
+        <span className="-ml-4 h-6 w-[4px] shrink-0 rounded-r-full bg-[#035C6C]" aria-hidden="true" />
+        {Icon ? <Icon className="h-5 w-5 text-[#035C6C]" aria-hidden="true" /> : null}
         {label}
       </p>
-      <div className="mb-2.5 mt-2 h-px bg-[#E5E7EB]" />
-      {children}
+      <div className="divide-y divide-[#F1F2F4] px-4 py-1">{children}</div>
     </div>
   );
 }
@@ -568,12 +569,12 @@ function ReceiptSection({ label, last = false, children }) {
 /** Label on the left (fixed column), value on the right — a long value wraps in its own column. */
 function ReceiptRow({ icon: Icon, label, value, bold = false }) {
   return (
-    <div className="mb-2 flex items-start gap-3">
-      <span className="flex w-36 shrink-0 items-start gap-1.5 text-[12px] font-semibold leading-4 text-[#6B7280] sm:w-44">
-        {Icon ? <Icon className="mt-px h-3.5 w-3.5 shrink-0 text-[#035C6C]" aria-hidden="true" /> : null}
+    <div className="flex items-start gap-3 py-2">
+      <span className="flex w-40 shrink-0 items-start gap-2.5 text-[14px] text-[#344054] sm:w-52">
+        {Icon ? <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#035C6C]" aria-hidden="true" /> : null}
         <span className="min-w-0 break-words">{label}</span>
       </span>
-      <span className={cx('min-w-0 flex-1 break-words text-right text-[13px] leading-5 text-[#111111]', bold ? 'font-extrabold' : 'font-bold')}>
+      <span className={cx('min-w-0 flex-1 break-words text-right text-[14.5px] leading-5 text-[#111111]', bold ? 'font-extrabold' : 'font-semibold')}>
         {value || value === 0 ? value : '—'}
       </span>
     </div>
@@ -5623,45 +5624,36 @@ export default function BookServicePage() {
           </p>
         </div>
       ) : (
-        <div className="space-y-5">
-          {/* Shop header — avatar, shop name, booking date & time (the app's receipt header). */}
-          <div className="mx-auto flex max-w-3xl items-center gap-2.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#C7E6EA] bg-white">
-              {/* eslint-disable-next-line @next/next/no-img-element -- static public logo. */}
-              <img src="/logo.png" alt="" className="h-7 w-7 object-contain" />
+        <div className="mx-auto max-w-4xl space-y-4 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
+          {/* Shop header — logo, shop name, booking date & time (the app's receipt header). */}
+          <div className="flex items-center gap-3">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#C7E6EA] bg-white">
+              {/* eslint-disable-next-line @next/next/no-img-element -- shop / static logo. */}
+              <img src={shopLocation?.logoUrl || '/logo.png'} alt="" className="h-full w-full object-cover" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-extrabold text-[#111111]">{shopLocation?.name || 'Your Shop'}</p>
-              <p className="text-[11px] text-[#6B7280]">Booking Receipt</p>
+              <p className="truncate text-[20px] font-extrabold text-[#111111]">{shopLocation?.name || 'Your Shop'}</p>
+              <p className="text-[15px] text-[#475467]">Booking Receipt</p>
             </div>
-            <div className="shrink-0 text-right text-[11px]">
-              <p className="flex items-center justify-end gap-1 font-bold text-[#111111]">
-                <Calendar className="h-3 w-3 text-[#035C6C]" aria-hidden="true" />
-                {fmtChipDate(draftReceivedAt)}
-              </p>
-              <p className="mt-0.5 flex items-center justify-end gap-1 text-[#6B7280]">
-                <Timer className="h-3 w-3 text-[#035C6C]" aria-hidden="true" />
-                {fmtChipTime(draftReceivedAt)}
-              </p>
+            <div className="shrink-0 text-right">
+              <p className="flex items-center justify-end gap-1.5 text-[16px] font-bold text-[#111111]"><Calendar className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />{fmtChipDate(draftReceivedAt)}</p>
+              <p className="mt-0.5 flex items-center justify-end gap-1.5 text-[15px] text-[#475467]"><Timer className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />{fmtChipTime(draftReceivedAt)}</p>
             </div>
           </div>
 
           {/* Top success area — visual only, same data/handler as before */}
-          <div className="relative overflow-hidden rounded-3xl bg-[#F8F8F8] px-4 py-8 text-center sm:px-6 sm:py-9">
-            <span className="relative mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-white ring-4 ring-white">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#035C6C] text-white">
-                <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
-              </span>
+          <div className="relative px-4 pb-2 text-center">
+            <span className="absolute left-[38%] top-1 text-[18px] text-[#FAA700]" aria-hidden="true">✦</span>
+            <span className="absolute right-[38%] top-0 text-[14px] text-[#035C6C]" aria-hidden="true">✦</span>
+            <span className="absolute right-[37%] top-14 text-[12px] text-[#0EA5B7]" aria-hidden="true">✧</span>
+            <span className="relative mx-auto mb-3 flex h-24 w-24 items-center justify-center rounded-full bg-[#E5F3F5] ring-8 ring-[#F3FAFB]">
+              <span className="flex h-[74px] w-[74px] items-center justify-center rounded-full bg-[#035C6C] text-white"><Check className="h-10 w-10" strokeWidth={3} aria-hidden="true" /></span>
             </span>
-            <h3 className="relative text-2xl font-extrabold text-[#111111]">Thank You!</h3>
-            <p className="relative mt-1 text-sm font-medium text-[#666666]">Your booking has been placed.</p>
-            <button
-              type="button"
-              onClick={copyTrackingId}
-              className="relative mx-auto mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold uppercase tracking-wide text-[#035C6C] ring-1 ring-[#ECECEC] transition"
-            >
-              #{confirmed.bookingNumber}
-              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            <h3 className="text-[32px] font-extrabold text-[#035C6C]">Thank You!</h3>
+            <p className="mt-0.5 text-[16px] text-[#475467]">Your booking has been placed.</p>
+            <button type="button" onClick={copyTrackingId} aria-label="Copy tracking ID" className="mx-auto mt-3 inline-flex items-center gap-3 rounded-full border-[1.5px] border-[#035C6C] bg-white px-6 py-2 text-[18px] font-extrabold text-[#035C6C]">
+              <Tag className="h-5 w-5" aria-hidden="true" />#{String(confirmed.bookingNumber).replace(/^#/, '')}
+              <span className="h-5 w-px bg-[#C7E6EA]" aria-hidden="true" /><Copy className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
@@ -5684,28 +5676,20 @@ export default function BookServicePage() {
               ? devices.reduce((sum, d) => sum + (Number(d.estimatedAmount) || 0), 0)
               : Number(confirmed.pricing?.estimatedAmount) || 0;
             return (
-              <div className="mx-auto max-w-3xl rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-6">
-                <ReceiptSection label="Customer Details">
+              <div>
+                <ReceiptSection label="Customer Details" icon={User}>
                   <ReceiptRow icon={User} label="Customer Name" value={confirmed.customerName} />
                   <ReceiptRow icon={Phone} label="Mobile Number" value={confirmed.customerMobile} />
-                  <ReceiptRow icon={MapPin} label="Address" value={shopAddress} />
+                  <ReceiptRow icon={MapPin} label="Address" value={[form.addressLine, form.landmark, form.city, form.district, form.state, form.pincode].map((x) => String(x || '').trim()).filter(Boolean).join(', ') || shopAddress} />
                 </ReceiptSection>
 
-                <ReceiptSection label="Device & Repair Details">
+                <ReceiptSection label="Device & Repair Details" icon={Smartphone}>
                   {(devices.length ? devices : [{ brand: confirmed.brandName, model: confirmed.modelName, image: confirmed.deviceImage }]).map((d, i, all) => (
-                    <div key={i} className={cx(i > 0 && 'mt-3 border-t border-[#F3F4F6] pt-3')}>
-                      <div className="mb-2 flex items-center gap-2.5">
-                        <Thumb url={d.image || created[i]?.deviceImage} name={d.model} size="h-10 w-10" />
-                        <div className="min-w-0">
-                          <p className="truncate text-[13.5px] font-extrabold text-[#111111]">
-                            {[d.brand, d.model].filter(Boolean).join(' · ') || 'Device'}
-                          </p>
-                          {created[i] && bookingRef(created[i]) ? <p className="text-[11px] font-bold text-[#035C6C]">#{String(bookingRef(created[i])).replace(/^#/, '')}</p> : null}
-                        </div>
-                        {all.length > 1 ? <span className="ml-auto shrink-0 text-[11px] font-bold text-[#6B7280]">Device {i + 1}</span> : null}
-                      </div>
+                    <div key={i} className={cx(i > 0 && 'border-t-2 border-[#E5E7EB]')}>
+                      {all.length > 1 ? <p className="pt-2 text-[12px] font-bold text-[#6B7280]">Device {i + 1}{created[i] && bookingRef(created[i]) ? ` · #${String(bookingRef(created[i])).replace(/^#/, '')}` : ''}</p> : null}
+                      <ReceiptRow icon={Smartphone} label="Device" value={[d.brand, d.model].filter(Boolean).join(' - ') || 'Device'} />
                       {d.modelCode ? <ReceiptRow icon={Hash} label="Model No." value={d.modelCode} /> : null}
-                      {d.variant ? <ReceiptRow icon={Info} label="Variant" value={d.variant} /> : null}
+                      {d.variant ? <ReceiptRow icon={Package} label="Variant" value={d.variant} /> : null}
                       {d.imei ? <ReceiptRow icon={Hash} label="IMEI" value={d.imei} /> : null}
                       <ReceiptRow
                         icon={Wrench}
@@ -5719,48 +5703,48 @@ export default function BookServicePage() {
                           value={(d.lines || []).filter((l) => l.warranty).map((l) => `${l.name}: ${l.warranty} Mo`).join(', ')}
                         />
                       ) : null}
+                      <ReceiptRow icon={Package} label="Accessories" value={d.accessories || 'None'} />
                       {d.deviceMissingParts ? <ReceiptRow icon={ListChecks} label="Missing Parts" value={d.deviceMissingParts} /> : null}
-                      <ReceiptRow icon={Timer} label="Estimated Time" value={`${fmtChipDate(draftReadyBy)} · ${fmtChipTime(draftReadyBy)}`} />
+                      <ReceiptRow icon={Calendar} label="Booking Time" value={`${fmtChipDate(draftReceivedAt)}, ${fmtChipTime(draftReceivedAt)}`} />
+                      <ReceiptRow icon={Timer} label="Estimated Time" value={`${fmtChipDate(draftReadyBy)}, ${fmtChipTime(draftReadyBy)}`} />
                     </div>
                   ))}
                 </ReceiptSection>
 
-                <ReceiptSection label="Service Information" last>
+                <ReceiptSection label="Service Information" icon={Info} last>
                   <ReceiptRow icon={Hash} label="Tracking ID" value={`#${confirmed.bookingNumber}`} bold />
-                  <div className="mb-2 flex items-center justify-between gap-3">
-                    <span className="flex items-center gap-1.5 text-[12px] font-semibold text-[#6B7280]">
-                      <Timer className="h-3.5 w-3.5 text-[#035C6C]" aria-hidden="true" />
+                  <div className="flex items-center justify-between gap-3 py-2">
+                    <span className="flex items-center gap-2.5 text-[14px] text-[#344054]">
+                      <Timer className="h-[18px] w-[18px] text-[#035C6C]" aria-hidden="true" />
                       Status
                     </span>
-                    <span className="rounded-full border border-[#C7E6EA] bg-[#E5F3F5] px-2.5 py-0.5 text-[11px] font-extrabold text-[#024A57]">
+                    <span className="rounded-full border border-[#C7E6EA] bg-[#E5F3F5] px-3 py-1 text-[14px] font-extrabold text-[#035C6C]">
                       {{ CREATED: 'Order Placed' }[confirmed.status] || confirmed.status || 'Order Placed'}
                     </span>
                   </div>
                   {priceLines.map((p, j) => (
                     <ReceiptRow key={j} icon={Receipt} label={p.label} value={money(p.amount)} />
                   ))}
-                  <div className="mt-2 border-t border-dashed border-[#E5E7EB] pt-2">
-                    <ReceiptRow icon={Receipt} label="Estimated Repair Price" value={money(total)} bold />
-                  </div>
+                  <ReceiptRow icon={Receipt} label="Estimated Repair Price" value={money(total)} bold />
                 </ReceiptSection>
               </div>
             );
           })()}
 
           {/* Booking confirmed status banner */}
-          <div className="flex items-center gap-3 rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] p-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-white">
-              <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+          <div className="flex items-center gap-4 rounded-2xl border border-[#C7E6EA] bg-[#E8F6F7] p-4">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-white">
+              <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-base font-extrabold text-[#035C6C]">Booking confirmed!</p>
-              <p className="text-xs font-medium text-[#666666]">Your request is ready for technician assignment.</p>
+              <p className="text-[20px] font-extrabold text-[#035C6C]">Booking confirmed!</p>
+              <p className="text-[14.5px] text-[#475467]">Assign a technician to finish this booking.</p>
             </div>
           </div>
 
           {/* Action cards — same 3 actions/links, as compact white rows
               (icon chip + title/subtitle + chevron) instead of tall yellow tiles. */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-3 gap-3">
             <button
               type="button"
               disabled={!confirmedBookings.some((b) => b.ticketId)}
@@ -5768,50 +5752,25 @@ export default function BookServicePage() {
                 if (confirmedBookings.length > 1) setAssignPickerOpen((v) => !v);
                 else setAssignTarget(confirmedBookings[0]);
               }}
-              className={cx(CONFIRM_ACTION_CLS, 'disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-[#ECECEC]')}
+              className="flex flex-col items-center gap-2 rounded-2xl border border-[#E5E7EB] bg-white py-4 transition hover:border-[#035C6C] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <span className={CONFIRM_ACTION_ICON_CLS}>
-                <UserCog className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-[#111111]">
-                  {confirmedBookings.length === 1 && assignedTechs[confirmedBookings[0].ticketId] ? 'Reassign Technician' : 'Assign Technician'}
-                </span>
-                <span className="block truncate text-xs text-[#666666]">
-                  {confirmedBookings.length === 1 && assignedTechs[confirmedBookings[0].ticketId]
-                    ? `Assigned to ${assignedTechs[confirmedBookings[0].ticketId]}`
-                    : confirmedBookings.length > 1
-                      ? `Choose a device (${confirmedBookings.length})`
-                      : 'Assign technician to repair'}
-                </span>
-              </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-[#98A2B3] transition group-hover:text-[#035C6C]" aria-hidden="true" />
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E6F4F1]"><UserCog className="h-6 w-6 text-[#035C6C]" aria-hidden="true" /></span>
+              <span className="text-[16px] font-extrabold text-[#111111]">{confirmedBookings.length === 1 && assignedTechs[confirmedBookings[0].ticketId] ? 'Reassign' : 'Assign'}</span>
+              {confirmedBookings.length === 1 && assignedTechs[confirmedBookings[0].ticketId] ? <span className="-mt-1.5 text-[12px] text-[#6B7280]">{assignedTechs[confirmedBookings[0].ticketId]}</span> : null}
             </button>
-            <Link
-              href={`/shop-home/services/bookings/view/receipt/?id=${encodeURIComponent(confirmed.id)}`}
-              className={CONFIRM_ACTION_CLS}
+            <a
+              href={`sms:${confirmed.customerMobile || ''}?body=${encodeURIComponent(`Your booking #${String(confirmed.bookingNumber).replace(/^#/, '')} at ${shopLocation?.name || 'our shop'} is placed. Track it with this ID.`)}`}
+              className="flex flex-col items-center gap-2 rounded-2xl border border-[#E5E7EB] bg-white py-4 transition hover:border-[#035C6C]"
             >
-              <span className={CONFIRM_ACTION_ICON_CLS}>
-                <Share2 className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-[#111111]">Share Receipt</span>
-                <span className="block truncate text-xs text-[#666666]">Share booking details</span>
-              </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-[#98A2B3] transition group-hover:text-[#035C6C]" aria-hidden="true" />
-            </Link>
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E5F0FB]"><MessageSquareText className="h-6 w-6 text-[#0788C9]" aria-hidden="true" /></span>
+              <span className="text-[16px] font-extrabold text-[#111111]">SMS</span>
+            </a>
             <Link
               href={`/shop-home/services/bookings/view/qr/?id=${encodeURIComponent(confirmed.id)}`}
-              className={CONFIRM_ACTION_CLS}
+              className="flex flex-col items-center gap-2 rounded-2xl border border-[#E5E7EB] bg-white py-4 transition hover:border-[#035C6C]"
             >
-              <span className={CONFIRM_ACTION_ICON_CLS}>
-                <QrCode className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-[#111111]">Barcode Print</span>
-                <span className="block truncate text-xs text-[#666666]">Print booking label</span>
-              </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-[#98A2B3] transition group-hover:text-[#035C6C]" aria-hidden="true" />
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF1E6]"><QrCode className="h-6 w-6 text-[#F97316]" aria-hidden="true" /></span>
+              <span className="text-[16px] font-extrabold text-[#111111]">QR Print</span>
             </Link>
           </div>
 
@@ -5857,28 +5816,9 @@ export default function BookServicePage() {
             }}
           />
 
-          {/* Bottom buttons — same actions/hrefs, pill hierarchy */}
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={resetForm}
-              className={cx(
-                'rounded-full border-2 border-[#D0D5DD] bg-white px-6 py-2.5 text-sm font-bold text-[#344054] transition hover:border-[#035C6C] hover:text-[#035C6C]',
-                FOCUS_RING,
-              )}
-            >
-              Create another booking
-            </button>
-            <Link
-              href="/shop-home/services/bookings"
-              className={cx(
-                'rounded-full bg-[#F3BF23] px-6 py-2.5 text-sm font-bold text-[#111111] transition hover:bg-[#E5B11A]',
-                FOCUS_RING,
-              )}
-            >
-              View bookings
-            </Link>
-          </div>
+          <button type="button" onClick={resetForm} className={cx('h-12 w-full rounded-2xl border-[1.5px] border-[#035C6C] bg-white text-[18px] font-extrabold text-[#035C6C] transition hover:bg-[#F3FAFB]', FOCUS_RING)}>
+            Done
+          </button>
         </div>
       )}
     </Section>
