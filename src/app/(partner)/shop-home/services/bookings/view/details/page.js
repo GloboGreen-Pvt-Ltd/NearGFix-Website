@@ -466,7 +466,7 @@ export default function BookingDetailsPage() {
   const actionTiles = [
     { key: 'edit', label: 'Edit', icon: Pencil, color: '#035C6C', t: tiles.find((x) => x.key === 'edit') },
     { key: 'reest', label: 'Re-Estimate', icon: Calculator, color: '#0788C9', t: tiles.find((x) => x.key === 'reest') },
-    { key: 'status', label: 'Status', icon: ListChecks, color: '#609138', t: tiles.find((x) => x.key === 'status') },
+    { key: 'price', label: 'Price Revised', icon: Pencil, color: '#609138', t: (() => { const e = tiles.find((x) => x.key === 'edit'); return e ? { ...e, href: e.href ? `${e.href}&revise=1` : null, title: 'Revise the service prices' } : null; })() },
     { key: 'resched', label: 'Reschedule', icon: CalendarClock, color: '#FAA700', t: tiles.find((x) => x.key === 'resched') },
     { key: 'barcode', label: 'QR', icon: QrCode, color: '#1C3053', t: tiles.find((x) => x.key === 'barcode') },
     { key: 'receipt', label: 'Receipt', icon: Receipt, color: '#F32C26', t: tiles.find((x) => x.key === 'receipt') },

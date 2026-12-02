@@ -184,7 +184,7 @@ export default function EditBookingPage() {
   const [custOpen, setCustOpen] = useState(false);
   const [partsOpen, setPartsOpen] = useState(false);
   const [lockOpen, setLockOpen] = useState(false);
-  const [revOpen, setRevOpen] = useState(false);
+  const [revOpen, setRevOpen] = useState(() => params?.get('revise') === '1'); // Booking Details › Price Revised opens straight into the revision
   const [payOpen, setPayOpen] = useState(false);
   const [device, setDevice] = useState(null); // { brandId, brandName, modelId, modelName, image } once changed
   const [catalogImage, setCatalogImage] = useState('');
