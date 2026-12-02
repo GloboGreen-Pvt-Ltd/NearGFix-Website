@@ -79,10 +79,13 @@ export default function PickupDetailsPage() {
     }
   }, [id]);
   useEffect(() => { load(); }, [load]);
-  // Live: pickup steps done in the Employee app show up on their own.
+  // Live sync: updates from the Customer, Partner and Employee apps show up on their own
+  // (every 10 s while visible, and at once when the tab comes back into focus).
   useEffect(() => {
-    const t = setInterval(() => { if (document.visibilityState === 'visible') load(); }, 30000);
-    return () => clearInterval(t);
+    const tick = () => { if (document.visibilityState === 'visible') load(); };
+    const t = setInterval(tick, 10000);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', tick); };
   }, [load]);
 
   const ref = booking ? withHash(bookingRef({ trackingId: ticket?.trackingId, bookingNumber: booking.bookingNumber, id: booking.id })) : '';

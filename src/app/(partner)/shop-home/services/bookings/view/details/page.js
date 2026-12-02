@@ -349,6 +349,14 @@ export default function BookingDetailsPage() {
   }, [id, reloadKey]);
 
   const reload = () => setReloadKey((k) => k + 1);
+  // Live sync: updates from the Customer, Partner and Employee apps show up on their own
+  // (every 10 s while visible, and at once when the tab comes back into focus).
+  useEffect(() => {
+    const tick = () => { if (document.visibilityState === 'visible') setReloadKey((k) => k + 1); };
+    const t = setInterval(tick, 10000);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', tick); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const ticketId = ticket?.id || booking?.ticketId || null;
   const ref = withHash(bookingRef({ trackingId: ticket?.trackingId, bookingNumber: booking?.bookingNumber, id: booking?.id }) || id);
   const statusKey = String(ticket?.status || '').toUpperCase();
