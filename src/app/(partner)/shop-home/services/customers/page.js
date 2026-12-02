@@ -31,7 +31,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from '@/components/PortalLink';
 import { useRouter } from '@/lib/portalNavigation';
-import { ArrowLeft, Camera, Clock, Loader2, Mic, Phone, Search, Smartphone, User, X } from 'lucide-react';
+import { ArrowLeft, Camera, ChevronDown, Clock, Loader2, Mic, Phone, Search, Smartphone, User, X } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
@@ -101,229 +101,77 @@ export default function CustomersSearchPage() {
   const router = useRouter();
   const { bookings, tickets, loading, error, reload } = useOrderRows();
   const [query, setQuery] = useState('');
-  const [needle, setNeedle] = useState('');
-  const [recents, setRecents] = useState([]);
-  const [scanOpen, setScanOpen] = useState(false);
-  const inputRef = useRef(null);
-
-  useEffect(() => setRecents(readRecents()), []);
-
-  useEffect(() => {
-    const t = setTimeout(() => setNeedle(norm(query)), DEBOUNCE_MS);
-    return () => clearTimeout(t);
-  }, [query]);
-
-  const pushRecent = useCallback((term) => {
-    const t = String(term || '').trim();
-    if (norm(t).length < MIN_QUERY) return;
-    setRecents((prev) => {
-      const next = [t, ...prev.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, MAX_RECENTS);
-      writeRecents(next);
-      return next;
-    });
-  }, []);
-
-  function clearRecents() {
-    setRecents([]);
-    writeRecents([]);
-  }
-
-  // Put a term in the box and search it now (recent tap, voice, scan).
-  const searchFor = useCallback((term) => {
-    setQuery(term);
-    setNeedle(norm(term));
-  }, []);
+  const [open, setOpen] = useState(null);
 
   const rows = useMemo(() => buildOrderRows(bookings, tickets), [bookings, tickets]);
-  // This shop's customers (one per mobile), newest visit first.
+  // Partner App Customers: one card per mobile, newest visit first; tap to see their bookings.
   const customers = useMemo(
-    () => deriveCustomers(rows).sort((a, b) => new Date(b.lastServiceAt || 0) - new Date(a.lastServiceAt || 0)),
+    () => deriveCustomers(rows).sort((x, y) => new Date(y.lastServiceAt || 0) - new Date(x.lastServiceAt || 0)),
     [rows],
   );
-  const results = useMemo(() => (needle.length >= MIN_QUERY ? rows.filter((r) => rowMatches(r, needle)) : []), [rows, needle]);
-
-  const typed = norm(query);
-  const pending = typed !== needle;
-  const tooShort = typed.length > 0 && typed.length < MIN_QUERY;
-  const searching = typed.length >= MIN_QUERY;
+  const q = norm(query);
+  const shown = q ? customers.filter((c) => norm(c.name).includes(q) || String(c.phone || '').replace(/\D/g, '').includes(q.replace(/\D/g, '') || '~')) : customers;
+  const fmtDay = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
 
   return (
-    <div className="-m-4 min-h-full bg-white sm:-m-6">
-      <div className="sticky top-0 z-10 border-b border-[#ECECEC] bg-white px-4 py-3.5 sm:px-6">
-        <div className="mx-auto flex max-w-[900px] items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            aria-label="Back"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F3F3] text-[#111111] transition hover:bg-[#F3F3F3]"
-          >
-            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-          </button>
-
-          <form
-            role="search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              pushRecent(query);
-              setNeedle(norm(query));
-            }}
-            className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-full border border-[#ECECEC] bg-white pl-4 pr-1.5 transition focus-within:border-[#035C6C]"
-          >
-            <Search className="h-[18px] w-[18px] shrink-0 text-[#024A57]" aria-hidden="true" />
-            <input
-              ref={inputRef}
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Device, ticket or customer"
-              aria-label="Search by device, ticket or customer"
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              enterKeyHint="search"
-              className="min-w-0 flex-1 bg-transparent text-[15px] text-[#111111] outline-none placeholder:text-[#8FA08F] [&::-webkit-search-cancel-button]:hidden"
-            />
-            {query ? (
-              <button
-                type="button"
-                onClick={() => {
-                  searchFor('');
-                  inputRef.current?.focus();
-                }}
-                aria-label="Clear search"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F3F3F3] text-[#666666]"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            ) : null}
-            <VoiceButton onResult={(text) => { searchFor(text); pushRecent(text); }} />
-            <ScanButton onOpen={() => setScanOpen(true)} />
-          </form>
+    <div className="-m-4 min-h-full bg-[#F7F8FA] sm:-m-6">
+      <div className="sticky top-0 z-10 border-b border-[#ECECEC] bg-white px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-[900px] items-center gap-3">
+          <button type="button" onClick={() => router.back()} aria-label="Back" className="text-[#111111]"><ArrowLeft className="h-6 w-6" aria-hidden="true" /></button>
+          <h1 className="flex-1 text-[22px] font-extrabold text-[#111111]">Customers</h1>
+          <span className="text-[17px] font-bold text-[#475467]">{loading ? '' : customers.length}</span>
         </div>
       </div>
 
-      <div className="mx-auto max-w-[900px] px-4 py-5 sm:px-6">
-        {error ? <ErrorBanner message={error} onRetry={reload} /> : null}
+      <div className="mx-auto max-w-[900px] px-4 py-4 sm:px-6">
+        <label className="flex h-14 items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white px-4 shadow-[0_2px_8px_rgba(16,24,40,0.05)] focus-within:border-[#035C6C]">
+          <Search className="h-5 w-5 shrink-0 text-[#475467]" aria-hidden="true" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or mobile..." aria-label="Search customers by name or mobile" className="min-w-0 flex-1 bg-transparent text-[16px] text-[#111111] outline-none placeholder:text-[#98A2B3]" />
+          {query ? <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="rounded-full bg-[#F3F3F3] p-1"><X className="h-4 w-4" /></button> : null}
+        </label>
 
-        {!searching ? (
-          tooShort ? (
-            <p className="pt-8 text-center text-[13px] text-[#666666]">Keep typing — at least {MIN_QUERY} characters.</p>
-          ) : (
-            <div className="space-y-5">
-              {recents.length ? (
-                <section>
-                  <div className="mb-2 flex items-center justify-between">
-                    <p className="text-[11.5px] font-extrabold tracking-[0.08em] text-[#666666]">RECENT</p>
-                    <button type="button" onClick={clearRecents} className="text-[12px] font-extrabold text-[#024A57] hover:underline">
-                      Clear
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {recents.map((t) => (
-                      <button
-                        key={t}
-                        type="button"
-                        onClick={() => searchFor(t)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#ECECEC] bg-white px-3 py-1.5 text-[13px] text-[#344054] transition hover:border-[#035C6C] hover:text-[#035C6C]"
-                      >
-                        <Clock className="h-3.5 w-3.5 text-[#8FA08F]" aria-hidden="true" />
-                        {t}
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
+        {error ? <div className="mt-3"><ErrorBanner message={error} onRetry={reload} /></div> : null}
 
-              <section>
-                <p className="mb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-[#666666]">
-                  ALL CUSTOMERS{loading ? '' : ` · ${customers.length}`}
-                </p>
-                {loading ? (
-                  <div className="space-y-2">
-                    {[0, 1, 2, 3].map((i) => (
-                      <div key={i} className="h-[68px] animate-pulse rounded-xl bg-[#F3F3F3]" />
+        <ul className="mt-4 space-y-3">
+          {loading ? [0, 1, 2].map((i) => <li key={i} className="h-[84px] animate-pulse rounded-2xl bg-white" />) : shown.length === 0 ? (
+            <li className="pt-8 text-center text-[14px] text-[#98A2B3]">{q ? `No customers match “${query.trim()}”.` : 'No customers yet — people who book with your shop will appear here.'}</li>
+          ) : shown.map((c) => {
+            const isOpen = open === c.key;
+            const list = (c.bookings || []).slice().sort((x, y) => new Date(y.createdAt || 0) - new Date(x.createdAt || 0));
+            return (
+              <li key={c.key} className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
+                <div role="button" tabIndex={0} onClick={() => setOpen(isOpen ? null : c.key)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setOpen(isOpen ? null : c.key))}
+                  className="flex cursor-pointer items-center gap-3 px-4 py-3.5 hover:bg-[#FAFBFB]">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-[18px] font-extrabold text-white">{String(c.name || '?').trim().charAt(0).toUpperCase()}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[17px] font-extrabold text-[#111111]">{c.name || 'Customer'}</span>
+                    <span className="block truncate text-[14px] text-[#475467]">{[c.phone, `${c.totalBookings} booking${c.totalBookings === 1 ? '' : 's'}`, fmtDay(c.lastServiceAt)].filter(Boolean).join(' · ')}</span>
+                  </span>
+                  {c.phone ? (
+                    <a href={`tel:${c.phone}`} onClick={(e) => e.stopPropagation()} aria-label={`Call ${c.name}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]"><Phone className="h-5 w-5" aria-hidden="true" /></a>
+                  ) : null}
+                  <ChevronDown className={cx('h-5 w-5 shrink-0 text-[#475467] transition', isOpen && 'rotate-180')} aria-hidden="true" />
+                </div>
+                {isOpen ? (
+                  <ul className="border-t border-[#F1F2F4]">
+                    {list.map((r) => (
+                      <li key={r.id} className="border-b border-[#F1F2F4] last:border-b-0">
+                        <Link href={`/shop-home/services/bookings/view/details/?id=${encodeURIComponent(r.id)}`} className="flex items-center gap-3 px-4 py-3 hover:bg-[#FAFBFB]">
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[15px]"><b className="text-[#035C6C]">{withHash(r.trackingId || r.bookingNumber || r.id)}</b><span className="font-bold text-[#475467]"> · {r.reServiceOf || r.isReService ? 'Re-Service' : 'Original Service'}</span></span>
+                            <span className="block truncate text-[14px] text-[#111111]">{[deviceNameOf(r), r.variant || [r.ramLabel, r.storageLabel].filter(Boolean).join(' + ')].filter(Boolean).join(' · ')}</span>
+                          </span>
+                          <span className="shrink-0 text-[13.5px] text-[#475467]">{fmtDay(r.createdAt)}</span>
+                        </Link>
+                      </li>
                     ))}
-                  </div>
-                ) : customers.length === 0 ? (
-                  <p className="pt-6 text-center text-[13px] text-[#98A2B3]">No customers yet — people who book with your shop will appear here.</p>
-                ) : (
-                  <ul className="space-y-2">
-                    {customers.map((c) => {
-                      const last = c.lastBooking;
-                      const device = last ? deviceNameOf(last) : '';
-                      return (
-                        <li key={c.key}>
-                          <div
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => searchFor(c.phone || c.name)}
-                            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), searchFor(c.phone || c.name))}
-                            className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#ECECEC] bg-white px-3.5 py-3 transition hover:border-[#035C6C] hover:bg-[#F8F8F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C]"
-                          >
-                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[17px] font-extrabold text-[#024A57]">
-                              {String(c.name || '?').trim().charAt(0).toUpperCase()}
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate text-[14.5px] font-extrabold text-[#111111]">{c.name}</span>
-                              <span className="block truncate text-[12px] text-[#666666]">
-                                {c.totalBookings} booking{c.totalBookings === 1 ? '' : 's'}
-                                {c.lastServiceAt ? ` · Last visit ${new Date(c.lastServiceAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}
-                                {device ? ` · ${device}` : ''}
-                              </span>
-                            </span>
-                            {c.phone ? (
-                              <a
-                                href={`tel:${c.phone}`}
-                                onClick={(e) => e.stopPropagation()}
-                                className="shrink-0 text-[13px] font-bold text-[#035C6C] hover:underline"
-                              >
-                                {c.phone}
-                              </a>
-                            ) : null}
-                          </div>
-                        </li>
-                      );
-                    })}
                   </ul>
-                )}
-              </section>
-            </div>
-                    )
-        ) : loading || pending ? (
-          <div className="flex justify-center pt-10">
-            <Loader2 className="h-6 w-6 animate-spin text-[#024A57]" aria-hidden="true" />
-          </div>
-        ) : results.length ? (
-          <section>
-            <p className="mb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-[#666666]">BOOKINGS · {results.length}</p>
-            <ul className="space-y-2">
-              {results.map((r) => (
-                <li key={r.id}>
-                  <ResultCard row={r} onOpen={() => pushRecent(query)} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : error ? null : (
-          <div className="px-6 pt-10 text-center">
-            <p className="text-[15px] font-extrabold text-[#344054]">No matches</p>
-            <p className="mt-1 text-[13px] text-[#666666]">
-              Nothing found for “{query.trim()}”. Try a tracking ID, customer name, mobile number or device.
-            </p>
-          </div>
-        )}
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
       </div>
-
-      {scanOpen ? (
-        <ScanDialog
-          onClose={() => setScanOpen(false)}
-          onCode={(code) => {
-            setScanOpen(false);
-            searchFor(code);
-            pushRecent(code);
-          }}
-        />
-      ) : null}
     </div>
   );
 }
