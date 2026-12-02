@@ -268,12 +268,20 @@ export default function BookingQrPage() {
   function printSlip() {
     if (!printQrDataUrl) return;
     const slip = labelMarkup({ ...label, preset, qrSrc: printQrDataUrl });
-    const win = window.open('', '_blank', 'width=420,height=320');
-    if (!win) {
-      notifyError('Allow pop-ups to print this slip.');
+    // Print from a hidden frame so Chrome shows its full-size print dialog over this page
+    // (a small pop-up window squeezed the dialog into a 420px box).
+    const frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    const doc = frame.contentWindow?.document;
+    if (!doc) {
+      frame.remove();
+      notifyError('Could not open the print preview. Please try again.');
       return;
     }
-    win.document.write(`<!DOCTYPE html><html><head><title>Service Slip — ${escapeHtml(trackingNo)}</title>
+    doc.open();
+    doc.write(`<!DOCTYPE html><html><head><title>Service Slip — ${escapeHtml(trackingNo)}</title>
       <style>
         @page { size: ${preset.widthMm}mm ${preset.heightMm}mm; margin: 0; }
         * { box-sizing: border-box; }
@@ -283,9 +291,13 @@ export default function BookingQrPage() {
         .ggl:last-child { page-break-after: auto; }
         ${LABEL_CSS}
       </style></head><body>${slip}</body></html>`);
-    win.document.close();
-    win.focus();
-    setTimeout(() => win.print(), 300);
+    doc.close();
+    const cleanup = () => setTimeout(() => frame.remove(), 1000);
+    frame.contentWindow.addEventListener('afterprint', cleanup, { once: true });
+    setTimeout(() => {
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+    }, 300);
   }
 
   return (
