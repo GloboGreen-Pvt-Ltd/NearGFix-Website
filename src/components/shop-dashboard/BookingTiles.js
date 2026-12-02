@@ -244,8 +244,8 @@ function railGeometry(winW) {
   if (winW < 360) return { width, font: 11, line: 13, disc: 46, icon: 20, badge: 10 };
   if (winW < 400) return { width, font: 12, line: 14, disc: 52, icon: 22, badge: 10.5 };
   if (winW < 600) return { width, font: 12.5, line: 15, disc: 54, icon: 22, badge: 11 };
-  if (winW < 900) return { width, font: 13.5, line: 16, disc: 56, icon: 24, badge: 11.5 };
-  return { width, font: 14, line: 17, disc: 58, icon: 24, badge: 11.5 };
+  if (winW < 900) return { width, font: 14, line: 17, disc: 58, icon: 24, badge: 13 };
+  return { width, font: 15, line: 18, disc: 62, icon: 26, badge: 14 };
 }
 
 /**
@@ -268,11 +268,11 @@ export function StageRail({ items, value, onChange, counts, loading, ariaLabel }
           const body = (
             <>
               <span className="relative">
-                <span className="flex items-center justify-center rounded-full bg-white" style={{ width: g.disc, height: g.disc, border: active ? '2px solid #035C6C' : 'none', boxShadow: `0 3px 10px ${tone}2E` }}>
+                <span className="flex items-center justify-center rounded-full bg-white" style={{ width: g.disc, height: g.disc, border: active ? '2.5px solid #035C6C' : 'none', boxShadow: active ? 'none' : '0 5px 10px rgba(16,24,40,0.10)' }}>
                   {Icon ? <Icon size={g.icon} color={active ? '#035C6C' : '#111111'} strokeWidth={1.9} aria-hidden="true" /> : null}
                 </span>
                 <span
-                  className="absolute -right-2 -top-1.5 flex h-6 min-w-6 items-center justify-center rounded-full border-2 bg-white px-1 font-extrabold leading-none"
+                  className="absolute -right-3 -top-2 flex h-8 min-w-8 items-center justify-center rounded-full border-[2.5px] bg-white px-1 font-extrabold leading-none"
                   style={{ borderColor: tone, color: tone, fontSize: g.badge }}
                   aria-hidden="true"
                 >
@@ -280,7 +280,7 @@ export function StageRail({ items, value, onChange, counts, loading, ariaLabel }
                 </span>
               </span>
               <span
-                className={cx('mt-[5px] line-clamp-2 text-center', active ? 'font-extrabold' : 'font-bold')}
+                className="mt-1.5 line-clamp-2 text-center font-extrabold"
                 style={{ color: '#111111', fontSize: g.font, lineHeight: `${g.line}px` }}
                 aria-hidden="true"
               >
