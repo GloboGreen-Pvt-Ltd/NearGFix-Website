@@ -108,6 +108,30 @@ export default function RescheduleModal({ open, ticketId, bookingLabel, bookedAt
   };
   const minOk = (d) => d >= today;
 
+  async function save() {
+    if (!nextDelivery) {
+      setErr('Pick the updated delivery date & time.');
+      return;
+    }
+    const deliveryAt = new Date(nextDelivery);
+    if (current.booked && deliveryAt < current.booked) {
+      setErr('Delivery can’t be before the booking date.');
+      return;
+    }
+    setSaving(true);
+    setErr('');
+    try {
+      const ticket = await updateTicketSchedule(ticketId, { estimatedDeliveryAt: deliveryAt.toISOString() });
+      notifySuccess('Delivery time updated');
+      onSaved?.(ticket);
+      onClose();
+    } catch (e) {
+      notifyError(e, 'Could not update the delivery time.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-end justify-center bg-[#111111]/60 sm:items-center sm:p-4" onClick={onClose} role="presentation">
       <div role="dialog" aria-modal="true" aria-label="Reschedule Booking" onClick={(e) => e.stopPropagation()}
