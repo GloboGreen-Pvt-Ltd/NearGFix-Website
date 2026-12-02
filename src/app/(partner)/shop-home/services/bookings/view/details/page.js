@@ -595,10 +595,10 @@ export default function BookingDetailsPage() {
                 <section className={CARDX}>
                   <Head icon={ListChecks} title="Service History" />
                   <ol className="space-y-1">
-                    {buildTimelineGroups(booking).flatMap((g) => g.steps).filter((s) => s.done).map((s) => (
-                      <li key={s.key} className={cx('flex items-center gap-3 rounded-xl p-2.5', s.current ? 'bg-[#EEF7F0]' : 'bg-[#F5F7F8]')}>
-                        <span className={cx('flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white', s.current ? 'bg-[#609138]' : 'bg-[#035C6C]')}><CheckCircle2 className="h-4 w-4" aria-hidden="true" /></span>
-                        <span className="min-w-0 flex-1"><span className="block text-[15.5px] font-extrabold text-[#111111]">{s.label}</span>{s.event?.note ? <span className="block truncate text-[13px] text-[#475467]">{s.event.note}</span> : null}</span>
+                    {buildTimelineGroups(booking).flatMap((g) => g.steps).filter((s) => s.done).map((s, i, all) => ({ ...s, latest: i === all.length - 1 })).map((s) => (
+                      <li key={s.key} className={cx('flex items-center gap-3 rounded-xl p-2.5', s.latest ? 'bg-[#EEF7F0]' : 'bg-[#F5F7F8]')}>
+                        <span className={cx('flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white', s.latest ? 'bg-[#609138]' : 'bg-[#035C6C]')}><CheckCircle2 className="h-4 w-4" aria-hidden="true" /></span>
+                        <span className="min-w-0 flex-1"><span className="block text-[15.5px] font-extrabold text-[#111111]">{s.label}</span>{s.event?.note && s.event.note.trim().toLowerCase() !== String(s.label).trim().toLowerCase() ? <span className="block truncate text-[13px] text-[#475467]">{s.event.note}</span> : null}</span>
                         <span className="shrink-0 text-right text-[12.5px] text-[#475467]">{fmtInstant(s.event?.createdAt) || ''}</span>
                       </li>
                     ))}
