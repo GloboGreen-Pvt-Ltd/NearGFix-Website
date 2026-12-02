@@ -23,6 +23,7 @@ const GROUPS = [
   { key: 'pending', label: 'Pending', icon: AlertTriangle, tone: '#D92D20', st: ['QUOTED', 'APPROVED', 'RETURN_DELIVERY'] },
 ];
 const MONTH = (d) => d.toLocaleDateString('en-IN', { month: 'long' });
+const MONTH_YEAR = (d) => d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 
 export default function PreviousReportsPage() {
   const router = useRouter();
@@ -43,11 +44,10 @@ export default function PreviousReportsPage() {
   const counts = Object.fromEntries(GROUPS.map((g) => [g.key, g.st ? inWindow.filter((r) => g.st.includes(statusOf(r))).length : inWindow.length]));
   const group = GROUPS.find((g) => g.key === tab);
   const shown = inWindow.filter((r) => (!group.st || group.st.includes(statusOf(r))) && (!q.trim() || matchesQuery(r, q)));
-  const oldest = rows.reduce((m, r) => Math.min(m, new Date(r.createdAt || Date.now()).getTime()), Date.now());
 
   return (
     <BookingsShell
-      header={<BookingsHeader eyebrow={null} title={<span className="block text-center"><span className="block">Previous Reports</span><span className="block text-[13px] font-semibold text-[#475467]">{MONTH(start)} – {MONTH(lastMonth)}</span></span>} loading={loading} onRefresh={reload} searchOpen={searchOpen} onToggleSearch={() => setSearchOpen((x) => !x)} />}
+      header={<BookingsHeader eyebrow={null} title={<span className="block text-center"><span className="block">Previous Reports</span><span className="block text-[13px] font-semibold text-[#475467]">{MONTH_YEAR(start)} – {MONTH_YEAR(lastMonth)}</span></span>} loading={loading} onRefresh={reload} searchOpen={searchOpen} onToggleSearch={() => setSearchOpen((x) => !x)} />}
       search={searchOpen ? (
         <label className="flex h-11 items-center gap-2 rounded-full border border-[#E5E7EB] px-4">
           <Search className="h-4 w-4 text-[#98A2B3]" /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search device, ticket or customer" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
@@ -57,10 +57,10 @@ export default function PreviousReportsPage() {
       rail={<StageRail items={GROUPS} value={tab} onChange={setTab} counts={counts} loading={loading} ariaLabel="Report status" />}
     >
       <div className="mb-3 flex items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white px-3 py-2.5">
-        <button type="button" aria-label="Previous 6 months" disabled={start.getTime() <= oldest} onClick={() => setShift((s) => s + 1)} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#035C6C] text-white disabled:opacity-40"><ChevronLeft className="h-5 w-5" /></button>
+        <button type="button" aria-label="Previous 6 months" disabled={shift >= 10} onClick={() => setShift((s) => s + 1)} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#035C6C] text-white disabled:opacity-40"><ChevronLeft className="h-5 w-5" /></button>
         <div className="min-w-0 flex-1 text-center">
-          <p className="text-[18px] font-extrabold text-[#1C3053]">{shift === 0 ? 'Last 6 months' : `${MONTH(start)} ${start.getFullYear()} – ${MONTH(lastMonth)} ${lastMonth.getFullYear()}`}</p>
-          <p className="text-[14px] text-[#475467]">{MONTH(start)} – {MONTH(lastMonth)} · {loading ? '…' : inWindow.length} bookings</p>
+          <p className="text-[18px] font-extrabold text-[#1C3053]">{shift === 0 ? 'Last 6 months' : `${shift * 6 + 1}–${shift * 6 + 6} months ago`}</p>
+          <p className="text-[14px] text-[#475467]">{MONTH_YEAR(start)} – {MONTH_YEAR(lastMonth)} · {loading ? '…' : inWindow.length} bookings</p>
         </div>
         <button type="button" aria-label="Next 6 months" disabled={shift === 0} onClick={() => setShift((s) => Math.max(0, s - 1))} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#035C6C] text-white disabled:bg-[#C7E6EA]"><ChevronRight className="h-5 w-5" /></button>
       </div>
