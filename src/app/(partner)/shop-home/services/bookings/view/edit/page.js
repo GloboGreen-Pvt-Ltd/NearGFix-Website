@@ -22,7 +22,9 @@ import { shopRequest } from '@/lib/shopApi';
 import { fetchTicket } from '@/lib/shopDashboard';
 import { priceItemsFromTicket } from '@/lib/invoice';
 import { bookingRef } from '@/lib/orderStages';
-import { resolveMediaUrl } from '@/lib/deviceImage';
+import { enrichWithCatalog, resolveMediaUrl } from '@/lib/deviceImage';
+import { masterApi } from '@/lib/api';
+import { fetchAllBrands } from '@/lib/sellFlow';
 import { notifyError, notifySuccess } from '@/lib/toast';
 
 const TEAL = '#035C6C';
@@ -184,6 +186,9 @@ export default function EditBookingPage() {
   const [lockOpen, setLockOpen] = useState(false);
   const [revOpen, setRevOpen] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
+  const [device, setDevice] = useState(null); // { brandId, brandName, modelId, modelName, image } once changed
+  const [catalogImage, setCatalogImage] = useState('');
+  const [picker, setPicker] = useState(null); // { brands, brandId, models, loading }
   const [imeiOpen, setImeiOpen] = useState(false);
   const [prices, setPrices] = useState({});
   const [cancelled, setCancelled] = useState({});
@@ -256,11 +261,37 @@ export default function EditBookingPage() {
   const status = String(ticket?.status || '').toUpperCase();
   const locked = status === 'DELIVERED' || status === 'CANCELLED';
 
+  useEffect(() => {
+    if (!ticket || ticket.deviceImageUrl) return undefined;
+    let live = true;
+    enrichWithCatalog([ticket]).then((r) => { if (live) setCatalogImage(resolveMediaUrl(r?.[0]?.deviceImageUrl) || ''); }).catch(() => {});
+    return () => { live = false; };
+  }, [ticket]);
+
+  async function openPicker() {
+    setPicker({ brands: [], brandId: device?.brandId || ticket?.brandId || '', models: [], loading: true });
+    const brands = await fetchAllBrands().catch(() => []);
+    setPicker((p) => ({ ...p, brands, loading: false }));
+    if (device?.brandId || ticket?.brandId) loadModels(device?.brandId || ticket?.brandId);
+  }
+  async function loadModels(brandId) {
+    setPicker((p) => ({ ...p, brandId, models: [], loading: true }));
+    const res = await masterApi.get(`/master/brands/${encodeURIComponent(brandId)}/models`).catch(() => []);
+    const list = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : Array.isArray(res?.content) ? res.content : [];
+    setPicker((p) => (p ? { ...p, models: list.filter((m) => m && m.isActive !== false), loading: false } : p));
+  }
+
   const diff = useMemo(() => {
     const o = originalRef.current;
     if (!form || !o) return { body: {}, labels: [] };
     const body = {};
     const labels = [];
+    if (device && (String(device.modelId) !== String(ticket?.modelId || '') || String(device.brandId) !== String(ticket?.brandId || ''))) {
+      body.brandId = device.brandId;
+      body.modelId = device.modelId;
+      body.deviceDisplayName = device.modelName;
+      labels.push('Device');
+    }
     if (form.customerName.trim() !== o.customerName.trim()) { body.customerName = form.customerName.trim(); labels.push('Customer name'); }
     if (normMobile(form.customerPhone) !== o.customerPhone) { body.customerPhone = normMobile(form.customerPhone); labels.push('Customer mobile'); }
     if (normMobile(form.customerAltPhone) !== normMobile(o.customerAltPhone)) labels.push('Alternative mobile');
@@ -284,7 +315,7 @@ export default function EditBookingPage() {
       labels.push('Payment');
     }
     return { body, labels };
-  }, [form, issueLabels]);
+  }, [form, issueLabels, device, ticket]);
 
   const dirty = diff.labels.length > 0;
   const imeiDigits = (form?.imei || '').replace(/\D/g, '');
@@ -440,7 +471,8 @@ export default function EditBookingPage() {
   const flaggedCount = form ? flaggedParts(form.missingParts).length : 0;
   const lockSaved = !!form && form.lockType !== 'NONE' && !!form.lockValue;
   const lockLabel = (k) => LOCKS.find(([x]) => x === k)?.[1] || k;
-  const deviceName = String(ticket?.deviceDisplayName || ticket?.modelName || 'Device').split(' (')[0].split(' · ')[0];
+  const deviceName = device?.modelName || String(ticket?.deviceDisplayName || ticket?.modelName || 'Device').split(' (')[0].split(' · ')[0];
+  const deviceImg = device?.image || resolveMediaUrl(ticket?.deviceImageUrl) || catalogImage;
   const deviceSpec = [ticket?.ramLabel, ticket?.storageLabel, ticket?.color].filter(Boolean).join(' · ');
   const techName = String(ticket?.assignedTechnicianName || ticket?.technicianName || '').trim();
 
@@ -472,13 +504,33 @@ export default function EditBookingPage() {
                 <Card>
                   <div className="flex items-center">
                     <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl bg-[#F3F4F6]">
-                      {ticket.deviceImageUrl ? <img src={resolveMediaUrl(ticket.deviceImageUrl)} alt="" className="h-[88%] w-[88%] object-contain" /> : <Smartphone className="h-6 w-6 text-[#6B7280]" />}
+                      {deviceImg ? <img src={deviceImg} alt="" className="h-[88%] w-[88%] object-contain" /> : <Smartphone className="h-6 w-6 text-[#6B7280]" />}
                     </span>
                     <div className="ml-2.5 min-w-0 flex-1">
                       <p className="line-clamp-2 text-[14.5px] font-extrabold text-[#111111]">{deviceName}</p>
                       {deviceSpec ? <p className="truncate text-xs text-[#6B7280]">{deviceSpec}</p> : null}
                     </div>
+                    <button type="button" onClick={openPicker} className="ml-2 shrink-0 rounded-[10px] border border-[#035C6C] px-3 py-1.5 text-[12.5px] font-extrabold text-[#035C6C] hover:bg-[#E5F3F5]">Change</button>
                   </div>
+                  {picker ? (
+                    <div className="mt-3 grid gap-2 border-t border-[#F3F4F6] pt-3 sm:grid-cols-2">
+                      <select aria-label="Brand" className={INPUT} value={picker.brandId} onChange={(e) => e.target.value && loadModels(e.target.value)}>
+                        <option value="">Select brand</option>
+                        {picker.brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                      </select>
+                      <select aria-label="Model" className={INPUT} disabled={!picker.brandId || picker.loading} value="" onChange={(e) => {
+                        const m = picker.models.find((x) => String(x.id) === e.target.value);
+                        if (!m) return;
+                        const b = picker.brands.find((x) => String(x.id) === String(picker.brandId));
+                        setDevice({ brandId: picker.brandId, brandName: b?.name || '', modelId: m.id, modelName: m.name, image: resolveMediaUrl(m.imageUrl) || '' });
+                        setPicker(null);
+                      }}>
+                        <option value="">{picker.loading ? 'Loading…' : 'Select model'}</option>
+                        {picker.models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                      </select>
+                      <button type="button" onClick={() => setPicker(null)} className="text-left text-xs font-bold text-[#6B7280] sm:col-span-2">Cancel</button>
+                    </div>
+                  ) : null}
                 </Card>
 
                 <SectionTitle title="Customer Details" action={custOpen ? null : 'Edit'} onAction={() => setCustOpen(true)} />
