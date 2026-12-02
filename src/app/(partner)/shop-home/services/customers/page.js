@@ -114,7 +114,7 @@ export default function CustomersSearchPage() {
   const fmtDay = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
 
   return (
-    <div className="-m-4 min-h-full bg-[#F7F8FA] sm:-m-6">
+    <div className="-m-4 min-h-[calc(100vh-4rem)] bg-[#F7F8FA] sm:-m-6">
       <div className="sticky top-0 z-10 border-b border-[#ECECEC] bg-white px-4 py-3 sm:px-6">
         <div className="mx-auto flex max-w-[900px] items-center gap-3">
           <button type="button" onClick={() => router.back()} aria-label="Back" className="text-[#111111]"><ArrowLeft className="h-6 w-6" aria-hidden="true" /></button>
