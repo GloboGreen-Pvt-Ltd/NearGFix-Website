@@ -231,6 +231,7 @@ import {
   Lock,
   Mail,
   MapPin,
+  Package,
   CalendarClock,
   FileText,
   Mic,
