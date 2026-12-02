@@ -240,12 +240,12 @@ function useWindowWidth() {
 
 // JobsScreen's railW + ReportRail's railSizes, same breakpoints and numbers.
 function railGeometry(winW) {
-  const width = winW >= 680 ? 104 : winW < 360 ? 70 : 78;
-  if (winW < 360) return { width, font: 9.5, line: 12, disc: 30, icon: 14, badge: 9 };
-  if (winW < 400) return { width, font: 10.5, line: 13, disc: 34, icon: 16, badge: 9 };
-  if (winW < 600) return { width, font: 11, line: 14, disc: 34, icon: 16, badge: 9.5 };
-  if (winW < 900) return { width, font: 12, line: 15, disc: 38, icon: 17, badge: 10 };
-  return { width, font: 13, line: 16, disc: 40, icon: 18, badge: 10.5 };
+  const width = winW >= 680 ? 116 : winW < 360 ? 74 : 84;
+  if (winW < 360) return { width, font: 11, line: 13, disc: 46, icon: 20, badge: 10 };
+  if (winW < 400) return { width, font: 12, line: 14, disc: 52, icon: 22, badge: 10.5 };
+  if (winW < 600) return { width, font: 12.5, line: 15, disc: 54, icon: 22, badge: 11 };
+  if (winW < 900) return { width, font: 14, line: 17, disc: 64, icon: 26, badge: 12 };
+  return { width, font: 15, line: 18, disc: 68, icon: 28, badge: 12.5 };
 }
 
 /**
@@ -263,20 +263,16 @@ export function StageRail({ items, value, onChange, counts, loading, ariaLabel }
         {items.map(({ key, label, icon: Icon, tone, href }) => {
           const active = !href && value === key;
           const count = loading ? '…' : counts[key] ?? 0;
-          const cls = 'my-1 flex w-full flex-col items-center rounded-[14px] px-[3px] py-[9px] transition hover:brightness-[0.98] active:opacity-80 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#035C6C]/15';
-          const style = {
-            backgroundImage: `linear-gradient(#FFFFFF, ${tone}${active ? '24' : '10'})`,
-            border: `${active ? 1.5 : 1}px solid ${active ? tone : `${tone}22`}`,
-            boxShadow: `0 2px 4px ${tone}${active ? '1F' : '0F'}`,
-          };
+          const cls = 'my-5 flex w-full flex-col items-center px-[3px] transition active:opacity-80 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#035C6C]/15 rounded-2xl';
+          const style = undefined;
           const body = (
             <>
               <span className="relative">
-                <span className="flex items-center justify-center rounded-full" style={{ width: g.disc, height: g.disc, backgroundColor: tone }}>
-                  {Icon ? <Icon size={g.icon} color="#FFFFFF" strokeWidth={2.2} aria-hidden="true" /> : null}
+                <span className="flex items-center justify-center rounded-full bg-white" style={{ width: g.disc, height: g.disc, border: active ? '2.5px solid #035C6C' : '1px solid #F3F4F6', boxShadow: `0 6px 14px ${tone}26` }}>
+                  {Icon ? <Icon size={g.icon} color={active ? '#035C6C' : '#111111'} strokeWidth={1.9} aria-hidden="true" /> : null}
                 </span>
                 <span
-                  className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border bg-white px-[3px] font-extrabold leading-none"
+                  className="absolute -right-2 -top-1.5 flex h-6 min-w-6 items-center justify-center rounded-full border-2 bg-white px-1 font-extrabold leading-none"
                   style={{ borderColor: tone, color: tone, fontSize: g.badge }}
                   aria-hidden="true"
                 >
@@ -285,7 +281,7 @@ export function StageRail({ items, value, onChange, counts, loading, ariaLabel }
               </span>
               <span
                 className={cx('mt-[5px] line-clamp-2 text-center', active ? 'font-extrabold' : 'font-bold')}
-                style={{ color: tone, fontSize: g.font, lineHeight: `${g.line}px` }}
+                style={{ color: '#111111', fontSize: g.font, lineHeight: `${g.line}px` }}
                 aria-hidden="true"
               >
                 {label}
