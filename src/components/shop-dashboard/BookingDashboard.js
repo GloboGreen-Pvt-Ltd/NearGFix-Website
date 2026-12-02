@@ -71,6 +71,23 @@ export default function BookingDashboard() {
   const [custom, setCustom] = useState({ from: '', to: '' });
   const [type, setType] = useState('ALL');
   const [stage, setStage] = useState(null);
+  // Partner App "Custom Date Range" popup: typed DD-MM-YYYY dates, Apply validates.
+  const [customOpen, setCustomOpen] = useState(false);
+  const [fromText, setFromText] = useState('');
+  const [toText, setToText] = useState('');
+  const [customErr, setCustomErr] = useState('');
+  const parseDmy = (s) => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(String(s).trim()); if (!m) return null; const d = new Date(`${m[3]}-${m[2]}-${m[1]}T00:00:00`); return Number.isNaN(d.getTime()) ? null : `${m[3]}-${m[2]}-${m[1]}`; };
+  const toDmy = (iso) => (iso ? iso.split('-').reverse().join('-') : '');
+  function applyCustom() {
+    const f = parseDmy(fromText);
+    const t = parseDmy(toText);
+    if (!f || !t) { setCustomErr('Enter both dates as DD-MM-YYYY.'); return; }
+    if (t < f) { setCustomErr('The end date is before the start date.'); return; }
+    setCustom({ from: f, to: t });
+    setPeriod('CUSTOM');
+    setStage(null);
+    setCustomOpen(false);
+  }
 
   const rows = useMemo(() => buildOrderRows(bookings, tickets).filter((r) => r.ticketRef || r.ticketStatus), [bookings, tickets]);
   const typed = useMemo(() => rows.filter((r) => type === 'ALL' || typeOf(r) === type), [rows, type]);
@@ -102,13 +119,26 @@ export default function BookingDashboard() {
         {error ? <div className="mt-3"><ErrorBanner message={error} onRetry={reload} /></div> : null}
 
         <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
-          {PERIODS.map(([k, l]) => <button key={k} type="button" onClick={() => { setPeriod(k); setStage(null); }} className={chip(period === k)}>{l}</button>)}
+          {PERIODS.map(([k, l]) => <button key={k} type="button" onClick={() => { if (k === 'CUSTOM') { setFromText(toDmy(custom.from)); setToText(toDmy(custom.to)); setCustomErr(''); setCustomOpen(true); return; } setPeriod(k); setStage(null); }} className={chip(period === k)}>{k === 'CUSTOM' && period === 'CUSTOM' && custom.from ? `${toDmy(custom.from)} – ${toDmy(custom.to)}` : l}</button>)}
         </div>
-        {period === 'CUSTOM' ? (
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-[14px]">
-            <input type="date" value={custom.from} onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))} className="h-10 rounded-xl border border-[#E5E7EB] px-3" aria-label="From date" />
-            <span className="text-[#6B7280]">to</span>
-            <input type="date" value={custom.to} onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} className="h-10 rounded-xl border border-[#E5E7EB] px-3" aria-label="To date" />
+        {customOpen ? (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-6" role="presentation" onClick={() => setCustomOpen(false)}>
+            <div role="dialog" aria-modal="true" aria-label="Custom Date Range" onClick={(e) => e.stopPropagation()} className="w-full max-w-[420px] rounded-3xl bg-white p-5">
+              <p className="text-[16px] font-extrabold text-[#111111]">Custom Date Range</p>
+              <p className="mt-1 text-[13px] text-[#6B7280]">Booking date, DD-MM-YYYY</p>
+              {[['From', fromText, setFromText], ['To', toText, setToText]].map(([l, val, set]) => (
+                <label key={l} className="mt-3 block">
+                  <span className="mb-1 block text-[12.5px] font-bold text-[#6B7280]">{l}</span>
+                  <input value={val} onChange={(e) => { set(e.target.value.replace(/[^0-9-]/g, '').slice(0, 10)); setCustomErr(''); }} placeholder="DD-MM-YYYY" inputMode="numeric" maxLength={10} aria-label={`${l} date`}
+                    className="h-11 w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 text-[14px] outline-none focus:border-[#035C6C]" />
+                </label>
+              ))}
+              {customErr ? <p className="mt-2 text-[13px] text-[#B3261E]">{customErr}</p> : null}
+              <div className="mt-4 flex gap-2">
+                <button type="button" onClick={() => setCustomOpen(false)} className="h-12 flex-1 rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] text-[14px] font-extrabold text-[#6B7280]">Cancel</button>
+                <button type="button" onClick={applyCustom} className="h-12 flex-1 rounded-2xl bg-[#035C6C] text-[14px] font-extrabold text-white">Apply</button>
+              </div>
+            </div>
           </div>
         ) : null}
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
