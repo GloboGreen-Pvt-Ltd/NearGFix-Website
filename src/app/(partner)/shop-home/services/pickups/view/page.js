@@ -144,17 +144,32 @@ export default function PickupDetailsPage() {
                   ))}
                 </div>
               ) : <p className="mt-2 text-[12.5px] text-[#6B7280]">No updates yet.</p>}
-              <button type="button" onClick={() => setAllUpdates((x) => !x)} className="mt-3 flex w-full items-center border-t border-[#F1F2F4] pt-2 text-left">
-                <span className="flex-1"><span className="block text-[13px] font-extrabold text-[#111111]">See All Updates</span><span className="block text-[11px] text-[#6B7280]">View full pickup tracking</span></span>
-                <ChevronDown className={cx('h-4 w-4 transition', allUpdates && 'rotate-180')} />
-              </button>
               {allUpdates ? (
-                <ol className="mt-2 space-y-1.5">
-                  {steps.map((s) => (
-                    <li key={s.key} className="flex items-center gap-2 text-[12.5px]"><Check className="h-4 w-4 text-[#035C6C]" /><span className="flex-1 font-bold">{s.label}</span><span className="text-[#6B7280]">{fmtShort(s.event?.createdAt)}</span></li>
-                  ))}
+                <ol className="mt-3 border-t border-[#F1F2F4] pt-3">
+                  {steps.map((s, i) => {
+                    const current = i === steps.length - 1;
+                    const at = s.event?.createdAt ? new Date(s.event.createdAt).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + new Date(s.event.createdAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }).toLowerCase() : '';
+                    const note = s.event?.note && s.event.note.trim().toLowerCase() !== String(s.label).trim().toLowerCase() ? s.event.note : '';
+                    return (
+                      <li key={s.key} className="relative flex gap-3 pb-4 last:pb-1">
+                        {i < steps.length - 1 ? <span className="absolute left-[13px] top-7 h-[calc(100%-1.75rem)] w-0.5 bg-[#609138]" aria-hidden="true" /> : null}
+                        {current
+                          ? <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[3px] border-[#035C6C] bg-[#E5F3F5]"><span className="h-2.5 w-2.5 rounded-full bg-[#035C6C]" /></span>
+                          : <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#609138] text-white"><Check className="h-4 w-4" strokeWidth={3} /></span>}
+                        <span className="min-w-0 flex-1">
+                          <span className={cx('block text-[15px] font-extrabold', current ? 'text-[#035C6C]' : 'text-[#111111]')}>{s.label}</span>
+                          {at ? <span className="block text-[13px] text-[#6B7280]">{at}</span> : null}
+                          {note ? <span className="mt-0.5 block text-[13.5px] text-[#111111]">{note}</span> : null}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ol>
               ) : null}
+              <button type="button" onClick={() => setAllUpdates((x) => !x)} className="mt-3 flex w-full items-center border-t border-[#F1F2F4] pt-2 text-left">
+                <span className="flex-1">{allUpdates ? <span className="block text-[14px] font-extrabold text-[#111111]">Show Less</span> : <><span className="block text-[13px] font-extrabold text-[#111111]">See All Updates</span><span className="block text-[11px] text-[#6B7280]">View full pickup tracking</span></>}</span>
+                <ChevronDown className={cx('h-5 w-5 transition', allUpdates && 'rotate-180')} />
+              </button>
             </div>
 
             <Section icon={IndianRupee} title="PRICE SUMMARY" tone="#FAA700">
