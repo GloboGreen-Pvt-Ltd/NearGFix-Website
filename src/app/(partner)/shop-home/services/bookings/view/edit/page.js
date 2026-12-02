@@ -620,8 +620,8 @@ export default function EditBookingPage() {
                       const v = e.target.value;
                       setForm((f) => ({ ...f, paymentType: v, paymentAmount: !v ? '' : v === 'FULL' ? String(currentTotal) : f.paymentAmount }));
                     }}>
-                      <option value="">Select payment mode</option>
-                      {PAY_MODES.map((m) => <option key={m.value} value={m.value}>{m.label} — {m.hint}</option>)}
+                      <option value="">Not Paid</option>
+                      {PAY_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                     </select>
                     <p className="mt-1 text-[11.5px] text-[#6B7280]">Pick a mode to record money collected now. Leave it blank if the customer pays on delivery.</p>
                     {form.paymentType ? (
