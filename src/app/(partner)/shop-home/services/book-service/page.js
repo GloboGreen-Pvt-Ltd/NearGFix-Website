@@ -2904,6 +2904,7 @@ export default function BookServicePage() {
   // shopBooking.js) rather than invented as a real, guaranteed-persisted
   // field.
   const [paymentMode, setPaymentMode] = useState('');
+  const [paymentAmount, setPaymentAmount] = useState('');
   // Devices already added with "Add another device" — each holds its own
   // submit payload and the card it showed; the form keeps the current device.
   const [queuedDevices, setQueuedDevices] = useState([]);
@@ -3074,6 +3075,10 @@ export default function BookServicePage() {
         })),
         variant: [form.variant, form.color].filter(Boolean).join(', '),
         imei: form.imei.trim(),
+        color: form.color,
+        ramStorage: form.variant,
+        photos: [form.frontImageUrl, form.backImageUrl].filter(Boolean),
+        video: form.videoUrl || '',
       },
     ];
   }, [
@@ -3084,6 +3089,9 @@ export default function BookServicePage() {
     form.variant,
     form.color,
     form.imei,
+    form.frontImageUrl,
+    form.backImageUrl,
+    form.videoUrl,
     queuedDevices,
     form.brandName,
     form.modelName,
@@ -3154,6 +3162,7 @@ export default function BookServicePage() {
     devicePin: form.devicePin || undefined,
     missingDamageParts: missingPartsSummary || undefined,
     paymentMode: paymentMode || undefined,
+    paymentAmount: paymentMode && Number(paymentAmount) > 0 ? Math.min(Number(paymentAmount), grandTotal) : undefined,
     services: chosenServices.map((s) => ({ repairServiceId: s.isCustom ? null : s.id, serviceCode: s.code, serviceName: s.name })),
     issueSummary: chosenServices.map((s) => s.name).join(', ') || form.issueDescription.slice(0, 120),
     issueDescription:
@@ -5452,9 +5461,12 @@ export default function BookServicePage() {
             <div className="min-w-0 flex-1">
               <p className="text-[0.65rem] font-bold uppercase tracking-wide text-[#98A2B3]">Customer</p>
               <p className="truncate text-sm font-bold text-[#111111]">{form.customerName || 'Not provided'}</p>
-              <p className="truncate text-xs text-[#666666]">{form.customerMobile || 'Not provided'}</p>
+              <p className="truncate text-xs text-[#666666]">{[form.customerMobile || 'Not provided', form.customerAltMobile].filter(Boolean).join(' · ')}</p>
+              {[form.addressLine, form.landmark, form.city, form.district, form.state, form.pincode].some((x) => String(x || '').trim()) ? (
+                <p className="mt-0.5 flex items-start gap-1 text-xs text-[#666666]"><MapPin className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />{[form.addressLine, form.landmark, form.city, form.district, form.state, form.pincode].map((x) => String(x || '').trim()).filter(Boolean).join(', ')}</p>
+              ) : null}
             </div>
-            <span className="shrink-0 rounded-full bg-[#F3F3F3] px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-[#035C6C]">Verified</span>
+            <span className={cx('shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wide', existingCustomer && existingCustomer === form.customerMobile ? 'bg-[#609138]/15 text-[#4B7A2B]' : 'bg-[#E5F3F5] text-[#035C6C]')}>{existingCustomer && existingCustomer === form.customerMobile ? 'Existing · Verified' : 'New Customer'}</span>
           </div>
 
           <div className="mb-2 flex items-center justify-between gap-2">
@@ -5491,6 +5503,9 @@ export default function BookServicePage() {
                           <span className="rounded-full bg-[#F3F3F3] px-2 py-0.5 text-[0.65rem] font-bold text-[#035C6C]">Primary Device</span>
                         ) : null}
                       </div>
+                      {[d.ramStorage, d.color, d.imei ? `IMEI ${d.imei}` : ''].some(Boolean) ? (
+                        <p className="mt-1 text-xs text-[#666666]">{[d.ramStorage, d.color, d.imei ? `IMEI ${d.imei}` : ''].filter(Boolean).join(' · ')}</p>
+                      ) : null}
                     </div>
                     {d.queuedIndex !== undefined ? (
                       <button
@@ -5514,7 +5529,8 @@ export default function BookServicePage() {
                             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-[0.6rem] font-bold text-[#035C6C]">
                               {i + 1}
                             </span>
-                            {s.name}
+                            <span className="min-w-0 flex-1">{s.name}</span>
+                            {d.lines?.[i] ? <span className="shrink-0 font-semibold text-[#111111]">{money(Number(d.lines[i].price || 0) + Number(d.lines[i].charge || 0))}</span> : null}
                           </li>
                         ))}
                       </ul>
@@ -5522,6 +5538,27 @@ export default function BookServicePage() {
                       <p className="text-xs text-[#98A2B3]">No services selected yet.</p>
                     )}
                   </div>
+
+                  {(d.deviceSecurityLock && d.deviceSecurityLock !== 'NONE') || d.deviceMissingParts ? (
+                    <dl className="mt-3 space-y-1 border-t border-dashed border-[#ECECEC] pt-3 text-xs">
+                      {d.deviceSecurityLock && d.deviceSecurityLock !== 'NONE' ? <div className="flex gap-2"><dt className="w-36 shrink-0 text-[#98A2B3]">Device Security</dt><dd className="font-semibold text-[#344054]">{String(d.deviceSecurityLock).charAt(0) + String(d.deviceSecurityLock).slice(1).toLowerCase()}</dd></div> : null}
+                      {d.deviceMissingParts ? <div className="flex gap-2"><dt className="w-36 shrink-0 text-[#98A2B3]">Missing / Damaged</dt><dd className="font-semibold text-[#344054]">{d.deviceMissingParts}</dd></div> : null}
+                    </dl>
+                  ) : null}
+                  {d.photos?.length || d.video ? (
+                    <div className="mt-3 border-t border-dashed border-[#ECECEC] pt-3">
+                      <p className="mb-1.5 text-[0.65rem] font-bold uppercase tracking-wide text-[#98A2B3]">Device Photos</p>
+                      <div className="flex flex-wrap gap-2">
+                        {d.photos.map((u, pi) => (
+                          <a key={u} href={u} target="_blank" rel="noopener noreferrer" aria-label={`Preview ${pi === 0 ? 'front' : 'back'} photo`} className="block h-14 w-14 overflow-hidden rounded-lg border border-[#ECECEC] bg-[#F8F8F8]">
+                            {/* eslint-disable-next-line @next/next/no-img-element -- device photo */}
+                            <img src={u} alt="" className="h-full w-full object-cover" />
+                          </a>
+                        ))}
+                        {d.video ? <a href={d.video} target="_blank" rel="noopener noreferrer" className="flex h-14 items-center rounded-lg border border-[#ECECEC] px-2.5 text-xs font-bold text-[#035C6C]">Video</a> : null}
+                      </div>
+                    </div>
+                  ) : null}
 
                   <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#F8F8F8] px-3 py-2.5">
                     <span className="text-xs font-bold text-[#035C6C]">Estimated repair amount</span>
@@ -5557,9 +5594,18 @@ export default function BookServicePage() {
           </div>
 
           <div className="rounded-xl border border-[#ECECEC] bg-white p-4">
+            <p className="mb-3 text-[0.7rem] font-bold uppercase tracking-wide text-[#666666]">Delivery Details</p>
+            <dl className="space-y-1.5 text-sm">
+              <div className="flex justify-between gap-3"><dt className="text-[#666666]">Booking time</dt><dd className="font-semibold text-[#111111]">{new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-[#666666]">Service mode</dt><dd className="font-semibold text-[#111111]">{String(form.serviceMode || '').replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase()) || '—'}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-[#666666]">Estimated delivery</dt><dd className="font-semibold text-[#111111]">Set by the shop after inspection</dd></div>
+            </dl>
+          </div>
+
+          <div className="rounded-xl border border-[#ECECEC] bg-white p-4">
             <p className="mb-3 text-[0.7rem] font-bold uppercase tracking-wide text-[#666666]">Payment</p>
             <FormField label="Payment Mode">
-              <select className={COMPACT_INPUT_CLS} value={paymentMode} onChange={(e) => setPaymentMode(e.target.value)}>
+              <select className={COMPACT_INPUT_CLS} value={paymentMode} disabled={grandTotal <= 0} onChange={(e) => setPaymentMode(e.target.value)}>
                 <option value="">Select payment mode</option>
                 {PAYMENT_MODES.map((m) => (
                   <option key={m} value={m}>
@@ -5568,7 +5614,11 @@ export default function BookServicePage() {
                 ))}
               </select>
             </FormField>
-            <p className="mt-2 text-xs text-[#98A2B3]">Pick a mode to record money collected now. Leave it blank if the customer pays on delivery.</p>
+            <FormField label="Payment Amount" className="mt-3">
+              <input className={COMPACT_INPUT_CLS} inputMode="decimal" disabled={grandTotal <= 0 || !paymentMode} value={paymentAmount} placeholder={grandTotal > 0 ? `Up to ${money(grandTotal)}` : '₹0'} onChange={(e) => setPaymentAmount(e.target.value.replace(/[^\d.]/g, '').slice(0, 10))} />
+            </FormField>
+            {Number(paymentAmount) > grandTotal && grandTotal > 0 ? <p className="mt-1 text-xs font-semibold text-red-600">Amount can&apos;t be more than the Grand Total.</p> : null}
+            <p className="mt-2 text-xs text-[#98A2B3]">{grandTotal <= 0 ? 'Payment is disabled while the Grand Total is ₹0.' : 'Pick a mode to record money collected now. Leave it blank if the customer pays on delivery.'}</p>
           </div>
         </div>
       </div>
