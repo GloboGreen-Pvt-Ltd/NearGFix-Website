@@ -162,6 +162,7 @@ export const PARTNER_NAV = [
       { key: 'booking-report', inSection: false, label: 'Booking Report', slug: 'reports/booking-report', icon: ListChecks, description: 'View booking statistics and trends.' },
       { key: 'delivery-report', inSection: false, label: 'Delivery Report', slug: 'reports/delivery-report', icon: Package, description: 'View delivered-device statistics.' },
       { key: 'customer-report', inSection: false, label: 'Customer Report', slug: 'reports/customer-report', icon: Users, description: 'View customer activity and service history.' },
+      { key: 'previous-reports', inSection: false, label: 'Previous Reports', slug: 'reports/previous', icon: ListChecks, description: 'Bookings from earlier months, by status.' },
       { key: 'sales-report', inSection: false, label: 'Sales Report', slug: 'reports/sales-report', icon: ShoppingBag, description: 'View Buy/Sell transaction reports.' },
       { key: 'expense-report', inSection: false, label: 'Expense Report', slug: 'reports/expense-report', icon: IndianRupee, description: 'Track business expenses.' },
       { key: 'payment-report', inSection: false, label: 'Payment Report', slug: 'reports/payment-report', icon: CreditCard, description: 'Analyze payment methods and transaction details.' },
