@@ -30,6 +30,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, CircleX, Clock, FileText, PackageCheck, Pencil, ReceiptIndianRupee, Undo2 } from 'lucide-react';
+import { useRouter } from '@/lib/portalNavigation';
 
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import AssignTechnicianModal from '@/components/shop-dashboard/AssignTechnicianModal';
@@ -105,6 +106,7 @@ const INVOICE_TABS = [
 const INVOICE_RAIL = [{ key: 'invoice', label: 'Invoice', icon: ReceiptIndianRupee, tone: '#357D89' }];
 
 export default function BookingsBoard({ fixedStage = null }) {
+  const router = useRouter();
   const { bookings, tickets, options, loading, error, reload, mergeTicket } = useOrderRows();
   const invoiceMode = fixedStage === 'invoice';
   const [stage, setStage] = useState(invoiceMode ? 'invoice' : fixedStage || 'all');
@@ -235,7 +237,7 @@ export default function BookingsBoard({ fixedStage = null }) {
               key={r.id}
               row={r}
               variant={variantLabel(r, options)}
-              onOpenStatus={() => setUpdating(r)}
+              onOpenStatus={invoiceMode ? () => setUpdating(r) : () => router.push(`/shop-home/services/bookings/view/details/?id=${encodeURIComponent(r.id)}`)}
               invoiceView={invoiceMode}
             />
           ))}
