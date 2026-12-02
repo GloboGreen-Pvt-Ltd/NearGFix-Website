@@ -181,6 +181,8 @@ export default function EditBookingPage() {
   const [partsOpen, setPartsOpen] = useState(false);
   const [lockOpen, setLockOpen] = useState(false);
   const [revOpen, setRevOpen] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
+  const [imeiOpen, setImeiOpen] = useState(false);
   const [prices, setPrices] = useState({});
   const [cancelled, setCancelled] = useState({});
   const [reason, setReason] = useState('');
@@ -498,60 +500,12 @@ export default function EditBookingPage() {
                       </div>
                       <CustomerLine icon={Mail} value={form.customerEmail} empty="No email" />
                       <CustomerLine icon={MapPin} value={form.customerAddress} empty="No address" />
+                      <CustomerLine icon={IdCard} value={ticket?.idProofUrl || ticket?.customerIdProofUrl ? 'ID proof on file' : ''} empty="No ID proof" />
                     </>
                   )}
                 </Card>
 
-                <SectionTitle title="IMEI Number" hint="(Optional)" />
-                <Card>
-                  <Field icon={IdCard} value={form.imei} onChange={(v) => set('imei', v.replace(/\D/g, '').slice(0, 17))} placeholder="Enter 15-digit IMEI" inputMode="numeric" error={errors.imei} />
-                </Card>
-                {issueItems.length ? (
-                  <>
-                    <SectionTitle title="Issues" hint={`(${issueItems.length})`} />
-                    <Card>
-                      {issueItems.map((x, idx) => {
-                        const l = itemLabel(x);
-                        return (
-                          <div key={`${l}-${idx}`} className={idx ? 'mt-3' : ''}>
-                            <div className="mb-1.5 flex items-center">
-                              <p className="flex-1 text-[13.5px] font-bold text-[#111111]">{idx + 1}. {l}</p>
-                            </div>
-                            <input className={cx(INPUT, 'h-[42px] rounded-[10px]')} maxLength={200} placeholder="Additional notes (optional)" value={form.issueNotes?.[l] || ''} onChange={(e) => set('issueNotes', (n) => ({ ...n, [l]: e.target.value }))} />
-                          </div>
-                        );
-                      })}
-                    </Card>
-                  </>
-                ) : null}
-
-                <SectionTitle title="Payment" hint="(Optional)" />
-                <Card>
-                  <div>
-                    <p className="text-[13px] font-extrabold text-[#111111]">Payment Mode</p>
-                    <select className={cx(INPUT, 'mt-1.5')} value={form.paymentType} onChange={(e) => {
-                      const v = e.target.value;
-                      setForm((f) => ({ ...f, paymentType: v, paymentAmount: !v ? '' : v === 'FULL' ? String(currentTotal) : f.paymentAmount }));
-                    }}>
-                      <option value="">Select payment mode</option>
-                      {PAY_MODES.map((m) => <option key={m.value} value={m.value}>{m.label} — {m.hint}</option>)}
-                    </select>
-                    <p className="mt-1 text-[11.5px] text-[#6B7280]">Pick a mode to record money collected now. Leave it blank if the customer pays on delivery.</p>
-                    {form.paymentType ? (
-                      <div className="mt-2">
-                        <input className={cx(INPUT, errors.pay && 'border-[#FECACA]')} inputMode="numeric" placeholder="Amount collected (₹)" value={form.paymentAmount}
-                          onChange={(e) => set('paymentAmount', e.target.value.replace(/[^\d.]/g, ''))} />
-                        {errors.pay ? <p className="mt-1 text-[11.5px] text-[#DC2626]">{errors.pay}</p>
-                          : <p className="mt-1 text-[11.5px] text-[#6B7280]">Balance due: {inr(Math.max(0, currentTotal - (Number(form.paymentAmount) || 0)))}</p>}
-                      </div>
-                    ) : null}
-                  </div>
-                </Card>
-
-              </div>
-
-              <div>
-                <SectionTitle title="Price & Payment" action={revOpen || !lineItems.length || locked ? null : 'Revise Price'} onAction={() => setRevOpen(true)} />
+                <SectionTitle title="Issues" hint={`(${revRows.length})`} action={revOpen || !lineItems.length || locked ? null : 'Edit Issue'} onAction={() => setRevOpen(true)} />
                 <Card>
                   {revRows.map((x) => (
                     <div key={x.i} className="flex items-center gap-2 border-b border-[#F3F4F6] py-2 last:border-0">
@@ -576,13 +530,19 @@ export default function EditBookingPage() {
                       {revOpen && revChanges.length ? <><span className="mr-1.5 text-xs text-[#9CA3AF] line-through">{inr(currentTotal)}</span>{inr(proposed)}</> : inr(currentTotal)}
                     </span>
                   </div>
-                  {payment ? (
-                    <div className="mt-2.5 space-y-1.5 rounded-xl bg-[#F9FAFB] p-2.5 text-[12.5px]">
-                      <div className="flex justify-between"><span className="text-[#6B7280]">Payment</span><span className="font-bold text-[#111111]">{payment.label} · {payment.mode}</span></div>
-                      <div className="flex justify-between"><span className="text-[#6B7280]">Paid</span><span className="font-bold text-[#047857]">{inr(payment.paid)}</span></div>
-                      <div className="flex justify-between"><span className="text-[#6B7280]">Balance</span><span className={cx('font-extrabold', payment.balance > 0 ? 'text-[#DC2626]' : 'text-[#047857]')}>{inr(payment.balance)}</span></div>
-                    </div>
-                  ) : <p className="mt-2.5 rounded-xl bg-[#F9FAFB] p-2.5 text-[12.5px] text-[#6B7280]">No advance collected — full amount due at delivery.</p>}
+                  {revOpen && issueItems.length ? <div className="mt-3 border-t border-[#E5E7EB] pt-3">
+                      {issueItems.map((x, idx) => {
+                        const l = itemLabel(x);
+                        return (
+                          <div key={`${l}-${idx}`} className={idx ? 'mt-3' : ''}>
+                            <div className="mb-1.5 flex items-center">
+                              <p className="flex-1 text-[13.5px] font-bold text-[#111111]">{idx + 1}. {l}</p>
+                            </div>
+                            <input className={cx(INPUT, 'h-[42px] rounded-[10px]')} maxLength={200} placeholder="Additional notes (optional)" value={form.issueNotes?.[l] || ''} onChange={(e) => set('issueNotes', (n) => ({ ...n, [l]: e.target.value }))} />
+                          </div>
+                        );
+                      })}
+                    </div> : null}
                   {revOpen ? (
                     <div className="mt-3 space-y-2.5 border-t border-[#E5E7EB] pt-3">
                       <p className="text-xs font-bold text-[#6B7280]">Reason for revision <span className="text-[#DC2626]">*</span></p>
@@ -609,8 +569,69 @@ export default function EditBookingPage() {
                   ) : null}
                 </Card>
 
+                <SectionTitle title="Device Photos & Video" hint="(Optional)" />
+                <Card>
+                  {(() => {
+                    let p = {};
+                    try { p = ticket?.devicePhotosJson ? JSON.parse(ticket.devicePhotosJson) || {} : {}; } catch { p = {}; }
+                    const urls = [p.front, p.back, ...(Array.isArray(p.extra) ? p.extra : [])].map((u) => resolveMediaUrl(u)).filter(Boolean);
+                    return urls.length || p.video ? (
+                      <div className="flex flex-wrap gap-2">
+                        {urls.map((u) => (
+                          <a key={u} href={u} target="_blank" rel="noopener noreferrer" className="block h-16 w-16 overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F3F4F6]">
+                            {/* eslint-disable-next-line @next/next/no-img-element -- booking photo */}
+                            <img src={u} alt="" className="h-full w-full object-cover" />
+                          </a>
+                        ))}
+                        {p.video ? <a href={resolveMediaUrl(p.video)} target="_blank" rel="noopener noreferrer" className="flex h-16 items-center rounded-xl border border-[#E5E7EB] px-3 text-xs font-bold text-[#035C6C]">Video</a> : null}
+                      </div>
+                    ) : <p className="text-[13px] text-[#6B7280]">No photos yet.</p>;
+                  })()}
+                </Card>
+              </div>
+
+              <div>
                 <SectionTitle title="More Details" />
                 <div className="overflow-hidden rounded-[14px] border border-[#E5E7EB] bg-white">
+                  <FoldRow title="Advance Payment" right={payment ? `${payment.label} · ${inr(payment.paid)}` : 'Not Paid'} rightColor={payment ? '#047857' : '#6B7280'} open={payOpen} onClick={() => setPayOpen((x) => !x)} />
+                  {payOpen ? (
+                    <div className="px-3 pb-3">
+                      {payment ? (
+                        <div className="mb-2.5 space-y-1.5 rounded-xl bg-[#F9FAFB] p-2.5 text-[12.5px]">
+                          <div className="flex justify-between"><span className="text-[#6B7280]">Payment</span><span className="font-bold text-[#111111]">{payment.label} · {payment.mode}</span></div>
+                          <div className="flex justify-between"><span className="text-[#6B7280]">Paid</span><span className="font-bold text-[#047857]">{inr(payment.paid)}</span></div>
+                          <div className="flex justify-between"><span className="text-[#6B7280]">Balance</span><span className={cx('font-extrabold', payment.balance > 0 ? 'text-[#DC2626]' : 'text-[#047857]')}>{inr(payment.balance)}</span></div>
+                        </div>
+                      ) : null}
+
+                  <div>
+                    <p className="text-[13px] font-extrabold text-[#111111]">Payment Mode</p>
+                    <select className={cx(INPUT, 'mt-1.5')} value={form.paymentType} onChange={(e) => {
+                      const v = e.target.value;
+                      setForm((f) => ({ ...f, paymentType: v, paymentAmount: !v ? '' : v === 'FULL' ? String(currentTotal) : f.paymentAmount }));
+                    }}>
+                      <option value="">Select payment mode</option>
+                      {PAY_MODES.map((m) => <option key={m.value} value={m.value}>{m.label} — {m.hint}</option>)}
+                    </select>
+                    <p className="mt-1 text-[11.5px] text-[#6B7280]">Pick a mode to record money collected now. Leave it blank if the customer pays on delivery.</p>
+                    {form.paymentType ? (
+                      <div className="mt-2">
+                        <input className={cx(INPUT, errors.pay && 'border-[#FECACA]')} inputMode="numeric" placeholder="Amount collected (₹)" value={form.paymentAmount}
+                          onChange={(e) => set('paymentAmount', e.target.value.replace(/[^\d.]/g, ''))} />
+                        {errors.pay ? <p className="mt-1 text-[11.5px] text-[#DC2626]">{errors.pay}</p>
+                          : <p className="mt-1 text-[11.5px] text-[#6B7280]">Balance due: {inr(Math.max(0, currentTotal - (Number(form.paymentAmount) || 0)))}</p>}
+                      </div>
+                    ) : null}
+                  </div>
+                
+                    </div>
+                  ) : null}
+                  <div className="h-px bg-[#E5E7EB]" />
+                  <FoldRow title="IMEI Number" right={form.imei || 'Not added'} rightColor={form.imei ? TEAL : '#6B7280'} open={imeiOpen} onClick={() => setImeiOpen((x) => !x)} />
+                  {imeiOpen ? <div className="px-3 pb-3">
+                  <Field icon={IdCard} value={form.imei} onChange={(v) => set('imei', v.replace(/\D/g, '').slice(0, 17))} placeholder="Enter 15-digit IMEI" inputMode="numeric" error={errors.imei} />
+                </div> : null}
+                  <div className="h-px bg-[#E5E7EB]" />
                   <FoldRow title="Missing / Damaged Parts" right={flaggedCount ? `${flaggedCount} Part${flaggedCount === 1 ? '' : 's'} Flagged` : 'None'} rightColor={flaggedCount ? '#DC2626' : '#6B7280'} open={partsOpen} onClick={() => setPartsOpen((v) => !v)} />
                   {partsOpen ? (
                     <div className="space-y-2 px-3 pb-3">
