@@ -231,6 +231,8 @@ import {
   Lock,
   Mail,
   MapPin,
+  CalendarClock,
+  FileText,
   Mic,
   Minus,
   Music2,
@@ -5451,174 +5453,144 @@ export default function BookServicePage() {
     >
       <p className="-mt-1 mb-4 text-xs text-[#666666]">Review customer devices and services.</p>
 
-      {/* Left: customer + devices. Right: bill summary + payment (stacks on mobile). "Add another device" lives in the Section header. */}
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-5">
-        <div className="min-w-0 lg:col-span-3">
-          <div className="mb-5 flex items-center gap-3 rounded-xl border border-[#ECECEC] bg-white p-3.5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-[#035C6C]">
-              <User className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[0.65rem] font-bold uppercase tracking-wide text-[#98A2B3]">Customer</p>
-              <p className="truncate text-sm font-bold text-[#111111]">{form.customerName || 'Not provided'}</p>
-              <p className="truncate text-xs text-[#666666]">{[form.customerMobile || 'Not provided', form.customerAltMobile].filter(Boolean).join(' · ')}</p>
-              {[form.addressLine, form.landmark, form.city, form.district, form.state, form.pincode].some((x) => String(x || '').trim()) ? (
-                <p className="mt-0.5 flex items-start gap-1 text-xs text-[#666666]"><MapPin className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />{[form.addressLine, form.landmark, form.city, form.district, form.state, form.pincode].map((x) => String(x || '').trim()).filter(Boolean).join(', ')}</p>
-              ) : null}
+      {/* Reference layout: left Customer Details + Device Details, right Bill Summary + Payment. */}
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.35fr_1fr]">
+        <div className="min-w-0 space-y-4">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
+            <p className="mb-3 flex items-center gap-2 text-[17px] font-extrabold text-[#111111]"><User className="h-5 w-5 text-[#035C6C]" aria-hidden="true" />Customer Details</p>
+            <div className="flex items-center gap-3 rounded-xl bg-[#EEF7F8] p-3.5">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-[22px] font-extrabold text-white">{String(form.customerName || '?').trim().charAt(0).toUpperCase()}</span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[16px] font-extrabold text-[#111111]">{form.customerName || 'Not provided'}</p>
+                <p className="flex items-center gap-1.5 text-[13.5px] text-[#344054]"><Phone className="h-3.5 w-3.5" aria-hidden="true" />{[form.customerMobile || 'Not provided', form.customerAltMobile].filter(Boolean).join(' · ')}</p>
+                {[form.addressLine, form.landmark, form.city, form.district, form.state, form.pincode].some((x) => String(x || '').trim()) ? (
+                  <p className="flex items-start gap-1.5 text-[13.5px] text-[#344054]"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />{[form.addressLine, form.landmark, form.city, form.district, form.state, form.pincode].map((x) => String(x || '').trim()).filter(Boolean).join(', ')}</p>
+                ) : null}
+              </div>
+              {existingCustomer && existingCustomer === form.customerMobile ? (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-[#15803D]"><CheckCircle2 className="h-4 w-4" aria-hidden="true" />Verified</span>
+              ) : (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-[#035C6C]"><UserPlus className="h-4 w-4" aria-hidden="true" />New Customer</span>
+              )}
             </div>
-            <span className={cx('shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wide', existingCustomer && existingCustomer === form.customerMobile ? 'bg-[#609138]/15 text-[#4B7A2B]' : 'bg-[#E5F3F5] text-[#035C6C]')}>{existingCustomer && existingCustomer === form.customerMobile ? 'Existing · Verified' : 'New Customer'}</span>
           </div>
 
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-[0.7rem] font-bold uppercase tracking-wide text-[#666666]">Devices in this Booking</p>
-            <span className="shrink-0 rounded-full bg-[#F8F8F8] px-2.5 py-1 text-xs font-bold text-[#035C6C]">
-              {bookingDevices.length} Device{bookingDevices.length === 1 ? '' : 's'}
-            </span>
-          </div>
-
-          <div className="space-y-3">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
+            <div className="mb-3 flex items-center gap-2">
+              <Smartphone className="h-5 w-5 text-[#035C6C]" aria-hidden="true" />
+              <p className="flex-1 text-[17px] font-extrabold text-[#111111]">Device Details</p>
+              <span className="rounded-full bg-[#E5F3F5] px-3 py-1 text-[13px] font-bold text-[#035C6C]">{bookingDevices.length} Device{bookingDevices.length === 1 ? '' : 's'}</span>
+            </div>
             {bookingDevices.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-[#D0D5DD] bg-[#F3F3F3] px-3 py-6 text-center text-xs text-[#98A2B3]">
-                No device selected yet — pick a brand and model on the Device Details tab.
-              </p>
+              <p className="rounded-xl border border-dashed border-[#D0D5DD] bg-[#F3F3F3] px-3 py-6 text-center text-xs text-[#98A2B3]">No device selected yet — pick a brand and model on the Device Details tab.</p>
             ) : (
-              bookingDevices.map((d, idx) => (
-                <div key={idx} className="rounded-xl border border-[#ECECEC] bg-white p-3.5">
-                  <div className="flex items-start gap-3">
-                    <Thumb url={d.image} name={d.model || d.brand} size="h-14 w-14" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-[#111111]">
-                        {deviceTitle(d.brand, d.model) || 'Device not specified'}
-                      </p>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
-                        {d.brand ? (
-                          <span className="rounded-full bg-[#F8F8F8] px-2 py-0.5 text-[0.65rem] font-bold text-[#035C6C]">{d.brand}</span>
-                        ) : null}
-                        {d.modelCode ? (
-                          <span className="rounded-full bg-[#F3F3F3] px-2 py-0.5 text-[0.65rem] font-bold text-[#344054] ring-1 ring-[#ECECEC]">
-                            {d.modelCode}
-                          </span>
-                        ) : null}
-                        {d.isPrimary ? (
-                          <span className="rounded-full bg-[#F3F3F3] px-2 py-0.5 text-[0.65rem] font-bold text-[#035C6C]">Primary Device</span>
+              <div className="space-y-4">
+                {bookingDevices.map((d, idx) => {
+                  const row = (Icon, label, value, extra) => (
+                    <div className="flex items-start gap-3 border-t border-[#F1F2F4] py-2.5 text-[14px]">
+                      <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#035C6C]" aria-hidden="true" />
+                      <span className="w-44 shrink-0 font-bold text-[#111111]">{label}</span>
+                      <span className="min-w-0 flex-1 text-right text-[#344054]">{value}</span>
+                      {extra}
+                    </div>
+                  );
+                  const security = d.deviceSecurityLock && d.deviceSecurityLock !== 'NONE' ? String(d.deviceSecurityLock).charAt(0) + String(d.deviceSecurityLock).slice(1).toLowerCase() : 'None';
+                  return (
+                    <div key={idx}>
+                      <div className="mb-1 flex items-center gap-3 rounded-xl border border-[#E5E7EB] p-3">
+                        <Thumb url={d.image} name={d.model || d.brand} size="h-14 w-14" />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[16px] font-extrabold text-[#111111]">{[d.brand, d.model].filter(Boolean).join(' · ') || 'Device not specified'}</p>
+                          <p className="truncate text-[13.5px] text-[#344054]">{[d.ramStorage, d.color, d.modelCode, d.imei ? `IMEI ${d.imei}` : ''].filter(Boolean).join(' · ') || '—'}</p>
+                        </div>
+                        {d.queuedIndex !== undefined ? (
+                          <button type="button" onClick={() => removeQueuedDevice(d.queuedIndex)} className="shrink-0 rounded-lg border border-[#ECECEC] px-2.5 py-1 text-xs font-bold text-[#666666] transition hover:border-red-300 hover:text-red-600">Remove</button>
                         ) : null}
                       </div>
-                      {[d.ramStorage, d.color, d.imei ? `IMEI ${d.imei}` : ''].some(Boolean) ? (
-                        <p className="mt-1 text-xs text-[#666666]">{[d.ramStorage, d.color, d.imei ? `IMEI ${d.imei}` : ''].filter(Boolean).join(' · ')}</p>
-                      ) : null}
-                    </div>
-                    {d.queuedIndex !== undefined ? (
-                      <button
-                        type="button"
-                        onClick={() => removeQueuedDevice(d.queuedIndex)}
-                        className="shrink-0 rounded-lg border border-[#ECECEC] px-2.5 py-1 text-xs font-bold text-[#666666] transition hover:border-red-300 hover:text-red-600"
-                      >
-                        Remove
-                      </button>
-                    ) : null}
-                  </div>
-
-                  <div className="mt-3 border-t border-dashed border-[#ECECEC] pt-3">
-                    <p className="mb-1.5 text-[0.65rem] font-bold uppercase tracking-wide text-[#98A2B3]">
-                      Repair Services ({d.selectedServices.length})
-                    </p>
-                    {d.selectedServices.length ? (
-                      <ul className="space-y-1">
-                        {d.selectedServices.map((s, i) => (
-                          <li key={s.id || i} className="flex min-w-0 items-center gap-2 break-words text-sm text-[#344054]">
-                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-[0.6rem] font-bold text-[#035C6C]">
-                              {i + 1}
-                            </span>
-                            <span className="min-w-0 flex-1">{s.name}</span>
-                            {d.lines?.[i] ? <span className="shrink-0 font-semibold text-[#111111]">{money(Number(d.lines[i].price || 0) + Number(d.lines[i].charge || 0))}</span> : null}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-xs text-[#98A2B3]">No services selected yet.</p>
-                    )}
-                  </div>
-
-                  {(d.deviceSecurityLock && d.deviceSecurityLock !== 'NONE') || d.deviceMissingParts ? (
-                    <dl className="mt-3 space-y-1 border-t border-dashed border-[#ECECEC] pt-3 text-xs">
-                      {d.deviceSecurityLock && d.deviceSecurityLock !== 'NONE' ? <div className="flex gap-2"><dt className="w-36 shrink-0 text-[#98A2B3]">Device Security</dt><dd className="font-semibold text-[#344054]">{String(d.deviceSecurityLock).charAt(0) + String(d.deviceSecurityLock).slice(1).toLowerCase()}</dd></div> : null}
-                      {d.deviceMissingParts ? <div className="flex gap-2"><dt className="w-36 shrink-0 text-[#98A2B3]">Missing / Damaged</dt><dd className="font-semibold text-[#344054]">{d.deviceMissingParts}</dd></div> : null}
-                    </dl>
-                  ) : null}
-                  {d.photos?.length || d.video ? (
-                    <div className="mt-3 border-t border-dashed border-[#ECECEC] pt-3">
-                      <p className="mb-1.5 text-[0.65rem] font-bold uppercase tracking-wide text-[#98A2B3]">Device Photos</p>
-                      <div className="flex flex-wrap gap-2">
-                        {d.photos.map((u, pi) => (
-                          <a key={u} href={u} target="_blank" rel="noopener noreferrer" aria-label={`Preview ${pi === 0 ? 'front' : 'back'} photo`} className="block h-14 w-14 overflow-hidden rounded-lg border border-[#ECECEC] bg-[#F8F8F8]">
-                            {/* eslint-disable-next-line @next/next/no-img-element -- device photo */}
-                            <img src={u} alt="" className="h-full w-full object-cover" />
-                          </a>
-                        ))}
-                        {d.video ? <a href={d.video} target="_blank" rel="noopener noreferrer" className="flex h-14 items-center rounded-lg border border-[#ECECEC] px-2.5 text-xs font-bold text-[#035C6C]">Video</a> : null}
+                      <div className="flex items-start gap-3 py-2.5 text-[14px]">
+                        <Wrench className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#035C6C]" aria-hidden="true" />
+                        <span className="w-44 shrink-0 font-bold text-[#111111]">Service Details</span>
+                        <ul className="min-w-0 flex-1 space-y-1">
+                          {d.selectedServices.length ? d.selectedServices.map((s, i) => (
+                            <li key={s.id || i} className="flex items-center gap-2 text-[#344054]">
+                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#E5F3F5] text-[11px] font-bold text-[#035C6C]">{i + 1}</span>
+                              <span className="min-w-0 flex-1">{s.name}</span>
+                              <span className="font-bold text-[#111111]">{money(d.lines?.[i] ? Number(d.lines[i].price || 0) + Number(d.lines[i].charge || 0) : 0)}</span>
+                            </li>
+                          )) : <li className="text-[#98A2B3]">No services selected yet.</li>}
+                        </ul>
+                      </div>
+                      {row(Tag, 'Estimated Cost', <b className="text-[#035C6C]">{money(d.estimatedAmount)}</b>)}
+                      {row(Lock, 'Device Security', security)}
+                      {row(Camera, 'Device Photos', d.photos?.length || d.video ? (
+                        <span className="inline-flex flex-wrap justify-end gap-1.5">
+                          {d.photos.map((u) => (
+                            <a key={u} href={u} target="_blank" rel="noopener noreferrer" aria-label="Preview photo" className="block h-10 w-10 overflow-hidden rounded-lg border border-[#ECECEC]">
+                              {/* eslint-disable-next-line @next/next/no-img-element -- device photo */}
+                              <img src={u} alt="" className="h-full w-full object-cover" />
+                            </a>
+                          ))}
+                          {d.video ? <a href={d.video} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center rounded-lg border border-[#ECECEC] px-2 text-xs font-bold text-[#035C6C]">Video</a> : null}
+                        </span>
+                      ) : 'None')}
+                      {row(Package, 'Accessories', d.accessories || 'None')}
+                      {row(AlertTriangle, 'Missing / Damaged Parts', d.deviceMissingParts || 'None Reported')}
+                      <div className="flex items-start gap-3 border-t border-[#F1F2F4] py-2.5 text-[14px]">
+                        <CalendarClock className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#035C6C]" aria-hidden="true" />
+                        <span className="w-44 shrink-0 font-bold text-[#111111]">Delivery Details</span>
+                        <dl className="min-w-0 flex-1 space-y-1 text-[13.5px]">
+                          <div className="flex gap-2"><dt className="w-32 text-[#666666]">Booking Time</dt><dd className="font-bold text-[#111111]">: {new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit' })}</dd></div>
+                          <div className="flex gap-2"><dt className="w-32 text-[#666666]">Estimated Delivery</dt><dd className="font-bold text-[#111111]">: {d.estimatedDelivery || 'After inspection'}</dd></div>
+                        </dl>
                       </div>
                     </div>
-                  ) : null}
-
-                  <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#F8F8F8] px-3 py-2.5">
-                    <span className="text-xs font-bold text-[#035C6C]">Estimated repair amount</span>
-                    <span className="text-sm font-extrabold text-[#111111]">{money(d.estimatedAmount)}</span>
-                  </div>
-                </div>
-              ))
+                  );
+                })}
+              </div>
             )}
           </div>
         </div>
 
-        <div className="min-w-0 space-y-5 lg:sticky lg:top-4 lg:col-span-2">
-          <div className="rounded-xl border border-[#ECECEC] bg-white p-4">
-            <p className="mb-3 text-[0.7rem] font-bold uppercase tracking-wide text-[#666666]">Bill Summary</p>
-            <div className="space-y-2">
+        <div className="min-w-0 space-y-4 lg:sticky lg:top-4">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
+            <p className="mb-3 flex items-center gap-2 text-[17px] font-extrabold text-[#111111]"><FileText className="h-5 w-5 text-[#035C6C]" aria-hidden="true" />Bill Summary</p>
+            <div className="rounded-xl border border-[#F1F2F4] p-3.5">
               {bookingDevices.map((d, idx) => (
-                <div key={idx} className="flex items-start justify-between gap-3 text-sm">
-                  <span className="min-w-0 break-words text-[#344054]">
-                    {deviceTitle(d.brand, d.model) || 'Device'}
-                    <span className="ml-1.5 text-xs text-[#98A2B3]">
-                      ({d.selectedServices.length} service{d.selectedServices.length === 1 ? '' : 's'})
-                    </span>
-                  </span>
-                  <span className="shrink-0 font-bold text-[#111111]">{money(d.estimatedAmount)}</span>
+                <div key={idx} className={cx(idx && 'mt-3 border-t border-dashed border-[#E5E7EB] pt-3')}>
+                  <div className="flex items-start justify-between gap-3"><span className="min-w-0 break-words text-[15.5px] font-extrabold text-[#111111]">{deviceTitle(d.brand, d.model) || 'Device'}</span><span className="shrink-0 text-[15.5px] font-extrabold text-[#111111]">{money(d.estimatedAmount)}</span></div>
+                  <ul className="mt-1 space-y-0.5">
+                    {d.selectedServices.map((s, i) => (
+                      <li key={s.id || i} className="flex justify-between gap-3 text-[13.5px] text-[#475467]"><span>• {s.name}</span><span>{money(d.lines?.[i] ? Number(d.lines[i].price || 0) + Number(d.lines[i].charge || 0) : 0)}</span></li>
+                    ))}
+                  </ul>
                 </div>
               ))}
             </div>
-            <div className="mt-3 flex items-center justify-between border-t border-dashed border-[#ECECEC] pt-3">
-              <span className="text-sm font-bold text-[#111111]">Grand Total</span>
-              <span className="text-lg font-extrabold text-[#035C6C]">{money(grandTotal)}</span>
+            <div className="mt-3 flex items-center justify-between rounded-xl bg-[#EEF7F8] px-4 py-3">
+              <span className="text-[17px] font-extrabold text-[#111111]">Grand Total</span>
+              <span className="text-[22px] font-extrabold text-[#035C6C]">{money(grandTotal)}</span>
             </div>
-            <p className="mt-2 text-[0.7rem] text-[#98A2B3]">Final amount may vary slightly based on parts availability and inspection.</p>
+            <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#666666]"><Info className="h-3.5 w-3.5" aria-hidden="true" />Final amount may vary slightly based on parts availability.</p>
           </div>
 
-          <div className="rounded-xl border border-[#ECECEC] bg-white p-4">
-            <p className="mb-3 text-[0.7rem] font-bold uppercase tracking-wide text-[#666666]">Delivery Details</p>
-            <dl className="space-y-1.5 text-sm">
-              <div className="flex justify-between gap-3"><dt className="text-[#666666]">Booking time</dt><dd className="font-semibold text-[#111111]">{new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-[#666666]">Service mode</dt><dd className="font-semibold text-[#111111]">{String(form.serviceMode || '').replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase()) || '—'}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-[#666666]">Estimated delivery</dt><dd className="font-semibold text-[#111111]">Set by the shop after inspection</dd></div>
-            </dl>
-          </div>
-
-          <div className="rounded-xl border border-[#ECECEC] bg-white p-4">
-            <p className="mb-3 text-[0.7rem] font-bold uppercase tracking-wide text-[#666666]">Payment</p>
-            <FormField label="Payment Mode">
-              <select className={COMPACT_INPUT_CLS} value={paymentMode} disabled={grandTotal <= 0} onChange={(e) => setPaymentMode(e.target.value)}>
-                <option value="">Select payment mode</option>
-                {PAYMENT_MODES.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
+            <div className="mb-3 flex items-center gap-2">
+              <CreditCard className="h-5 w-5 text-[#035C6C]" aria-hidden="true" />
+              <p className="flex-1 text-[17px] font-extrabold text-[#111111]">Payment</p>
+              <span className="rounded-full bg-[#E5F3F5] px-3 py-1 text-[13px] font-bold text-[#035C6C]">Optional</span>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <select aria-label="Payment mode" className={COMPACT_INPUT_CLS} value={paymentMode} disabled={grandTotal <= 0} onChange={(e) => setPaymentMode(e.target.value)}>
+                <option value="">Payment mode</option>
+                {PAYMENT_MODES.map((m) => <option key={m} value={m}>{m}</option>)}
               </select>
-            </FormField>
-            <FormField label="Payment Amount" className="mt-3">
-              <input className={COMPACT_INPUT_CLS} inputMode="decimal" disabled={grandTotal <= 0 || !paymentMode} value={paymentAmount} placeholder={grandTotal > 0 ? `Up to ${money(grandTotal)}` : '₹0'} onChange={(e) => setPaymentAmount(e.target.value.replace(/[^\d.]/g, '').slice(0, 10))} />
-            </FormField>
+              <label className="relative block">
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#475467]">₹</span>
+                <input aria-label="Payment amount" className={cx(COMPACT_INPUT_CLS, 'pl-7 text-right')} inputMode="decimal" disabled={grandTotal <= 0 || !paymentMode} value={paymentAmount} placeholder="0" onChange={(e) => setPaymentAmount(e.target.value.replace(/[^\d.]/g, '').slice(0, 10))} />
+              </label>
+            </div>
             {Number(paymentAmount) > grandTotal && grandTotal > 0 ? <p className="mt-1 text-xs font-semibold text-red-600">Amount can&apos;t be more than the Grand Total.</p> : null}
-            <p className="mt-2 text-xs text-[#98A2B3]">{grandTotal <= 0 ? 'Payment is disabled while the Grand Total is ₹0.' : 'Pick a mode to record money collected now. Leave it blank if the customer pays on delivery.'}</p>
+            <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#666666]"><Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />{grandTotal <= 0 ? 'Grand Total is ₹0 — enter the service prices to take a payment.' : 'Leave blank if the customer pays on delivery.'}</p>
           </div>
         </div>
       </div>
