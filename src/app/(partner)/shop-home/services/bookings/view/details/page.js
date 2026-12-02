@@ -72,6 +72,7 @@ import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import ImagePreviewModal from '@/components/shop-dashboard/ImagePreviewModal';
 import AssignTechnicianModal from '@/components/shop-dashboard/AssignTechnicianModal';
 import RescheduleModal from '@/components/shop-dashboard/RescheduleModal';
+import { BookingQrPanel } from '@/components/shop-dashboard/BookingQrPanel';
 import ServiceStatusSheet from '@/components/shop-dashboard/ServiceStatusSheet';
 import { withHash } from '@/components/shop-dashboard/OrdersList';
 import { fetchShopBookingDetail, fetchTicket } from '@/lib/shopDashboard';
@@ -299,6 +300,7 @@ export default function BookingDetailsPage() {
   const [barOpen, setBarOpen] = useState(true);
   const [photo, setPhoto] = useState(null);
   const [assigning, setAssigning] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
   const [rescheduling, setRescheduling] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const closePhoto = useCallback(() => setPhoto(null), []);
@@ -468,7 +470,7 @@ export default function BookingDetailsPage() {
     { key: 'reest', label: 'Re-Estimate', icon: Calculator, color: '#0788C9', t: tiles.find((x) => x.key === 'reest') },
     { key: 'price', label: 'Price Revised', icon: Pencil, color: '#609138', t: (() => { const e = tiles.find((x) => x.key === 'edit'); return e ? { ...e, href: e.href ? `${e.href}&revise=1` : null, title: 'Revise the service prices' } : null; })() },
     { key: 'resched', label: 'Reschedule', icon: CalendarClock, color: '#FAA700', t: tiles.find((x) => x.key === 'resched') },
-    { key: 'barcode', label: 'QR', icon: QrCode, color: '#1C3053', t: tiles.find((x) => x.key === 'barcode') },
+    { key: 'barcode', label: 'QR', icon: QrCode, color: '#1C3053', t: { onClick: () => setQrOpen(true), title: 'Print QR label' } },
     { key: 'receipt', label: 'Receipt', icon: Receipt, color: '#F32C26', t: tiles.find((x) => x.key === 'receipt') },
   ].filter((x) => x.t);
 
@@ -649,6 +651,13 @@ export default function BookingDetailsPage() {
         )}
       </div>
 
+      {qrOpen ? (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#111111]/60 p-3" role="presentation" onClick={() => setQrOpen(false)}>
+          <div role="dialog" aria-modal="true" aria-label="QR E-Print" onClick={(e) => e.stopPropagation()} className="max-h-[94dvh] w-full max-w-[760px] overflow-y-auto overscroll-contain rounded-[22px] bg-[#F3F4F6] shadow-[0_24px_60px_rgba(16,24,40,0.25)]">
+            <BookingQrPanel id={booking?.id || id} onClose={() => setQrOpen(false)} />
+          </div>
+        </div>
+      ) : null}
       <ImagePreviewModal open={Boolean(photo)} src={photo} title={deviceName} subtitle="Device photo" onClose={closePhoto} />
       <AssignTechnicianModal
         open={assigning}
