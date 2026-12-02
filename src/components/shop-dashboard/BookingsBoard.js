@@ -105,7 +105,7 @@ const INVOICE_TABS = [
 ];
 const INVOICE_RAIL = [{ key: 'invoice', label: 'Invoice', icon: ReceiptIndianRupee, tone: '#357D89' }];
 
-export default function BookingsBoard({ fixedStage = null }) {
+export default function BookingsBoard({ fixedStage = null, technicianId = null }) {
   const router = useRouter();
   const { bookings, tickets, options, loading, error, reload, mergeTicket } = useOrderRows();
   const invoiceMode = fixedStage === 'invoice';
@@ -155,7 +155,7 @@ export default function BookingsBoard({ fixedStage = null }) {
 
   // Pickup requests not yet at the shop (no repair ticket) stay on the Pickups
   // page, as in the app's Jobs list — see onBookingsList.
-  const rows = useMemo(() => buildOrderRows(bookings, tickets).filter(onBookingsList), [bookings, tickets]);
+  const rows = useMemo(() => buildOrderRows(bookings, tickets).filter(onBookingsList).filter((r) => !technicianId || (technicianId === '*' ? Boolean(r.assignedTechnicianId) : r.assignedTechnicianId === technicianId)), [bookings, tickets, technicianId]);
 
   // Invoice page: every booking whose ticket has an invoice, whatever its status now.
   const invoiced = useMemo(() => rows.filter((r) => r.hasInvoice || r.stage === 'invoice'), [rows]);
