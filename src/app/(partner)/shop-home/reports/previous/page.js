@@ -18,9 +18,9 @@ const GROUPS = [
   { key: 'all', label: 'All', icon: Layers, tone: '#035C6C', st: null },
   { key: 'accepted', label: 'Accepted', icon: ClipboardCheck, tone: '#0788C9', st: ['CREATED', 'ASSIGNED'] },
   { key: 'service', label: 'In Service', icon: Wrench, tone: '#E5A100', st: ['IN_DIAGNOSIS', 'IN_REPAIR'] },
-  { key: 'ready', label: 'Ready', icon: CheckCircle2, tone: '#609138', st: ['READY', 'INVOICE_GENERATED', 'INVOICE_READY'] },
-  { key: 'delivered', label: 'Delivered', icon: PackageCheck, tone: '#1C3053', st: ['DELIVERED', 'DELIVERED_PROCESSING'] },
-  { key: 'pending', label: 'Pending', icon: AlertTriangle, tone: '#D92D20', st: ['QUOTED', 'APPROVED', 'RETURN_DELIVERY'] },
+  { key: 'ready', label: 'Ready', icon: CheckCircle2, tone: '#609138', st: ['READY', 'INVOICE_GENERATED', 'INVOICE_READY', 'DELIVERED_PROCESSING'] },
+  { key: 'delivered', label: 'Delivered', icon: PackageCheck, tone: '#1C3053', st: ['DELIVERED'] },
+  { key: 'pending', label: 'Pending', icon: AlertTriangle, tone: '#D92D20', st: ['QUOTED', 'APPROVED', 'CANCELLED'] },
 ];
 const MONTH = (d) => d.toLocaleDateString('en-IN', { month: 'long' });
 const MONTH_YEAR = (d) => d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
@@ -28,15 +28,19 @@ const MONTH_YEAR = (d) => d.toLocaleDateString('en-IN', { month: 'long', year: '
 export default function PreviousReportsPage() {
   const router = useRouter();
   const { bookings, tickets, options, loading, reload } = useOrderRows();
-  const [shift, setShift] = useState(0); // months moved back from "Last 6 months" (one month per click, within this year)
+  // App periods: -1 = the whole last-6-months window; 0 = current month, 1 = last month … 5.
+  const [period, setPeriod] = useState(-1);
   const [tab, setTab] = useState('all');
   const [q, setQ] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
 
   const now = new Date();
-  const end = new Date(now.getFullYear(), now.getMonth() + 1 - shift, 1);
-  const start = new Date(end.getFullYear(), end.getMonth() - 6, 1);
-  const lastMonth = new Date(end.getFullYear(), end.getMonth() - 1, 1);
+  const winStart = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+  const winEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const start = period === -1 ? winStart : new Date(now.getFullYear(), now.getMonth() - period, 1);
+  const end = period === -1 ? winEnd : new Date(now.getFullYear(), now.getMonth() - period + 1, 1);
+  const lastMonth = new Date(winEnd.getFullYear(), winEnd.getMonth() - 1, 1);
+  const windowRange = `${MONTH(winStart)} – ${MONTH(lastMonth)}`;
 
   const rows = useMemo(() => buildOrderRows(bookings, tickets).filter((r) => r.ticketRef || r.ticketStatus), [bookings, tickets]);
   const inWindow = useMemo(() => rows.filter((r) => { const d = new Date(r.createdAt || 0); return d >= start && d < end; }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)), [rows, start.getTime(), end.getTime()]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -47,7 +51,7 @@ export default function PreviousReportsPage() {
 
   return (
     <BookingsShell
-      header={<BookingsHeader eyebrow={null} title={<span className="block text-center"><span className="block">Previous Reports</span><span className="block text-[13px] font-semibold text-[#475467]">{MONTH_YEAR(start)} – {MONTH_YEAR(lastMonth)}</span></span>} loading={loading} onRefresh={reload} searchOpen={searchOpen} onToggleSearch={() => setSearchOpen((x) => !x)} />}
+      header={<BookingsHeader eyebrow={null} title={<span className="block text-center"><span className="block">Previous Reports</span><span className="block text-[13px] font-semibold text-[#475467]">{period === -1 ? windowRange : MONTH_YEAR(start)}</span></span>} loading={loading} onRefresh={reload} searchOpen={searchOpen} onToggleSearch={() => setSearchOpen((x) => !x)} />}
       search={searchOpen ? (
         <label className="flex h-11 items-center gap-2 rounded-full border border-[#E5E7EB] px-4">
           <Search className="h-4 w-4 text-[#98A2B3]" /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search device, ticket or customer" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
@@ -57,15 +61,15 @@ export default function PreviousReportsPage() {
       rail={<StageRail items={GROUPS} value={tab} onChange={setTab} counts={counts} loading={loading} ariaLabel="Report status" />}
     >
       <div className="mb-3 flex items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white px-3 py-2.5">
-        <button type="button" aria-label="Previous month" disabled={start.getFullYear() < now.getFullYear() || (start.getFullYear() === now.getFullYear() && start.getMonth() === 0)} onClick={() => setShift((s) => s + 1)} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#035C6C] text-white disabled:opacity-40"><ChevronLeft className="h-5 w-5" /></button>
+        <button type="button" aria-label="Older month" disabled={period >= 5} onClick={() => setPeriod((p) => Math.min(p + 1, 5))} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#035C6C] text-white disabled:bg-[#C7E6EA]"><ChevronLeft className="h-5 w-5" /></button>
         <div className="min-w-0 flex-1 text-center">
-          <p className="text-[18px] font-extrabold text-[#1C3053]">{shift === 0 ? 'Last 6 months' : `${MONTH(start)} – ${MONTH(lastMonth)}`}</p>
-          <p className="text-[14px] text-[#475467]">{MONTH_YEAR(start)} – {MONTH_YEAR(lastMonth)} · {loading ? '…' : inWindow.length} bookings</p>
+          <p className="text-[18px] font-extrabold text-[#1C3053]">{period === -1 ? 'Last 6 months' : MONTH_YEAR(start)}</p>
+          <p className="text-[14px] text-[#475467]">{q.trim() ? `${shown.length} found · last 6 months` : period === -1 ? `${windowRange} · ${loading ? '…' : inWindow.length} bookings` : `${loading ? '…' : shown.length} ${shown.length === 1 ? 'booking' : 'bookings'}${period === 0 ? ' · Current' : ''}`}</p>
         </div>
-        <button type="button" aria-label="Next month" disabled={shift === 0} onClick={() => setShift((s) => Math.max(0, s - 1))} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#035C6C] text-white disabled:bg-[#C7E6EA]"><ChevronRight className="h-5 w-5" /></button>
+        <button type="button" aria-label="Newer month" disabled={period === -1} onClick={() => setPeriod((p) => Math.max(p - 1, -1))} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#035C6C] text-white disabled:bg-[#C7E6EA]"><ChevronRight className="h-5 w-5" /></button>
       </div>
       {loading ? <BookingsLoader /> : shown.length === 0 ? (
-        <BookingsEmpty title="No bookings here" text={`Nothing in “${group.label}” for ${MONTH(start)} – ${MONTH(lastMonth)}.`} />
+        <BookingsEmpty title="No bookings here" text={`Nothing in “${group.label}” for ${period === -1 ? windowRange : MONTH_YEAR(start)}.`} />
       ) : (
         <BookingTilesGrid wide>
           {shown.map((r) => <BookingTile key={r.id} row={r} variant={variantLabel(r, options)} onOpenStatus={() => router.push(`/shop-home/services/bookings/view/details/?id=${encodeURIComponent(r.id)}`)} />)}
