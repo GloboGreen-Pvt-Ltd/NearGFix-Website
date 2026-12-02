@@ -20,7 +20,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from '@/lib/portalNavigation';
-import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, LogIn, LogOut } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, Hourglass, Plane, Star } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import { MONTHS, shiftMonth } from '@/components/shop-dashboard/MonthSwitcher';
@@ -32,11 +32,12 @@ const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
 // Status -> calendar dot colour (legend order as in the app).
 const LEGEND = [
-  { key: 'leave', label: 'Leave', color: '#0F9488' },
-  { key: 'late', label: 'Late', color: '#F59E0B' },
-  { key: 'permission', label: 'Permission', color: '#F59E0B' },
-  { key: 'weekoff', label: 'Week off', color: '#7FBFB5' },
-  { key: 'holiday', label: 'Holiday', color: DARK },
+  { key: 'present', label: 'Present', color: '#609138' },
+  { key: 'leave', label: 'Leave', color: '#F5A400' },
+  { key: 'late', label: 'Late', color: '#E5281F' },
+  { key: 'permission', label: 'Permission', color: '#0788C9' },
+  { key: 'weekoff', label: 'Week off', color: '#98A2B3' },
+  { key: 'holiday', label: 'Holiday', color: '#1C3053' },
 ];
 const DOT = Object.fromEntries(LEGEND.map((l) => [l.key, l.color]));
 
@@ -72,19 +73,6 @@ const humanize = (v) =>
     .filter(Boolean)
     .map((w) => w[0].toUpperCase() + w.slice(1))
     .join(' ');
-
-function Ring({ value, label, color }) {
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full border-[5px] bg-white text-[20px] font-extrabold text-[#111111] sm:h-[88px] sm:w-[88px] sm:text-[22px]" style={{ borderColor: color }}>
-        {value}
-      </span>
-      <span className="text-[13.5px] font-semibold" style={{ color }}>
-        {label}
-      </span>
-    </div>
-  );
-}
 
 export default function EmployeeAttendancePage() {
   const id = useSearchParams().get('id');
@@ -147,158 +135,99 @@ export default function EmployeeAttendancePage() {
   const monthLabel = `${MONTHS[viewDate.getMonth()]} ${viewDate.getFullYear()}`;
   const sortedRecords = useMemo(() => [...records].sort((a, b) => String(b.date).localeCompare(String(a.date))), [records]);
 
+  const STATS = [
+    { icon: Check, color: '#609138', bg: '#EEF6E8', value: Number(summary?.presentDays) || 0, unit: '', label: 'Present' },
+    { icon: Clock3, color: '#E5281F', bg: '#FDECEC', value: late, unit: 'Hrs', label: 'Late' },
+    { icon: Hourglass, color: '#0788C9', bg: '#E3F1FB', value: pad2(summary?.permissionCount), unit: '', label: 'Permission' },
+    { icon: Plane, color: '#F5A400', bg: '#FFF4DC', value: pad2(summary?.leaveDays), unit: '', label: 'Leaves' },
+    { icon: Star, color: '#1C3053', bg: '#E8ECF2', value: pad2(summary?.holidayCount), unit: '', label: 'Holidays' },
+  ];
+  const navBtn = cx('flex h-12 w-12 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#035C6C] hover:bg-[#E5F3F5]', FOCUS_RING);
+
   return (
-    <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-5">
-      {/* Header */}
-      <div className="relative flex items-center justify-center border-b border-[#ECECEC] pb-4">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          aria-label="Back"
-          className={cx('absolute left-0 flex h-11 w-11 items-center justify-center rounded-full bg-[#E5F3F5] text-[#111111] transition hover:bg-[#E5F3F5]', FOCUS_RING)}
-        >
-          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-        </button>
-        <div className="min-w-0 px-12 text-center">
-          <h1 className="text-[20px] font-extrabold text-[#111111]">Attendance</h1>
-          {name ? <p className="break-words text-[12.5px] font-semibold text-[#666666]">{name}</p> : null}
+    <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-[#F3F4F6] pb-10 sm:-mx-6 sm:-my-6">
+      <div className="flex items-center gap-3 border-b border-[#E5E7EB] bg-white px-4 py-3">
+        <button type="button" onClick={() => router.back()} aria-label="Back" className={cx('flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-[#F3F4F6]', FOCUS_RING)}><ArrowLeft className="h-6 w-6" /></button>
+        <div className="min-w-0 flex-1 text-center">
+          <h1 className="text-[24px] font-extrabold text-[#111111]">Monthly Summary</h1>
+          <p className="truncate text-[15px] text-[#475467]">{name || ' '}</p>
         </div>
+        <span className="w-12" />
       </div>
 
-      {error ? <p className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13.5px] font-semibold text-[#B42318]">{error}</p> : null}
+      <div className="mx-auto max-w-[1000px] space-y-4 px-4 pt-4">
+        {error ? <p className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13.5px] font-semibold text-[#B42318]">{error}</p> : null}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        {/* Overview */}
-        <section className="rounded-[24px] border border-[#ECECEC] bg-white p-5 shadow-[0_4px_14px_rgba(16,24,40,0.06)]">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[18px] font-extrabold text-[#111111]">Attendance Overview</h2>
-            <div className="flex items-center gap-1 rounded-full px-4 py-2 text-white" style={{ backgroundColor: DARK }}>
-              <span className="pr-2 text-[15px] font-bold">{monthLabel}</span>
-              <button type="button" onClick={() => shiftMonth(setViewDate, -1)} aria-label="Previous month" className={cx('rounded-full p-1 hover:bg-white/15', FOCUS_RING)}>
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <span className="h-4 w-px bg-white/30" aria-hidden="true" />
-              <button type="button" onClick={() => shiftMonth(setViewDate, 1)} aria-label="Next month" className={cx('rounded-full p-1 hover:bg-white/15', FOCUS_RING)}>
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+        <div className="flex items-center gap-4 rounded-[22px] border border-[#E5E7EB] bg-white p-4 shadow-sm">
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-white"><CalendarDays className="h-7 w-7" /></span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] text-[#475467]">Attendance Overview</p>
+            <p className="text-[24px] font-extrabold text-[#1C3053]">{monthLabel}</p>
+          </div>
+          <button type="button" onClick={() => shiftMonth(setViewDate, -1)} aria-label="Previous month" className={navBtn}><ChevronLeft className="h-6 w-6" /></button>
+          <button type="button" onClick={() => shiftMonth(setViewDate, 1)} aria-label="Next month" className={navBtn}><ChevronRight className="h-6 w-6" /></button>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+          {STATS.map((s) => (
+            <div key={s.label} className="rounded-2xl p-3.5" style={{ background: s.bg }}>
+              <span className="flex h-10 w-10 items-center justify-center rounded-full text-white" style={{ background: s.color }}><s.icon className="h-5 w-5" /></span>
+              <p className="mt-3 text-[26px] font-extrabold text-[#1C3053]">{v(s.value)}{s.unit && !loading ? <span className="ml-1 text-[16px]">{s.unit}</span> : null}</p>
+              <p className="text-[15px] text-[#6B7280]">{s.label}</p>
             </div>
-          </div>
+          ))}
+        </div>
 
-          <div className="mt-5 flex flex-wrap justify-between gap-3">
-            <Ring value={v(Number(summary?.presentDays) || 0)} label="Present" color={DARK} />
-            <Ring value={v(`${late} Hrs`)} label="Late" color="#F59E0B" />
-            <Ring value={v(pad2(summary?.permissionCount))} label="Permission" color="#F59E0B" />
-            <Ring value={v(pad2(summary?.leaveDays))} label="Leaves" color="#0F9488" />
-            <Ring value={v(pad2(summary?.holidayCount))} label="Holidays" color={DARK} />
-          </div>
-
-          <div className="mt-6 grid grid-cols-7 text-center">
-            {WEEKDAYS.map((w, i) => (
-              <span key={w} className={cx('pb-3 text-[13.5px] font-extrabold', i === 0 ? 'text-[#DC2626]' : 'text-[#111111]')}>
-                {w}
-              </span>
-            ))}
+        <section className="rounded-[22px] border border-[#E5E7EB] bg-white p-5 shadow-sm">
+          <div className="grid grid-cols-7 text-center">
+            {WEEKDAYS.map((w, i) => <span key={w} className={cx('pb-3 text-[15px] font-bold', i === 0 ? 'text-[#DC2626]' : 'text-[#475467]')}>{w}</span>)}
             {cells.map((d, i) => {
               if (!d) return <span key={`b${i}`} />;
               const key = isoDay(d);
               const rec = byDay.get(key);
               const sunday = d.getDay() === 0;
               const st = statusKey(rec) || (sunday ? 'weekoff' : null);
-              const dot = st && st !== 'present' ? DOT[st] : null;
               const isToday = key === today;
               return (
-                <div key={key} className="flex h-12 min-w-0 flex-col items-center justify-start pt-1 sm:h-14" title={rec?.status ? humanize(rec.status) : sunday ? 'Week off' : undefined}>
-                  <span
-                    className={cx(
-                      'flex h-9 w-9 items-center justify-center rounded-full text-[14px] font-bold sm:h-10 sm:w-10 sm:text-[16px]',
-                      sunday ? 'text-[#DC2626]' : 'text-[#111111]',
-                      isToday && 'bg-[#E5F3F5] text-[#035C6C]',
-                      st === 'present' && !isToday && 'bg-[#035C6C] text-white',
-                    )}
-                  >
-                    {d.getDate()}
-                  </span>
-                  {dot ? <span className="mt-0.5 h-2 w-2 rounded-full" style={{ backgroundColor: dot }} aria-hidden="true" /> : null}
+                <div key={key} className="flex h-16 flex-col items-center pt-1" title={rec?.status ? humanize(rec.status) : sunday ? 'Week off' : undefined}>
+                  <span className={cx('flex h-11 w-11 items-center justify-center rounded-full text-[18px] font-bold', sunday ? 'text-[#DC2626]' : 'text-[#111111]', isToday && 'border-2 border-[#035C6C] text-[#035C6C]')}>{d.getDate()}</span>
+                  {st ? <span className="mt-1 h-2 w-2 rounded-full" style={{ backgroundColor: DOT[st] }} aria-hidden="true" /> : null}
                 </div>
               );
             })}
           </div>
-
-          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
-            {LEGEND.map((l) => (
-              <span key={l.key} className="inline-flex items-center gap-1.5 text-[13px] text-[#344054]">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: l.color }} aria-hidden="true" />
-                {l.label}
-              </span>
-            ))}
-            <span className="inline-flex items-center gap-1.5 text-[13px] text-[#344054]">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#035C6C]" aria-hidden="true" />
-              Present (filled)
-            </span>
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 border-t border-[#EEF0F2] pt-4">
+            {LEGEND.map((l) => <span key={l.key} className="inline-flex items-center gap-2 text-[15px] text-[#475467]"><span className="h-3 w-3 rounded-full" style={{ backgroundColor: l.color }} />{l.label}</span>)}
           </div>
         </section>
 
-        {/* Monthly records */}
-        <section className="rounded-[24px] border border-[#ECECEC] bg-white p-5 shadow-[0_4px_14px_rgba(16,24,40,0.06)]">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[18px] font-extrabold text-[#111111]">Attendance Monthly</h2>
-            <div className="flex items-center gap-3">
-              <span className="text-[15px] font-bold" style={{ color: DARK }}>
-                {monthLabel}
-              </span>
-              <span className="flex h-10 w-10 items-center justify-center rounded-full text-white" style={{ backgroundColor: DARK }} aria-hidden="true">
-                <CalendarDays className="h-5 w-5" />
-              </span>
-            </div>
-          </div>
+        <div className="flex items-center justify-between gap-3 pt-2">
+          <h2 className="text-[22px] font-extrabold text-[#1C3053]">Attendance Monthly</h2>
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#E3F1FB] px-4 py-2 text-[16px] font-bold text-[#035C6C]"><CalendarDays className="h-5 w-5" />{monthLabel}</span>
+        </div>
 
-          {loading ? (
-            <div className="mt-4 space-y-2">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="h-16 animate-pulse rounded-2xl bg-[#F3F3F3]" />
-              ))}
-            </div>
-          ) : sortedRecords.length === 0 ? (
-            <p className="py-10 text-center text-[14.5px] text-[#667085]">No attendance records for this month.</p>
-          ) : (
-            <ul className="mt-4 space-y-2">
-              {sortedRecords.map((r) => {
-                const d = r.date ? new Date(`${String(r.date).slice(0, 10)}T00:00:00`) : null;
-                const st = statusKey(r);
-                return (
-                  <li key={r.date} className="flex items-center gap-3 rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] px-3.5 py-3">
-                    <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-white text-center">
-                      <span className="text-[16px] font-extrabold leading-none text-[#111111]">{d ? d.getDate() : '—'}</span>
-                      <span className="text-[10.5px] font-bold uppercase text-[#667085]">{r.dayLabel || (d ? d.toLocaleDateString('en-US', { weekday: 'short' }) : '')}</span>
-                    </span>
-                    <div className="min-w-0 flex-1 text-[13px] text-[#344054]">
-                      <p className="flex flex-wrap items-center gap-x-3">
-                        <span className="inline-flex items-center gap-1">
-                          <LogIn className="h-3.5 w-3.5 text-[#035C6C]" aria-hidden="true" />
-                          {hhmm(r.checkInTime)}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <LogOut className="h-3.5 w-3.5 text-[#B42318]" aria-hidden="true" />
-                          {hhmm(r.checkOutTime)}
-                        </span>
-                      </p>
-                      <p className="mt-0.5 text-[12px] text-[#667085]">
-                        {r.workingHours ? `Worked ${r.workingHours}` : 'Hours not recorded'}
-                        {Number(r.lateMinutes) > 0 ? ` · ${r.lateMinutes} min late` : ''}
-                      </p>
-                    </div>
-                    <span
-                      className="shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-bold text-white"
-                      style={{ backgroundColor: st && st !== 'present' ? DOT[st] : DARK }}
-                    >
-                      {humanize(r.status) || '—'}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
+        {loading ? [0, 1].map((i) => <div key={i} className="h-36 animate-pulse rounded-[22px] bg-white" />)
+          : sortedRecords.length === 0 ? <p className="rounded-[22px] bg-white py-10 text-center text-[15px] text-[#667085]">No attendance records for this month.</p>
+          : sortedRecords.map((r) => {
+            const d = r.date ? new Date(`${String(r.date).slice(0, 10)}T00:00:00`) : null;
+            const st = statusKey(r) || 'present';
+            const color = DOT[st] || '#609138';
+            const shift = r.shiftName || r.shiftType || r.shift;
+            return (
+              <div key={r.date} className="rounded-[22px] border border-[#E5E7EB] bg-white p-4 shadow-sm">
+                <div className="flex items-center gap-4">
+                  <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-white" style={{ background: color }}><Clock3 className="h-7 w-7" /></span>
+                  <p className="min-w-0 flex-1 text-[21px] font-extrabold text-[#1C3053]">{d ? d.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).replace(/^(\w+)/, '$1,').replace(',,', ',') : '—'}</p>
+                  {shift ? <span className="shrink-0 rounded-full bg-[#EEF6E8] px-4 py-1.5 text-[16px] font-bold text-[#4D7A2A]">{humanize(shift)}</span> : null}
+                </div>
+                <div className="mt-3 grid grid-cols-3 divide-x divide-[#E5E7EB] rounded-2xl bg-[#F7F8FA] py-3">
+                  <div className="px-5"><p className={cx('text-[20px] font-extrabold', st === 'late' ? 'text-[#C8211B]' : 'text-[#1C3053]')}>{hhmm(r.checkInTime)}</p><p className="text-[15px] text-[#6B7280]">Check In</p></div>
+                  <div className="px-5"><p className="text-[20px] font-extrabold text-[#1C3053]">{hhmm(r.checkOutTime)}</p><p className="text-[15px] text-[#6B7280]">Check Out</p></div>
+                  <div className="px-5"><p className={cx('text-[20px] font-extrabold', r.workingHours ? 'text-[#1C3053]' : 'text-[#C8211B]')}>{r.workingHours || '—'}</p><p className="text-[15px] text-[#6B7280]">Working Hrs</p></div>
+                </div>
+              </div>
+            );
+          })}
       </div>
     </div>
   );
