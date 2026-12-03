@@ -51,9 +51,12 @@ function normalise(groups) {
     .sort((a, b) => orderRank(a) - orderRank(b))
     .map((g) => {
       const fetched = Array.isArray(g.fetchedOptions) ? g.fetchedOptions : [];
-      const options = fetched.length
+      const all = fetched.length
         ? fetched.map((o, i) => ({ id: o.id, key: o.id != null ? String(o.id) : `${g.id}::${o.label}::${i}`, label: o.label }))
         : (g.options || []).map((label, i) => ({ id: `${g.id}-${i}`, key: `${g.id}-${i}`, label }));
+      // Drop repeated labels (app SellStepConditionScreen de-dup).
+      const seen = new Set();
+      const options = all.filter((o) => o.label && !seen.has(o.label) && seen.add(o.label));
       return { id: g.id, code: g.code, name: g.name, options };
     });
 }
@@ -136,7 +139,7 @@ export default function ScreenConditionPage() {
                   type="button"
                   role="radio"
                   aria-checked={active}
-                  onClick={() => setSelected((s) => ({ ...s, [g.id]: o.key }))}
+                  onClick={() => setSelected((s) => ({ ...s, [g.id]: s[g.id] === o.key ? undefined : o.key }))}
                   className={cx(
                     'flex min-h-[56px] items-center justify-center rounded-xl border-[1.5px] px-2 py-2 text-center text-[12.5px] leading-snug transition',
                     choiceCls(active),

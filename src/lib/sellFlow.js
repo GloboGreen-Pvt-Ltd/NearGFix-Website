@@ -116,8 +116,14 @@ const SELL_ART = {
 };
 
 /** Sell art for a device-category code, or null. */
-export function sellCategoryArt(code) {
-  const file = SELL_ART[String(code || '').toUpperCase()];
+export function sellCategoryArt(codeOrName) {
+  const key = String(codeOrName || '').toUpperCase().trim();
+  let file = SELL_ART[key.replace(/[^A-Z]+/g, '_')];
+  // A name such as "TEST Mobile" or "Audio Devices": match on its keyword.
+  if (!file) {
+    const hit = [['WATCH', 'SMARTWATCH'], ['AUDIO', 'AUDIO'], ['LAPTOP', 'LAPTOP'], ['TABLET', 'TABLET'], ['MOBILE', 'MOBILE'], ['PHONE', 'MOBILE']].find(([k]) => key.includes(k));
+    file = hit ? SELL_ART[hit[1]] : null;
+  }
   return file ? `${SELL_ART_DIR}/${file}` : null;
 }
 
@@ -212,6 +218,22 @@ export async function fetchMySellListings() {
       ...p,
       brandName: brand?.name || '',
       modelName: model?.name || '',
+      image: resolveMediaUrl(p.imageUrl) || resolveMediaUrl(model?.imageUrl) || base64Src(model?.imageBase64),
+    };
+  });
+}
+
+/** Adds brandName / modelName / image to listing rows from the master catalog (as fetchMySellListings does). */
+export async function enrichListings(rows) {
+  if (!rows?.length) return [];
+  const { brands, modelsById } = await loadCatalog(rows.map((p) => p.brandId)).catch(() => ({ brands: new Map(), modelsById: new Map() }));
+  return rows.map((p) => {
+    const brand = p.brandId ? brands.get(String(p.brandId)) : null;
+    const model = p.modelId ? modelsById.get(String(p.modelId)) : null;
+    return {
+      ...p,
+      brandName: p.brandName || brand?.name || '',
+      modelName: p.modelName || model?.name || '',
       image: resolveMediaUrl(p.imageUrl) || resolveMediaUrl(model?.imageUrl) || base64Src(model?.imageBase64),
     };
   });
@@ -327,7 +349,8 @@ export const sellModelHref = (categoryCode, brandId) =>
 export const SELL_STEP_HREF = {
   salesCategory: '/shop-home/sell/sales-category/',
   variant: '/shop-home/sell/select-variant/',
-  description: '/shop-home/sell/description/',
+  description: '/shop-home/sell/condition/', // app SellStepConditionScreen (one page)
+  descriptionOld: '/shop-home/sell/description/',
   screening: '/shop-home/sell/screening/',
   screenCondition: '/shop-home/sell/screen-condition/',
   functional: '/shop-home/sell/functional/',
@@ -336,5 +359,16 @@ export const SELL_STEP_HREF = {
   images: '/shop-home/sell/images/',
   spareParts: '/shop-home/sell/spare-parts/',
   price: '/shop-home/sell/price/',
+  publish: '/shop-home/sell/publish/', // app SellStepPriceScreen (Price & Publish)
   listed: '/shop-home/sell/listed/',
 };
+
+const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' });
+/** All catalogue brands (app getBrands — accessory / spare-part brand picker). */
+export async function fetchAllBrands() {
+  return unwrap(await masterApi.get('/master/brands')).filter((b) => b && b.isActive !== false).sort(byName);
+}
+/** Catalogue colours (app getColors — accessory colour picker). */
+export async function fetchColors() {
+  return unwrap(await masterApi.get('/master/colors')).filter((c) => c && c.isActive !== false).sort(byName);
+}

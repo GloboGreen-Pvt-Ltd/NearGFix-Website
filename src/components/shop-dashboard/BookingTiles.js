@@ -240,12 +240,10 @@ function useWindowWidth() {
 
 // JobsScreen's railW + ReportRail's railSizes, same breakpoints and numbers.
 function railGeometry(winW) {
-  const width = winW >= 680 ? 104 : winW < 360 ? 70 : 78;
-  if (winW < 360) return { width, font: 9.5, line: 12, disc: 30, icon: 14, badge: 9 };
-  if (winW < 400) return { width, font: 10.5, line: 13, disc: 34, icon: 16, badge: 9 };
-  if (winW < 600) return { width, font: 11, line: 14, disc: 34, icon: 16, badge: 9.5 };
-  if (winW < 900) return { width, font: 12, line: 15, disc: 38, icon: 17, badge: 10 };
-  return { width, font: 13, line: 16, disc: 40, icon: 18, badge: 10.5 };
+  // One compact size for every left status rail (Jobs, Pickups, Attendance, Leave, Reports…).
+  const width = winW >= 680 ? 104 : winW < 360 ? 72 : 80;
+  if (winW < 400) return { width, disc: 44, inner: 36, icon: 19, badge: 18 };
+  return { width, disc: 50, inner: 40, icon: 21, badge: 19 };
 }
 
 /**
@@ -263,29 +261,27 @@ export function StageRail({ items, value, onChange, counts, loading, ariaLabel }
         {items.map(({ key, label, icon: Icon, tone, href }) => {
           const active = !href && value === key;
           const count = loading ? '…' : counts[key] ?? 0;
-          const cls = 'my-1 flex w-full flex-col items-center rounded-[14px] px-[3px] py-[9px] transition hover:brightness-[0.98] active:opacity-80 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#035C6C]/15';
-          const style = {
-            backgroundImage: `linear-gradient(#FFFFFF, ${tone}${active ? '24' : '10'})`,
-            border: `${active ? 1.5 : 1}px solid ${active ? tone : `${tone}22`}`,
-            boxShadow: `0 2px 4px ${tone}${active ? '1F' : '0F'}`,
-          };
+          const cls = 'my-1 flex w-full flex-col items-center px-[3px] py-2 transition active:opacity-80 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#035C6C]/15 rounded-2xl';
+          const style = undefined;
           const body = (
             <>
               <span className="relative">
-                <span className="flex items-center justify-center rounded-full" style={{ width: g.disc, height: g.disc, backgroundColor: tone }}>
-                  {Icon ? <Icon size={g.icon} color="#FFFFFF" strokeWidth={2.2} aria-hidden="true" /> : null}
+                <span className="flex items-center justify-center rounded-full bg-white" style={{ width: g.disc, height: g.disc, border: active ? '2px solid #035C6C' : '1px solid #F1F2F4' }}>
+                  <span className="flex items-center justify-center rounded-full" style={{ width: g.inner, height: g.inner, backgroundColor: active ? '#E8F3F5' : '#F7F9FA' }}>
+                    {Icon ? <Icon size={g.icon} color={active ? '#035C6C' : '#111111'} strokeWidth={1.9} aria-hidden="true" /> : null}
+                  </span>
                 </span>
                 <span
-                  className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border bg-white px-[3px] font-extrabold leading-none"
-                  style={{ borderColor: tone, color: tone, fontSize: g.badge }}
+                  className="absolute -right-2 -top-1 flex items-center justify-center rounded-full border-[1.5px] bg-white px-1 text-[10.5px] font-bold leading-none"
+                  style={{ borderColor: tone, color: tone, height: g.badge, minWidth: g.badge }}
                   aria-hidden="true"
                 >
                   {count}
                 </span>
               </span>
               <span
-                className={cx('mt-[5px] line-clamp-2 text-center', active ? 'font-extrabold' : 'font-bold')}
-                style={{ color: tone, fontSize: g.font, lineHeight: `${g.line}px` }}
+                className={cx('mt-1.5 whitespace-nowrap text-center text-[12px] leading-4', active ? 'font-semibold' : 'font-medium')}
+                style={{ color: active ? '#035C6C' : '#111111' }}
                 aria-hidden="true"
               >
                 {label}
@@ -308,8 +304,8 @@ export function StageRail({ items, value, onChange, counts, loading, ariaLabel }
 }
 
 /** Below md: one centred column (app: max 720px). md+: tiles of ~264–360px, as many as fit. */
-export function BookingTilesGrid({ children }) {
-  return <div className="mx-auto grid w-full max-w-[720px] grid-cols-1 gap-3 md:max-w-none md:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">{children}</div>;
+export function BookingTilesGrid({ children, wide = false }) {
+  return <div className={cx('mx-auto grid w-full max-w-[720px] grid-cols-1 gap-3 md:max-w-none', wide ? 'md:grid-cols-[repeat(auto-fill,minmax(400px,1fr))]' : 'md:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]')}>{children}</div>;
 }
 
 /** The app's first-load Loader. */
@@ -387,7 +383,7 @@ function IconAction({ icon: Icon, label, tone, href, onClick, disabled, title })
  * ticket. Variant / colour, mobile and technician sit in tooltips, since the
  * app card doesn't print them.
  */
-export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule, reEstimateHref, invoiceView = false }) {
+export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule, reEstimateHref, invoiceView = false, hideActions = false }) {
   const [previewing, setPreviewing] = useState(false);
   const closePreview = useCallback(() => setPreviewing(false), []);
   const id = encodeURIComponent(row.id);
@@ -423,10 +419,10 @@ export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule
     <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
       <div
         onClick={openStatus ? onBodyClick : undefined}
-        className={cx('flex min-w-0 flex-1 flex-row md:flex-col', openStatus && 'cursor-pointer transition-colors hover:bg-[#F9FAFB]')}
+        className={cx('flex min-w-0 flex-1 flex-row', invoiceView && 'md:flex-col', openStatus && 'cursor-pointer transition-colors hover:bg-[#F9FAFB]')}
       >
         {/* Photo panel: 116px on the left below md, a square on top from md. */}
-        <div className="relative flex min-h-[116px] w-[116px] shrink-0 items-center justify-center self-stretch overflow-hidden border-r border-[#E5E7EB] md:aspect-[4/3] md:min-h-0 md:w-full md:border-r-0">
+        <div className={cx('relative flex min-h-[150px] w-[42%] max-w-[190px] shrink-0 items-center justify-center self-stretch overflow-hidden border-r border-[#E5E7EB]', invoiceView && 'md:aspect-[4/3] md:min-h-0 md:w-full md:max-w-none md:border-r-0')}>
           {hasImage ? (
             <button
               type="button"
@@ -470,7 +466,17 @@ export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule
               <span className="ml-1.5 shrink-0 rounded-lg bg-[#035C6C] px-2 py-[3px] text-[14px] font-extrabold leading-tight text-white">₹{Number(amount).toLocaleString('en-IN')}</span>
             ) : null}
           </div>
-          <p className="mt-1 line-clamp-2 text-[12px] font-extrabold leading-4 text-[#111111]" title={[deviceName, specs].filter(Boolean).join(' · ')}>
+          {amount != null ? (() => {
+            const paid = Number(row.paidAmount ?? row.amountPaid ?? row.paymentAmount ?? row.advanceAmount ?? 0) || 0;
+            const bal = Math.max(0, Number(amount || 0) - paid);
+            return (
+              <div className="mt-1 flex items-center justify-between text-[12px] font-extrabold text-[#15803D]">
+                <span>Bal ₹{bal.toLocaleString('en-IN')}</span>
+                <span>Paid ₹{paid.toLocaleString('en-IN')}</span>
+              </div>
+            );
+          })() : null}
+          <p className="mt-1 line-clamp-2 text-[14px] font-extrabold leading-[18px] text-[#111111]" title={[deviceName, specs].filter(Boolean).join(' · ')}>
             {deviceName}
           </p>
           <p className="mt-0.5 truncate text-[12px] text-[#6B7280]" title={[row.customerName, mobile].filter(Boolean).join(' · ')}>
@@ -488,63 +494,38 @@ export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule
 
       {/* VIEW (Details) · History · Receipt · Barcode · Assign · Re-Schedule (Bookings) / Re-Est (Pickups) · Call — Invoice page: VIEW · History · Invoice. */}
       {/* Spread across the full card width so the row uses its space (no bunching on the left). */}
+      {hideActions ? null : invoiceView ? (
       <div className="flex items-center justify-between gap-1 border-t border-[#E5E7EB] px-2.5 py-2">
-        <Link
-          href={`/shop-home/services/bookings/view/details/?id=${id}`}
-          aria-label="View booking details"
-          title="Details"
-          className="inline-flex h-[30px] shrink-0 items-center rounded-[10px] border-[1.5px] border-[#035C6C] bg-white px-3 text-[11.5px] font-extrabold text-[#035C6C] transition hover:bg-[#E5F3F5] active:opacity-70"
-        >
-          VIEW
-        </Link>
+        <Link href={`/shop-home/services/bookings/view/details/?id=${id}`} aria-label="View booking details" className="inline-flex h-[30px] shrink-0 items-center rounded-[10px] border-[1.5px] border-[#035C6C] bg-white px-3 text-[11.5px] font-extrabold text-[#035C6C] transition hover:bg-[#E5F3F5]">VIEW</Link>
         <IconAction icon={History} label="History" tone={ICON_TONE.history} href={`/shop-home/services/bookings/view/?id=${id}`} />
-        {invoiceView ? null : <IconAction icon={Receipt} label="Receipt" tone={ICON_TONE.receipt} href={`/shop-home/services/bookings/view/receipt/?id=${id}`} />}
-        {invoiceView ? null : <IconAction icon={QrCode} label="Barcode" tone={ICON_TONE.barcode} href={`/shop-home/services/bookings/view/qr/?id=${id}`} />}
-        {invoiceView && row.ticketRef ? (
-          <IconAction icon={ReceiptText} label="Invoice" tone={ICON_TONE.invoice} href={`/shop-home/services/invoice/report/?ticketId=${encodeURIComponent(row.ticketRef)}`} />
+        {row.ticketRef ? <IconAction icon={ReceiptText} label="Invoice" tone={ICON_TONE.invoice} href={`/shop-home/services/invoice/report/?ticketId=${encodeURIComponent(row.ticketRef)}`} /> : null}
+      </div>
+      ) : (
+      <div className="flex items-center gap-2 border-t border-[#E5E7EB] px-3 py-2">
+        <span className="min-w-0 flex-1 truncate text-[13px] font-bold" style={{ color: tag.color }}>{tag.label}</span>
+        {mobile ? (
+          <a href={`tel:${mobile}`} aria-label={`Call ${mobile}`} title={`Call ${mobile}`} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#FAFBFD] text-[#111111] shadow-[0_2px_6px_rgba(3,92,108,0.18)] transition hover:bg-[#E5F3F5]">
+            <Phone className="h-4 w-4" aria-hidden="true" />
+          </a>
         ) : null}
-        {invoiceView || !onAssign ? null : (
-          <IconAction
-            icon={UserCog}
-            label={tech ? 'Reassign technician' : 'Assign technician'}
-            tone={ICON_TONE.assign}
-            onClick={onAssign}
-            disabled={!row.ticketRef}
-            title={
-              row.ticketRef
-                ? tech
-                  ? `Reassign technician (now: ${tech})`
-                  : 'Assign a technician to this repair (not assigned yet)'
-                : 'This booking has no repair ticket yet — a technician can be assigned once the device is received and its ticket is created'
-            }
-          />
-        )}
-        {onReschedule ? (
-          <IconAction
-            icon={CalendarClock}
-            label="Re-Schedule"
-            tone={ICON_TONE.reschedule}
-            onClick={onReschedule}
-            disabled={!row.ticketRef}
-            title={row.ticketRef ? 'Re-Schedule: change the ready and delivery date & time' : 'This booking has no repair ticket yet'}
-          />
-        ) : null}
-        {reEstimateHref ? <IconAction icon={Pencil} label="Re-Estimate" tone={ICON_TONE.reestimate} href={reEstimateHref} /> : null}
-        {mobile && !invoiceView ? (
-          <IconAction
-            icon={Copy}
-            label={`Copy ${mobile}`}
-            tone={ICON_TONE.copy || '#6B7280'}
+        {mobile ? (
+          <button
+            type="button"
+            aria-label={`Copy ${mobile}`}
+            title={`Copy ${mobile}`}
             onClick={() => {
               navigator.clipboard?.writeText(mobile).then(
                 () => notifySuccess(`Mobile number ${mobile} copied.`),
                 () => notifyError('Could not copy the mobile number.'),
               );
             }}
-          />
+            className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#FAFBFD] text-[#111111] shadow-[0_2px_6px_rgba(3,92,108,0.18)] transition hover:bg-[#E5F3F5]"
+          >
+            <Copy className="h-4 w-4" aria-hidden="true" />
+          </button>
         ) : null}
-        {mobile ? <IconAction icon={Phone} label={`Call ${mobile}`} tone={ICON_TONE.call} href={`tel:${mobile}`} /> : null}
       </div>
+      )}
 
       <ImagePreviewModal
         open={previewing}
@@ -596,6 +577,10 @@ export function PickupTile({ row, onOpenMenu }) {
   const slot = row.pickupSlotStart ? [formatSlotTime(row.pickupSlotStart), formatSlotTime(row.pickupSlotEnd)].filter(Boolean).join(' – ') : '';
   const pickupWhen = row.pickupDate ? `Pickup ${formatDate(row.pickupDate)}${slot ? ` · ${slot}` : ''}` : '';
   const mobile = row.customerMobile || '';
+  // Same photo source as the booking card: uploaded device photo, then the catalogue model image.
+  const image = resolveMediaUrl(row.deviceImageUrl) || resolveMediaUrl(row.frontImageUrl) || getDeviceImage(row);
+  const [broken, setBroken] = useState(false);
+  useEffect(() => setBroken(false), [image]);
 
   function onCardClick(e) {
     const hit = e.target.closest('a, button');
@@ -613,70 +598,46 @@ export function PickupTile({ row, onOpenMenu }) {
     }
   }
 
+  // Partner App pickup card: photo + status tag left; ref, services, customer, address,
+  // date / time, call + copy right; status (left) and pickup person (right) below.
   return (
-    <article
-      onClick={onCardClick}
-      className="flex min-w-0 cursor-pointer flex-row overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white transition-colors hover:bg-[#F9FAFB] md:flex-col"
-    >
-      {/* Truck panel: 116px on the left below md, a square on top from md. */}
-      <div className="relative flex min-h-[116px] w-[116px] shrink-0 items-center justify-center self-stretch overflow-hidden border-r border-[#E5E7EB] bg-[#E5F3F5] md:aspect-[4/3] md:min-h-0 md:w-full md:border-r-0">
-        <Truck className="h-[34px] w-[34px] text-[#035C6C] md:h-11 md:w-11" aria-hidden="true" />
-        <span
-          className="absolute left-0 top-0 max-w-[86%] truncate rounded-br-xl px-2 py-1 text-[9.5px] font-extrabold leading-tight text-white"
-          style={{ backgroundColor: tag.color }}
-          title={tag.label}
-        >
-          {tag.label}
-        </span>
-        <button
-          type="button"
-          onClick={onOpenMenu}
-          aria-label={`Pickup actions for ${ref}`}
-          className="absolute bottom-1.5 right-1.5 rounded-[10px] border-[1.5px] border-[#035C6C] bg-white px-2.5 py-[3px] text-[11px] font-extrabold text-[#035C6C] transition hover:bg-[#E5F3F5] md:bottom-2 md:right-2 md:px-3.5 md:py-[5px] md:text-[12px]"
-        >
-          VIEW
-        </button>
-      </div>
-
-      <div className="min-w-0 flex-1 px-2.5 pb-2 md:px-2">
-        {/* Ref (left) · pickup person (right). */}
-        <div className="mt-2 flex items-center">
-          <p className="min-w-0 flex-1 truncate text-[11px] font-extrabold text-[#035C6C]" title={ref}>
-            {ref}
-          </p>
-          <span
-            className={cx('ml-1.5 max-w-[55%] truncate text-[11px] font-extrabold', person ? 'text-[#15803D]' : 'text-[#9CA3AF]')}
-            title={person ? `Pickup person: ${person}` : 'No pickup person assigned'}
-          >
-            {person || 'Not assigned'}
+    <article onClick={onCardClick} className="flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white transition-colors hover:bg-[#F9FAFB]">
+      <div className="flex min-w-0 flex-1 flex-row">
+        <div className="relative flex min-h-[150px] w-[42%] max-w-[190px] shrink-0 items-center justify-center self-stretch overflow-hidden border-r border-[#E5E7EB] bg-white">
+          {image && !broken ? (
+            // eslint-disable-next-line @next/next/no-img-element -- device photo / catalogue image
+            <img src={image} alt="" loading="lazy" onError={() => setBroken(true)} className="h-[78%] w-[78%] object-contain" />
+          ) : (
+            <Truck className="h-10 w-10 text-[#035C6C]" aria-hidden="true" />
+          )}
+          <span className="absolute left-0 top-0 max-w-[90%] truncate rounded-br-xl px-2.5 py-1 text-[11px] font-extrabold uppercase leading-tight text-white" style={{ backgroundColor: tag.color }} title={tag.label}>
+            {tag.label}
           </span>
         </div>
-        <p className="mt-1 line-clamp-2 text-[12px] font-extrabold leading-4 text-[#111111]" title={[services || row.issueSummary, device].filter(Boolean).join(' · ')}>
-          {services || row.issueSummary || 'Repair Pickup'}
-        </p>
-        <p className="mt-0.5 truncate text-[12px] text-[#6B7280]">{row.customerName || '-'}</p>
-        {address ? (
-          <p className="mt-px truncate text-[11px] text-[#6B7280]" title={address}>
-            {address}
-          </p>
-        ) : null}
-        {dateStr || timeStr ? (
-          <div className="mt-px flex items-center justify-between text-[11px] text-[#6B7280]" title={pickupWhen || undefined}>
-            <span className="truncate">{dateStr}</span>
-            <span className="ml-1.5 shrink-0">{timeStr}</span>
+        <div className="flex min-w-0 flex-1 flex-col px-3 py-2.5">
+          <p className="truncate text-[13px] font-extrabold text-[#035C6C]" title={ref}>{ref}</p>
+          <p className="mt-1 line-clamp-2 text-[14px] font-extrabold leading-[18px] text-[#111111]">{services || device || 'Repair Pickup'}</p>
+          <p className="mt-0.5 truncate text-[13px] text-[#6B7280]">{row.customerName || '-'}</p>
+          {address ? <p className="truncate text-[12.5px] text-[#6B7280]" title={address}>{address}</p> : null}
+          <div className="mt-0.5 flex items-center justify-between text-[12.5px] text-[#6B7280]">
+            <span className="truncate">{pickupWhen || dateStr}</span>
+            <span className="ml-1.5 shrink-0">{pickupWhen ? '' : timeStr}</span>
           </div>
-        ) : null}
-        {/* Call (left) + copy (right), on the line after date / time. */}
-        {mobile ? (
-          <div className="mt-1 flex items-center justify-between">
-            <a href={`tel:${mobile}`} aria-label={`Call ${mobile}`} title={`Call ${mobile}`} className={SOFT_DISC}>
-              <Phone className="h-3 w-3" aria-hidden="true" />
-            </a>
-            <button type="button" onClick={copyMobile} aria-label={`Copy mobile number ${mobile}`} title={`Copy ${mobile}`} className={SOFT_DISC}>
-              <Copy className="h-3 w-3" aria-hidden="true" />
-            </button>
-          </div>
-        ) : null}
+          {mobile ? (
+            <div className="mt-auto flex items-center justify-between pt-1.5">
+              <a href={`tel:${mobile}`} aria-label={`Call ${mobile}`} title={`Call ${mobile}`} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#FAFBFD] text-[#111111] shadow-[0_2px_6px_rgba(3,92,108,0.18)] hover:bg-[#E5F3F5]">
+                <Phone className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <button type="button" onClick={copyMobile} aria-label={`Copy ${mobile}`} title={`Copy ${mobile}`} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#FAFBFD] text-[#111111] shadow-[0_2px_6px_rgba(3,92,108,0.18)] hover:bg-[#E5F3F5]">
+                <Copy className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </div>
+      <div className="flex items-center gap-2 border-t border-[#E5E7EB] px-3 py-2">
+        <span className="min-w-0 flex-1 truncate text-[13px] font-bold" style={{ color: tag.color }}>{tag.label}</span>
+        <span className={cx('shrink-0 truncate text-[13px] font-bold', person ? 'text-[#15803D]' : 'text-[#9CA3AF]')}>{person || 'Not assigned'}</span>
       </div>
     </article>
   );

@@ -5,7 +5,9 @@
  * confirms (the Partner app's OwnerSellGadgetPriceScreen). There is no
  * pricing formula or quote API — the price is the owner's own.
  *
- *   Device       one POST /marketplace/products (buildDeviceListing)
+ *   Device       one POST /shop/marketplace/products (legacy /marketplace/products) (buildDeviceListing)
+ *   Save as Draft  same POST with status DRAFT (v2 servers only) → My Listings · Draft
+ *   Duplicates   one clientRef per draft (parts: <ref>-p<idx>) — a repeat submit replays, never duplicates
  *   Spare parts  one POST per part priced above 0 (buildSparePartListing);
  *                parts already listed are skipped if a retry follows a failure
  *
@@ -33,13 +35,19 @@ import {
   buildSparePartListing,
   createSellListing,
   deviceSpecs,
+  draftCategoryCode,
   draftPhotoList,
   formatPrice,
+  saveSellDraft,
   startSellDraft,
   toPrice,
   useSellDraft,
 } from '@/lib/sellListing';
-import { notifyError } from '@/lib/toast';
+import { notifyError, notifySuccess } from '@/lib/toast';
+import { detectSellApiMode } from '@/lib/buySellApi';
+import { imeiError, newClientRef } from '@/lib/listingRules';
+import { PART_QUALITY } from '@/lib/sellAccessory';
+import { FULFIL, fulfilmentError, fulfilmentFields, withSellFulfilment } from '@/lib/sellFulfilment';
 
 const firstOf = (obj) => Object.values(obj || {}).find(Boolean) || null;
 
@@ -74,7 +82,22 @@ export default function PricePage() {
   const [posted, setPosted] = useState({}); // part index -> created listing
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [draftSupported, setDraftSupported] = useState(false);
+  const [imeiText, setImeiText] = useState(null); // null = not edited yet (falls back to the draft's IMEI)
+  // Who can buy and how (app SellStepPriceScreen): buyer type first, then that type's options.
+  const [audiences, setAudiences] = useState([]);
+  const [picked, setPicked] = useState([]);
+  const [radius, setRadius] = useState('');
+  const [qtyText, setQtyText] = useState('1');
+  const [partQuality, setPartQuality] = useState(null); // app PART_QUALITY: required for spare parts
   const dialogRef = useRef(null);
+
+  // "Save as Draft" only where the server keeps drafts (v2). Errors just hide the button.
+  useEffect(() => {
+    let alive = true;
+    detectSellApiMode().then((m) => alive && setDraftSupported(m === 'v2')).catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     if (!confirming) return undefined;
@@ -85,7 +108,7 @@ export default function PricePage() {
   }, [confirming, submitting]);
 
   const parts = draft?.mode === 'parts' && Array.isArray(draft?.spareParts) && draft.spareParts.length ? draft.spareParts : null;
-  const deviceReady = Boolean(draft?.mode !== 'parts' && draft?.device && draft?.descriptionType && draft?.images);
+  const deviceReady = Boolean(draft?.mode !== 'parts' && draft?.device && draft?.descriptionType && (draft?.images || draftPhotoList(draft).length));
   const shell = { title: 'Sell your Gadget', subtitle: parts ? 'Spare parts' : draft?.model?.name };
 
   if (draft === undefined) return <SellShell {...shell}><SellLoading /></SellShell>;
@@ -96,20 +119,32 @@ export default function PricePage() {
   const priceNum = toPrice(priceText);
   const priced = parts ? parts.map((part, idx) => ({ part, idx, price: toPrice(partPrices[idx]) })).filter((p) => p.price > 0) : [];
   const total = parts ? priced.reduce((s, p) => s + p.price, 0) : priceNum;
-  const canSubmit = parts ? priced.length > 0 : priceNum > 0;
+  // Optional IMEI / serial (Partner app rules): phones 15 digits, other devices 4–30 letters/digits/dashes.
+  const isPhone = /MOBILE|PHONE/.test(draftCategoryCode(draft));
+  const imei = String(imeiText ?? device.imei ?? '').trim();
+  const imeiErr = parts ? null : imeiError(imei, { mobile: isPhone });
+  const fulErr = fulfilmentError({ audiences, picked, radius, quantity: imei ? '1' : qtyText });
+  const qualityErr = parts && !partQuality ? 'Select part quality' : null;
+  const canSubmit = (parts ? priced.length > 0 : priceNum > 0) && !imeiErr && !fulErr && !qualityErr;
+  const ff = fulfilmentFields({ audiences, picked, radius });
+  const withFulfilment = (body, qty) => ({ ...body, fulfilmentOptions: ff.fulfilmentOptions, negotiable: ff.negotiable, quantity: qty, assessmentJson: withSellFulfilment(body.assessmentJson, ff.sellFulfilment) });
   const modalImage = parts ? firstOf(draft.partImages) : device.imageUrl;
 
-  async function submit() {
+  async function submit(asDraft = false) {
     if (submitting) return; // a fast double-click must not post twice
     setSubmitting(true);
     const shopId = currentShopId();
+    // One idempotency key per draft, kept across retries and refreshes.
+    const clientRef = draft.clientRef || newClientRef();
+    if (!draft.clientRef) saveSellDraft({ clientRef });
+    const opts = (ref) => ({ clientRef: ref, status: asDraft ? 'DRAFT' : undefined });
     const done = { ...posted };
     try {
       let listed;
       if (parts) {
         for (const p of priced) {
           if (done[p.idx]) continue;
-          done[p.idx] = await createSellListing(buildSparePartListing(p.part, p.price, draft.partImages, shopId));
+          done[p.idx] = await createSellListing(withFulfilment(buildSparePartListing({ ...p.part, partQuality }, p.price, draft.partImages, shopId), 1), opts(`${clientRef}-p${p.idx}`));
           setPosted({ ...done });
         }
         const results = priced.map((p) => done[p.idx]);
@@ -121,8 +156,15 @@ export default function PricePage() {
           count: results.length,
         };
       } else {
-        const res = await createSellListing(buildDeviceListing(draft, priceNum, shopId));
+        // A listing with an IMEI is one physical unit (quantity 1).
+        const res = await createSellListing({ ...withFulfilment(buildDeviceListing(draft, priceNum, shopId), imei ? 1 : Number(qtyText)), imei: imei || null }, opts(clientRef));
         listed = { id: res?.id || null, title: device.modelName || 'Device', price: priceNum, image: draftPhotoList(draft)[0] || device.imageUrl || null };
+      }
+      if (asDraft) {
+        startSellDraft({});
+        notifySuccess('Saved as draft. Publish it from My Listings when ready.');
+        router.replace('/shop-home/sell/my-listings/?tab=DRAFT');
+        return;
       }
       startSellDraft({ listed });
       router.replace(SELL_STEP_HREF.listed);
@@ -138,8 +180,13 @@ export default function PricePage() {
   }
 
   const footer = (
-    <SellFooter caption={canSubmit ? null : parts ? 'Price at least one part to continue' : 'Enter a price to continue'}>
-      <SellButton onClick={() => setConfirming(true)} disabled={!canSubmit}>
+    <SellFooter caption={canSubmit ? null : imeiErr ? imeiErr : qualityErr && priced.length > 0 ? qualityErr : fulErr && (parts ? priced.length > 0 : priceNum > 0) ? fulErr : parts ? 'Price at least one part to continue' : 'Enter a price to continue'}>
+      {draftSupported ? (
+        <SellButton variant="outline" onClick={() => submit(true)} disabled={!canSubmit || submitting} loading={submitting && !confirming}>
+          Save as Draft
+        </SellButton>
+      ) : null}
+      <SellButton onClick={() => setConfirming(true)} disabled={!canSubmit || submitting}>
         {parts ? `Submit (${priced.length})` : 'Submit'}
       </SellButton>
     </SellFooter>
@@ -211,9 +258,78 @@ export default function PricePage() {
               <p className="mb-2 mt-0.5 text-[12.5px] text-[#666666]">Buyers nearby will see this price.</p>
               <PriceInput id="sell-price" value={priceText} onChange={setPriceText} large />
               {priceNum > 0 ? <p className="mt-1.5 text-[12.5px] font-bold text-[#024A57]">Listing price: ₹{formatPrice(priceNum)}</p> : null}
+
+              <label htmlFor="sell-imei" className="mt-4 block text-[13.5px] font-bold text-[#111111]">
+                {isPhone ? 'IMEI number' : 'Serial number'} <span className="font-semibold text-[#666666]">(optional)</span>
+              </label>
+              <input
+                id="sell-imei"
+                value={imei}
+                onChange={(e) => setImeiText(e.target.value)}
+                inputMode={isPhone ? 'numeric' : 'text'}
+                maxLength={isPhone ? 15 : 30}
+                placeholder={isPhone ? '15-digit IMEI' : 'Serial number'}
+                aria-invalid={Boolean(imeiErr)}
+                aria-describedby="sell-imei-help"
+                className={cx(
+                  'mt-2 w-full rounded-2xl border-[1.5px] bg-white px-3.5 py-2.5 text-[15px] font-semibold text-[#111111] outline-none transition placeholder:font-normal placeholder:text-[#98A2B3] focus:border-[#035C6C] focus:ring-4 focus:ring-[#035C6C]/10',
+                  imeiErr ? 'border-[#B91C1C]' : 'border-[#ECECEC]',
+                )}
+              />
+              <p id="sell-imei-help" className={cx('mt-1.5 text-[12.5px]', imeiErr ? 'font-semibold text-[#B91C1C]' : 'text-[#666666]')}>
+                {imeiErr || 'Helps buyers trust the device. A listing with an IMEI is a single unit.'}
+              </p>
             </div>
           </section>
         )}
+        <section className="rounded-[20px] border border-[#ECECEC] bg-white p-4 sm:p-6">
+          {!parts ? (
+            <div className="mb-4 max-w-[200px]">
+              <label htmlFor="sell-qty" className="block text-[13.5px] font-bold text-[#111111]">Quantity</label>
+              <input id="sell-qty" inputMode="numeric" value={imei ? '1' : qtyText} disabled={Boolean(imei)} onChange={(e) => setQtyText(e.target.value.replace(/\D/g, ''))} className="mt-2 w-full rounded-2xl border-[1.5px] border-[#ECECEC] bg-white px-3.5 py-2.5 text-[15px] font-semibold text-[#111111] outline-none focus:border-[#035C6C] disabled:bg-[#F8F8F8]" />
+              {imei ? <p className="mt-1 text-[12px] text-[#666666]">A listing with an IMEI is one unit.</p> : null}
+            </div>
+          ) : null}
+          {parts ? (
+            <div className="mb-4">
+              <p className="text-[13.5px] font-bold text-[#111111]">Part Quality <span className="text-[#B91C1C]">*</span></p>
+              <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Part Quality">
+                {PART_QUALITY.map(([v, l]) => (
+                  <button key={v} type="button" role="radio" aria-checked={partQuality === v} onClick={() => setPartQuality(v)} className={cx('rounded-xl border-[1.5px] px-4 py-2 text-[13.5px] font-semibold', partQuality === v ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#ECECEC]')}>{l}</button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          <p className="text-[13.5px] font-bold text-[#111111]">Who can buy?</p>
+          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Buyer type">
+            {[['CUSTOMER', 'Customers'], ['SHOP', 'Shops']].map(([k, l]) => {
+              const on = audiences.includes(k);
+              return (
+                <button key={k} type="button" aria-pressed={on} onClick={() => setAudiences((a) => (on ? a.filter((x) => x !== k) : [...a, k]))} className={cx('rounded-xl border-[1.5px] px-4 py-2 text-[13.5px] font-semibold', on ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#ECECEC]')}>{l}</button>
+              );
+            })}
+          </div>
+          {audiences.length ? (
+            <div className="mt-3 grid gap-2 sm:grid-cols-2" role="group" aria-label="How they buy">
+              {audiences.flatMap((a) => FULFIL[a]).map((f) => {
+                const on = picked.includes(f.key);
+                return (
+                  <button key={f.key} type="button" aria-pressed={on} onClick={() => setPicked((x) => (on ? x.filter((y) => y !== f.key) : [...x, f.key]))} className={cx('rounded-2xl border-[1.5px] p-3 text-left', on ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#ECECEC]')}>
+                    <span className="block text-[13.5px] font-bold text-[#111111]">{f.title}</span>
+                    <span className="block text-[12px] text-[#666666]">{f.sub}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+          {picked.includes('HOME') && audiences.includes('CUSTOMER') ? (
+            <div className="mt-3 max-w-[220px]">
+              <label htmlFor="sell-radius" className="block text-[13px] font-bold text-[#111111]">Delivery radius (km)</label>
+              <input id="sell-radius" inputMode="numeric" value={radius} onChange={(e) => setRadius(e.target.value.replace(/[^\d.]/g, ''))} className="mt-1.5 w-full rounded-2xl border-[1.5px] border-[#ECECEC] bg-white px-3.5 py-2 text-[15px] font-semibold outline-none focus:border-[#035C6C]" />
+            </div>
+          ) : null}
+          {fulErr && audiences.length ? <p className="mt-2 text-[12.5px] font-semibold text-[#B91C1C]">{fulErr}</p> : null}
+        </section>
       </SellShell>
 
       {confirming ? (
@@ -268,7 +384,7 @@ export default function PricePage() {
               <SellButton variant="outline" onClick={() => setConfirming(false)} disabled={submitting}>
                 Cancel
               </SellButton>
-              <SellButton onClick={submit} loading={submitting}>
+              <SellButton onClick={() => submit(false)} loading={submitting}>
                 Sell Now
               </SellButton>
             </div>

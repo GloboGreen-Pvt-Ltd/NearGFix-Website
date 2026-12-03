@@ -12,7 +12,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from '@/lib/portalNavigation';
-import { ArrowLeft, ChevronDown, Circle, CircleCheck, Clock, Loader2, MessageSquarePlus, Search, Wrench, X } from 'lucide-react';
+import { ArrowLeft, Camera, ChevronDown, ImageIcon, Circle, CircleCheck, Clock, Loader2, MessageSquarePlus, Search, Wrench, X } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
@@ -24,6 +24,7 @@ import { fetchTicket } from '@/lib/shopDashboard';
 import { priceItemsFromTicket } from '@/lib/invoice';
 import { bookingRef } from '@/lib/orderStages';
 import { notifyError, notifySuccess } from '@/lib/toast';
+import { uploadShopDevicePhoto } from '@/lib/shopBooking';
 
 const TEAL = '#035C6C';
 const RE_ESTIMABLE = ['CREATED', 'ASSIGNED', 'IN_DIAGNOSIS', 'QUOTED', 'APPROVED', 'IN_REPAIR'];
@@ -159,13 +160,30 @@ export default function ReEstimatePage() {
     : null;
   const status = String(ticket?.status || '').toUpperCase();
   const closed = !!ticket && !RE_ESTIMABLE.includes(status);
+  const [photos, setPhotos] = useState([]);
+  const [uploading, setUploading] = useState(false);
+  async function addPhotos(files) {
+    const list = Array.from(files || []).filter((f) => f.type.startsWith('image/')).slice(0, 8 - photos.length);
+    if (!list.length) return;
+    setUploading(true);
+    try {
+      for (const f of list) {
+        const url = await uploadShopDevicePhoto(f, 'reestimate');
+        if (url) setPhotos((p) => [...p, url]);
+      }
+    } catch (e) {
+      notifyError(e, 'Could not upload the photo.');
+    } finally {
+      setUploading(false);
+    }
+  }
   const reasonText = [
     ...added.map((x) => (x.note?.trim() ? `${x.serviceName}: ${x.note.trim()}` : '')),
     reason.trim(),
   ].filter(Boolean).join('\n') || `Additional work: ${added.filter((x) => x.serviceCode !== SERVICE_CHARGE_CODE).map((x) => x.serviceName).join(', ')}`;
-  const canSubmit = added.length > 0 && unpriced.length === 0 && !saving && !closed;
+  const canSubmit = added.length > 0 && unpriced.length === 0 && approvedNow && !saving && !closed; // app: customer approval is required
   const hint = !added.length ? 'Add at least one additional issue.'
-    : unpriced.length ? `Enter a price for ${unpriced[0].serviceName}.` : '';
+    : unpriced.length ? `Enter a price for ${unpriced[0].serviceName}.` : !approvedNow ? 'Confirm the customer approved the re-estimate.' : '';
   const dirty = added.length > 0 || !!reason.trim();
 
   const addItem = (item) => setAdded((a) => [...a, { key: `${Date.now()}-${a.length}`, price: '', charge: '', warranty: '', note: '', ...item }]);
@@ -185,7 +203,7 @@ export default function ReEstimatePage() {
             return charge > 0 ? [line, { id: null, code: SERVICE_CHARGE_CODE, label: `Service Charge – ${x.serviceName}`, amount: charge, warranty: null }] : [line];
           }),
           reason: reasonText,
-          imagesJson: null,
+          imagesJson: photos.length ? JSON.stringify(photos) : null,
           estimatedDeliveryAt: proposedDelivery ? proposedDelivery.toISOString() : null,
           customerApproved: approvedNow,
         }),
@@ -231,7 +249,7 @@ export default function ReEstimatePage() {
             {closed ? <div className="mb-3"><ErrorBanner message="Re-estimate is closed once the repair is ready." /></div> : null}
             <div className="grid gap-x-5 lg:grid-cols-2">
               <div>
-                <SectionTitle title="Original Estimate" hint="(read-only)" />
+                <SectionTitle title="Original Estimated Cost" hint="(read-only)" />
                 <Card>
                   {original.map((i, idx) => (
                     <div key={idx} className="flex items-center justify-between border-b border-[#F3F4F6] py-2 text-[13px] last:border-0">
@@ -241,11 +259,11 @@ export default function ReEstimatePage() {
                   ))}
                   <div className="mt-1 flex justify-between border-t border-[#E5E7EB] pt-2.5 text-[13px]">
                     <span className="font-bold text-[#6B7280]">Original Estimated Cost</span>
-                    <span className="font-extrabold text-[#111111]">{inr(originalTotal)}</span>
+                    <span className="font-extrabold text-[#035C6C]">{inr(originalTotal)}</span>
                   </div>
                 </Card>
 
-                <SectionTitle title="Additional Issues" hint={added.length ? `(${added.length})` : null} />
+                <h2 className="mb-2 mt-4 text-[13.5px] font-extrabold text-[#111111]">Repair Issue <span className="text-[#DC2626]">*</span></h2>
                 <Card>
                   <label className="flex h-11 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 focus-within:border-[#035C6C]">
                     <Search className="h-[17px] w-[17px] shrink-0 text-[#6B7280]" aria-hidden="true" />
@@ -333,20 +351,41 @@ export default function ReEstimatePage() {
                   </IssueSheet>
                 ) : null}
 
-                <SectionTitle title="Notes" hint="(Optional)" />
+                <SectionTitle title="Supporting Photos" hint="(Optional)" />
                 <Card>
-                  <textarea rows={3} className={cx(INPUT, 'resize-none')} placeholder="Why is extra work needed?" value={reason} onChange={(e) => setReason(e.target.value)} disabled={closed} />
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className={cx('flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#C7E6EA] bg-[#E5F3F5] text-[13px] font-extrabold text-[#035C6C]', (closed || uploading) && 'pointer-events-none opacity-50')}>
+                      <Camera className="h-4 w-4" aria-hidden="true" />Camera
+                      <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }} />
+                    </label>
+                    <label className={cx('flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#C7E6EA] bg-[#E5F3F5] text-[13px] font-extrabold text-[#035C6C]', (closed || uploading) && 'pointer-events-none opacity-50')}>
+                      <ImageIcon className="h-4 w-4" aria-hidden="true" />Gallery
+                      <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }} />
+                    </label>
+                  </div>
+                  <p className="mt-2.5 text-[12.5px] font-bold text-[#111111]">Technician Uploaded Photos ({photos.length}){uploading ? <Loader2 className="ml-1.5 inline h-3.5 w-3.5 animate-spin" /> : null}</p>
+                  {photos.length ? (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {photos.map((u) => (
+                        <span key={u} className="relative block h-16 w-16 overflow-hidden rounded-xl border border-[#E5E7EB]">
+                          {/* eslint-disable-next-line @next/next/no-img-element -- uploaded photo */}
+                          <img src={u} alt="" className="h-full w-full object-cover" />
+                          <button type="button" aria-label="Remove photo" onClick={() => setPhotos((p) => p.filter((x) => x !== u))} className="absolute right-0.5 top-0.5 rounded-full bg-white/90 p-0.5"><X className="h-3 w-3" /></button>
+                        </span>
+                      ))}
+                    </div>
+                  ) : <p className="mt-1 text-[12px] text-[#6B7280]">No photos uploaded by the technician.</p>}
                 </Card>
               </div>
 
               <div>
-                <SectionTitle title="Extra Repair Time" />
+                <SectionTitle title="Additional Repair Time" />
                 <Card>
                   <div className="flex flex-wrap gap-1.5">
                     {EXTRA_HOURS.map((h) => (
                       <button key={h} type="button" onClick={() => setExtraHours(h)} disabled={closed}
                         className={cx('rounded-full border px-3 py-1.5 text-xs font-bold', extraHours === h ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#E5E7EB] text-[#6B7280]')}>
-                        {h === 0 ? 'No change' : `+${h}h`}
+                        {h === 0 ? 'No change' : `+${h} hr`}
                       </button>
                     ))}
                   </div>
@@ -356,19 +395,23 @@ export default function ReEstimatePage() {
                   </div>
                 </Card>
 
-                <SectionTitle title="Revised Estimate" />
+                <SectionTitle title="Revised Summary" />
                 <Card>
                   <div className="space-y-1.5 text-[13px]">
                     <div className="flex justify-between"><span className="text-[#6B7280]">Original Estimated Cost</span><span className="font-bold">{inr(originalTotal)}</span></div>
-                    <div className="flex justify-between"><span className="text-[#6B7280]">Additional</span><span className="font-bold text-[#B45309]">+ {inr(extra)}</span></div>
+                    <div className="flex justify-between"><span className="text-[#6B7280]">Additional Amount</span><span className="font-bold text-[#B45309]">+ {inr(extra)}</span></div>
                     <div className="flex justify-between border-t border-[#E5E7EB] pt-2"><span className="font-bold text-[#111111]">Revised Total</span><span className="text-[15px] font-extrabold text-[#035C6C]">{inr(revisedTotal)}</span></div>
                   </div>
+                </Card>
+
+                <h2 className="mb-2 mt-4 text-[13.5px] font-extrabold text-[#111111]">Customer Re-Estimate Approval <span className="text-[#DC2626]">*</span></h2>
+                <Card>
                   <button type="button" onClick={() => setApprovedNow((v) => !v)} disabled={closed}
-                    className={cx('mt-3 flex w-full items-start gap-2 rounded-xl border p-2.5 text-left', approvedNow ? 'border-[#C7E6EA] bg-[#E5F3F5]' : 'border-[#E5E7EB]')}>
+                    className={cx('flex w-full items-start gap-2 rounded-xl border p-2.5 text-left', approvedNow ? 'border-[#C7E6EA] bg-[#E5F3F5]' : 'border-[#E5E7EB]')}>
                     {approvedNow ? <CircleCheck className="h-5 w-5 shrink-0 text-[#035C6C]" /> : <Circle className="h-5 w-5 shrink-0 text-[#D1D5DB]" />}
                     <span>
                       <span className="block text-[13px] font-bold text-[#111111]">Customer approved at the counter</span>
-                      <span className="block text-xs text-[#6B7280]">{approvedNow ? `Approved ${inr(originalTotal)} → ${inr(revisedTotal)}.` : 'Leave unticked to wait for the customer’s approval.'}</span>
+                      <span className="block text-xs text-[#6B7280]">{approvedNow ? `Approved ${inr(originalTotal)} → ${inr(revisedTotal)}.` : 'Required — confirm the customer approved the re-estimate.'}</span>
                     </span>
                   </button>
                 </Card>

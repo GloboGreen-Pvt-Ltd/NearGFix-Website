@@ -231,6 +231,10 @@ import {
   Lock,
   Mail,
   MapPin,
+  MessageSquareText,
+  Package,
+  CalendarClock,
+  FileText,
   Mic,
   Minus,
   Music2,
@@ -272,6 +276,7 @@ import { MaterialIcon } from '@/components/site/MaterialIcon';
 import AssignTechnicianModal from '@/components/shop-dashboard/AssignTechnicianModal';
 import { IssueCheckRow, IssueSheet, IssueTile, SelectedIssueRow } from '@/components/shop-dashboard/RepairIssuePieces';
 import { masterApi } from '@/lib/api';
+import { MIN_SEARCH_LENGTH, lookupCustomer, mergeCustomers, searchCustomers } from '@/lib/customerLookup';
 import { resolveMediaUrl } from '@/lib/deviceImage';
 import { iconForRepairCategory, iconForRepairService } from '@/lib/repairIcons';
 import { bookingRef } from '@/lib/orderStages';
@@ -548,15 +553,15 @@ function sectionForField(field) {
 
 /* ---- Thank-you receipt pieces (the app's ReceiptSection / ReceiptRow) ---- */
 
-function ReceiptSection({ label, last = false, children }) {
+function ReceiptSection({ label, icon: Icon, last = false, children }) {
   return (
-    <div className={last ? '' : 'mb-5'}>
-      <p className="flex items-center gap-2 text-[13.5px] font-extrabold text-[#111111]">
-        <span className="h-3.5 w-[3px] shrink-0 rounded-full bg-[#035C6C]" aria-hidden="true" />
+    <div className={cx('overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white', !last && 'mb-4')}>
+      <p className="flex items-center gap-2 border-b border-[#E5E7EB] bg-[#F7FAFB] px-4 py-2.5 text-[17px] font-extrabold text-[#111111]">
+        <span className="-ml-4 h-6 w-[4px] shrink-0 rounded-r-full bg-[#035C6C]" aria-hidden="true" />
+        {Icon ? <Icon className="h-5 w-5 text-[#035C6C]" aria-hidden="true" /> : null}
         {label}
       </p>
-      <div className="mb-2.5 mt-2 h-px bg-[#E5E7EB]" />
-      {children}
+      <div className="divide-y divide-[#F1F2F4] px-4 py-1">{children}</div>
     </div>
   );
 }
@@ -564,12 +569,12 @@ function ReceiptSection({ label, last = false, children }) {
 /** Label on the left (fixed column), value on the right — a long value wraps in its own column. */
 function ReceiptRow({ icon: Icon, label, value, bold = false }) {
   return (
-    <div className="mb-2 flex items-start gap-3">
-      <span className="flex w-36 shrink-0 items-start gap-1.5 text-[12px] font-semibold leading-4 text-[#6B7280] sm:w-44">
-        {Icon ? <Icon className="mt-px h-3.5 w-3.5 shrink-0 text-[#035C6C]" aria-hidden="true" /> : null}
+    <div className="flex items-start gap-3 py-2">
+      <span className="flex w-40 shrink-0 items-start gap-2.5 text-[14px] text-[#344054] sm:w-52">
+        {Icon ? <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#035C6C]" aria-hidden="true" /> : null}
         <span className="min-w-0 break-words">{label}</span>
       </span>
-      <span className={cx('min-w-0 flex-1 break-words text-right text-[13px] leading-5 text-[#111111]', bold ? 'font-extrabold' : 'font-bold')}>
+      <span className={cx('min-w-0 flex-1 break-words text-right text-[14.5px] leading-5 text-[#111111]', bold ? 'font-extrabold' : 'font-semibold')}>
         {value || value === 0 ? value : '—'}
       </span>
     </div>
@@ -760,17 +765,62 @@ function initials(name) {
  * before by mobile number or name (the shop's own bookings directory). A full
  * 10-digit number with no match is a new customer — "Use" puts it in Mobile.
  */
+/** Live customer matches: Partner App /customers/search (300 ms debounce) + this shop's booking directory, de-duplicated by mobile. */
+function useCustomerMatches(value, directory, enabled = true) {
+  const term = String(value || '').trim().toLowerCase();
+  const digits = term.replace(/\D/g, '');
+  const [server, setServer] = useState({ term: '', rows: [] });
+  const [loading, setLoading] = useState(false);
+  const active = enabled && term.length >= MIN_SEARCH_LENGTH;
+  useEffect(() => {
+    if (!active) { setLoading(false); return undefined; }
+    let live = true;
+    setLoading(true);
+    const t = setTimeout(() => {
+      searchCustomers(term)
+        .then((rows) => { if (live) setServer({ term, rows }); })
+        .catch(() => { if (live) setServer({ term, rows: [] }); })
+        .finally(() => { if (live) setLoading(false); });
+    }, 300);
+    return () => { live = false; clearTimeout(t); };
+  }, [term, active]);
+  if (!active) return { term, matches: [], loading: false };
+  const local = directory.filter((c) => String(c.name || '').toLowerCase().includes(term) || (digits.length >= 3 && String(c.phone || '').replace(/\D/g, '').includes(digits)));
+  return { term, matches: mergeCustomers(server.term === term ? server.rows : [], local), loading };
+}
+
+/** Autocomplete dropdown under the Customer Name / Mobile Number inputs. */
+function useCustomerSuggest({ value, directory, onPick }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const { matches, loading, term } = useCustomerMatches(value, directory, open);
+  useEffect(() => {
+    if (!open) return undefined;
+    const down = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', down);
+    return () => document.removeEventListener('mousedown', down);
+  }, [open]);
+  return {
+    props: { onFocus: () => setOpen(true), onInput: () => setOpen(true), onKeyDown: (e) => { if (e.key === 'Escape') setOpen(false); }, autoComplete: 'off' },
+    ref,
+    list: open && term.length >= MIN_SEARCH_LENGTH ? (
+      <div className="absolute left-0 top-[calc(100%+0.25rem)] z-30 w-full min-w-[260px] rounded-xl border border-[#ECECEC] bg-white p-1.5 shadow-[0_12px_28px_rgba(16,24,40,0.12)]">
+        {loading && !matches.length ? <p className="px-2 py-1.5 text-[12.5px] text-[#6B7280]">Searching…</p> : null}
+        {!loading && !matches.length ? <p className="px-2 py-1.5 text-[12.5px] text-[#6B7280]">No existing customer — continue as a new customer.</p> : null}
+        {matches.map((c) => (
+          <button key={c.key || c.phone} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { onPick(c); setOpen(false); }} className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm transition hover:bg-[#F8F8F8]">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[10px] font-bold text-[#035C6C]">{initials(c.name)}</span>
+            <span className="min-w-0 flex-1"><span className="block truncate font-medium text-[#111111]">{c.name || 'Customer'}</span><span className="block truncate text-xs text-[#666666]">{c.phone || 'No phone'}</span></span>
+          </button>
+        ))}
+      </div>
+    ) : null,
+  };
+}
+
 function CustomerSearch({ directory, onPick, onNewNumber }) {
   const [q, setQ] = useState('');
-  const term = q.trim().toLowerCase();
-  const digits = term.replace(/\D/g, '');
-  const matches =
-    term.length >= 2
-      ? directory
-          .filter((c) => String(c.name || '').toLowerCase().includes(term) || (digits.length >= 3 && String(c.phone || '').replace(/\D/g, '').includes(digits)))
-          .slice(0, 6)
-      : [];
-  return (
+  const { term, matches, loading } = useCustomerMatches(q, directory);  return (
     <div>
       <label className="flex h-11 items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 focus-within:border-[#035C6C]">
         <Search className="h-[18px] w-[18px] shrink-0 text-[#6B7280]" aria-hidden="true" />
@@ -792,7 +842,7 @@ function CustomerSearch({ directory, onPick, onNewNumber }) {
         <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2">
           {matches.map((c) => (
             <button
-              key={`${c.phone}-${c.name}`}
+              key={c.key || `${c.phone}-${c.name}`}
               type="button"
               onClick={() => {
                 onPick(c);
@@ -815,6 +865,8 @@ function CustomerSearch({ directory, onPick, onNewNumber }) {
             </button>
           ))}
         </div>
+      ) : term.length >= 2 && loading ? (
+        <p className="mt-2 text-[12px] font-semibold text-[#6B7280]">Searching customers…</p>
       ) : term.length >= 2 ? (
         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-semibold text-[#035C6C]">
           <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2108,12 +2160,16 @@ export default function BookServicePage() {
   // Partner App "More Details (Optional)" fold: Email + address.
   const [moreDetailsOpen, setMoreDetailsOpen] = useState(false);
 
+  const [existingCustomer, setExistingCustomer] = useState(null); // phone of the picked / looked-up registered customer
   const pickExistingCustomer = (customer) => {
-    const address = addressFieldsFrom(customer.addressBooking);
+    const address = customer.address || addressFieldsFrom(customer.addressBooking);
+    const phone = toTenDigitMobile(customer.phone);
+    setExistingCustomer(phone || null);
     setForm((f) => ({
       ...f,
-      customerName: customer.name,
-      customerMobile: toTenDigitMobile(customer.phone) || f.customerMobile,
+      customerName: customer.name || f.customerName,
+      customerMobile: phone || f.customerMobile,
+      customerAltMobile: toTenDigitMobile(customer.altPhone) || f.customerAltMobile,
       customerEmail: customer.email || f.customerEmail,
       ...(address || {}),
     }));
@@ -2123,6 +2179,17 @@ export default function BookServicePage() {
         : `Loaded ${customer.name}'s details. No saved address found for them yet.`,
     );
   };
+
+  useEffect(() => {
+    const m = String(form.customerMobile || '');
+    if (m.length !== 10 || m === existingCustomer) return undefined;
+    let live = true;
+    const t = setTimeout(() => {
+      lookupCustomer(m).then((c) => { if (live && c) pickExistingCustomer(c); }).catch(() => {});
+    }, 300);
+    return () => { live = false; clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on the typed number only
+  }, [form.customerMobile]);
 
   /* ---- Device: category -> brand -> model ----
    * Every fetch here used to swallow its own failure silently (`.catch(() =>
@@ -2841,6 +2908,7 @@ export default function BookServicePage() {
   // shopBooking.js) rather than invented as a real, guaranteed-persisted
   // field.
   const [paymentMode, setPaymentMode] = useState('');
+  const [paymentAmount, setPaymentAmount] = useState('');
   // Devices already added with "Add another device" — each holds its own
   // submit payload and the card it showed; the form keeps the current device.
   const [queuedDevices, setQueuedDevices] = useState([]);
@@ -3011,6 +3079,10 @@ export default function BookServicePage() {
         })),
         variant: [form.variant, form.color].filter(Boolean).join(', '),
         imei: form.imei.trim(),
+        color: form.color,
+        ramStorage: form.variant,
+        photos: [form.frontImageUrl, form.backImageUrl].filter(Boolean),
+        video: form.videoUrl || '',
       },
     ];
   }, [
@@ -3021,6 +3093,9 @@ export default function BookServicePage() {
     form.variant,
     form.color,
     form.imei,
+    form.frontImageUrl,
+    form.backImageUrl,
+    form.videoUrl,
     queuedDevices,
     form.brandName,
     form.modelName,
@@ -3091,6 +3166,7 @@ export default function BookServicePage() {
     devicePin: form.devicePin || undefined,
     missingDamageParts: missingPartsSummary || undefined,
     paymentMode: paymentMode || undefined,
+    paymentAmount: paymentMode && Number(paymentAmount) > 0 ? Math.min(Number(paymentAmount), grandTotal) : undefined,
     services: chosenServices.map((s) => ({ repairServiceId: s.isCustom ? null : s.id, serviceCode: s.code, serviceName: s.name })),
     issueSummary: chosenServices.map((s) => s.name).join(', ') || form.issueDescription.slice(0, 120),
     issueDescription:
@@ -3375,21 +3451,17 @@ export default function BookServicePage() {
   // Details (Optional)" with Email and the address.
   const moreDetailsFilled = ['customerEmail', 'state', 'district', 'city', 'landmark', 'addressLine', 'pincode'].filter((k) => String(form[k] || '').trim()).length;
   const moreDetailsShown = moreDetailsOpen || Boolean(fieldErrors.state || fieldErrors.city || fieldErrors.addressLine || fieldErrors.pincode);
+  const nameSuggest = useCustomerSuggest({ value: form.customerName, directory: customerDirectory, onPick: pickExistingCustomer });
+  const mobileSuggest = useCustomerSuggest({ value: form.customerMobile.length >= 3 ? form.customerMobile : '', directory: customerDirectory, onPick: pickExistingCustomer });
   const customerSection = (
     <Section title="Customer Details" subtitle="Search an existing customer, or enter a new one" icon={User}>
-      <CustomerSearch
-        directory={customerDirectory}
-        onPick={pickExistingCustomer}
-        onNewNumber={(n) => {
-          set('customerMobile', n);
-          if (fieldErrors.customerMobile) setFieldErrors((prev) => ({ ...prev, customerMobile: undefined }));
-        }}
-      />
 
-      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <FormField label="Customer Name" required error={fieldErrors.customerName} fieldRef={registerField(fieldRefs, 'customerName')}>
+          <div ref={nameSuggest.ref} className="relative">
           <IconField icon={User}>
             <input
+              {...nameSuggest.props}
               className={ICON_INPUT_CLS}
               value={form.customerName}
               onChange={(e) => {
@@ -3400,14 +3472,20 @@ export default function BookServicePage() {
               autoCapitalize="words"
             />
           </IconField>
+          {nameSuggest.list}
+          </div>
         </FormField>
         <FormField label="Mobile Number" required error={fieldErrors.customerMobile} fieldRef={registerField(fieldRefs, 'customerMobile')}>
+          <div ref={mobileSuggest.ref} className="relative">
           <IconField icon={Phone}>
             <input
+              {...mobileSuggest.props}
               className={ICON_INPUT_CLS}
               value={form.customerMobile}
               onChange={(e) => {
-                set('customerMobile', e.target.value.replace(/\D/g, '').slice(0, 10));
+                const next = e.target.value.replace(/\D/g, '').slice(0, 10);
+                if (next !== existingCustomer) setExistingCustomer(null);
+                set('customerMobile', next);
                 if (fieldErrors.customerMobile) setFieldErrors((prev) => ({ ...prev, customerMobile: undefined }));
               }}
               placeholder="10-digit mobile number"
@@ -3415,6 +3493,13 @@ export default function BookServicePage() {
               maxLength={10}
             />
           </IconField>
+          {mobileSuggest.list}
+          </div>
+          {existingCustomer && existingCustomer === form.customerMobile ? (
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#609138]/15 px-2 py-0.5 text-[11px] font-bold text-[#4B7A2B]"><Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />Existing Customer</span>
+          ) : form.customerMobile.length === 10 ? (
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#E5F3F5] px-2 py-0.5 text-[11px] font-bold text-[#035C6C]"><UserPlus className="h-3 w-3" aria-hidden="true" />New Customer</span>
+          ) : null}
         </FormField>
         <FormField label="Alternative Mobile Number" error={fieldErrors.customerAltMobile} fieldRef={registerField(fieldRefs, 'customerAltMobile')}>
           <IconField icon={Phone}>
@@ -5370,133 +5455,144 @@ export default function BookServicePage() {
     >
       <p className="-mt-1 mb-4 text-xs text-[#666666]">Review customer devices and services.</p>
 
-      {/* Left: customer + devices. Right: bill summary + payment (stacks on mobile). "Add another device" lives in the Section header. */}
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-5">
-        <div className="min-w-0 lg:col-span-3">
-          <div className="mb-5 flex items-center gap-3 rounded-xl border border-[#ECECEC] bg-white p-3.5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-[#035C6C]">
-              <User className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[0.65rem] font-bold uppercase tracking-wide text-[#98A2B3]">Customer</p>
-              <p className="truncate text-sm font-bold text-[#111111]">{form.customerName || 'Not provided'}</p>
-              <p className="truncate text-xs text-[#666666]">{form.customerMobile || 'Not provided'}</p>
+      {/* Reference layout: left Customer Details + Device Details, right Bill Summary + Payment. */}
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.35fr_1fr]">
+        <div className="min-w-0 space-y-4">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
+            <p className="mb-3 flex items-center gap-2 text-[17px] font-extrabold text-[#111111]"><User className="h-5 w-5 text-[#035C6C]" aria-hidden="true" />Customer Details</p>
+            <div className="flex items-center gap-3 rounded-xl bg-[#EEF7F8] p-3.5">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-[22px] font-extrabold text-white">{String(form.customerName || '?').trim().charAt(0).toUpperCase()}</span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[16px] font-extrabold text-[#111111]">{form.customerName || 'Not provided'}</p>
+                <p className="flex items-center gap-1.5 text-[13.5px] text-[#344054]"><Phone className="h-3.5 w-3.5" aria-hidden="true" />{[form.customerMobile || 'Not provided', form.customerAltMobile].filter(Boolean).join(' · ')}</p>
+                {[form.addressLine, form.landmark, form.city, form.district, form.state, form.pincode].some((x) => String(x || '').trim()) ? (
+                  <p className="flex items-start gap-1.5 text-[13.5px] text-[#344054]"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />{[form.addressLine, form.landmark, form.city, form.district, form.state, form.pincode].map((x) => String(x || '').trim()).filter(Boolean).join(', ')}</p>
+                ) : null}
+              </div>
+              {existingCustomer && existingCustomer === form.customerMobile ? (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-[#15803D]"><CheckCircle2 className="h-4 w-4" aria-hidden="true" />Verified</span>
+              ) : (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-[#035C6C]"><UserPlus className="h-4 w-4" aria-hidden="true" />New Customer</span>
+              )}
             </div>
-            <span className="shrink-0 rounded-full bg-[#F3F3F3] px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-[#035C6C]">Verified</span>
           </div>
 
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-[0.7rem] font-bold uppercase tracking-wide text-[#666666]">Devices in this Booking</p>
-            <span className="shrink-0 rounded-full bg-[#F8F8F8] px-2.5 py-1 text-xs font-bold text-[#035C6C]">
-              {bookingDevices.length} Device{bookingDevices.length === 1 ? '' : 's'}
-            </span>
-          </div>
-
-          <div className="space-y-3">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
+            <div className="mb-3 flex items-center gap-2">
+              <Smartphone className="h-5 w-5 text-[#035C6C]" aria-hidden="true" />
+              <p className="flex-1 text-[17px] font-extrabold text-[#111111]">Device Details</p>
+              <span className="rounded-full bg-[#E5F3F5] px-3 py-1 text-[13px] font-bold text-[#035C6C]">{bookingDevices.length} Device{bookingDevices.length === 1 ? '' : 's'}</span>
+            </div>
             {bookingDevices.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-[#D0D5DD] bg-[#F3F3F3] px-3 py-6 text-center text-xs text-[#98A2B3]">
-                No device selected yet — pick a brand and model on the Device Details tab.
-              </p>
+              <p className="rounded-xl border border-dashed border-[#D0D5DD] bg-[#F3F3F3] px-3 py-6 text-center text-xs text-[#98A2B3]">No device selected yet — pick a brand and model on the Device Details tab.</p>
             ) : (
-              bookingDevices.map((d, idx) => (
-                <div key={idx} className="rounded-xl border border-[#ECECEC] bg-white p-3.5">
-                  <div className="flex items-start gap-3">
-                    <Thumb url={d.image} name={d.model || d.brand} size="h-14 w-14" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-[#111111]">
-                        {deviceTitle(d.brand, d.model) || 'Device not specified'}
-                      </p>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
-                        {d.brand ? (
-                          <span className="rounded-full bg-[#F8F8F8] px-2 py-0.5 text-[0.65rem] font-bold text-[#035C6C]">{d.brand}</span>
-                        ) : null}
-                        {d.modelCode ? (
-                          <span className="rounded-full bg-[#F3F3F3] px-2 py-0.5 text-[0.65rem] font-bold text-[#344054] ring-1 ring-[#ECECEC]">
-                            {d.modelCode}
-                          </span>
-                        ) : null}
-                        {d.isPrimary ? (
-                          <span className="rounded-full bg-[#F3F3F3] px-2 py-0.5 text-[0.65rem] font-bold text-[#035C6C]">Primary Device</span>
+              <div className="space-y-4">
+                {bookingDevices.map((d, idx) => {
+                  const row = (Icon, label, value, extra) => (
+                    <div className="flex items-start gap-3 border-t border-[#F1F2F4] py-2.5 text-[14px]">
+                      <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#035C6C]" aria-hidden="true" />
+                      <span className="w-44 shrink-0 font-bold text-[#111111]">{label}</span>
+                      <span className="min-w-0 flex-1 text-right text-[#344054]">{value}</span>
+                      {extra}
+                    </div>
+                  );
+                  const security = d.deviceSecurityLock && d.deviceSecurityLock !== 'NONE' ? String(d.deviceSecurityLock).charAt(0) + String(d.deviceSecurityLock).slice(1).toLowerCase() : 'None';
+                  return (
+                    <div key={idx}>
+                      <div className="mb-1 flex items-center gap-3 rounded-xl border border-[#E5E7EB] p-3">
+                        <Thumb url={d.image} name={d.model || d.brand} size="h-14 w-14" />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[16px] font-extrabold text-[#111111]">{[d.brand, d.model].filter(Boolean).join(' · ') || 'Device not specified'}</p>
+                          <p className="truncate text-[13.5px] text-[#344054]">{[d.ramStorage, d.color, d.modelCode, d.imei ? `IMEI ${d.imei}` : ''].filter(Boolean).join(' · ') || '—'}</p>
+                        </div>
+                        {d.queuedIndex !== undefined ? (
+                          <button type="button" onClick={() => removeQueuedDevice(d.queuedIndex)} className="shrink-0 rounded-lg border border-[#ECECEC] px-2.5 py-1 text-xs font-bold text-[#666666] transition hover:border-red-300 hover:text-red-600">Remove</button>
                         ) : null}
                       </div>
+                      <div className="flex items-start gap-3 py-2.5 text-[14px]">
+                        <Wrench className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#035C6C]" aria-hidden="true" />
+                        <span className="w-44 shrink-0 font-bold text-[#111111]">Service Details</span>
+                        <ul className="min-w-0 flex-1 space-y-1">
+                          {d.selectedServices.length ? d.selectedServices.map((s, i) => (
+                            <li key={s.id || i} className="flex items-center gap-2 text-[#344054]">
+                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#E5F3F5] text-[11px] font-bold text-[#035C6C]">{i + 1}</span>
+                              <span className="min-w-0 flex-1">{s.name}</span>
+                              <span className="font-bold text-[#111111]">{money(d.lines?.[i] ? Number(d.lines[i].price || 0) + Number(d.lines[i].charge || 0) : 0)}</span>
+                            </li>
+                          )) : <li className="text-[#98A2B3]">No services selected yet.</li>}
+                        </ul>
+                      </div>
+                      {row(Tag, 'Estimated Cost', <b className="text-[#035C6C]">{money(d.estimatedAmount)}</b>)}
+                      {row(Lock, 'Device Security', security)}
+                      {row(Camera, 'Device Photos', d.photos?.length || d.video ? (
+                        <span className="inline-flex flex-wrap justify-end gap-1.5">
+                          {d.photos.map((u) => (
+                            <a key={u} href={u} target="_blank" rel="noopener noreferrer" aria-label="Preview photo" className="block h-10 w-10 overflow-hidden rounded-lg border border-[#ECECEC]">
+                              {/* eslint-disable-next-line @next/next/no-img-element -- device photo */}
+                              <img src={u} alt="" className="h-full w-full object-cover" />
+                            </a>
+                          ))}
+                          {d.video ? <a href={d.video} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center rounded-lg border border-[#ECECEC] px-2 text-xs font-bold text-[#035C6C]">Video</a> : null}
+                        </span>
+                      ) : 'None')}
+                      {row(Package, 'Accessories', d.accessories || 'None')}
+                      {row(AlertTriangle, 'Missing / Damaged Parts', d.deviceMissingParts || 'None Reported')}
+                      <div className="flex items-start gap-3 border-t border-[#F1F2F4] py-2.5 text-[14px]">
+                        <CalendarClock className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#035C6C]" aria-hidden="true" />
+                        <span className="w-44 shrink-0 font-bold text-[#111111]">Delivery Details</span>
+                        <dl className="min-w-0 flex-1 space-y-1 text-[13.5px]">
+                          <div className="flex gap-2"><dt className="w-32 text-[#666666]">Booking Time</dt><dd className="font-bold text-[#111111]">: {new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit' })}</dd></div>
+                          <div className="flex gap-2"><dt className="w-32 text-[#666666]">Estimated Delivery</dt><dd className="font-bold text-[#111111]">: {d.estimatedDelivery || 'After inspection'}</dd></div>
+                        </dl>
+                      </div>
                     </div>
-                    {d.queuedIndex !== undefined ? (
-                      <button
-                        type="button"
-                        onClick={() => removeQueuedDevice(d.queuedIndex)}
-                        className="shrink-0 rounded-lg border border-[#ECECEC] px-2.5 py-1 text-xs font-bold text-[#666666] transition hover:border-red-300 hover:text-red-600"
-                      >
-                        Remove
-                      </button>
-                    ) : null}
-                  </div>
-
-                  <div className="mt-3 border-t border-dashed border-[#ECECEC] pt-3">
-                    <p className="mb-1.5 text-[0.65rem] font-bold uppercase tracking-wide text-[#98A2B3]">
-                      Repair Services ({d.selectedServices.length})
-                    </p>
-                    {d.selectedServices.length ? (
-                      <ul className="space-y-1">
-                        {d.selectedServices.map((s, i) => (
-                          <li key={s.id || i} className="flex min-w-0 items-center gap-2 break-words text-sm text-[#344054]">
-                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-[0.6rem] font-bold text-[#035C6C]">
-                              {i + 1}
-                            </span>
-                            {s.name}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-xs text-[#98A2B3]">No services selected yet.</p>
-                    )}
-                  </div>
-
-                  <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#F8F8F8] px-3 py-2.5">
-                    <span className="text-xs font-bold text-[#035C6C]">Estimated repair amount</span>
-                    <span className="text-sm font-extrabold text-[#111111]">{money(d.estimatedAmount)}</span>
-                  </div>
-                </div>
-              ))
+                  );
+                })}
+              </div>
             )}
           </div>
         </div>
 
-        <div className="min-w-0 space-y-5 lg:sticky lg:top-4 lg:col-span-2">
-          <div className="rounded-xl border border-[#ECECEC] bg-white p-4">
-            <p className="mb-3 text-[0.7rem] font-bold uppercase tracking-wide text-[#666666]">Bill Summary</p>
-            <div className="space-y-2">
+        <div className="min-w-0 space-y-4 lg:sticky lg:top-4">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
+            <p className="mb-3 flex items-center gap-2 text-[17px] font-extrabold text-[#111111]"><FileText className="h-5 w-5 text-[#035C6C]" aria-hidden="true" />Bill Summary</p>
+            <div className="rounded-xl border border-[#F1F2F4] p-3.5">
               {bookingDevices.map((d, idx) => (
-                <div key={idx} className="flex items-start justify-between gap-3 text-sm">
-                  <span className="min-w-0 break-words text-[#344054]">
-                    {deviceTitle(d.brand, d.model) || 'Device'}
-                    <span className="ml-1.5 text-xs text-[#98A2B3]">
-                      ({d.selectedServices.length} service{d.selectedServices.length === 1 ? '' : 's'})
-                    </span>
-                  </span>
-                  <span className="shrink-0 font-bold text-[#111111]">{money(d.estimatedAmount)}</span>
+                <div key={idx} className={cx(idx && 'mt-3 border-t border-dashed border-[#E5E7EB] pt-3')}>
+                  <div className="flex items-start justify-between gap-3"><span className="min-w-0 break-words text-[15.5px] font-extrabold text-[#111111]">{deviceTitle(d.brand, d.model) || 'Device'}</span><span className="shrink-0 text-[15.5px] font-extrabold text-[#111111]">{money(d.estimatedAmount)}</span></div>
+                  <ul className="mt-1 space-y-0.5">
+                    {d.selectedServices.map((s, i) => (
+                      <li key={s.id || i} className="flex justify-between gap-3 text-[13.5px] text-[#475467]"><span>• {s.name}</span><span>{money(d.lines?.[i] ? Number(d.lines[i].price || 0) + Number(d.lines[i].charge || 0) : 0)}</span></li>
+                    ))}
+                  </ul>
                 </div>
               ))}
             </div>
-            <div className="mt-3 flex items-center justify-between border-t border-dashed border-[#ECECEC] pt-3">
-              <span className="text-sm font-bold text-[#111111]">Grand Total</span>
-              <span className="text-lg font-extrabold text-[#035C6C]">{money(grandTotal)}</span>
+            <div className="mt-3 flex items-center justify-between rounded-xl bg-[#EEF7F8] px-4 py-3">
+              <span className="text-[17px] font-extrabold text-[#111111]">Grand Total</span>
+              <span className="text-[22px] font-extrabold text-[#035C6C]">{money(grandTotal)}</span>
             </div>
-            <p className="mt-2 text-[0.7rem] text-[#98A2B3]">Final amount may vary slightly based on parts availability and inspection.</p>
+            <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#666666]"><Info className="h-3.5 w-3.5" aria-hidden="true" />Final amount may vary slightly based on parts availability.</p>
           </div>
 
-          <div className="rounded-xl border border-[#ECECEC] bg-white p-4">
-            <p className="mb-3 text-[0.7rem] font-bold uppercase tracking-wide text-[#666666]">Payment</p>
-            <FormField label="Payment Mode">
-              <select className={COMPACT_INPUT_CLS} value={paymentMode} onChange={(e) => setPaymentMode(e.target.value)}>
-                <option value="">Select payment mode</option>
-                {PAYMENT_MODES.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
+            <div className="mb-3 flex items-center gap-2">
+              <CreditCard className="h-5 w-5 text-[#035C6C]" aria-hidden="true" />
+              <p className="flex-1 text-[17px] font-extrabold text-[#111111]">Payment</p>
+              <span className="rounded-full bg-[#E5F3F5] px-3 py-1 text-[13px] font-bold text-[#035C6C]">Optional</span>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <select aria-label="Payment mode" className={COMPACT_INPUT_CLS} value={paymentMode} disabled={grandTotal <= 0} onChange={(e) => setPaymentMode(e.target.value)}>
+                <option value="">Payment mode</option>
+                {PAYMENT_MODES.map((m) => <option key={m} value={m}>{m}</option>)}
               </select>
-            </FormField>
-            <p className="mt-2 text-xs text-[#98A2B3]">Pick a mode to record money collected now. Leave it blank if the customer pays on delivery.</p>
+              <label className="relative block">
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#475467]">₹</span>
+                <input aria-label="Payment amount" className={cx(COMPACT_INPUT_CLS, 'pl-7 text-right')} inputMode="decimal" disabled={grandTotal <= 0 || !paymentMode} value={paymentAmount} placeholder="0" onChange={(e) => setPaymentAmount(e.target.value.replace(/[^\d.]/g, '').slice(0, 10))} />
+              </label>
+            </div>
+            {Number(paymentAmount) > grandTotal && grandTotal > 0 ? <p className="mt-1 text-xs font-semibold text-red-600">Amount can&apos;t be more than the Grand Total.</p> : null}
+            <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#666666]"><Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />{grandTotal <= 0 ? 'Grand Total is ₹0 — enter the service prices to take a payment.' : 'Leave blank if the customer pays on delivery.'}</p>
           </div>
         </div>
       </div>
@@ -5528,45 +5624,36 @@ export default function BookServicePage() {
           </p>
         </div>
       ) : (
-        <div className="space-y-5">
-          {/* Shop header — avatar, shop name, booking date & time (the app's receipt header). */}
-          <div className="mx-auto flex max-w-3xl items-center gap-2.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#C7E6EA] bg-white">
-              {/* eslint-disable-next-line @next/next/no-img-element -- static public logo. */}
-              <img src="/logo.png" alt="" className="h-7 w-7 object-contain" />
+        <div className="mx-auto max-w-4xl space-y-4 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
+          {/* Shop header — logo, shop name, booking date & time (the app's receipt header). */}
+          <div className="flex items-center gap-3">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#C7E6EA] bg-white">
+              {/* eslint-disable-next-line @next/next/no-img-element -- shop / static logo. */}
+              <img src={shopLocation?.logoUrl || '/logo.png'} alt="" className="h-full w-full object-cover" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-extrabold text-[#111111]">{shopLocation?.name || 'Your Shop'}</p>
-              <p className="text-[11px] text-[#6B7280]">Booking Receipt</p>
+              <p className="truncate text-[20px] font-extrabold text-[#111111]">{shopLocation?.name || 'Your Shop'}</p>
+              <p className="text-[15px] text-[#475467]">Booking Receipt</p>
             </div>
-            <div className="shrink-0 text-right text-[11px]">
-              <p className="flex items-center justify-end gap-1 font-bold text-[#111111]">
-                <Calendar className="h-3 w-3 text-[#035C6C]" aria-hidden="true" />
-                {fmtChipDate(draftReceivedAt)}
-              </p>
-              <p className="mt-0.5 flex items-center justify-end gap-1 text-[#6B7280]">
-                <Timer className="h-3 w-3 text-[#035C6C]" aria-hidden="true" />
-                {fmtChipTime(draftReceivedAt)}
-              </p>
+            <div className="shrink-0 text-right">
+              <p className="flex items-center justify-end gap-1.5 text-[16px] font-bold text-[#111111]"><Calendar className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />{fmtChipDate(draftReceivedAt)}</p>
+              <p className="mt-0.5 flex items-center justify-end gap-1.5 text-[15px] text-[#475467]"><Timer className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />{fmtChipTime(draftReceivedAt)}</p>
             </div>
           </div>
 
           {/* Top success area — visual only, same data/handler as before */}
-          <div className="relative overflow-hidden rounded-3xl bg-[#F8F8F8] px-4 py-8 text-center sm:px-6 sm:py-9">
-            <span className="relative mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-white ring-4 ring-white">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#035C6C] text-white">
-                <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
-              </span>
+          <div className="relative px-4 pb-2 text-center">
+            <span className="absolute left-[38%] top-1 text-[18px] text-[#FAA700]" aria-hidden="true">✦</span>
+            <span className="absolute right-[38%] top-0 text-[14px] text-[#035C6C]" aria-hidden="true">✦</span>
+            <span className="absolute right-[37%] top-14 text-[12px] text-[#0EA5B7]" aria-hidden="true">✧</span>
+            <span className="relative mx-auto mb-3 flex h-24 w-24 items-center justify-center rounded-full bg-[#E5F3F5] ring-8 ring-[#F3FAFB]">
+              <span className="flex h-[74px] w-[74px] items-center justify-center rounded-full bg-[#035C6C] text-white"><Check className="h-10 w-10" strokeWidth={3} aria-hidden="true" /></span>
             </span>
-            <h3 className="relative text-2xl font-extrabold text-[#111111]">Thank You!</h3>
-            <p className="relative mt-1 text-sm font-medium text-[#666666]">Your booking has been placed.</p>
-            <button
-              type="button"
-              onClick={copyTrackingId}
-              className="relative mx-auto mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold uppercase tracking-wide text-[#035C6C] ring-1 ring-[#ECECEC] transition"
-            >
-              #{confirmed.bookingNumber}
-              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            <h3 className="text-[32px] font-extrabold text-[#035C6C]">Thank You!</h3>
+            <p className="mt-0.5 text-[16px] text-[#475467]">Your booking has been placed.</p>
+            <button type="button" onClick={copyTrackingId} aria-label="Copy tracking ID" className="mx-auto mt-3 inline-flex items-center gap-3 rounded-full border-[1.5px] border-[#035C6C] bg-white px-6 py-2 text-[18px] font-extrabold text-[#035C6C]">
+              <Tag className="h-5 w-5" aria-hidden="true" />#{String(confirmed.bookingNumber).replace(/^#/, '')}
+              <span className="h-5 w-px bg-[#C7E6EA]" aria-hidden="true" /><Copy className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
@@ -5589,28 +5676,20 @@ export default function BookServicePage() {
               ? devices.reduce((sum, d) => sum + (Number(d.estimatedAmount) || 0), 0)
               : Number(confirmed.pricing?.estimatedAmount) || 0;
             return (
-              <div className="mx-auto max-w-3xl rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-6">
-                <ReceiptSection label="Customer Details">
+              <div>
+                <ReceiptSection label="Customer Details" icon={User}>
                   <ReceiptRow icon={User} label="Customer Name" value={confirmed.customerName} />
                   <ReceiptRow icon={Phone} label="Mobile Number" value={confirmed.customerMobile} />
-                  <ReceiptRow icon={MapPin} label="Address" value={shopAddress} />
+                  <ReceiptRow icon={MapPin} label="Address" value={[form.addressLine, form.landmark, form.city, form.district, form.state, form.pincode].map((x) => String(x || '').trim()).filter(Boolean).join(', ') || shopAddress} />
                 </ReceiptSection>
 
-                <ReceiptSection label="Device & Repair Details">
+                <ReceiptSection label="Device & Repair Details" icon={Smartphone}>
                   {(devices.length ? devices : [{ brand: confirmed.brandName, model: confirmed.modelName, image: confirmed.deviceImage }]).map((d, i, all) => (
-                    <div key={i} className={cx(i > 0 && 'mt-3 border-t border-[#F3F4F6] pt-3')}>
-                      <div className="mb-2 flex items-center gap-2.5">
-                        <Thumb url={d.image || created[i]?.deviceImage} name={d.model} size="h-10 w-10" />
-                        <div className="min-w-0">
-                          <p className="truncate text-[13.5px] font-extrabold text-[#111111]">
-                            {[d.brand, d.model].filter(Boolean).join(' · ') || 'Device'}
-                          </p>
-                          {created[i] && bookingRef(created[i]) ? <p className="text-[11px] font-bold text-[#035C6C]">#{String(bookingRef(created[i])).replace(/^#/, '')}</p> : null}
-                        </div>
-                        {all.length > 1 ? <span className="ml-auto shrink-0 text-[11px] font-bold text-[#6B7280]">Device {i + 1}</span> : null}
-                      </div>
+                    <div key={i} className={cx(i > 0 && 'border-t-2 border-[#E5E7EB]')}>
+                      {all.length > 1 ? <p className="pt-2 text-[12px] font-bold text-[#6B7280]">Device {i + 1}{created[i] && bookingRef(created[i]) ? ` · #${String(bookingRef(created[i])).replace(/^#/, '')}` : ''}</p> : null}
+                      <ReceiptRow icon={Smartphone} label="Device" value={[d.brand, d.model].filter(Boolean).join(' - ') || 'Device'} />
                       {d.modelCode ? <ReceiptRow icon={Hash} label="Model No." value={d.modelCode} /> : null}
-                      {d.variant ? <ReceiptRow icon={Info} label="Variant" value={d.variant} /> : null}
+                      {d.variant ? <ReceiptRow icon={Package} label="Variant" value={d.variant} /> : null}
                       {d.imei ? <ReceiptRow icon={Hash} label="IMEI" value={d.imei} /> : null}
                       <ReceiptRow
                         icon={Wrench}
@@ -5624,48 +5703,48 @@ export default function BookServicePage() {
                           value={(d.lines || []).filter((l) => l.warranty).map((l) => `${l.name}: ${l.warranty} Mo`).join(', ')}
                         />
                       ) : null}
+                      <ReceiptRow icon={Package} label="Accessories" value={d.accessories || 'None'} />
                       {d.deviceMissingParts ? <ReceiptRow icon={ListChecks} label="Missing Parts" value={d.deviceMissingParts} /> : null}
-                      <ReceiptRow icon={Timer} label="Estimated Time" value={`${fmtChipDate(draftReadyBy)} · ${fmtChipTime(draftReadyBy)}`} />
+                      <ReceiptRow icon={Calendar} label="Booking Time" value={`${fmtChipDate(draftReceivedAt)}, ${fmtChipTime(draftReceivedAt)}`} />
+                      <ReceiptRow icon={Timer} label="Estimated Time" value={`${fmtChipDate(draftReadyBy)}, ${fmtChipTime(draftReadyBy)}`} />
                     </div>
                   ))}
                 </ReceiptSection>
 
-                <ReceiptSection label="Service Information" last>
+                <ReceiptSection label="Service Information" icon={Info} last>
                   <ReceiptRow icon={Hash} label="Tracking ID" value={`#${confirmed.bookingNumber}`} bold />
-                  <div className="mb-2 flex items-center justify-between gap-3">
-                    <span className="flex items-center gap-1.5 text-[12px] font-semibold text-[#6B7280]">
-                      <Timer className="h-3.5 w-3.5 text-[#035C6C]" aria-hidden="true" />
+                  <div className="flex items-center justify-between gap-3 py-2">
+                    <span className="flex items-center gap-2.5 text-[14px] text-[#344054]">
+                      <Timer className="h-[18px] w-[18px] text-[#035C6C]" aria-hidden="true" />
                       Status
                     </span>
-                    <span className="rounded-full border border-[#C7E6EA] bg-[#E5F3F5] px-2.5 py-0.5 text-[11px] font-extrabold text-[#024A57]">
+                    <span className="rounded-full border border-[#C7E6EA] bg-[#E5F3F5] px-3 py-1 text-[14px] font-extrabold text-[#035C6C]">
                       {{ CREATED: 'Order Placed' }[confirmed.status] || confirmed.status || 'Order Placed'}
                     </span>
                   </div>
                   {priceLines.map((p, j) => (
                     <ReceiptRow key={j} icon={Receipt} label={p.label} value={money(p.amount)} />
                   ))}
-                  <div className="mt-2 border-t border-dashed border-[#E5E7EB] pt-2">
-                    <ReceiptRow icon={Receipt} label="Estimated Repair Price" value={money(total)} bold />
-                  </div>
+                  <ReceiptRow icon={Receipt} label="Estimated Repair Price" value={money(total)} bold />
                 </ReceiptSection>
               </div>
             );
           })()}
 
           {/* Booking confirmed status banner */}
-          <div className="flex items-center gap-3 rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] p-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-white">
-              <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+          <div className="flex items-center gap-4 rounded-2xl border border-[#C7E6EA] bg-[#E8F6F7] p-4">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-white">
+              <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-base font-extrabold text-[#035C6C]">Booking confirmed!</p>
-              <p className="text-xs font-medium text-[#666666]">Your request is ready for technician assignment.</p>
+              <p className="text-[20px] font-extrabold text-[#035C6C]">Booking confirmed!</p>
+              <p className="text-[14.5px] text-[#475467]">Assign a technician to finish this booking.</p>
             </div>
           </div>
 
           {/* Action cards — same 3 actions/links, as compact white rows
               (icon chip + title/subtitle + chevron) instead of tall yellow tiles. */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-3 gap-3">
             <button
               type="button"
               disabled={!confirmedBookings.some((b) => b.ticketId)}
@@ -5673,50 +5752,25 @@ export default function BookServicePage() {
                 if (confirmedBookings.length > 1) setAssignPickerOpen((v) => !v);
                 else setAssignTarget(confirmedBookings[0]);
               }}
-              className={cx(CONFIRM_ACTION_CLS, 'disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-[#ECECEC]')}
+              className="flex flex-col items-center gap-2 rounded-2xl border border-[#E5E7EB] bg-white py-4 transition hover:border-[#035C6C] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <span className={CONFIRM_ACTION_ICON_CLS}>
-                <UserCog className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-[#111111]">
-                  {confirmedBookings.length === 1 && assignedTechs[confirmedBookings[0].ticketId] ? 'Reassign Technician' : 'Assign Technician'}
-                </span>
-                <span className="block truncate text-xs text-[#666666]">
-                  {confirmedBookings.length === 1 && assignedTechs[confirmedBookings[0].ticketId]
-                    ? `Assigned to ${assignedTechs[confirmedBookings[0].ticketId]}`
-                    : confirmedBookings.length > 1
-                      ? `Choose a device (${confirmedBookings.length})`
-                      : 'Assign technician to repair'}
-                </span>
-              </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-[#98A2B3] transition group-hover:text-[#035C6C]" aria-hidden="true" />
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E6F4F1]"><UserCog className="h-6 w-6 text-[#035C6C]" aria-hidden="true" /></span>
+              <span className="text-[16px] font-extrabold text-[#111111]">{confirmedBookings.length === 1 && assignedTechs[confirmedBookings[0].ticketId] ? 'Reassign' : 'Assign'}</span>
+              {confirmedBookings.length === 1 && assignedTechs[confirmedBookings[0].ticketId] ? <span className="-mt-1.5 text-[12px] text-[#6B7280]">{assignedTechs[confirmedBookings[0].ticketId]}</span> : null}
             </button>
-            <Link
-              href={`/shop-home/services/bookings/view/receipt/?id=${encodeURIComponent(confirmed.id)}`}
-              className={CONFIRM_ACTION_CLS}
+            <a
+              href={`sms:${confirmed.customerMobile || ''}?body=${encodeURIComponent(`Your booking #${String(confirmed.bookingNumber).replace(/^#/, '')} at ${shopLocation?.name || 'our shop'} is placed. Track it with this ID.`)}`}
+              className="flex flex-col items-center gap-2 rounded-2xl border border-[#E5E7EB] bg-white py-4 transition hover:border-[#035C6C]"
             >
-              <span className={CONFIRM_ACTION_ICON_CLS}>
-                <Share2 className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-[#111111]">Share Receipt</span>
-                <span className="block truncate text-xs text-[#666666]">Share booking details</span>
-              </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-[#98A2B3] transition group-hover:text-[#035C6C]" aria-hidden="true" />
-            </Link>
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E5F0FB]"><MessageSquareText className="h-6 w-6 text-[#0788C9]" aria-hidden="true" /></span>
+              <span className="text-[16px] font-extrabold text-[#111111]">SMS</span>
+            </a>
             <Link
               href={`/shop-home/services/bookings/view/qr/?id=${encodeURIComponent(confirmed.id)}`}
-              className={CONFIRM_ACTION_CLS}
+              className="flex flex-col items-center gap-2 rounded-2xl border border-[#E5E7EB] bg-white py-4 transition hover:border-[#035C6C]"
             >
-              <span className={CONFIRM_ACTION_ICON_CLS}>
-                <QrCode className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-[#111111]">Barcode Print</span>
-                <span className="block truncate text-xs text-[#666666]">Print booking label</span>
-              </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-[#98A2B3] transition group-hover:text-[#035C6C]" aria-hidden="true" />
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF1E6]"><QrCode className="h-6 w-6 text-[#F97316]" aria-hidden="true" /></span>
+              <span className="text-[16px] font-extrabold text-[#111111]">QR Print</span>
             </Link>
           </div>
 
@@ -5762,28 +5816,9 @@ export default function BookServicePage() {
             }}
           />
 
-          {/* Bottom buttons — same actions/hrefs, pill hierarchy */}
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={resetForm}
-              className={cx(
-                'rounded-full border-2 border-[#D0D5DD] bg-white px-6 py-2.5 text-sm font-bold text-[#344054] transition hover:border-[#035C6C] hover:text-[#035C6C]',
-                FOCUS_RING,
-              )}
-            >
-              Create another booking
-            </button>
-            <Link
-              href="/shop-home/services/bookings"
-              className={cx(
-                'rounded-full bg-[#F3BF23] px-6 py-2.5 text-sm font-bold text-[#111111] transition hover:bg-[#E5B11A]',
-                FOCUS_RING,
-              )}
-            >
-              View bookings
-            </Link>
-          </div>
+          <button type="button" onClick={resetForm} className={cx('h-12 w-full rounded-2xl border-[1.5px] border-[#035C6C] bg-white text-[18px] font-extrabold text-[#035C6C] transition hover:bg-[#F3FAFB]', FOCUS_RING)}>
+            Done
+          </button>
         </div>
       )}
     </Section>

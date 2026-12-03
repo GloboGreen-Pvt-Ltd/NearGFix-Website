@@ -39,7 +39,7 @@ export default function TopNavbar({ pathname, onOpenMobileMenu, shopOwner, badge
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        <div className="min-w-0 shrink-0">
+        <div className="min-w-0 shrink md:shrink-0">
           <p className="truncate text-base font-bold leading-tight text-[#111111]">{title}</p>
           <div className="hidden sm:block">
             <Breadcrumbs />

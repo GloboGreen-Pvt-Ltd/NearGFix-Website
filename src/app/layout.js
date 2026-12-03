@@ -38,7 +38,8 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>
+      {/* Browser extensions (e.g. ColorZilla: cz-shortcut-listen) add attributes to <body> before React loads. */}
+      <body suppressHydrationWarning>
         {children}
         <AppToaster />
         <Analytics />

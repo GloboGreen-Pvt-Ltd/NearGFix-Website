@@ -13,12 +13,12 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
-import { useRouter } from '@/lib/portalNavigation';
 import {
-  ArrowLeft, CalendarDays, CircleCheck, CircleX, ClipboardList, Clock, FileText,
+  CalendarDays, CircleCheck, CircleX, ClipboardList, Clock, FileText,
   RefreshCw, Search, User, WifiOff, X,
 } from 'lucide-react';
 
+import { BookingsHeader, BookingsShell, StageRail } from '@/components/shop-dashboard/BookingTiles';
 import { TICKET_BASE } from '@/lib/api';
 import { shopRequest } from '@/lib/shopApi';
 import { notifyError } from '@/lib/toast';
@@ -58,7 +58,6 @@ const isPermission = (l) => String(l?.leaveType || '').toUpperCase() === 'PERMIS
 
 export default function LeaveRequestsBoard({ kind = 'LEAVE' }) {
   const copy = KINDS[kind] || KINDS.LEAVE;
-  const router = useRouter();
   const [lists, setLists] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -124,65 +123,15 @@ export default function LeaveRequestsBoard({ kind = 'LEAVE' }) {
       : status === 'ALL' ? `No ${copy.noun} to show.`
         : `No ${activeMeta.label.toLowerCase()} ${copy.noun} to show.`;
 
+  const railItems = RAIL_KEYS.map((key) => ({ key, label: STATUS_META[key].label, icon: STATUS_META[key].Icon, tone: STATUS_META[key].tone }));
+
   return (
-    <div className="min-h-screen bg-[#F3F4F6]">
-      <header className="sticky top-0 z-10 border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-3">
-          <button type="button" onClick={() => router.back()} aria-label="Back" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3F4F6] hover:bg-gray-200">
-            <ArrowLeft size={19} />
-          </button>
-          <div className="min-w-0 flex-1 text-center sm:text-left">
-            <h1 className="truncate text-[17px] font-extrabold text-[#111]">{copy.title}</h1>
-            <p className="truncate text-[11px] font-bold text-gray-500">{loading && entries.length === 0 ? 'All employees' : `All employees · ${counts.PENDING} pending`}</p>
-          </div>
-          <div className="hidden w-80 md:block">
-            <SearchInput value={query} onChange={setQuery} />
-          </div>
-          <button
-            type="button"
-            onClick={() => { if (searchOpen) setQuery(''); setSearchOpen((v) => !v); }}
-            aria-label={searchOpen ? 'Close search' : 'Search requests'}
-            className={`flex h-9 w-9 items-center justify-center rounded-full md:hidden ${searchOpen ? 'bg-[#035C6C] text-white' : 'bg-[#E5F3F5] text-[#035C6C]'}`}
-          >
-            <Search size={16} />
-          </button>
-        </div>
-        {searchOpen || query ? (
-          <div className="px-4 pb-3 md:hidden"><SearchInput value={query} onChange={setQuery} autoFocus /></div>
-        ) : null}
-      </header>
-
-      <div className="mx-auto flex max-w-[1440px]">
-        <nav className="sticky top-[61px] h-[calc(100vh-61px)] w-[78px] shrink-0 overflow-y-auto border-r border-gray-200 bg-white px-1.5 py-1.5 sm:w-[104px] lg:w-[120px]" aria-label="Request status">
-          {RAIL_KEYS.map((key) => {
-            const { label, tone, Icon } = STATUS_META[key];
-            const active = status === key;
-            const n = counts[key] ?? 0;
-            return (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setStatus(key)}
-                className="my-1 flex w-full flex-col items-center rounded-[14px] px-1 py-2.5 transition hover:shadow"
-                style={{ background: `linear-gradient(#fff, ${tone}${active ? '24' : '10'})`, border: `${active ? 1.5 : 1}px solid ${active ? tone : `${tone}22`}` }}
-              >
-                <span className="relative">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full text-white" style={{ background: tone }}>
-                    <Icon size={18} strokeWidth={2.2} />
-                  </span>
-                  <span className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border bg-white px-1 text-[10px] font-extrabold" style={{ borderColor: tone, color: tone }}>
-                    {n > 99 ? '99+' : n}
-                  </span>
-                </span>
-                <span className={`mt-1.5 text-center text-[11px] leading-tight ${active ? 'font-extrabold' : 'font-bold'}`} style={{ color: tone }}>{label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <main className="min-w-0 flex-1 p-2.5 sm:p-4">
+    <BookingsShell
+      header={<BookingsHeader eyebrow={copy.title} title={loading && entries.length === 0 ? 'All employees' : `${counts.ALL} Requests · ${counts.PENDING} pending`} loading={loading} onRefresh={load} searchOpen={searchOpen || !!query} onToggleSearch={() => { if (searchOpen || query) setQuery(''); setSearchOpen((x) => !x); }} />}
+      search={searchOpen || query ? <SearchInput value={query} onChange={setQuery} autoFocus /> : null}
+      rail={<StageRail items={railItems} value={status} onChange={setStatus} counts={counts} loading={loading && entries.length === 0} ariaLabel="Request status" />}
+    >
+      <div>
           {error && shown.length > 0 ? (
             <div className="mb-2.5 flex items-center gap-2 rounded-xl border border-[#F9C5C3] bg-[#FDEBEA] px-3 py-2">
               <p className="min-w-0 flex-1 text-[11.5px] font-semibold text-[#F32C26]">{error}</p>
@@ -212,9 +161,8 @@ export default function LeaveRequestsBoard({ kind = 'LEAVE' }) {
               ))}
             </div>
           )}
-        </main>
       </div>
-    </div>
+    </BookingsShell>
   );
 }
 

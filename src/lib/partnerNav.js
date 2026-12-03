@@ -34,6 +34,7 @@ import {
   BarChart3,
   Calendar,
   CalendarCheck,
+  ClipboardList,
   Clock,
   CreditCard,
   FileText,
@@ -95,11 +96,38 @@ export const PARTNER_NAV = [
       { key: 'invoice', inSection: false, label: 'Invoice', slug: 'services/invoice', icon: Receipt, description: 'Bookings with an invoice generated.' },
       { key: 'customers', inSection: false, label: 'Customers', slug: 'services/customers', icon: Users, description: 'Manage customer profiles, contact information, booking history and service records.' },
       { key: 'enquiries', inSection: false, label: 'Enquiry', slug: 'services/enquiries', icon: MessageSquare, description: 'Manage customer enquiries and convert them into service bookings.' },
-      { key: 'marketplace', inSection: false, label: 'Buy', slug: 'services/marketplace', icon: ShoppingBag, description: 'Browse devices and products listed in the NearGFix marketplace.' },
-      // Sidebar shortcut into the Sell a Device flow (step 1, choose a category) — same page the Dashboard's Sell card opens.
-      { key: 'sell', inSection: false, label: 'Sell', slug: 'sell/select-brand', icon: Tag, description: 'Sell a device — choose its category, brand and model.' },
       { key: 'model-compatibility', label: 'Model Compatibility', slug: 'services/model-compatibility', icon: Smartphone, description: 'Check and manage device models and supported repair/service compatibility.' },
       { key: 'delivery', inSection: false, label: 'Delivery', slug: 'services/delivery', icon: Package, description: 'Manage completed repairs that are ready for delivery or return to customers.' },
+    ],
+  },
+  {
+    // Buy module: marketplace browsing (Buy Home, My Cart) + buying devices from customers.
+    key: 'buying',
+    label: 'Buy',
+    icon: ShoppingBag,
+    items: [
+      { key: 'marketplace', label: 'Buy Home', slug: 'services/marketplace', icon: Store, description: 'Discover devices and manage customer purchases.' },
+      { key: 'buy-requests', label: 'Customer Requests', slug: 'buy/requests', icon: MessageSquare, description: 'Customers nearby who want to sell their device.' },
+      { key: 'buy-quotations', label: 'Quotations', slug: 'buy/quotations', icon: FileText, description: 'Quotes you sent on customer sell requests.' },
+      { key: 'buy-orders', label: 'Purchase Orders', slug: 'buy/orders', icon: ClipboardList, description: 'Devices customers agreed to sell to your shop.' },
+      { key: 'buy-inventory', label: 'Inventory', slug: 'buy/inventory', icon: Package, description: 'Devices bought from customers and added to stock.' },
+      { key: 'buy-cart', label: 'My Cart', slug: 'services/marketplace/cart', icon: ShoppingBag, description: 'Products you added from the marketplace.' },
+    ],
+  },
+  {
+    // Sell module. Only working pages are listed; Orders, Sales, Payouts etc. join as each phase ships.
+    key: 'selling',
+    label: 'Sell',
+    icon: Tag,
+    items: [
+      // The Sell a Device flow (step 1, choose a category) — same page the Dashboard's Sell card opens.
+      { key: 'sell', label: 'Sell Home', slug: 'sell/select-brand', icon: Store, description: 'Sell a device — choose its category, brand and model.' },
+      { key: 'sell-add', label: 'Add Listing', slug: 'sell/add-listing', icon: PlusCircle, description: 'Choose a category and list a device.' },
+      { key: 'sell-my-listings', label: 'My Listings', slug: 'sell/my-listings', icon: ListChecks, description: 'Manage your products and listings.' },
+      { key: 'sell-bulk', label: 'Bulk Listing', slug: 'sell/bulk', icon: Package, description: 'Add multiple products at once.' },
+      { key: 'sell-enquiries', label: 'Buyer Enquiries', slug: 'sell/enquiries', icon: MessageSquare, description: 'Answer buyers, negotiate prices and confirm deals.' },
+      { key: 'sell-assign', label: 'Assign Pickup', slug: 'sell/assign', icon: Truck, description: 'Home deliveries — assign an employee and track delivery.' },
+      { key: 'sell-orders', label: 'Buyer Orders', slug: 'sell/orders', icon: ClipboardList, description: 'Manage customer orders and deliveries.' },
     ],
   },
   {
@@ -134,6 +162,7 @@ export const PARTNER_NAV = [
       { key: 'booking-report', inSection: false, label: 'Booking Report', slug: 'reports/booking-report', icon: ListChecks, description: 'View booking statistics and trends.' },
       { key: 'delivery-report', inSection: false, label: 'Delivery Report', slug: 'reports/delivery-report', icon: Package, description: 'View delivered-device statistics.' },
       { key: 'customer-report', inSection: false, label: 'Customer Report', slug: 'reports/customer-report', icon: Users, description: 'View customer activity and service history.' },
+      { key: 'previous-reports', inSection: false, label: 'Previous Reports', slug: 'reports/previous', icon: ListChecks, description: 'Bookings from earlier months, by status.' },
       { key: 'sales-report', inSection: false, label: 'Sales Report', slug: 'reports/sales-report', icon: ShoppingBag, description: 'View Buy/Sell transaction reports.' },
       { key: 'expense-report', inSection: false, label: 'Expense Report', slug: 'reports/expense-report', icon: IndianRupee, description: 'Track business expenses.' },
       { key: 'payment-report', inSection: false, label: 'Payment Report', slug: 'reports/payment-report', icon: CreditCard, description: 'Analyze payment methods and transaction details.' },
@@ -165,13 +194,15 @@ export const ALL_STUB_SLUGS = PARTNER_NAV_FLAT.map((item) => item.slug);
  * Resolve the current pathname to { title, breadcrumb, sectionKey }.
  * sectionKey tells the sidebar which section to keep expanded.
  */
-const sellStep = (title) => ({ title, breadcrumb: ['Dashboard', 'Sell on NearGFix', title] });
+const sellStep = (title) => ({ title, breadcrumb: ['Dashboard', 'Sell', title] });
 const FLOW_PAGES = {
-  '/shop-home/sell/select-brand': { title: 'Sell on NearGFix', breadcrumb: ['Dashboard', 'Sell on NearGFix'] },
+  '/shop-home/sell/select-brand': { title: 'Sell', breadcrumb: ['Dashboard', 'Sell'] },
   '/shop-home/sell/select-model': sellStep('Select Model'),
   '/shop-home/sell/sales-category': sellStep('What are you selling?'),
-  '/shop-home/sell/select-variant': sellStep('Your Device'),
-  '/shop-home/sell/description': sellStep('Choose Description'),
+  '/shop-home/sell/select-variant': sellStep('Add Product Details'),
+  '/shop-home/sell/condition': sellStep('Condition & Description'),
+  '/shop-home/sell/publish': sellStep('Price & Publish'),
+  '/shop-home/sell/description': sellStep('Condition & Description'),
   '/shop-home/sell/screening': sellStep('Screening Question'),
   '/shop-home/sell/screen-condition': sellStep('Screen Condition'),
   '/shop-home/sell/functional': sellStep('Functional'),
@@ -180,9 +211,15 @@ const FLOW_PAGES = {
   '/shop-home/sell/images': sellStep('Device Photos'),
   '/shop-home/sell/spare-parts': sellStep('Spare Parts'),
   '/shop-home/sell/price': sellStep('Sell your Gadget'),
-  '/shop-home/sell/listed': sellStep('Listed'),
-  '/shop-home/services/marketplace/details': { title: 'Listing Details', breadcrumb: ['Services', 'Buy', 'Listing Details'] },
-  '/shop-home/services/marketplace/cart': { title: 'My Cart', breadcrumb: ['Services', 'Buy', 'My Cart'] },
+  '/shop-home/sell/listed': sellStep('Listing Published'),
+  '/shop-home/sell/listing': sellStep('Sell Device Details'),
+  '/shop-home/sell/orders/view': { title: 'Order Details', breadcrumb: ['Sell', 'Buyer Orders', 'Order Details'] },
+  '/shop-home/sell/orders/receipt': { title: 'Sale Receipt', breadcrumb: ['Sell', 'Buyer Orders', 'Receipt'] },
+  '/shop-home/sell/enquiries/view': { title: 'Enquiry', breadcrumb: ['Sell', 'Buyer Enquiries', 'Enquiry'] },
+  '/shop-home/services/marketplace/details': { title: 'Listing Details', breadcrumb: ['Buy', 'Buy Home', 'Listing Details'] },
+  '/shop-home/buy/requests/view': { title: 'Customer Request', breadcrumb: ['Buy', 'Customer Requests', 'Request'] },
+  '/shop-home/buy/orders/receipt': { title: 'Purchase Receipt', breadcrumb: ['Buy', 'Purchase Orders', 'Receipt'] },
+  '/shop-home/buy/orders/view': { title: 'Purchase Order', breadcrumb: ['Buy', 'Purchase Orders', 'Order Details'] },
   '/shop-home/settings/subscription/checkout': { title: 'Checkout', breadcrumb: ['Settings', 'Subscription & Plan', 'Checkout'] },
   '/shop-home/settings/subscription/receipt': { title: 'Receipt', breadcrumb: ['Settings', 'Subscription & Plan', 'Receipt'] },
 };
@@ -196,7 +233,10 @@ export function resolveNavContext(pathname) {
 
   // Sell a Device step pages (reached from the Dashboard or the sidebar's Sell link).
   const flowPage = FLOW_PAGES[clean];
-  if (flowPage) return { ...flowPage, sectionKey: null };
+  if (flowPage) {
+    const sectionKey = clean.startsWith('/shop-home/sell/') ? 'selling' : clean.startsWith('/shop-home/buy/') || clean.startsWith('/shop-home/services/marketplace/') ? 'buying' : null;
+    return { ...flowPage, sectionKey };
+  }
 
   const match = PARTNER_NAV_FLAT.find((item) => item.href === clean);
   if (match) {

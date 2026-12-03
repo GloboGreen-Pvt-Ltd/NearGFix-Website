@@ -35,6 +35,9 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowLeft,
+  Loader2,
+  Check,
+  Share2,
   Calculator,
   Calendar,
   CalendarClock,
@@ -72,9 +75,15 @@ import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import ImagePreviewModal from '@/components/shop-dashboard/ImagePreviewModal';
 import AssignTechnicianModal from '@/components/shop-dashboard/AssignTechnicianModal';
 import RescheduleModal from '@/components/shop-dashboard/RescheduleModal';
+import RepairDeliveryCard from '@/components/shop-dashboard/RepairDeliveryCard';
+import { BookingQrPanel } from '@/components/shop-dashboard/BookingQrPanel';
+import ShareReceiptModal from '@/components/shop-dashboard/ShareReceiptModal';
 import ServiceStatusSheet from '@/components/shop-dashboard/ServiceStatusSheet';
 import { withHash } from '@/components/shop-dashboard/OrdersList';
 import { fetchShopBookingDetail, fetchTicket } from '@/lib/shopDashboard';
+import { shopRequest } from '@/lib/shopApi';
+import { TICKET_BASE } from '@/lib/api';
+import { notifyError, notifySuccess } from '@/lib/toast';
 import { bookingEstimatedAmount, formatPickupAddress } from '@/lib/bookingFormat';
 import { priceItemsFromTicket } from '@/lib/invoice';
 import { bookingRef } from '@/lib/orderStages';
@@ -299,6 +308,12 @@ export default function BookingDetailsPage() {
   const [barOpen, setBarOpen] = useState(true);
   const [photo, setPhoto] = useState(null);
   const [assigning, setAssigning] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  // Partner App return flow: Cancel / Return / Close with a mandatory reason.
+  const [returnOpen, setReturnOpen] = useState(false);
+  const [returnReason, setReturnReason] = useState('');
+  const [returnSaving, setReturnSaving] = useState(false);
   const [rescheduling, setRescheduling] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const closePhoto = useCallback(() => setPhoto(null), []);
@@ -335,6 +350,14 @@ export default function BookingDetailsPage() {
   }, [id, reloadKey]);
 
   const reload = () => setReloadKey((k) => k + 1);
+  // Live sync: updates from the Customer, Partner and Employee apps show up on their own
+  // (every 10 s while visible, and at once when the tab comes back into focus).
+  useEffect(() => {
+    const tick = () => { if (document.visibilityState === 'visible') setReloadKey((k) => k + 1); };
+    const t = setInterval(tick, 10000);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', tick); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const ticketId = ticket?.id || booking?.ticketId || null;
   const ref = withHash(bookingRef({ trackingId: ticket?.trackingId, bookingNumber: booking?.bookingNumber, id: booking?.id }) || id);
   const statusKey = String(ticket?.status || '').toUpperCase();
@@ -448,378 +471,269 @@ export default function BookingDetailsPage() {
     { key: 'barcode', label: 'Barcode', icon: QrCode, href: `/shop-home/services/bookings/view/qr/?id=${qid}` },
   ].filter(Boolean);
 
+  const CARDX = 'overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-[0_1px_6px_rgba(5,54,110,0.06)]';
+  const Head = ({ icon: Icon, title, tone = '#035C6C', right }) => (
+    <div className="mb-3 flex items-center gap-2.5 border-b border-[#F1F2F4] pb-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white" style={{ background: tone }}><Icon className="h-[18px] w-[18px]" aria-hidden="true" /></span>
+      <p className="flex-1 text-[18px] font-extrabold text-[#111111]">{title}</p>
+      {right}
+    </div>
+  );
+  const Info = ({ icon: Icon, tone, label: l, children }) => (
+    <div className="flex items-center gap-3 border-b border-[#F1F2F4] py-2.5 last:border-b-0">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white" style={{ background: tone }}><Icon className="h-4 w-4" aria-hidden="true" /></span>
+      <span className="w-48 shrink-0 text-[14.5px] text-[#475467]">{l}</span>
+      <span className="min-w-0 flex-1 text-[15px] font-semibold text-[#111111]">{children}</span>
+    </div>
+  );
+  const actionTiles = [
+    { key: 'edit', label: 'Edit', icon: Pencil, color: '#035C6C', t: tiles.find((x) => x.key === 'edit') },
+    { key: 'reest', label: 'Re-Estimate', icon: Calculator, color: '#0788C9', t: tiles.find((x) => x.key === 'reest') },
+    { key: 'price', label: 'Price Revised', icon: Pencil, color: '#609138', t: { href: ticketId ? `/shop-home/services/bookings/view/price-revised/?id=${qid}&ticket=${encodeURIComponent(ticketId)}` : null, disabled: !ticketId || delivered || statusKey === 'CANCELLED', title: 'Revise the service prices' } },
+    { key: 'resched', label: 'Reschedule', icon: CalendarClock, color: '#FAA700', t: tiles.find((x) => x.key === 'resched') },
+    { key: 'barcode', label: 'QR', icon: QrCode, color: '#1C3053', t: { onClick: () => setQrOpen(true), title: 'Print QR label' } },
+    { key: 'receipt', label: 'Receipt', icon: Share2, color: '#C8211B', t: { onClick: () => setShareOpen(true), title: 'Share the booking receipt' } },
+  ].filter((x) => x.t);
+
   return (
-    <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-[#F3F4F6] sm:-mx-6 sm:-my-6">
-      {/* ---- Header: back · Booking Details + tracking pill · spacer ---- */}
-      <div className="flex items-center border-b border-[#E5E7EB] bg-white px-3.5 pb-3 pt-2.5">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          aria-label="Back"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-[#F9FAFB] text-[#111111] transition hover:bg-[#F3F4F6]"
-        >
-          <ArrowLeft className="h-[18px] w-[18px]" aria-hidden="true" />
-        </button>
-        <div className="flex min-w-0 flex-1 flex-col items-center px-2">
-          <h1 className="text-[17px] font-extrabold text-[#111111]">Booking Details</h1>
+    <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-[#F7F8FA] sm:-mx-6 sm:-my-6">
+      <div className="mx-auto max-w-[1440px] px-4 pb-8 pt-4 lg:px-6">
+        <div className="mb-4 flex items-center gap-3">
+          <button type="button" onClick={() => router.back()} aria-label="Back" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#111111] transition hover:bg-[#F3F4F6]">
+            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <h1 className="text-[26px] font-extrabold text-[#111111]">Booking Details</h1>
           {booking ? (
-            <button
-              type="button"
-              onClick={copyRef}
-              title="Copy tracking ID"
-              className="mt-0.5 max-w-[200px] truncate rounded-full bg-[#E5F3F5] px-2.5 py-0.5 text-[11px] font-extrabold text-[#111111]"
-            >
-              {copied ? 'Copied' : <TrackingText value={ref} />}
+            <button type="button" onClick={copyRef} title="Copy tracking ID" className="rounded-full bg-[#E5F3F5] px-4 py-1.5 text-[18px] font-extrabold text-[#035C6C]">
+              {copied ? 'Copied' : ref}
             </button>
           ) : null}
         </div>
-        <span className="h-9 w-9 shrink-0 lg:hidden" aria-hidden="true" />
-        {booking ? (
-          <span className="hidden max-w-[220px] shrink-0 items-center gap-1 truncate rounded-full border px-2.5 py-1 text-[11px] font-extrabold uppercase lg:inline-flex" style={{ backgroundColor: statusTone.bg, color: statusTone.fg, borderColor: statusTone.border }}>
-            {statusLabel}
-          </span>
-        ) : null}
-      </div>
 
-      <div className={cx('mx-auto max-w-[760px] px-4 pt-3 lg:max-w-[1440px] lg:px-6 lg:pt-4', booking ? 'pb-48 lg:pb-8' : 'pb-8')}>
         {!id ? (
           <EmptyState icon={AlertTriangle} tone="muted" title="No booking selected" description="Open a booking from Recent Bookings or the Bookings list." />
         ) : loading && !booking ? (
-          <div className="h-[520px] animate-pulse rounded-[18px] border border-[#E5E7EB] bg-white" />
+          <div className="h-[520px] animate-pulse rounded-2xl border border-[#E5E7EB] bg-white" />
         ) : error ? (
           <ErrorBanner message={error} onRetry={reload} />
         ) : !booking ? (
           <EmptyState icon={AlertTriangle} tone="muted" title="Booking not found" description="We couldn't find this booking." />
         ) : (
-          <div className="space-y-3 lg:space-y-4">
-          <section className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-[0_1px_6px_rgba(5,54,110,0.06)]">
-            {/* ---- Device hero ---- */}
-            <div className="p-3">
-              <div className="flex items-start gap-3">
+          <div className="space-y-4">
+            {/* Hero: device · status | tracking · booked on */}
+            <section className={cx(CARDX, 'flex flex-col gap-4 sm:flex-row sm:items-center')}>
+              <div className="flex min-w-0 flex-1 items-center gap-4">
                 <DeviceThumb src={image} />
-                <div className="min-w-0 flex-1">
-                  <p className="break-words text-[14px] font-extrabold text-[#111111]">{deviceName}</p>
-                  {specLine ? <p className="truncate text-[12px] font-semibold text-[#374151]">{specLine}</p> : null}
-                  {booking.color || ticket?.color ? <p className="truncate text-[12px] text-[#6B7280]">{booking.color || ticket?.color}</p> : null}
-                </div>
-                <div className="max-w-[160px] shrink-0 text-right lg:max-w-none">
-                  <p className="text-[10px] text-[#6B7280]">Tracking ID</p>
-                  <p className="truncate text-[12px] font-extrabold text-[#035C6C]">{ref}</p>
-                  <p className="mt-1 text-[10px] text-[#6B7280]">Booked on</p>
-                  <p className="whitespace-nowrap text-[11px] font-bold text-[#111111]">{fmtInstant(booking.createdAt) || '—'}</p>
-                </div>
-              </div>
-              <span
-                className="mt-2.5 inline-flex max-w-full items-center gap-1 rounded-full border px-[7px] py-[2px] text-[10px] font-extrabold uppercase"
-                style={{ backgroundColor: statusTone.bg, color: statusTone.fg, borderColor: statusTone.border }}
-              >
-                {statusKey === 'CANCELLED' ? <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" /> : <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />}
-                <span className="truncate">{statusLabel}</span>
-              </span>
-            </div>
-          </section>
-
-          {/* ---- Desktop toolbar (replaces the bottom bar at lg) ---- */}
-          <div className="hidden flex-wrap gap-1 rounded-xl border border-[#E5E7EB] bg-white p-1.5 shadow-[0_1px_6px_rgba(5,54,110,0.06)] lg:flex">
-            {tiles.map((t, i) => (
-              <div key={t.key} className="w-[88px]"><ActionTile {...t} color={TILE_TONES[i % TILE_TONES.length]} /></div>
-            ))}
-          </div>
-
-          <div className="grid gap-3 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] lg:items-start lg:gap-4">
-          <section className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white pb-3 shadow-[0_1px_6px_rgba(5,54,110,0.06)]">
-            {/* ---- Customer ---- */}
-            <SectionHeader icon={User} label="CUSTOMER" />
-            <div className="px-3.5">
-              <DetailRow icon={User} label="Name" value={customerName || '—'} />
-              <DetailRow icon={Phone} label="Mobile" value={phone || '—'}>
-                {phoneDigits ? (
-                  <span className="flex shrink-0 gap-1.5">
-                    <a href={`tel:${phoneDigits}`} aria-label={`Call ${phone}`} title="Call" className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C] hover:brightness-95">
-                      <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                    <a
-                      href={`https://wa.me/91${phoneDigits}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`WhatsApp ${phone}`}
-                      title="WhatsApp"
-                      className="flex h-7 w-7 items-center justify-center rounded-full bg-[rgba(37,211,102,0.14)] text-[#25D366] hover:brightness-95"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
+                <div className="min-w-0">
+                  <p className="break-words text-[22px] font-extrabold leading-tight text-[#111111]">{deviceName}</p>
+                  <p className="mt-1 text-[16px] text-[#475467]">{[specLine, booking.color || ticket?.color].filter(Boolean).join('  |  ')}</p>
+                  <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[14px] font-extrabold uppercase" style={{ backgroundColor: statusTone.bg, color: statusTone.fg, borderColor: statusTone.border }}>
+                    {statusKey === 'CANCELLED' ? <AlertCircle className="h-4 w-4" aria-hidden="true" /> : <CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+                    {statusLabel}
                   </span>
-                ) : null}
-              </DetailRow>
-              <DetailRow icon={MapPin} label="Address" value={address || 'None'} full />
-            </div>
-
-            {/* ---- Accessories ---- */}
-            <SectionHeader icon={Headphones} label="ACCESSORIES" />
-            <div className="px-3.5">
-              {accessories.length ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {accessories.map((a) => (
-                    <span key={a} className="rounded-full bg-[#E5F3F5] px-2.5 py-1 text-[12px] font-bold text-[#035C6C]">
-                      {a}
-                    </span>
-                  ))}
                 </div>
-              ) : (
-                <p className="text-[12px] text-[#6B7280]">No accessories received with the device.</p>
-              )}
-            </div>
-
-            {/* ---- Missing / damaged parts ---- */}
-            <SectionHeader icon={TriangleAlert} label="MISSING / DAMAGED PARTS" />
-            <div className="space-y-1.5 px-3.5">
-              {flaggedParts.length ? (
-                flaggedParts.map((p, i) => (
-                  <div key={p.partId || i}>
-                    <div className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1 truncate text-[12px] font-bold text-[#111111]">{p.partName || 'Part'}</span>
-                      {p.damage ? <span className="rounded-full bg-[#FEECEC] px-2 py-0.5 text-[10.5px] font-extrabold text-[#D63232]">Damaged</span> : null}
-                      {p.missing ? <span className="rounded-full bg-[#FFF8E1] px-2 py-0.5 text-[10.5px] font-extrabold text-[#8A6A00]">Missing</span> : null}
-                    </div>
-                    {p.detail ? <p className="text-[12px] text-[#6B7280]">{p.detail}</p> : null}
-                  </div>
-                ))
-              ) : booking.missingDamageParts ? (
-                <p className="whitespace-pre-line break-words text-[12px] text-[#111111]">{booking.missingDamageParts}</p>
-              ) : (
-                <p className="text-[12px] text-[#6B7280]">No missing or damaged parts reported.</p>
-              )}
-            </div>
-
-            {/* ---- Device photos ---- */}
-            {photos.length ? (
-              <>
-                <SectionHeader icon={Camera} label="DEVICE PHOTOS" />
-                <div className="px-3.5">
-                  <p className="mb-2 text-[12px] text-[#6B7280]">
-                    {photos.length} photo{photos.length > 1 ? 's' : ''}
-                  </p>
-                  <div className="flex gap-2 overflow-x-auto pb-1">
-                    {photos.map((u) => (
-                      <button
-                        key={u}
-                        type="button"
-                        onClick={() => setPhoto(u)}
-                        aria-label="View device photo"
-                        className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#F3F4F6] hover:ring-2 hover:ring-[#035C6C]/30"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element -- booking photo from the media service. */}
-                        <img src={u} alt="" className="h-full w-full object-cover" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </>
-            ) : null}
-
-            {/* ---- Service info ---- */}
-            <SectionHeader icon={Wrench} label="SERVICE INFO" />
-            <div className="px-3.5">
-              <DetailRow icon={FileText} label="Complaint" value={complaint || 'Not provided'} />
-              <DetailRow icon={Clock} label="Est. Time" value={fmtInstant(readyAt) || 'Not set'} />
-              <DetailRow icon={Calendar} label="Delivery" value={fmtInstant(deliveryAt) || 'Not set'} />
-              <DetailRow icon={ScanLine} label="IMEI" value={imei || '-'}>
-                {imei ? null : <DisabledPill label="+ Add" title="Adding an IMEI after booking isn't available in the shop portal yet" />}
-              </DetailRow>
-              <DetailRow icon={CheckCircle2} label="Approval" value={<Pill ok={approved} />} />
-            </div>
-
-          </section>
-          <section className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white pb-3 shadow-[0_1px_6px_rgba(5,54,110,0.06)]">
-            {/* ---- Price summary ---- */}
-            <SectionHeader icon={IndianRupee} label="PRICE SUMMARY" />
-            <div className="px-3.5">
-              <div className="divide-y divide-[#E5F3F5]">
-                {items.length ? (
-                  items.map((it, i) => (
-                    <div key={`${it.label}-${i}`} className="flex items-center gap-2.5 py-1.5">
-                      <span className="flex h-[21px] w-[21px] shrink-0 items-center justify-center rounded-md bg-[#E5F3F5] text-[11px] font-extrabold text-[#035C6C]">{i + 1}</span>
-                      <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-[#111111]">{it.label}</span>
-                      <span className="shrink-0 text-[12px] font-extrabold text-[#111111]">{inr(it.amount)}</span>
-                    </div>
-                  ))
-                ) : (
-                  <p className="py-1.5 text-[12px] text-[#6B7280]">No services listed</p>
-                )}
               </div>
-              <div className="mt-1 flex items-center justify-between border-t border-[#E5E7EB] pt-2">
-                <span className="text-[12px] font-bold text-[#111111]">Estimated Total</span>
-                <span className="text-[14px] font-extrabold text-[#035C6C]">{inr(total)}</span>
+              <div className="shrink-0 space-y-3 sm:border-l sm:border-[#E5E7EB] sm:pl-8">
+                <div className="flex gap-2.5"><Calendar className="mt-0.5 h-5 w-5 text-[#475467]" aria-hidden="true" /><div><p className="text-[14.5px] text-[#475467]">Tracking ID</p><p className="text-[20px] font-extrabold text-[#035C6C]">{ref}</p></div></div>
+                <div className="flex gap-2.5"><Calendar className="mt-0.5 h-5 w-5 text-[#475467]" aria-hidden="true" /><div><p className="text-[14.5px] text-[#475467]">Booked on</p><p className="text-[17px] font-extrabold text-[#111111]">{fmtInstant(booking.createdAt) || '—'}</p></div></div>
               </div>
-              {payment ? (
-                <>
-                  <div className="flex items-center justify-between py-1 text-[12px]">
-                    <span className="text-[#6B7280]">{payment.label}</span>
-                    <span className="font-extrabold text-[#035C6C]">− {inr(payment.amount)}</span>
-                  </div>
-                  <div className="flex items-center justify-between border-t border-[#E5F3F5] pt-1.5 text-[12px]">
-                    <span className="font-bold text-[#111111]">Balance Amount</span>
-                    <span className={cx('font-extrabold', payment.balance > 0 ? 'text-[#B45309]' : 'text-[#035C6C]')}>{inr(payment.balance)}</span>
-                  </div>
-                </>
-              ) : null}
-            </div>
+            </section>
 
-            {/* ---- Warranty ---- */}
-            <SectionHeader icon={ShieldCheck} label="WARRANTY" />
-            <div className="px-3.5">
-              {warranties.length ? (
-                <div className="divide-y divide-[#E5F3F5]">
-                  {warranties.map((w, i) => {
-                    const end = deliveredAt ? warrantyEnd(deliveredAt, w.warranty) : null;
-                    return (
-                      <div key={`${w.label}-${i}`} className="flex items-center gap-2 py-1.5">
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-[12px] font-semibold text-[#111111]">{w.label}</p>
-                          <p className="text-[11.5px] text-[#6B7280]">{deliveredAt && end ? `Valid ${fmtShortDate(deliveredAt)} – ${fmtShortDate(end)}` : 'Starts on delivery'}</p>
-                        </div>
-                        <span className="shrink-0 rounded-full bg-[#E5F3F5] px-2 py-0.5 text-[11px] font-extrabold text-[#035C6C]">{w.warranty}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="text-[12px] text-[#6B7280]">No warranty recorded for these services.</p>
-              )}
-            </div>
-
-            {/* ---- Re-estimated (status QUOTED) ---- */}
-            {statusKey === 'QUOTED' ? (
-              <>
-                <SectionHeader icon={Calculator} label="RE-ESTIMATED" />
-                <div className="px-3.5">
-                  <DetailRow icon={IndianRupee} label="Revised" value={inr(total)} />
-                  <DetailRow icon={Wrench} label="Services" value={items.map((i) => i.label).join(', ') || '—'} />
-                  {ticket?.originalEstimatedDeliveryAt ? <DetailRow icon={Calendar} label="Original" value={fmtInstant(ticket.originalEstimatedDeliveryAt)} /> : null}
-                  <DetailRow icon={CalendarClock} label="New Delivery" value={fmtInstant(deliveryAt) || 'Not set'} />
-                  <DetailRow icon={CheckCircle2} label="Approval" value={<Pill ok={approved} />} />
-                </div>
-              </>
-            ) : null}
-
-            {/* ---- Invoice (invoiced, or ready to bill) ---- */}
-            {ticketId && (hasInvoice || statusKey === 'READY') ? (
-              <>
-                <SectionHeader icon={FileText} label="INVOICE" />
-                <div className="px-3.5">
-                  {hasInvoice ? (
-                    <>
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#357D89] text-white">
-                          <FileText className="h-[18px] w-[18px]" aria-hidden="true" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-[13px] font-extrabold text-[#111111]">Invoice {ticket.invoiceNo || ''}</p>
-                          {ticket.invoiceGeneratedAt ? <p className="text-[11.5px] text-[#6B7280]">Generated {fmtShortDate(ticket.invoiceGeneratedAt)}</p> : null}
-                        </div>
-                        {ticket.finalPrice != null ? <span className="shrink-0 text-[15px] font-extrabold text-[#035C6C]">{inr(ticket.finalPrice)}</span> : null}
-                      </div>
-                      <Link
-                        href={`/shop-home/services/invoice/report/?ticketId=${encodeURIComponent(ticketId)}`}
-                        className="mt-2.5 flex h-[42px] items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[13px] font-extrabold text-[#035C6C] transition hover:bg-[#E5F3F5]"
-                      >
-                        <Eye className="h-4 w-4" aria-hidden="true" />
-                        View Invoice
-                      </Link>
-                    </>
-                  ) : (
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-[#9CA3AF] text-[#9CA3AF]">
-                        <FileText className="h-[18px] w-[18px]" aria-hidden="true" />
+            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+              <div className="space-y-4">
+                {/* Customer Details (Show: address, accessories, parts, photos) */}
+                <section className={CARDX}>
+                  <Head icon={User} title="Customer Details" right={<button type="button" onClick={() => setBarOpen((x) => !x)} className="inline-flex items-center gap-1 text-[15px] font-extrabold text-[#035C6C]">{barOpen ? 'Hide' : 'Show'}<ChevronDown className={cx('h-4 w-4 transition', barOpen && 'rotate-180')} aria-hidden="true" /></button>} />
+                  <div className="flex items-center gap-3">
+                    <div className="min-w-0 flex-1 space-y-2 text-[15px]">
+                      <p className="flex items-center gap-3"><User className="h-5 w-5 text-[#475467]" aria-hidden="true" /><span className="w-28 text-[#475467]">Name</span><b className="text-[#111111]">{customerName || '—'}</b></p>
+                      <p className="flex items-center gap-3"><Phone className="h-5 w-5 text-[#475467]" aria-hidden="true" /><span className="w-28 text-[#475467]">Mobile</span><b className="text-[#111111]">{phone || '—'}</b></p>
+                    </div>
+                    {phoneDigits ? (
+                      <span className="flex shrink-0 gap-2">
+                        <a href={`tel:${phoneDigits}`} aria-label={`Call ${phone}`} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C] hover:brightness-95"><Phone className="h-5 w-5" aria-hidden="true" /></a>
+                        <a href={`https://wa.me/91${phoneDigits}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${phone}`} className="flex h-11 w-11 items-center justify-center rounded-full bg-[rgba(37,211,102,0.16)] text-[#25D366] hover:brightness-95"><MessageCircle className="h-5 w-5" aria-hidden="true" /></a>
                       </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[13px] font-extrabold text-[#111111]">No invoice yet</p>
-                        <p className="text-[11.5px] text-[#6B7280]">Ready for delivery — generate the bill</p>
-                      </div>
-                      <Link
-                        href={`/shop-home/services/invoice/generate/?ticketId=${encodeURIComponent(ticketId)}`}
-                        className="shrink-0 rounded-full bg-[#035C6C] px-3.5 py-1.5 text-[12px] font-extrabold text-white transition hover:bg-[#024A57]"
-                      >
-                        Generate
-                      </Link>
+                    ) : null}
+                  </div>
+                  {barOpen ? (
+                    <div className="mt-3 space-y-2 border-t border-[#F1F2F4] pt-3 text-[14px]">
+                      <p className="flex gap-3"><MapPin className="h-5 w-5 shrink-0 text-[#475467]" aria-hidden="true" /><span className="w-28 shrink-0 text-[#475467]">Address</span><span className="text-[#111111]">{address || 'None'}</span></p>
+                      <p className="flex gap-3"><Headphones className="h-5 w-5 shrink-0 text-[#475467]" aria-hidden="true" /><span className="w-28 shrink-0 text-[#475467]">Accessories</span><span className="text-[#111111]">{accessories.length ? accessories.join(', ') : 'None'}</span></p>
+                      <p className="flex gap-3"><TriangleAlert className="h-5 w-5 shrink-0 text-[#475467]" aria-hidden="true" /><span className="w-28 shrink-0 text-[#475467]">Missing Parts</span><span className="text-[#111111]">{flaggedParts.length ? flaggedParts.map((p) => `${p.partName || 'Part'} (${p.damage ? 'Damaged' : 'Missing'})`).join(', ') : booking.missingDamageParts || 'None reported'}</span></p>
+                      {photos.length ? (
+                        <div className="flex gap-2 overflow-x-auto pt-1">
+                          {photos.map((u) => (
+                            <button key={u} type="button" onClick={() => setPhoto(u)} aria-label="View device photo" className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F3F4F6]">
+                              {/* eslint-disable-next-line @next/next/no-img-element -- booking photo from the media service. */}
+                              <img src={u} alt="" className="h-full w-full object-cover" />
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
                     </div>
-                  )}
-                </div>
-              </>
-            ) : null}
+                  ) : null}
+                </section>
 
-            {/* ---- Technician ---- */}
-            <SectionHeader icon={Users} label="TECHNICIAN" />
-            <div className="flex items-center gap-3 px-3.5">
-              {techName ? (
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-[14px] font-extrabold text-white">{initials || 'T'}</span>
-              ) : (
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-[#9CA3AF] text-[#9CA3AF]">
-                  <UserPlus className="h-5 w-5" aria-hidden="true" />
-                </span>
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-extrabold text-[#111111]">{techName || 'Not assigned'}</p>
-                {techName ? (
-                  <span
-                    className={cx(
-                      'mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-extrabold',
-                      techAccepted ? 'bg-[#EDF4E7] text-[#476B26]' : 'bg-[#FFF4DB] text-[#B45309]',
-                    )}
-                  >
-                    {techAccepted ? <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> : <AlertCircle className="h-3 w-3" aria-hidden="true" />}
-                    {techAccepted ? 'Accepted' : 'Waiting for acceptance'}
-                  </span>
-                ) : (
-                  <p className="text-[11.5px] text-[#6B7280]">{delivered ? 'Delivered without a technician' : 'Assign a technician to start the repair'}</p>
-                )}
+                {/* Price Summary */}
+                <section className={CARDX}>
+                  <Head icon={IndianRupee} title="Price Summary" tone="#FAA700" />
+                  {items.length ? items.map((it, i) => (
+                    <div key={`${it.label}-${i}`} className="flex items-center gap-3 py-1.5">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#E5F3F5] text-[13px] font-extrabold text-[#035C6C]">{i + 1}</span>
+                      <span className="min-w-0 flex-1 text-[16px] text-[#111111]">{it.label}</span>
+                      <span className="shrink-0 text-[16px] font-extrabold text-[#111111]">{inr(it.amount)}</span>
+                    </div>
+                  )) : <p className="py-1.5 text-[14px] text-[#6B7280]">No services listed</p>}
+                  <div className="mt-2 flex items-center justify-between rounded-xl bg-[#E8F6F7] px-4 py-3">
+                    <span className="text-[18px] font-extrabold text-[#111111]">Estimated Total</span>
+                    <span className="text-[20px] font-extrabold text-[#035C6C]">{inr(total)}</span>
+                  </div>
+                  {payment ? (
+                    <div className="mt-2 space-y-1 text-[14px]">
+                      <p className="flex justify-between"><span className="text-[#475467]">{payment.label}</span><b className="text-[#035C6C]">− {inr(payment.amount)}</b></p>
+                      <p className="flex justify-between"><b className="text-[#111111]">Balance Amount</b><b className={payment.balance > 0 ? 'text-[#B45309]' : 'text-[#035C6C]'}>{inr(payment.balance)}</b></p>
+                    </div>
+                  ) : null}
+                </section>
+
+                {/* Service Info */}
+                <section className={CARDX}>
+                  <Head icon={Wrench} title="Service Info" />
+                  <Info icon={FileText} tone="#FAA700" label="Complaint">{complaint || 'Not provided'}</Info>
+                  <Info icon={Clock} tone="#0788C9" label="Booking Date & Time">{fmtInstant(booking.createdAt) || '—'}</Info>
+                  <Info icon={Calendar} tone="#609138" label="Est. Delivery Date & Time">{fmtInstant(deliveryAt || readyAt) || '-'}</Info>
+                  <Info icon={CheckCircle2} tone="#035C6C" label="Approval"><Pill ok={approved} /></Info>
+                  {imei ? <Info icon={ScanLine} tone="#1C3053" label="IMEI">{imei}</Info> : null}
+                  <Info icon={ShieldCheck} tone="#F32C26" label="Security">{humanize(ticket?.deviceSecurityType || booking.deviceSecurityType) || 'None'}</Info>
+                </section>
               </div>
-              <button
-                type="button"
-                onClick={() => setAssigning(true)}
-                disabled={!ticketId || techLocked}
-                title={!ticketId ? noTicket : delivered ? 'This booking is delivered' : techAccepted ? 'The technician has already accepted this job' : techName ? 'Change technician' : 'Assign a technician'}
-                className={cx(
-                  'inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-extrabold transition disabled:cursor-not-allowed disabled:opacity-50',
-                  techName ? 'border-[1.5px] border-[#035C6C] bg-white text-[#035C6C] hover:bg-[#E5F3F5]' : 'bg-[#035C6C] text-white hover:bg-[#024A57]',
-                )}
-              >
-                {techName ? <RefreshCcw className="h-3.5 w-3.5" aria-hidden="true" /> : <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />}
-                {techName ? 'Change' : 'Assign'}
-              </button>
+
+              <div className="space-y-4">
+                {/* Return Delivery (doorstep repairs): schedule / assign / reschedule, as in the Partner App. */}
+                {ticketId ? <RepairDeliveryCard ticketId={ticketId} /> : null}
+                {/* Service History (latest step) */}
+                <section className={CARDX}>
+                  <Head icon={ListChecks} title="Service History" />
+                  {(() => {
+                    const done = buildTimelineGroups(booking).flatMap((g) => g.steps).filter((s) => s.done);
+                    const s = done[done.length - 1];
+                    return s ? (
+                      <Link href={`/shop-home/services/bookings/view/?id=${qid}`} className="flex items-center gap-3 rounded-xl p-1 hover:bg-[#F5F7F8]" title="View full history">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#609138] text-white"><Check className="h-5 w-5" strokeWidth={3} aria-hidden="true" /></span>
+                        <span className="min-w-0"><span className="block text-[17px] font-extrabold text-[#111111]">{s.label}</span><span className="block text-[14px] text-[#475467]">{s.event?.createdAt ? new Date(s.event.createdAt).toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit' }).replace(',', ',') : ''}</span></span>
+                      </Link>
+                    ) : <p className="text-[14px] text-[#6B7280]">No updates yet.</p>;
+                  })()}
+                  {(() => {
+                    const recorded = buildTimelineGroups(booking).flatMap((g) => g.steps).filter((s) => s.done).map((s) => s.key);
+                    const onReturnPath = ['REPAIR_NOT_COMPLETED', 'CUSTOMER_REJECTED', 'RETURN_DELIVERY'].some((k) => recorded.includes(k));
+                    if (!ticketId || delivered || statusKey === 'CANCELLED' || onReturnPath) return null;
+                    async function submitReturn() {
+                      const note = returnReason.trim();
+                      if (note.length < 3 || returnSaving) return;
+                      if (!window.confirm('Return device to customer? The booking moves to Return to Customer → Out for Delivery. Deliver it after handover.')) return;
+                      setReturnSaving(true);
+                      try {
+                        await shopRequest(TICKET_BASE(), `/tickets/${encodeURIComponent(ticketId)}/progress-events`, { method: 'POST', body: JSON.stringify({ statusKey: 'CUSTOMER_REJECTED', actor: 'OWNER', note }) });
+                        notifySuccess('Return started — Out for Delivery. Mark it delivered after handover.');
+                        setReturnOpen(false);
+                        setReturnReason('');
+                        reload();
+                      } catch (e) {
+                        notifyError(e, 'Could not update the booking.');
+                      } finally {
+                        setReturnSaving(false);
+                      }
+                    }
+                    return returnOpen ? (
+                      <div className="mt-4 rounded-2xl border border-[#FECACA] bg-white p-3">
+                        <p className="text-[14px] font-extrabold text-[#B91C1C]">Cancel / Return / Close — reason</p>
+                        <textarea rows={3} value={returnReason} onChange={(e) => setReturnReason(e.target.value)} placeholder="Why is the device going back? (required)" className="mt-2 w-full resize-none rounded-xl border border-[#E5E7EB] p-2.5 text-[14px] outline-none focus:border-[#DC2626]" />
+                        <div className="mt-2 flex gap-2">
+                          <button type="button" disabled={returnSaving} onClick={() => { setReturnOpen(false); setReturnReason(''); }} className="h-11 flex-1 rounded-xl border border-[#E5E7EB] text-[14px] font-bold text-[#374151]">Back</button>
+                          <button type="button" disabled={returnSaving || returnReason.trim().length < 3} onClick={submitReturn} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#DC2626] text-[14px] font-extrabold text-white disabled:bg-[#FCA5A5]">
+                            {returnSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Submit
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button type="button" onClick={() => setReturnOpen(true)} className="mt-4 h-12 w-full rounded-2xl border-[1.5px] border-[#F32C26] text-[17px] font-extrabold text-[#F32C26] transition hover:bg-[#FEF3F2]">
+                        Cancel / Return / Close
+                      </button>
+                    );
+                  })()}
+                </section>
+
+                {/* Technician */}
+                <section className={CARDX}>
+                  <Head icon={Users} title="Technician" />
+                  <div className="flex items-center gap-3">
+                    {techName ? <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-[16px] font-extrabold text-white">{initials || 'T'}</span> : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[#035C6C]/60 text-[#035C6C]"><UserPlus className="h-6 w-6" aria-hidden="true" /></span>}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[17px] font-extrabold text-[#111111]">{techName || 'No technician assigned'}</p>
+                      <p className="text-[14px] text-[#475467]">{techName ? (techAccepted ? 'Accepted' : 'Waiting for acceptance') : delivered ? 'Delivered without a technician' : 'Assign a technician to start the repair.'}</p>
+                    </div>
+                    <button type="button" onClick={() => setAssigning(true)} disabled={!ticketId || techLocked} className={cx('inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-[15px] font-extrabold transition disabled:cursor-not-allowed disabled:opacity-50', techName ? 'border-[1.5px] border-[#035C6C] bg-white text-[#035C6C]' : 'bg-[#035C6C] text-white hover:bg-[#024A57]')}>
+                      {techName ? <RefreshCcw className="h-4 w-4" aria-hidden="true" /> : <UserPlus className="h-4 w-4" aria-hidden="true" />}{techName ? 'Change' : 'Assign'}
+                    </button>
+                  </div>
+                </section>
+
+                {/* Invoice (when billed / ready) */}
+                {ticketId && (hasInvoice || statusKey === 'READY') ? (
+                  <section className={CARDX}>
+                    <Head icon={FileText} title="Invoice" />
+                    <Link href={hasInvoice ? `/shop-home/services/invoice/report/?ticketId=${encodeURIComponent(ticketId)}` : `/shop-home/services/invoice/generate/?ticketId=${encodeURIComponent(ticketId)}`} className="flex h-11 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15px] font-extrabold text-[#035C6C] hover:bg-[#E5F3F5]">
+                      <Eye className="h-4 w-4" aria-hidden="true" />{hasInvoice ? `View Invoice ${ticket?.invoiceNo || ''}` : 'Generate Invoice'}
+                    </Link>
+                  </section>
+                ) : null}
+
+                {/* Actions */}
+                <section className={CARDX}>
+                  <Head icon={ListChecks} title="Actions" />
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                    {actionTiles.map(({ key, label: l, icon: Icon, color, t }) => {
+                      const inner = (<><span className="flex h-14 w-14 items-center justify-center rounded-full text-white" style={{ background: color }}><Icon className="h-6 w-6" aria-hidden="true" /></span><span className="text-[15px] font-extrabold text-[#111111]">{l}</span></>);
+                      const cls = cx('flex flex-col items-center gap-2 rounded-2xl py-2 text-center transition hover:bg-[#F5F7F8]', t.disabled && 'pointer-events-none opacity-50');
+                      return t.href && !t.disabled ? <Link key={key} href={t.href} title={t.title || l} className={cls}>{inner}</Link> : <button key={key} type="button" onClick={t.onClick} disabled={t.disabled} title={t.title || l} className={cls}>{inner}</button>;
+                    })}
+                  </div>
+                </section>
+              </div>
             </div>
-          </section>
-          </div>
           </div>
         )}
       </div>
 
-      {/* ---- Bottom action bar (red handle toggles it, as in the app) ---- */}
-      {booking ? (
-        <div className="sticky bottom-0 z-20 mx-auto max-w-[760px] lg:hidden">
-          <div className="rounded-t-[20px] bg-white px-3 pb-3 shadow-[0_-4px_16px_rgba(17,17,17,0.08)]">
-            <div className="flex justify-center">
-              <button
-                type="button"
-                onClick={() => setBarOpen((v) => !v)}
-                aria-expanded={barOpen}
-                aria-label={barOpen ? 'Hide actions' : 'Show actions'}
-                className="-mt-3 flex h-6 w-[58px] items-center justify-center rounded-xl bg-[#F32C26] text-white"
-              >
-                {barOpen ? <ChevronDown className="h-4 w-4" aria-hidden="true" /> : <ChevronUp className="h-4 w-4" aria-hidden="true" />}
-              </button>
-            </div>
-            {barOpen ? (
-              <div className="mt-2 grid grid-cols-4 gap-y-1 min-[480px]:grid-cols-7">
-                {tiles.map((t, i) => (
-                  <ActionTile key={t.key} {...t} color={TILE_TONES[i % TILE_TONES.length]} />
-                ))}
-              </div>
-            ) : null}
+      {qrOpen ? (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#111111]/60 p-3" role="presentation" onClick={() => setQrOpen(false)}>
+          <div role="dialog" aria-modal="true" aria-label="QR E-Print" onClick={(e) => e.stopPropagation()} className="max-h-[94dvh] w-full max-w-[760px] overflow-y-auto overscroll-contain rounded-[22px] bg-[#F3F4F6] shadow-[0_24px_60px_rgba(16,24,40,0.25)]">
+            <BookingQrPanel id={booking?.id || id} onClose={() => setQrOpen(false)} />
           </div>
         </div>
       ) : null}
-
+      <ShareReceiptModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        data={booking ? {
+          ref,
+          statusLabel,
+          bookedAt: booking.createdAt,
+          customerName,
+          phone,
+          deviceName,
+          color: booking.color || ticket?.color,
+          image,
+          items,
+          accessories,
+          missing: flaggedParts.length ? flaggedParts.map((p) => `${p.partName || 'Part'} (${p.damage ? 'Damaged' : 'Missing'})`).join(', ') : booking.missingDamageParts || '',
+          deliveryAt,
+          total,
+          paid: payment ? payment.amount : 0,
+        } : null}
+      />
       <ImagePreviewModal open={Boolean(photo)} src={photo} title={deviceName} subtitle="Device photo" onClose={closePhoto} />
       <AssignTechnicianModal
         open={assigning}

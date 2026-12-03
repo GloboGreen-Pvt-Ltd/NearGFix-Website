@@ -54,10 +54,16 @@ import {
   Watch,
   Wrench,
   X,
+  Zap,
+  CheckCircle2,
+  FileText,
+  UserRound,
 } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
+import BuyOpsPanel from '@/components/shop-dashboard/BuyOpsPanel';
+import BuyBanner from '@/components/shop-dashboard/BuyBanner';
 import {
   BUY_HREF,
   BUY_RADIUS_KM,
@@ -78,6 +84,7 @@ import {
   telHref,
 } from '@/lib/buyFlow';
 import { loadCatalog, resolveMediaUrl } from '@/lib/deviceImage';
+import { sellCategoryArt } from '@/lib/sellFlow';
 import { DEVICE_CATEGORIES, sortDeviceCategories } from '@/lib/siteContent';
 import { notifyError, notifySuccess, toast } from '@/lib/toast';
 
@@ -102,6 +109,13 @@ const BENEFITS = [
   { icon: Truck, title: 'Fast Delivery', subtitle: 'Quick doorstep handover', card: 'from-[#FFF0F3] to-[#FFD9E1]', chip: 'from-[#FD6F8E] to-[#E31B54]', text: 'text-[#C01048]' },
 ];
 
+const STAGES = [
+  { key: 'ALL', label: 'All' },
+  { key: 'QUOTE', label: 'For Quote' },
+  { key: 'PROGRESS', label: 'In Progress' },
+  { key: 'DONE', label: 'Completed' },
+];
+
 const SORTS = [
   { value: 'default', label: 'Recommended' },
   { value: 'nearest', label: 'Nearest first' },
@@ -109,10 +123,10 @@ const SORTS = [
   { value: 'price_desc', label: 'Price: High to Low' },
 ];
 
+// Customer sell requests now live in their own section (Customer Sell Requests / Customer Requests).
 const SELLERS = [
   { value: 'ALL', label: 'All Sellers' },
   { value: 'SHOP', label: 'Shops' },
-  { value: 'CUSTOMER', label: 'Customers' },
 ];
 
 const CONTROL = 'rounded-[14px] border border-[#ECECEC] bg-[#F8F8F8]';
@@ -143,90 +157,6 @@ const fallbackIconFor = (item) => (isSparePart(item) ? Wrench : CATEGORY_ICONS[i
 /* -------------------------------------------------------------------------- */
 /* Banner                                                                      */
 /* -------------------------------------------------------------------------- */
-
-/** The admin's Buy banners (each at its own aspect ratio), else the app's Nearby Deals card. */
-function BuyBanner({ banners, onBroken, onBrowse }) {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const count = banners.length;
-  const current = Math.min(index, Math.max(count - 1, 0));
-
-  useEffect(() => {
-    if (count < 2 || paused || prefersReducedMotion()) return undefined;
-    const t = setTimeout(() => setIndex((i) => (i + 1) % count), 3500);
-    return () => clearTimeout(t);
-  }, [count, current, paused]);
-
-  if (!count) {
-    return (
-      <section aria-label="Nearby deals" className="flex flex-col gap-4 overflow-hidden rounded-[18px] border border-[#ECECEC] bg-gradient-to-br from-[#E5F3F5] via-white to-white p-4 sm:flex-row sm:items-center sm:p-5">
-        <div className="min-w-0 flex-1">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#035C6C] px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-white">
-            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-            NEARBY DEALS
-          </span>
-          <h2 className="mt-3 text-[20px] font-extrabold leading-tight tracking-tight text-[#111111] sm:text-[22px]">Buy refurbished &amp; spares</h2>
-          <p className="mt-1 text-[14px] text-[#666666]">From verified shops &amp; customers within your area.</p>
-        </div>
-        <button
-          type="button"
-          onClick={onBrowse}
-          className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-xl bg-[#F3BF23] px-4 text-[13.5px] font-bold text-[#1E1E1E] transition hover:bg-[#E5B11A] sm:self-center"
-        >
-          Browse all
-          <ChevronRight className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </section>
-    );
-  }
-
-  // A banner with a web link opens it; any other banner browses the full list.
-  const b = banners[current];
-  const openBanner = () => {
-    if (b?.link && /^https?:\/\//i.test(b.link)) window.open(b.link, '_blank', 'noopener,noreferrer');
-    else onBrowse();
-  };
-
-  return (
-    <section aria-label="Buy offers" className="flex w-full flex-col items-center" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <button
-        type="button"
-        onClick={openBanner}
-        aria-label="Open offer"
-        className="grid w-full overflow-hidden rounded-[20px] border border-[#ECECEC] bg-[#F8F8F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] focus-visible:ring-offset-2"
-      >
-        {banners.map((x, i) => (
-          <span
-            key={x.id || x.src}
-            aria-hidden={i === current ? undefined : 'true'}
-            className={cx(
-              'col-start-1 row-start-1 flex transition-opacity duration-700 motion-reduce:transition-none',
-              i === current ? 'opacity-100' : 'pointer-events-none opacity-0',
-            )}
-          >
-            {/* Whole picture at its own shape — the hero column sets the width. */}
-            {/* eslint-disable-next-line @next/next/no-img-element -- admin banner from the media service, not an app asset. */}
-            <img src={x.src} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" onError={() => onBroken(x.id)} className="block h-auto w-full" />
-          </span>
-        ))}
-      </button>
-      {count > 1 ? (
-        <div className="mt-2.5 flex items-center justify-center gap-1.5">
-          {banners.map((x, i) => (
-            <button
-              key={x.id || x.src}
-              type="button"
-              onClick={() => setIndex(i)}
-              aria-label={`Show banner ${i + 1} of ${count}`}
-              aria-current={i === current ? 'true' : undefined}
-              className={cx('h-1.5 rounded-full transition-all', i === current ? 'w-[18px] bg-[#035C6C]' : 'w-1.5 bg-[#ECECEC] hover:bg-[#98A2B3]')}
-            />
-          ))}
-        </div>
-      ) : null}
-    </section>
-  );
-}
 
 /** Six trust cards (2 × 3): tinted gradient, solid icon chip beside the text, faint watermark icon. */
 function Benefits() {
@@ -306,77 +236,39 @@ function SellerBadge({ item }) {
 }
 
 /** The browsing card — the app's list card: photo, seller, name, condition, place, distance, price and two actions. */
-function BuyCard({ item, onOpen, onAdd, onContact, adding }) {
-  const name = item.productName || 'Untitled';
-  const place = placeOf(item);
-  const product = item.source === 'product';
+/**
+ * App OwnerBuyHomeScreen HomeLeadCard: one tap target (opens Product Details / the listing);
+ * photo · name · colour | RAM | storage • condition · status tag + city • distance · price or (Open for Quote).
+ */
+function BuyCard({ item, onOpen, tag }) {
+  const name = item.productName || 'Device';
+  const specs = [[item.color, item.ramLabel, item.storageLabel].filter(Boolean).join(' | '), item.condition].filter(Boolean).join('  •  ');
+  const km = item.distanceKm != null ? Number(item.distanceKm) : null;
+  const dist = km != null && Number.isFinite(km) && km > 0 ? `${km < 10 ? Math.round(km * 10) / 10 : Math.round(km)} km` : null;
+  const place = [item.city || item.state || null, dist].filter(Boolean).join(' • ');
+  const price = Number(item.expectedPrice) > 0 ? formatRupees(item.expectedPrice) : null;
+  const t = tag || (String(item.sellerType || '').toUpperCase() === 'CUSTOMER' ? { text: 'For Customer', cls: 'bg-[#FFF1E0] text-[#B45309]', Icon: UserRound } : { text: 'Shop Listing', cls: 'bg-[#E7F6EE] text-[#0B6B4B]', Icon: Store });
+  const TagIcon = t.Icon || FileText;
   return (
-    <article className="flex flex-col overflow-hidden rounded-[18px] border border-[#ECECEC] bg-[#F8F8F8] transition hover:-translate-y-0.5 hover:border-[#D0D5DD]">
-      <button type="button" onClick={onOpen} aria-label={`View details of ${name}`} className="relative flex h-28 items-center justify-center bg-white p-2.5">
-        <Img src={item.images} fallbackIcon={fallbackIconFor(item)} iconClassName="h-12 w-12" />
-        <span className="absolute left-3 top-3">
-          <SellerBadge item={item} />
+    <button type="button" onClick={onOpen} aria-label={name} className="flex w-full items-center gap-3 rounded-[18px] border border-[#E6EAEE] bg-white p-3 text-left shadow-[0_2px_10px_rgba(0,0,0,0.04)] transition hover:border-[#035C6C]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C]">
+      <span className="flex h-[104px] w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-white">
+        <Img src={item.images} fallbackIcon={fallbackIconFor(item)} className="h-[88%] w-[88%]" iconClassName="h-8 w-8" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[16px] font-extrabold text-[#111111]" title={name}>{name}</span>
+        {specs ? <span className="mt-0.5 block truncate text-[12.5px] text-[#4B5563]">{specs}</span> : null}
+        <span className="mt-1.5 flex min-w-0 items-center gap-2">
+          <span className={cx('inline-flex max-w-[58%] shrink-0 items-center gap-1 rounded-[7px] px-2 py-0.5 text-[11px] font-extrabold', t.cls)}>
+            <TagIcon className="h-3 w-3 shrink-0" strokeWidth={2.2} aria-hidden="true" /><span className="truncate">{t.text}</span>
+          </span>
+          {isSparePart(item) ? <span className="shrink-0 rounded-[7px] bg-[#FFF5E8] px-1.5 py-0.5 text-[10.5px] font-extrabold text-[#B54708]">Spare part</span> : null}
+          {place ? <span className="flex min-w-0 items-center gap-1 text-[11.5px] text-[#6B7280]"><MapPin className="h-3 w-3 shrink-0" aria-hidden="true" /><span className="truncate">{place}</span></span> : null}
         </span>
-        {isSparePart(item) ? (
-          <span className="absolute right-3 top-3 rounded-full bg-[#FFF5E8] px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wide text-[#B54708]">Spare part</span>
-        ) : null}
-      </button>
-      <div className="flex flex-1 flex-col p-2.5">
-        {item.brandName ? <p className="text-[11.5px] font-bold uppercase tracking-wide text-[#035C6C]">{item.brandName}</p> : null}
-        <p className="line-clamp-2 text-[14px] font-bold leading-snug text-[#111111]" title={name}>
-          {name}
-        </p>
-        {item.condition ? (
-          <span className="mt-1.5 self-start rounded-md bg-[#F3F3F3] px-1.5 py-0.5 text-[11px] font-semibold text-[#475467]">{item.condition}</span>
-        ) : null}
-        {item.shopName ? (
-          <p className="mt-2 flex items-center gap-1 truncate text-[12px] text-[#666666]">
-            <Store className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{item.shopName}</span>
-          </p>
-        ) : null}
-        {place || item.distanceKm != null ? (
-          <p className="mt-1 flex items-center gap-1 truncate text-[12px] text-[#666666]">
-            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{place || 'Nearby'}</span>
-            {item.distanceKm != null ? <span className="shrink-0 font-semibold text-[#344054]">· {item.distanceKm} km</span> : null}
-          </p>
-        ) : null}
-        <p className="mt-auto pt-2 text-[15px]">
-          <PriceTag item={item} />
-        </p>
-        <div className="mt-2.5 flex gap-2">
-          <button
-            type="button"
-            onClick={onOpen}
-            className="inline-flex h-9 flex-1 items-center justify-center rounded-xl border border-[#ECECEC] bg-white px-2 text-[12.5px] font-bold text-[#111111] transition hover:border-[#035C6C] hover:text-[#035C6C]"
-          >
-            View Details
-          </button>
-          {product ? (
-            <button
-              type="button"
-              onClick={onAdd}
-              disabled={adding}
-              aria-label={`Add ${name} to cart`}
-              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#035C6C] px-2 text-[12.5px] font-bold text-white transition hover:bg-[#024A57] disabled:opacity-60"
-            >
-              {adding ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ShoppingCart className="h-4 w-4" aria-hidden="true" />}
-              Add
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onContact}
-              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#035C6C] px-2 text-[12.5px] font-bold text-white transition hover:bg-[#024A57]"
-            >
-              <Phone className="h-4 w-4" aria-hidden="true" />
-              Contact
-            </button>
-          )}
-        </div>
-      </div>
-    </article>
+        <span className="mt-1.5 block truncate">
+          {price ? <span className="text-[18px] font-extrabold text-[#035C6C]">{price}</span> : <span className="text-[13px] font-bold text-[#E08A00]">(Open for Quote)</span>}
+        </span>
+      </span>
+    </button>
   );
 }
 
@@ -448,6 +340,7 @@ export default function MarketplacePage() {
   const gridRef = useRef(null);
   const [categories, setCategories] = useState(() => (Array.isArray(DEVICE_CATEGORIES) ? DEVICE_CATEGORIES : []));
   const [items, setItems] = useState([]);
+  const [customerRequests, setCustomerRequests] = useState([]);
   const [located, setLocated] = useState(true);
   const [catalog, setCatalog] = useState({ brands: new Map(), modelsById: new Map() });
   const [loading, setLoading] = useState(true);
@@ -461,6 +354,8 @@ export default function MarketplacePage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [banners, setBanners] = useState([]);
   const [cartCount, setCartCount] = useState(0);
+  const [ops, setOps] = useState(null); // { quotes, purchases } from BuyOpsPanel (same APIs as the app)
+  const [stage, setStage] = useState('ALL');
   const [addingId, setAddingId] = useState(null);
 
   useEffect(() => {
@@ -505,7 +400,9 @@ export default function MarketplacePage() {
       .then(async (feed) => {
         const cat = await loadCatalog(feed.items.map((it) => it.brandId).filter(Boolean));
         if (!alive) return;
-        setItems(feed.items);
+        // Shop listings browse here; customer sell requests are quoted from Customer Requests.
+        setItems(feed.items.filter((it) => it.sellerType !== 'CUSTOMER'));
+        setCustomerRequests(feed.items.filter((it) => it.sellerType === 'CUSTOMER' && it.source === 'listing'));
         setLocated(feed.located);
         setCatalog(cat);
       })
@@ -562,7 +459,7 @@ export default function MarketplacePage() {
     return c;
   }, [rows]);
 
-  const inCategory = useMemo(() => rows.filter((r) => active === 'ALL' || r.categoryCode === active), [rows, active]);
+  const inCategory = useMemo(() => rows.filter((r) => active === 'ALL' || (active === 'SPARES' ? isSparePart(r) : !isSparePart(r) && r.categoryCode === active)), [rows, active]);
 
   // Brand options come from what's actually listed in this category.
   const brandOptions = useMemo(() => {
@@ -610,14 +507,16 @@ export default function MarketplacePage() {
     return buyMenu.map((m) => {
       const label = String(m.menuName || '').replace(/^\s*buy\s+/i, '').trim() || m.menuName;
       const device = categories.find((c) => norm(c.name) === norm(label) || norm(c.code) === norm(label).replace(/ /g, '_'));
-      return { code: device?.code || `MENU_${m.id}`, name: label, imageUrl: m.imageUrl };
+      return { code: device?.code || `MENU_${m.id}`, name: label, imageUrl: device?.imageUrl || device?.iconUrl || m.imageUrl };
     });
   }, [buyMenu, categories]);
-  const tabs = [{ code: 'ALL', name: 'All', imageUrl: null }, ...(menuTabs || categories)];
+  // App: the BUY category menu when the admin set one up, else every device category.
+  // App rail: All, the device categories, then Spares (spare-part listings only).
+  const tabs = [{ code: 'ALL', name: 'All', imageUrl: null }, ...(menuTabs?.length ? menuTabs : categories).filter((c) => c.code !== 'SPARES'), { code: 'SPARES', name: 'Spares', imageUrl: null }];
 
   // A ?category= link to a category that isn't on the Buy menu (e.g. a switched-off one) falls back to All.
   useEffect(() => {
-    if (menuTabs && active !== 'ALL' && !menuTabs.some((t) => t.code === active)) setActive('ALL');
+    if (menuTabs?.length && active !== 'ALL' && active !== 'SPARES' && !menuTabs.some((t) => t.code === active)) setActive('ALL');
   }, [menuTabs, active]);
 
   function clearFilters() {
@@ -634,7 +533,9 @@ export default function MarketplacePage() {
 
   function openDetails(item) {
     rememberBuyItem(item);
-    router.push(BUY_HREF.details);
+    // App: a customer's sell request opens Product Details / its quotation; shop listings the listing page.
+    if (String(item.sellerType || '').toUpperCase() === 'CUSTOMER' && item.id) router.push(`/shop-home/buy/requests/view/?id=${encodeURIComponent(item.id)}`);
+    else router.push(BUY_HREF.details);
   }
 
   async function quickAdd(item) {
@@ -677,15 +578,58 @@ export default function MarketplacePage() {
     adding: addingId === item._key,
   });
 
+  // App stageOf: For Quote (no accepted quote), In Progress (accepted / purchase running), Completed. Shop listings: All only.
+  const quoteBy = new Map((ops?.quotes || []).map((q) => [String(q.listingId), q]));
+  const buyBy = new Map((ops?.purchases || []).map((x) => [String(x.listingId || ''), x]));
+  const isCustomer = (it) => String(it.sellerType || '').toUpperCase() === 'CUSTOMER';
+  const stageOf = (it) => {
+    if (!isCustomer(it)) return null;
+    const b = buyBy.get(String(it.id));
+    const st = String(b?.status || '').toUpperCase();
+    if (b) return st === 'COMPLETED' ? 'DONE' : st === 'CANCELLED' ? null : 'PROGRESS';
+    return String(quoteBy.get(String(it.id))?.quotationStatus || '').toUpperCase() === 'ACCEPTED' ? 'PROGRESS' : 'QUOTE';
+  };
+  // Customer requests carry the category id (sometimes only the code / name).
+  const activeCat = categories.find((c) => String(c.code || '').toUpperCase() === active);
+  const inActiveCat = (it) => String(it.categoryCode || '').toUpperCase() === active || (activeCat && [it.categoryId, it.category?.id].some((v) => v && String(v) === String(activeCat.id))) || (activeCat && String(it.categoryName || '').toLowerCase() === String(activeCat.name || '').toLowerCase());
+  const needle = query.trim().toLowerCase();
+  const leadsShown = customerRequests.filter((it) => (active === 'ALL' || (active === 'SPARES' ? isSparePart(it) : !isSparePart(it) && inActiveCat(it))) && (!needle || `${it.title || ''} ${it.productName || ''} ${it.description || ''}`.toLowerCase().includes(needle)));
+  const feed = [...visible, ...leadsShown.filter((l) => !visible.some((v) => v._key === l._key)).map((l) => {
+    // App card photo: the catalogue model image, then the customer's own photo.
+    const m = l.modelId ? catalog.modelsById.get(String(l.modelId)) : null;
+    const modelImg = resolveMediaUrl(m?.imageUrl) || (m?.imageBase64 ? `data:image/png;base64,${m.imageBase64}` : null);
+    const own = resolveMediaUrl(l.productImage) || l.productImage || null;
+    // Details page (app): the customer's own photo first, the catalogue photo after it.
+    const extras = [...(Array.isArray(l.extraImageUrls) ? l.extraImageUrls : []), modelImg].filter((u) => u && u !== own);
+    return { ...l, _key: l._key || `lead-${l.id}`, images: [...new Set([modelImg, own].filter(Boolean))], image: own || modelImg, extraImageUrls: [...new Set(extras)] };
+  })];
+  // App feed order: newest first (Recommended); the price sorts apply to the whole list.
+  const when = (it) => new Date(it.createdAt || 0).getTime() || 0;
+  const priceN = (it) => Number(it.expectedPrice) || 0;
+  if (sort === 'price_asc') feed.sort((x, y) => priceN(x) - priceN(y));
+  else if (sort === 'price_desc') feed.sort((x, y) => priceN(y) - priceN(x));
+  else if (sort !== 'nearest') feed.sort((x, y) => when(y) - when(x));
+  const stageCount = (k) => (k === 'ALL' ? feed.length : feed.filter((it) => stageOf(it) === k).length);
+  const staged = stage === 'ALL' ? feed : feed.filter((it) => stageOf(it) === stage);
+  const stageTag = (it) => {
+    if (!isCustomer(it)) return null;
+    const b = buyBy.get(String(it.id));
+    if (b) return String(b.status).toUpperCase() === 'COMPLETED' ? { text: 'Completed', cls: 'bg-[#E6F7F0] text-[#05603A]', Icon: CheckCircle2 } : { text: 'Order in progress', cls: 'bg-[#FFF4E0] text-[#B45309]', Icon: ShoppingCart };
+    const q = String(quoteBy.get(String(it.id))?.quotationStatus || '').toUpperCase();
+    if (q === 'ACCEPTED') return { text: 'Quote Accepted', cls: 'bg-[#E6F7F0] text-[#05603A]', Icon: CheckCircle2 };
+    if (q) return { text: 'Quote Sent', cls: 'bg-[#E8F4FB] text-[#0788C9]', Icon: FileText };
+    return { text: 'For Customer', cls: 'bg-[#FFF1E0] text-[#B45309]', Icon: UserRound };
+  };
+
   return (
-    <div className="-m-4 min-h-full space-y-3 bg-white p-3 sm:-m-6 sm:p-4">
+    <div className="-m-4 min-h-full space-y-3 bg-white p-4 sm:-m-6 sm:space-y-4 sm:p-5 lg:p-6">
       {/* ---- Header ------------------------------------------------------ */}
       {/* Title, search, Filters and My Cart share one toolbar row. */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="mr-2 min-w-0">
-            <h1 className="text-[20px] font-extrabold leading-tight tracking-tight text-[#111111]">Buy</h1>
-            <p className="hidden text-[12px] text-[#666666] md:block">Devices, spares &amp; more from shops and customers near you.</p>
+            <h1 className="text-[24px] font-extrabold leading-tight tracking-tight text-[#111111] sm:text-[28px]">Buy</h1>
+            <p className="text-[13px] text-[#666666]">Source devices and spares</p>
           </div>
           <label className={cx(CONTROL, 'order-last flex h-10 w-full min-w-0 items-center gap-2.5 px-3.5 transition sm:order-none sm:w-auto sm:flex-1 focus-within:border-[#035C6C] focus-within:ring-4 focus-within:ring-[#035C6C]/10')}>
             <Search className="h-4 w-4 shrink-0 text-[#98A2B3]" aria-hidden="true" />
@@ -785,6 +729,8 @@ export default function MarketplacePage() {
         ) : null}
       </div>
 
+      <BuyBanner banners={banners} onBrowse={browseAll} />
+
       {/* ---- Category cards ----------------------------------------------
           Fixed-size tiles spread edge to edge when they fit (space-between
           falls back to start once they overflow, so narrow screens scroll).
@@ -793,12 +739,11 @@ export default function MarketplacePage() {
       <div
         role="tablist"
         aria-label="Categories"
-        className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-6 [&::-webkit-scrollbar]:hidden"
+        className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((c, i) => {
           const selected = active === c.code;
-          const Fallback = c.code === 'ALL' ? LayoutGrid : CATEGORY_ICONS[c.code] || Smartphone;
-          const n = counts[c.code] || 0;
+          const Fallback = c.code === 'ALL' ? LayoutGrid : c.code === 'SPARES' ? Wrench : CATEGORY_ICONS[c.code] || Smartphone;
           return (
             <button
               key={c.code}
@@ -806,57 +751,32 @@ export default function MarketplacePage() {
               role="tab"
               aria-selected={selected}
               onClick={() => selectCategory(c.code)}
-              className={cx(
-                'flex min-w-[150px] shrink-0 items-center gap-2.5 rounded-xl border p-2 text-left transition sm:min-w-0',
-                selected ? 'border-[#035C6C] bg-[#E5F3F5] ring-1 ring-[#035C6C]' : 'border-[#ECECEC] bg-white hover:border-[#035C6C]/50',
-              )}
+              className="group flex w-[84px] shrink-0 flex-col items-center"
             >
-              <span className={cx('flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg p-1', selected ? 'bg-white' : TINTS[i % TINTS.length])}>
-                <Img src={resolveMediaUrl(c.imageUrl)} fallbackIcon={Fallback} iconClassName="h-5 w-5" />
+              <span className={cx('flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-[18px] bg-white p-2 shadow-[0_3px_10px_rgba(0,0,0,0.06)] transition lg:h-[76px] lg:w-[76px]', selected ? 'border-[2.5px] border-[#035C6C]' : 'border border-[#F0F0F0] group-hover:border-[#035C6C]/40')}>
+                <Img src={[resolveMediaUrl(c.imageUrl), sellCategoryArt(c.code), sellCategoryArt(c.name)]} fallbackIcon={Fallback} iconClassName={cx('h-8 w-8', c.code === 'ALL' && 'text-[#035C6C]')} />
               </span>
-              <span className="min-w-0">
-                <span className={cx('block truncate text-[13px] font-bold', selected ? 'text-[#024A57]' : 'text-[#111111]')}>{c.name}</span>
-                <span className="block text-[11.5px] text-[#666666]">{loading ? '…' : `${n} item${n === 1 ? '' : 's'}`}</span>
-              </span>
+              <span className={cx('mt-1.5 line-clamp-2 w-full text-center text-[12.5px] leading-tight', selected ? 'font-extrabold text-[#035C6C]' : 'font-semibold text-[#035C6C]/90')}>{c.name}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Hero: the banner at its own shape (never stretched) beside the trust badges. */}
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,880px)_minmax(0,1fr)]">
-        <BuyBanner banners={banners} onBroken={(id) => setBanners((list) => list.filter((b) => b.id !== id))} onBrowse={browseAll} />
-        <div className="flex flex-col gap-3">
-          <Benefits />
-        </div>
-      </div>
+      <BuyOpsPanel requests={customerRequests} loading={loading} onOps={setOps} />
 
       {error ? <ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} /> : null}
-
-      {/* ---- Rails (the app's home view) ---------------------------------- */}
-      {/* Flash Deals / Trending only when there is more than one screen of listings — otherwise they just repeat All Items. */}
-      {!browsing && !loading && !error && rows.length > 12 && flashDeals.length ? (
-        <>
-          <Rail title="Flash Deals" items={flashDeals} onViewAll={browseAll} renderItem={(it) => <RailCard key={it._key} {...cardProps(it)} />} />
-          {trending.length ? (
-            <Rail title="Trending Near You" items={trending} onViewAll={browseAll} renderItem={(it) => <RailCard key={it._key} {...cardProps(it)} />} />
-          ) : null}
-        </>
-      ) : null}
 
       {/* ---- Section header + products ------------------------------------ */}
       <section ref={gridRef} className="scroll-mt-4 space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-[15px] font-extrabold tracking-tight text-[#111111]">{sectionName}</h2>
-          <span className="rounded-full bg-[#F3F3F3] px-2.5 py-0.5 text-[12.5px] font-bold text-[#024A57]">
-            {loading ? '…' : `${visible.length} item${visible.length === 1 ? '' : 's'}`}
-          </span>
+          <h2 className="text-[18px] font-extrabold tracking-tight text-[#111111] sm:text-[20px]">Top Listings</h2>
+          <Link href="/shop-home/buy/requests?tab=ALL" className="ml-auto inline-flex items-center gap-1 text-[14px] font-extrabold text-[#035C6C] sm:text-[16px]">View All <ChevronRight className="h-4 w-4" aria-hidden="true" /></Link>
           <select
             value={brandFilter}
             onChange={(e) => setBrandFilter(e.target.value)}
             aria-label="Filter by brand"
             disabled={!brandOptions.length}
-            className={cx(selectCls, 'ml-auto h-10 min-w-[150px] disabled:cursor-not-allowed disabled:text-[#98A2B3]')}
+            className={cx(selectCls, 'h-10 min-w-[150px] disabled:cursor-not-allowed disabled:text-[#98A2B3]')}
           >
             <option value="">Brand</option>
             {brandOptions.map(([id, name]) => (
@@ -866,14 +786,23 @@ export default function MarketplacePage() {
             ))}
           </select>
         </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div role="tablist" aria-label="Listing status" className="flex max-w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {STAGES.map((t) => (
+            <button key={t.key} type="button" role="tab" aria-selected={stage === t.key} onClick={() => setStage(t.key)} className={cx('shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-bold transition', stage === t.key ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#E6EAEE] bg-white text-[#111111] hover:border-[#035C6C]/40')}>
+              {t.label} ({loading ? '…' : stageCount(t.key)})
+            </button>
+          ))}
+        </div>
         {!loading && !error ? (
-          <p className="flex items-center gap-1.5 text-[12.5px] text-[#666666]">
+          <p className="flex items-center gap-1.5 text-[12px] text-[#666666]">
             <MapPin className="h-3.5 w-3.5 text-[#035C6C]" aria-hidden="true" />
             {located
               ? `Listings within ${BUY_RADIUS_KM} km of your shop, plus shop catalogue items.`
               : "Add your shop's location to see the listings nearest to you."}
           </p>
         ) : null}
+        </div>
 
         {loading ? (
           <div className="flex gap-3 overflow-hidden">
@@ -881,7 +810,7 @@ export default function MarketplacePage() {
               <div key={i} className="h-[300px] w-[240px] shrink-0 animate-pulse rounded-[18px] border border-[#ECECEC] bg-[#F8F8F8]" />
             ))}
           </div>
-        ) : error ? null : visible.length === 0 ? (
+        ) : error ? null : staged.length === 0 ? (
           <div className="flex flex-col items-center rounded-[20px] border border-[#ECECEC] bg-[#F8F8F8] px-4 py-14 text-center">
             <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F3F3F3] text-[#035C6C]">
               <Store className="h-8 w-8" aria-hidden="true" />
@@ -908,13 +837,9 @@ export default function MarketplacePage() {
             ) : null}
           </div>
         ) : (
-          <HScroll label="items">
-            {visible.map((it) => (
-              <div key={it._key} className="w-[220px] shrink-0 snap-start sm:w-[240px]">
-                <BuyCard {...cardProps(it)} />
-              </div>
-            ))}
-          </HScroll>
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            {staged.map((it) => <BuyCard key={it._key} {...cardProps(it)} tag={stageTag(it)} />)}
+          </div>
         )}
       </section>
     </div>

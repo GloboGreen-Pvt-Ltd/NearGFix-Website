@@ -52,6 +52,8 @@ import {
   UserPlus,
   Users,
   Wallet,
+  User,
+  SlidersHorizontal,
 } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
@@ -485,173 +487,118 @@ export default function CashBookReportPage() {
     }
   }
 
-  return (
-    <div className="flex flex-col gap-5" style={{ background: '#FFFFFF' }}>
-      <PageHeader title="Cash Book" subtitle="Manage cash-in and cash-out records." />
+  // Live sync: entries added in the Partner App show up here on their own.
+  useEffect(() => {
+    if (ownerOnlyRestricted) return undefined;
+    const tick = () => { if (document.visibilityState === 'visible') fetchLedgerParties(tab).then(setParties).catch(() => {}); };
+    const t = setInterval(tick, 15000);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', tick); };
+  }, [tab, ownerOnlyRestricted]);
 
-      {/* ---- Summary cards -------------------------------------------- */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {CASH_CARDS.map((c) => (
-          <CashCard key={c.key} icon={c.icon} watermark={c.watermark} label={c.label} tone={c.tone} />
-        ))}
+  const [view, setView] = useState('ALL'); // ALL | DEFAULT | TODAY | WEEK | MONTH
+  const [sortDue, setSortDue] = useState(false);
+  const since = (() => {
+    const d = new Date(); d.setHours(0, 0, 0, 0);
+    if (view === 'WEEK') d.setDate(d.getDate() - d.getDay());
+    if (view === 'MONTH') d.setDate(1);
+    return d;
+  })();
+  const listed = sortedParties
+    .filter((p) => view === 'ALL' || (view === 'DEFAULT' ? ledgerPaymentStatus(p).status === 'defaulter' : p.lastEntryDate && new Date(`${p.lastEntryDate}T00:00:00`) >= since))
+    .sort((x, y) => (sortDue ? (Number(y.balance) || 0) - (Number(x.balance) || 0) : 0));
+  const noun = tab === 'SUPPLIER' ? 'Supplier' : 'Customer';
+  const TONES = [['#F3F4F6', '#111111'], ['#FFF6D6', '#B45309'], ['#DDF1F3', '#035C6C'], ['#E8F5F6', '#035C6C'], ['#FDE7E7', '#C8211B']];
+  const chip = (on) => cx('shrink-0 rounded-full border-[1.5px] px-5 py-2 text-[15px] font-bold transition', on ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#E5E7EB] bg-white text-[#475467] hover:border-[#C7E6EA]');
+
+  return (
+    <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-[#F7F8FA] pb-24 sm:-mx-6 sm:-my-6">
+      <div className="flex items-center gap-3 border-b border-[#E5E7EB] bg-white px-4 py-3">
+        <button type="button" onClick={() => router.back()} aria-label="Back" className="text-[#111111]"><ArrowLeft className="h-6 w-6" aria-hidden="true" /></button>
+        <h1 className="flex-1 text-[22px] font-extrabold text-[#111111]">Cash Book</h1>
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]" aria-hidden="true"><BookOpen className="h-5 w-5" /></span>
       </div>
 
-      {/* ---- Content panel ---------------------------------------------- */}
-      <section
-        className="rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8] p-5 sm:p-6"
-        style={{ border: '1px solid rgba(15, 80, 60, 0.06)' }}
-      >
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => router.back()}
-              aria-label="Back"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#ECECEC] bg-white text-[#344054] transition hover:border-[#035C6C] hover:text-[#035C6C]"
-            >
-              <ArrowLeft className="h-4.5 w-4.5" aria-hidden="true" />
-            </button>
-            <p className="truncate text-[16px] font-bold text-[#1C3053]">Cash Book</p>
-          </div>
-          {/* Real disabled control, not a fake live button — there's no
-              cash-book ledger data source anywhere to actually open/export. */}
-          <button
-            type="button"
-            disabled
-            title="Cash book ledger export isn't available yet."
-            aria-label="Ledger (not available yet)"
-            className="flex h-9 w-9 shrink-0 cursor-not-allowed items-center justify-center rounded-full bg-gradient-to-br from-[#035C6C] to-[#035C6C] text-white opacity-60"
-          >
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Customer/Supplier are now both real, independently-fetched tabs
-            (see the effect above — switching tab re-fetches that party
-            type, never mixing the two arrays). Today/This Week/Month stay
-            plain, non-interactive labels — no date-filtered variant of
-            /ledger-parties has been confirmed to exist. */}
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          {[
-            { value: 'CUSTOMER', label: 'Customer' },
-            { value: 'SUPPLIER', label: 'Supplier' },
-          ].map((t) => (
-            <button
-              key={t.value}
-              type="button"
-              onClick={() => setTab(t.value)}
-              aria-pressed={tab === t.value}
-              className={cx(
-                'rounded-full px-4 py-2 text-xs font-bold transition',
-                tab === t.value
-                  ? 'bg-gradient-to-r from-[#035C6C] to-[#024A57] text-white'
-                  : 'bg-[#F8F8F8] text-[#344054] hover:bg-[#F3F3F3] hover:text-[#024A57]',
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-          {['Today', 'This Week', 'Month'].map((label) => (
-            <span key={label} className="rounded-full bg-[#F8F8F8] px-4 py-2 text-xs font-bold text-[#344054]">
-              {label}
-            </span>
-          ))}
-        </div>
-
+      <div className="mx-auto max-w-[900px] px-4 pt-3">
         {ownerOnlyRestricted ? (
-          <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3">
             <ShieldAlert className="h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
             <p className="text-sm font-semibold text-red-700">The cash book is available to the shop owner only.</p>
           </div>
         ) : (
           <>
-            {/* Net Balance card — real values: sum of every loaded party's
-                real `balance`, and a real account count. Filter/sort icon
-                stays honestly disabled — no sort/filter param has been
-                confirmed on GET /ledger-parties. */}
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-[#F3F3F3] px-4 py-3.5">
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-[#1C3053]">Net Balance</p>
-                <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#5C7A6D]">
-                  {accountCount} {accountCount === 1 ? 'Account' : 'Accounts'}
-                  {defaulterCount ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FEE4E2] px-2 py-0.5 text-[0.68rem] font-extrabold text-[#B42318]">
-                      <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                      {defaulterCount} {defaulterCount === 1 ? 'Defaulter' : 'Defaulters'}
-                    </span>
-                  ) : null}
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center gap-3">
-                <div className="text-right">
-                  <p className="text-lg font-extrabold leading-none text-[#1C3053]">{inr(netBalance)}</p>
-                  <p className="mt-1 text-xs font-semibold text-[#5C7A6D]">{netBalance === 0 ? 'Settled' : 'Due'}</p>
-                </div>
-                <button
-                  type="button"
-                  disabled
-                  title="Filtering or sorting accounts isn't available yet."
-                  aria-label="Filter or sort (not available yet)"
-                  className="flex h-8 w-8 shrink-0 cursor-not-allowed items-center justify-center rounded-full border border-[#ECECEC] bg-white text-[#5C7A6D]"
-                >
-                  <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
+            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+              {[['CUSTOMER', 'Customer'], ['SUPPLIER', 'Supplier']].map(([k, l]) => <button key={k} type="button" onClick={() => { setTab(k); setView('ALL'); }} className={chip(tab === k && view === 'ALL')}>{l}</button>)}
+              {[['DEFAULT', 'Default'], ['TODAY', 'Today'], ['WEEK', 'This Week'], ['MONTH', 'This Month']].map(([k, l]) => <button key={k} type="button" onClick={() => setView(view === k ? 'ALL' : k)} className={chip(view === k)}>{l}{k === 'DEFAULT' && defaulterCount ? ` (${defaulterCount})` : ''}</button>)}
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-3">
-              <p className="text-sm font-bold text-[#1C3053]">Accounts</p>
-              <button
-                type="button"
-                onClick={() => setAdding(true)}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#F3BF23] px-3.5 py-2 text-xs font-bold text-[#1E1E1E] transition hover:brightness-105 hover:bg-[#E5B11A]"
-              >
-                <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                Add {tab === 'SUPPLIER' ? 'Supplier' : 'Customer'}
-              </button>
+            <div className="mt-3 flex items-center gap-3 rounded-2xl bg-[#E5F3F5] px-4 py-3.5">
+              <div className="min-w-0 flex-1">
+                <p className="text-[18px] font-extrabold text-[#111111]">Net Balance</p>
+                <p className="flex items-center gap-1.5 text-[14px] text-[#475467]"><User className="h-4 w-4" aria-hidden="true" />{accountCount} Accounts</p>
+              </div>
+              <div className="text-right">
+                <p className={cx('text-[24px] font-extrabold', netBalance >= 0 ? 'text-[#C8211B]' : 'text-[#15803D]')}>{inr(Math.abs(netBalance))}</p>
+                <p className="text-[14px] text-[#475467]">{netBalance >= 0 ? 'You Get' : 'You Give'}</p>
+              </div>
+              <button type="button" onClick={() => setSortDue((x) => !x)} aria-pressed={sortDue} title={sortDue ? 'Sorted by highest due' : 'Sort by highest due'} className={cx('ml-1 flex h-10 w-10 items-center justify-center border-l border-[#C7E6EA] pl-3', sortDue ? 'text-[#035C6C]' : 'text-[#475467]')}><SlidersHorizontal className="h-5 w-5" aria-hidden="true" /></button>
             </div>
 
-            {/* Loading / error / empty / real-list — four genuinely distinct
-                states, not "every problem collapses into the empty state":
-                a fetch failure shows ErrorBanner (with Retry re-running the
-                effect via reloadKey), and "No customers/suppliers yet" only
-                renders once loading is false, error is empty, AND the real
-                response array is actually empty. */}
-            {loading ? (
-              <div className="mt-4 space-y-2.5">
-                {[0, 1, 2].map((i) => (
-                  <div key={i} className="h-[64px] animate-pulse rounded-2xl bg-[#F8F8F8]" />
-                ))}
-              </div>
-            ) : error ? (
-              <div className="mt-4">
-                <ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} />
-              </div>
-            ) : parties.length === 0 ? (
-              <EmptyState
-                icon={Users}
-                title={tab === 'SUPPLIER' ? 'No suppliers yet' : 'No customers yet'}
-                description={`${tab === 'SUPPLIER' ? 'Supplier' : 'Customer'} cash-book entries will show up here once available.`}
-              />
-            ) : (
-              <div className="mt-4 divide-y divide-[#ECECEC] rounded-[16px] border border-[#ECECEC]">
-                {sortedParties.map((party) => (
-                  <PartyRow
-                    key={party.id}
-                    party={party}
-                    expanded={expandedId === party.id}
-                    onToggle={() => toggleParty(party)}
-                    statement={statements[party.id]}
-                    statementLoading={statementLoadingId === party.id}
-                    statementError={statementErrors[party.id]}
-                    onPartyUpdated={() => setReloadKey((k) => k + 1)}
-                  />
-                ))}
-              </div>
-            )}
+            {error ? <div className="mt-3"><ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} /></div> : null}
+
+            <ul className="mt-2">
+              {loading ? [0, 1, 2, 3].map((i) => <li key={i} className="my-2 h-16 animate-pulse rounded-xl bg-white" />) : listed.length === 0 ? (
+                <li className="py-12 text-center text-[14px] text-[#6B7280]">{view === 'ALL' ? `No ${noun.toLowerCase()} accounts yet.` : 'No accounts match this filter.'}</li>
+              ) : listed.map((p, i) => {
+                const [bg, fg] = TONES[i % TONES.length];
+                const bal = Number(p.balance) || 0;
+                const st = statements[p.id];
+                const open = expandedId === p.id;
+                return (
+                  <li key={p.id} className="border-b border-[#EEF0F2]">
+                    <button type="button" onClick={() => toggleParty(p)} className="flex w-full items-center gap-3 py-3.5 text-left">
+                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-[22px] font-extrabold" style={{ background: bg, color: fg }}>{String(p.name || '?').trim().charAt(0).toUpperCase()}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[17px] font-extrabold text-[#111111]">{p.name}</span>
+                        {p.lastEntryAmount != null ? (
+                          <span className="flex items-center gap-1 truncate text-[14px] text-[#475467]">
+                            <span className={p.lastEntryDirection === 'RECEIVED' ? 'text-[#15803D]' : 'text-[#C8211B]'}>{p.lastEntryDirection === 'RECEIVED' ? '↓' : '↑'}</span>
+                            {inr(p.lastEntryAmount)} {p.lastEntryDirection === 'RECEIVED' ? 'Received' : 'Given'} on {formatShortDate(p.lastEntryDate)}
+                          </span>
+                        ) : <span className="block text-[14px] text-[#98A2B3]">No entries yet</span>}
+                      </span>
+                      <span className="shrink-0 text-right">
+                        <span className={cx('block text-[18px] font-extrabold', bal > 0 ? 'text-[#C8211B]' : bal < 0 ? 'text-[#15803D]' : 'text-[#475467]')}>{inr(Math.abs(bal))}</span>
+                        <span className="block text-[13px] text-[#6B7280]">{bal > 0 ? 'Due' : bal < 0 ? 'Advance' : 'Settled'}</span>
+                      </span>
+                    </button>
+                    {open ? (
+                      <div className="mb-3 ml-[68px] space-y-1.5">
+                        {statementLoadingId === p.id ? <p className="text-[13px] text-[#6B7280]">Loading…</p>
+                          : statementErrors[p.id] ? <p className="text-[13px] text-[#DC2626]">{statementErrors[p.id]}</p>
+                          : !st || !st.entries?.length ? <p className="text-[13px] text-[#98A2B3]">No entries recorded for this account yet.</p>
+                          : st.entries.map((en) => (
+                            <div key={en.id} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-[13px]">
+                              <span><b className="text-[#111111]">{directionLabel(en.direction)}</b><span className="block text-[#98A2B3]">{formatShortDate(en.entryDate)}</span></span>
+                              <span className="text-right"><b className={en.direction === 'RECEIVED' ? 'text-[#15803D]' : 'text-[#C8211B]'}>{inr(en.amount)}</b><span className="block text-[#98A2B3]">Bal. {inr(en.runningBalance)}</span></span>
+                            </div>
+                          ))}
+                        <div className="pt-1"><DueDateEditor party={p} onSaved={() => setReloadKey((k) => k + 1)} /></div>
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
           </>
         )}
-      </section>
+      </div>
+
+      {!ownerOnlyRestricted ? (
+        <button type="button" onClick={() => setAdding(true)} className="fixed bottom-6 right-6 z-30 inline-flex items-center gap-2 rounded-full bg-[#E5F3F5] px-6 py-4 text-[17px] font-extrabold text-[#035C6C] shadow-[0_8px_24px_rgba(3,92,108,0.25)] hover:bg-[#D5EDF0]">
+          <UserPlus className="h-5 w-5" aria-hidden="true" />Add {noun}
+        </button>
+      ) : null}
 
       {adding ? (
         <AddPartyModal

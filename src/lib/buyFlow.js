@@ -117,6 +117,7 @@ function listingToCard(l, shop) {
     _key: `listing:${l.id}`,
     source: 'listing',
     productImage: resolveMediaUrl(l.productImage) || l.productImage || null,
+    createdAt: l.updatedAt || l.createdAt || null,
     shopName: l.sellerType === 'SHOP' ? shop?.name || null : null,
     city: l.city || shop?.city || null,
     state: l.state || shop?.state || null,
@@ -131,15 +132,17 @@ function productToCard(p, shop) {
     sellerType: 'SHOP',
     productName: p.title,
     productImage: resolveMediaUrl(p.imageUrl) || null,
+    createdAt: p.updatedAt || p.createdAt || null,
     expectedPrice: p.price,
-    condition: p.workingCondition === 'DEAD' ? 'Dead / Unknown' : p.conditionLabel,
+    condition: p.workingCondition === 'DEAD' ? 'Dead / Unknown' : p.workingCondition === 'UNVERIFIED' ? 'Unverified' : p.conditionLabel,
     description: p.description,
     productType: p.type,
     descriptionType: p.descriptionType,
     modelId: p.modelId,
     brandId: p.brandId,
     shopId: p.shopId,
-    categoryId: null,
+    // App productCat: the listing's own category (assessmentJson.listing.category), else its model's (page fallback).
+    categoryId: listingCategoryOf(p),
     // Shown on the details page (the app's card drops them).
     extraImageUrls: (Array.isArray(p.extraImageUrls) ? p.extraImageUrls : []).map((u) => resolveMediaUrl(u) || u).filter(Boolean),
     color: p.color || null,
@@ -192,6 +195,16 @@ export async function loadBuyFeed() {
     .filter(notMine)
     .map((p) => productToCard(p, shopOf(p)));
   return { items: [...listings, ...products], located: origin.lat != null && origin.lng != null };
+}
+
+/** Category id (or code) saved with a sell listing, or null. */
+function listingCategoryOf(p) {
+  try {
+    const c = JSON.parse(p?.assessmentJson || '{}')?.listing?.category || {};
+    return c.id || c.code || null;
+  } catch {
+    return null;
+  }
 }
 
 /** The admin's Buy banners: active rows titled "Buy", in sortOrder. Never rejects. */

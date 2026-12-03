@@ -28,6 +28,7 @@ import { AlertTriangle, CheckCircle2, ClipboardList, History, Package, PackageCh
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
+import BookingDashboard from '@/components/shop-dashboard/BookingDashboard';
 import AssignTechnicianModal from '@/components/shop-dashboard/AssignTechnicianModal';
 import ServiceStatusSheet from '@/components/shop-dashboard/ServiceStatusSheet';
 import { OrdersSkeleton, matchesQuery, orderBadgeText, useOrderRows, withHash } from '@/components/shop-dashboard/OrdersList';
@@ -78,7 +79,13 @@ const RAIL_ITEMS = [
   { key: 'previous', label: 'Previous', icon: History, tone: '#1C3053' },
 ];
 
+// Partner App Booking Dashboard (the previous status board stays below, unused).
 export default function BookingStatusPage() {
+  return <BookingDashboard />;
+}
+
+// eslint-disable-next-line no-unused-vars -- kept for reference
+function LegacyBookingStatusPage() {
   const [view, setView] = useState('total');
 
   useEffect(() => {
@@ -248,9 +255,9 @@ function StatusBoard({ view, onSelect }) {
               text={query ? 'Try a different search term.' : period === 'ALL' ? `No booking is currently in “${bucket.label}”.` : 'Nothing in this period — try All Time.'}
             />
           ) : (
-            <BookingTilesGrid>
+            <BookingTilesGrid wide>
               {filtered.map((r) => (
-                <BookingTile key={r.id} row={r} variant={variantLabel(r, options)} onOpenStatus={() => setUpdating(r)} onAssign={() => setAssigning(r)} />
+                <BookingTile key={r.id} row={r} hideActions variant={variantLabel(r, options)} onOpenStatus={() => setUpdating(r)} onAssign={() => setAssigning(r)} />
               ))}
             </BookingTilesGrid>
           )}

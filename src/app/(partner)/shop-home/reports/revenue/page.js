@@ -1,300 +1,136 @@
 'use client';
 
 /**
- * /shop-home/reports/revenue — daily, weekly and monthly revenue.
- *
- * Real data: ticket rows' `paymentAmount`/`paymentPaidAt`
- * (GET {TICKET_BASE}/tickets via fetchTicketsPaged(), the exact fields
- * src/lib/shopDashboard.js's todaysRevenue()/yesterdaysRevenue() already
- * reduce for the Dashboard). There's no server-side date filter, so "this
- * month" is computed client-side over the full fetched list, same as the
- * rest of these report pages. There is no payment-method field anywhere
- * in this backend (confirmed by a full-tree grep) — this page shows
- * amount + date only, with an explicit note about that gap, never a
- * fabricated method breakdown.
+ * Revenue — Partner App "Invoice Totals": teal hero with the selected period's total and
+ * invoice count, period cards (Today · This Week · This Month · 12 Months), then that
+ * period's invoices (device, booking ref, customer, amount, time, paid status).
+ * Data: GET {TICKET_BASE}/tickets (fetchTicketsPaged) — tickets with a generated invoice.
  */
-
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, Download, IndianRupee, Info, Loader2, Receipt, RefreshCw, TrendingUp } from 'lucide-react';
+import Link from '@/components/PortalLink';
+import { useRouter } from '@/lib/portalNavigation';
+import { ArrowLeft, CalendarDays, ChevronRight, IndianRupee, ReceiptText, User } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
-import PageHeader from '@/components/shop-dashboard/PageHeader';
-import { HEADER_BUTTON, MonthPicker } from '@/components/shop-dashboard/HeaderControls';
-import EmptyState from '@/components/shop-dashboard/EmptyState';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
-import { SkeletonRows, SkeletonStatCards } from '@/components/shop-dashboard/SkeletonBlocks';
-import { MONTHS, shiftMonth } from '@/components/shop-dashboard/MonthSwitcher';
-import { fetchTicketsPaged, isToday } from '@/lib/shopDashboard';
-import { downloadReportPdf } from '@/lib/reportPdf';
+import { fetchTicketsPaged } from '@/lib/shopDashboard';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#024A57] focus-visible:ring-offset-2';
+const PERIODS = [
+  { key: 'today', label: 'Today' },
+  { key: 'week', label: 'This Week' },
+  { key: 'month', label: 'This Month' },
+  { key: 'year', label: '12 Months' },
+];
+const inr = (n) => `₹ ${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 
-const CARD = 'min-w-0 rounded-[20px] border border-[#E5E7EB] bg-white p-5 sm:p-6';
-
-const TONE = {
-  green: 'bg-[#035C6C]/10 text-[#035C6C]',
-  blue: 'bg-[#0788C9]/10 text-[#0788C9]',
-  orange: 'bg-[#FAA700]/15 text-[#B87A00]',
-  navy: 'bg-[#1C3053]/10 text-[#1C3053]',
-};
-
-function RevenueStatCard({ icon: Icon, label, value, tone }) {
-  return (
-    <div className="flex min-w-0 flex-col rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-[13px] font-semibold text-[#666666]">{label}</p>
-        <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', TONE[tone] || TONE.green)}>
-          <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-        </span>
-      </div>
-      <p className="mt-3 truncate text-[22px] font-extrabold leading-tight text-[#111111] sm:text-[26px]">{value}</p>
-    </div>
-  );
+function startOf(key) {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  if (key === 'week') d.setDate(d.getDate() - d.getDay());
+  if (key === 'month') d.setDate(1);
+  if (key === 'year') { d.setMonth(d.getMonth() - 11); d.setDate(1); }
+  return d;
 }
-
-function CardTitle({ title, hint }) {
-  return (
-    <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-      <h2 className="text-[15px] font-bold text-[#111111]">{title}</h2>
-      {hint ? <span className="text-xs text-[#666666]">{hint}</span> : null}
-    </div>
-  );
-}
-
-function money(n) {
-  return `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
-}
+const invoiceAt = (t) => t.invoiceGeneratedAt || t.invoiceDate || t.deliveredAt || t.paymentPaidAt || null;
+const amountOf = (t) => Number(t.finalPrice ?? t.invoiceTotal ?? t.estimatedPrice ?? 0) || 0;
 
 export default function RevenueReportPage() {
+  const router = useRouter();
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [reloadKey, setReloadKey] = useState(0);
-  const [exporting, setExporting] = useState(false);
-  const [viewDate, setViewDate] = useState(() => {
-    const d = new Date();
-    return new Date(d.getFullYear(), d.getMonth(), 1);
-  });
+  const [period, setPeriod] = useState('today');
 
   useEffect(() => {
     let alive = true;
     setLoading(true);
-    setError('');
     fetchTicketsPaged()
-      .then((list) => {
-        if (alive) setTickets(list);
-      })
-      .catch((err) => {
-        if (alive) setError(err.message || 'Could not load the revenue report.');
-      })
-      .finally(() => {
-        if (alive) setLoading(false);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [reloadKey]);
+      .then((list) => alive && setTickets(Array.isArray(list) ? list : []))
+      .catch((e) => alive && setError(e?.message || 'Could not load the revenue.'))
+      .finally(() => alive && setLoading(false));
+    return () => { alive = false; };
+  }, []);
 
-  const paid = useMemo(
-    () =>
-      tickets
-        .filter((t) => t.paymentPaidAt && Number(t.paymentAmount) > 0)
-        .sort((a, b) => new Date(b.paymentPaidAt) - new Date(a.paymentPaidAt)),
+  const invoices = useMemo(
+    () => tickets.filter((t) => (t.invoiceNo || t.invoiceGeneratedAt || t.hasInvoice) && invoiceAt(t)).sort((a, b) => new Date(invoiceAt(b)) - new Date(invoiceAt(a))),
     [tickets],
   );
-
-  const monthPaid = useMemo(
-    () =>
-      paid.filter((t) => {
-        const d = new Date(t.paymentPaidAt);
-        return d.getFullYear() === viewDate.getFullYear() && d.getMonth() === viewDate.getMonth();
-      }),
-    [paid, viewDate],
-  );
-
-  const monthRevenue = useMemo(() => monthPaid.reduce((sum, t) => sum + Number(t.paymentAmount || 0), 0), [monthPaid]);
-  const todayRevenue = useMemo(() => paid.filter((t) => isToday(t.paymentPaidAt)).reduce((sum, t) => sum + Number(t.paymentAmount || 0), 0), [paid]);
-
-  const daysWithPayments = useMemo(() => new Set(monthPaid.map((t) => new Date(t.paymentPaidAt).toDateString())).size, [monthPaid]);
-  const avgPerDay = daysWithPayments > 0 ? monthRevenue / daysWithPayments : 0;
-
-  const daily = useMemo(() => {
-    const days = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 0).getDate();
-    const arr = Array.from({ length: days }, (_, i) => ({ day: i + 1, amount: 0 }));
-    monthPaid.forEach((t) => {
-      arr[new Date(t.paymentPaidAt).getDate() - 1].amount += Number(t.paymentAmount || 0);
-    });
-    return arr;
-  }, [monthPaid, viewDate]);
-  const maxDaily = Math.max(1, ...daily.map((d) => d.amount));
-  const bestDay = daily.reduce((best, d) => (d.amount > best.amount ? d : best), { day: 0, amount: 0 });
-
-  const weekly = useMemo(() => {
-    const weeks = [0, 0, 0, 0, 0];
-    daily.forEach((d) => {
-      weeks[Math.min(4, Math.floor((d.day - 1) / 7))] += d.amount;
-    });
-    return weeks
-      .map((amount, i) => ({ label: `Week ${i + 1}`, range: `${i * 7 + 1}–${Math.min(daily.length, i * 7 + 7)}`, amount }))
-      .filter((w, i) => i * 7 < daily.length);
-  }, [daily]);
-
-  const monthStats = [
-    { label: 'This Month', value: money(monthRevenue), icon: IndianRupee, tone: 'green' },
-    { label: "Today's Revenue", value: money(todayRevenue), icon: TrendingUp, tone: 'blue' },
-    { label: 'Avg / Active Day', value: money(avgPerDay), icon: CalendarDays, tone: 'orange' },
-    { label: 'Transactions', value: monthPaid.length, icon: Receipt, tone: 'navy' },
-  ];
-
-  const goPrevMonth = () => shiftMonth(setViewDate, -1);
-  const goNextMonth = () => shiftMonth(setViewDate, 1);
-
-  const handleExport = async () => {
-    setExporting(true);
-    try {
-      await downloadReportPdf({
-        title: 'Revenue Report',
-        subtitle: `${new Date(viewDate).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })} — NearGFix Partner Dashboard`,
-        stats: monthStats.map((s) => ({ label: s.label, value: s.value })),
-        notes: ['Payment-method breakdown is not tracked by this backend — amounts and dates only.'],
-        columns: [
-          { header: 'Date', value: (t) => new Date(t.paymentPaidAt).toLocaleDateString(undefined, { dateStyle: 'medium' }) },
-          { header: 'Customer', value: (t) => t.customerName || 'Not available' },
-          { header: 'Device / Issue', value: (t) => t.deviceDisplayName || t.issueDescription || '—' },
-          { header: 'Amount', value: (t) => money(t.paymentAmount) },
-        ],
-        rows: monthPaid,
-        filename: 'revenue-report.pdf',
-      });
-    } finally {
-      setExporting(false);
-    }
-  };
+  const byPeriod = useMemo(() => Object.fromEntries(PERIODS.map((p) => {
+    const from = startOf(p.key);
+    const list = invoices.filter((t) => new Date(invoiceAt(t)) >= from);
+    return [p.key, { list, total: list.reduce((s, t) => s + amountOf(t), 0) }];
+  })), [invoices]);
+  const cur = byPeriod[period] || { list: [], total: 0 };
+  const label = PERIODS.find((p) => p.key === period)?.label;
 
   return (
-    <div className="mx-auto flex w-full min-w-0 max-w-[1440px] flex-col gap-5">
-      <PageHeader
-        title="Revenue Report"
-        subtitle="Daily, weekly and monthly revenue."
-        action={
-          <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => setReloadKey((k) => k + 1)} className={HEADER_BUTTON}>
-              <RefreshCw className={cx('h-4 w-4', loading && 'animate-spin')} aria-hidden="true" />
-              Refresh
-            </button>
-            <button
-              type="button"
-              onClick={handleExport}
-              disabled={loading || exporting || monthPaid.length === 0}
-              className={cx(
-                'inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60',
-                FOCUS_RING,
-              )}
-            >
-              {exporting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />}
-              Download PDF
-            </button>
+    <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-[#F3F4F6] sm:-mx-6 sm:-my-6">
+      <div className="bg-[#035C6C] px-4 pb-6 pt-4 text-white sm:px-6">
+        <div className="mx-auto max-w-[900px]">
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={() => router.back()} aria-label="Back" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15"><ArrowLeft className="h-5 w-5" /></button>
+            <div className="flex-1"><p className="text-[12px] font-extrabold tracking-[0.12em] text-white/80">REVENUE</p><h1 className="text-[22px] font-extrabold">Invoice Totals</h1></div>
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15"><IndianRupee className="h-5 w-5" /></span>
           </div>
-        }
-      >
-        <MonthPicker
-          label={`${MONTHS[viewDate.getMonth()]} ${viewDate.getFullYear()}`}
-          onPrev={goPrevMonth}
-          onNext={goNextMonth}
-        />
-      </PageHeader>
-
-      {error ? <ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} /> : null}
-
-      {loading ? (
-        <SkeletonStatCards count={4} />
-      ) : (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {monthStats.map((s) => (
-            <RevenueStatCard key={s.label} icon={s.icon} label={s.label} value={s.value} tone={s.tone} />
-          ))}
+          <p className="mt-4 text-[15px] text-white/80">{label} · {cur.list.length} invoice{cur.list.length === 1 ? '' : 's'}</p>
+          <p className="text-[36px] font-extrabold leading-tight">{loading ? '…' : inr(cur.total)}</p>
         </div>
-      )}
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <section className={cx(CARD, 'lg:col-span-2')}>
-          <CardTitle title="Daily Revenue" hint={`${MONTHS[viewDate.getMonth()]} ${viewDate.getFullYear()}`} />
-          {loading ? (
-            <SkeletonRows rows={4} />
-          ) : monthPaid.length === 0 ? (
-            <EmptyState icon={TrendingUp} title="No revenue this month yet" description="Daily totals will appear once tickets are paid." />
-          ) : (
-            <div className="flex h-48 items-end gap-[2px] sm:gap-1" role="img" aria-label="Daily revenue bar chart">
-              {daily.map((d) => (
-                <div key={d.day} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end">
-                  <div
-                    className={cx('w-full rounded-t-[4px] transition-colors', d.amount > 0 ? 'bg-[#035C6C] group-hover:bg-[#0788C9]' : 'bg-[#E5E7EB]')}
-                    style={{ height: `${d.amount > 0 ? Math.max(4, (d.amount / maxDaily) * 100) : 2}%` }}
-                    title={`${d.day} ${MONTHS[viewDate.getMonth()]}: ${money(d.amount)}`}
-                  />
-                  <span className={cx('mt-1 text-[10px] text-[#666666]', d.day % 5 !== 1 && 'invisible')}>{d.day}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className={CARD}>
-          <CardTitle title="Weekly Breakdown" hint={bestDay.amount > 0 ? `Best day: ${bestDay.day} · ${money(bestDay.amount)}` : null} />
-          {loading ? (
-            <SkeletonRows rows={4} />
-          ) : (
-            <ul className="flex flex-col gap-3.5">
-              {weekly.map((w) => (
-                <li key={w.label}>
-                  <div className="flex items-baseline justify-between gap-2 text-sm">
-                    <span className="font-semibold text-[#111111]">
-                      {w.label} <span className="text-xs font-normal text-[#666666]">Days {w.range}</span>
-                    </span>
-                    <span className="font-bold text-[#111111]">{money(w.amount)}</span>
-                  </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#F1F5F9]">
-                    <div className="h-full rounded-full bg-[#0788C9]" style={{ width: `${monthRevenue > 0 ? (w.amount / monthRevenue) * 100 : 0}%` }} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="mt-5 flex items-start gap-1.5 rounded-xl bg-[#F8FAFC] px-3 py-2.5 text-xs text-[#024A57]">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            Payment-method breakdown isn&apos;t tracked by this backend — amounts and dates only.
-          </p>
-        </section>
       </div>
 
-      <section className={cx(CARD, 'p-0 sm:p-0')}>
-        <div className="px-5 pt-5 sm:px-6 sm:pt-6">
-          <CardTitle title="Transactions This Month" hint={loading ? null : `${monthPaid.length} payments`} />
+      <div className="mx-auto max-w-[900px] px-4 py-4 sm:px-6">
+        {error ? <ErrorBanner message={error} /> : null}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {PERIODS.map((p) => (
+            <button key={p.key} type="button" onClick={() => setPeriod(p.key)} aria-pressed={period === p.key}
+              className={cx('rounded-2xl border-2 bg-white px-3 py-3 text-center transition', period === p.key ? 'border-[#035C6C] bg-[#F3FAFB]' : 'border-[#E5E7EB] hover:border-[#C7E6EA]')}>
+              <span className="block text-[17px] font-extrabold text-[#111111]">{loading ? '…' : inr(byPeriod[p.key]?.total)}</span>
+              <span className={cx('block text-[13.5px]', period === p.key ? 'font-bold text-[#035C6C]' : 'text-[#6B7280]')}>{p.label}</span>
+            </button>
+          ))}
         </div>
-        {loading ? (
-          <SkeletonRows rows={5} />
-        ) : monthPaid.length === 0 ? (
-          <EmptyState icon={Receipt} title="No revenue this month yet" description="Paid tickets will show up here as amount + date." />
-        ) : (
-          <div className="divide-y divide-[#E5E7EB] border-t border-[#E5E7EB]">
-            {monthPaid.map((t) => (
-              <div key={t.id} className="flex items-center gap-3 px-5 py-3.5 sm:px-6">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#035C6C]/10">
-                  <IndianRupee className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-[#111111]">{t.customerName || t.deviceDisplayName || 'Ticket'}</p>
-                  <p className="truncate text-xs text-[#666666]">
-                    {new Date(t.paymentPaidAt).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}
-                    {t.customerName && t.deviceDisplayName ? ` · ${t.deviceDisplayName}` : ''}
-                  </p>
-                </div>
-                <span className="shrink-0 text-sm font-extrabold text-[#111111]">{money(t.paymentAmount)}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+
+        <div className="mt-5 flex items-center gap-2">
+          <CalendarDays className="h-5 w-5 text-[#475467]" aria-hidden="true" />
+          <span className="text-[17px] font-extrabold text-[#111111]">{label}</span>
+          <span className="flex-1 text-[15px] text-[#6B7280]">· {cur.list.length} invoice{cur.list.length === 1 ? '' : 's'}</span>
+          <span className="text-[18px] font-extrabold text-[#035C6C]">{inr(cur.total)}</span>
+        </div>
+
+        <ul className="mt-3 space-y-3">
+          {loading ? [0, 1].map((i) => <li key={i} className="h-24 animate-pulse rounded-2xl bg-white" />) : cur.list.length === 0 ? (
+            <li className="rounded-2xl bg-white py-10 text-center text-[14px] text-[#6B7280]">No invoices in this period.</li>
+          ) : cur.list.map((t) => {
+            const ref = String(t.trackingId || t.bookingNumber || '').replace(/^#/, '');
+            const paid = Number(t.paymentAmount) || 0;
+            const total = amountOf(t);
+            const full = paid >= total && total > 0;
+            return (
+              <li key={t.id}>
+                <Link href={`/shop-home/services/invoice/report/?ticketId=${encodeURIComponent(t.id)}`} className="block rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-[0_2px_8px_rgba(16,24,40,0.05)] hover:border-[#035C6C]">
+                  <div className="flex gap-3">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E5F3F5] text-[#035C6C]"><ReceiptText className="h-6 w-6" aria-hidden="true" /></span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start gap-2">
+                        <p className="min-w-0 flex-1 truncate text-[16px] font-extrabold text-[#111111]">{t.deviceDisplayName || t.modelName || 'Device'}</p>
+                        <p className="shrink-0 text-[17px] font-extrabold text-[#035C6C]">{inr(total)}</p>
+                      </div>
+                      <div className="flex items-center gap-2 text-[13.5px] text-[#6B7280]">
+                        <span className="min-w-0 flex-1 truncate"><b className="text-[#035C6C]">{ref}</b>{t.invoiceNo ? ` · ${t.invoiceNo}` : ''} · <User className="inline h-3.5 w-3.5" /> {t.customerName || '—'}</span>
+                        <span className="shrink-0">{new Date(invoiceAt(t)).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }).toUpperCase()}</span>
+                        <ChevronRight className="h-4 w-4 shrink-0" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-2.5 flex gap-4 border-t border-[#F1F2F4] pt-2.5 pl-[60px] text-[14px] font-bold">
+                    <span className="text-[#035C6C]">Paid {inr(paid)}</span>
+                    <span className={full ? 'text-[#475467]' : 'text-[#B45309]'}>{full ? 'Fully paid' : `Balance ${inr(Math.max(0, total - paid))}`}</span>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </div>
   );
 }

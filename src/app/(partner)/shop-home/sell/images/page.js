@@ -23,6 +23,8 @@ import {
   SellShell,
 } from '@/components/shop-dashboard/SellStep';
 import { SELL_STEP_HREF } from '@/lib/sellFlow';
+import SellVideoPicker from '@/components/shop-dashboard/SellVideoPicker';
+import { ITEM_CONDITIONS } from '@/lib/sellAccessory';
 import { PHOTO_SLOTS, saveSellDraft, uploadSellPhoto, useSellDraft } from '@/lib/sellListing';
 import { notifyError } from '@/lib/toast';
 
@@ -33,18 +35,22 @@ export default function ImagesPage() {
   const [images, setImages] = useState({}); // slot key -> url
   const [condition, setCondition] = useState('Good');
   const [uploading, setUploading] = useState(null); // slot key
+  const [itemCondition, setItemCondition] = useState(null); // app: NEW | USED | REFURBISHED (required)
+  const [videoUrl, setVideoUrl] = useState(null);
 
   // Coming back to this step keeps the earlier photos and condition.
   useEffect(() => {
     if (draft?.images) setImages(draft.images);
     if (typeof draft?.deviceCondition === 'string') setCondition(draft.deviceCondition);
+    if (draft?.itemCondition) setItemCondition(draft.itemCondition);
+    if (draft?.videoUrl) setVideoUrl(draft.videoUrl);
   }, [draft]);
 
   const shell = { title: 'Sell Device Images', subtitle: draft?.model?.name };
   if (draft === undefined) return <SellShell {...shell}><SellLoading /></SellShell>;
   if (!ready) return <SellShell {...shell}><SellMissingDraft /></SellShell>;
 
-  const dead = draft.workingCondition === 'DEAD';
+  const dead = draft.workingCondition === 'DEAD' || draft.workingCondition === 'UNVERIFIED';
   const added = PHOTO_SLOTS.filter((s) => images[s.key]).length;
 
   async function onPick(key, e) {
@@ -70,13 +76,13 @@ export default function ImagesPage() {
     });
 
   function onContinue() {
-    saveSellDraft({ images, deviceCondition: condition });
+    saveSellDraft({ images, deviceCondition: condition, itemCondition, videoUrl });
     router.push(SELL_STEP_HREF.price);
   }
 
   const footer = (
-    <SellFooter caption={uploading ? 'Uploading photo…' : `${added} of ${PHOTO_SLOTS.length} photos added`}>
-      <SellButton onClick={onContinue} disabled={Boolean(uploading)} icon={ArrowRight}>
+    <SellFooter caption={uploading ? 'Uploading photo…' : !itemCondition ? 'Select the condition type' : `${added} of ${PHOTO_SLOTS.length} photos added`}>
+      <SellButton onClick={onContinue} disabled={Boolean(uploading) || !itemCondition} icon={ArrowRight}>
         Continue
       </SellButton>
     </SellFooter>
@@ -139,6 +145,19 @@ export default function ImagesPage() {
               </div>
             );
           })}
+        </div>
+      </SellCard>
+
+      <SellCard>
+        <SellVideoPicker value={videoUrl} onChange={setVideoUrl} disabled={Boolean(uploading)} />
+      </SellCard>
+
+      <SellCard>
+        <p className="text-[14.5px] font-bold text-[#111111]">Condition Type <span className="text-[#B91C1C]">*</span></p>
+        <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Condition Type">
+          {ITEM_CONDITIONS.map(([v, l]) => (
+            <button key={v} type="button" role="radio" aria-checked={itemCondition === v} onClick={() => setItemCondition(v)} className={itemCondition === v ? 'rounded-xl border-[1.5px] border-[#035C6C] bg-[#E5F3F5] px-4 py-2 text-[13.5px] font-semibold text-[#035C6C]' : 'rounded-xl border-[1.5px] border-[#ECECEC] px-4 py-2 text-[13.5px] font-semibold'}>{l}</button>
+          ))}
         </div>
       </SellCard>
 

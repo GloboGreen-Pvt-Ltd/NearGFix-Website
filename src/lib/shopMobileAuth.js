@@ -143,14 +143,40 @@ export async function sendMobileOtp(mobile) {
       const body = await readJson(res);
       const message = messageFrom(body);
       if (res.status === 400 && message && /no shop registered/i.test(message)) {
-        // Not a shop's own number — may still be a real owner's phone.
-        // verifyMobileOtp() is the actual gate; proceed to the OTP step.
-        return { ok: true };
+        // Not a shop's own number — an owner's personal phone. Issue the
+        // owner OTP the way the Partner app does (POST /auth/otp/send);
+        // without it the server has no OTP and login fails with
+        // "OTP expired or not requested".
+        return await sendOwnerOtp(digits);
       }
       return { ok: false, message: message || classifyHttpError(res, 'send an OTP') };
     }
     // devOtp is intentionally never read from this response — see module
     // doc comment. Nothing here surfaces it to the UI.
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, message: classifyFetchError(err) };
+  }
+}
+
+const PARTNER_ONLY_MESSAGE = 'This number is not a partner (shop owner) account. Employees sign in on the Employee app.';
+
+/** Owner-phone OTP (Partner app requestOtp): POST /auth/otp/send { email: mobile }. */
+async function sendOwnerOtp(digits) {
+  const url = `${base()}/auth/otp/send`;
+  logRequestUrl('POST', url);
+  try {
+    const res = await fetchWithTimeout(url, {
+      method: 'POST',
+      credentials: 'omit',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ email: digits }),
+    });
+    const body = await readJson(res);
+    if (!res.ok) return { ok: false, message: messageFrom(body) || classifyHttpError(res, 'send an OTP') };
+    const type = String(body?.loginType || '').toUpperCase();
+    if (body?.sent === false || type === 'EMPLOYEE') return { ok: false, message: PARTNER_ONLY_MESSAGE };
+    if (type === 'SUPER_ADMIN' || type === 'ADMIN' || type === 'MARKET_PERSON') return { ok: false, message: 'Admin accounts must sign in from the admin web app.' };
     return { ok: true };
   } catch (err) {
     return { ok: false, message: classifyFetchError(err) };

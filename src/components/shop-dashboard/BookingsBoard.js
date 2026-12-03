@@ -30,6 +30,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, CircleX, Clock, FileText, PackageCheck, Pencil, ReceiptIndianRupee, Undo2 } from 'lucide-react';
+import { useRouter } from '@/lib/portalNavigation';
 
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import AssignTechnicianModal from '@/components/shop-dashboard/AssignTechnicianModal';
@@ -104,7 +105,8 @@ const INVOICE_TABS = [
 ];
 const INVOICE_RAIL = [{ key: 'invoice', label: 'Invoice', icon: ReceiptIndianRupee, tone: '#357D89' }];
 
-export default function BookingsBoard({ fixedStage = null }) {
+export default function BookingsBoard({ fixedStage = null, technicianId = null }) {
+  const router = useRouter();
   const { bookings, tickets, options, loading, error, reload, mergeTicket } = useOrderRows();
   const invoiceMode = fixedStage === 'invoice';
   const [stage, setStage] = useState(invoiceMode ? 'invoice' : fixedStage || 'all');
@@ -153,7 +155,7 @@ export default function BookingsBoard({ fixedStage = null }) {
 
   // Pickup requests not yet at the shop (no repair ticket) stay on the Pickups
   // page, as in the app's Jobs list — see onBookingsList.
-  const rows = useMemo(() => buildOrderRows(bookings, tickets).filter(onBookingsList), [bookings, tickets]);
+  const rows = useMemo(() => buildOrderRows(bookings, tickets).filter(onBookingsList).filter((r) => !technicianId || (technicianId === '*' ? Boolean(r.assignedTechnicianId) : r.assignedTechnicianId === technicianId)), [bookings, tickets, technicianId]);
 
   // Invoice page: every booking whose ticket has an invoice, whatever its status now.
   const invoiced = useMemo(() => rows.filter((r) => r.hasInvoice || r.stage === 'invoice'), [rows]);
@@ -229,13 +231,13 @@ export default function BookingsBoard({ fixedStage = null }) {
           <BookingsEmpty title={tab.emptyTitle} text={tab.emptyText} />
         )
       ) : (
-        <BookingTilesGrid>
+        <BookingTilesGrid wide>
           {filtered.map((r) => (
             <BookingTile
               key={r.id}
               row={r}
               variant={variantLabel(r, options)}
-              onOpenStatus={() => setUpdating(r)}
+              onOpenStatus={invoiceMode ? () => setUpdating(r) : () => router.push(`/shop-home/services/bookings/view/details/?id=${encodeURIComponent(r.id)}`)}
               invoiceView={invoiceMode}
             />
           ))}

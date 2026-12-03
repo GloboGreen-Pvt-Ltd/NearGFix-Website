@@ -68,7 +68,6 @@ export default function SelectBrandPage() {
   if (code === '') {
     return (
       <div className="-m-4 min-h-full bg-white sm:-m-6">
-        <SellStepHeader title="Sell on NearGFix" subtitle="List your device. Reach verified buyers nearby." />
         <SellHome />
       </div>
     );
