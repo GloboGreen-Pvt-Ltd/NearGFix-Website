@@ -252,7 +252,7 @@ function TopDropdown({ section: full, activeKey, directKeys, badges }) {
         {section.icon ? <section.icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" /> : null}
         {TOP_LABEL[section.key] || section.label}
         {sectionBadge ? <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#F84141] px-1 text-[10px] font-bold text-white">{sectionBadge > 99 ? '99+' : sectionBadge}</span> : null}
-        <ChevronDown className={cx('h-3.5 w-3.5 transition-transform', hasActive ? 'text-[#035C6C]' : 'text-white/80', open && 'rotate-180')} aria-hidden="true" />
+        <ChevronDown className={cx('h-3.5 w-3.5 transition-transform', 'text-white/80', open && 'rotate-180')} aria-hidden="true" />
       </button>
       {open ? (
         <div className="absolute left-0 top-full z-50 w-64 pt-1">
@@ -276,9 +276,9 @@ function TopDropdown({ section: full, activeKey, directKeys, badges }) {
   );
 }
 
-const TOP_TAB = 'relative my-1.5 inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[8px] px-2.5 text-[13.5px] font-semibold transition xl:gap-2 xl:px-4 xl:text-[15px]';
-const TOP_ACTIVE = 'bg-white text-[#035C6C] shadow-sm';
-const TOP_IDLE = 'text-white hover:bg-white/10';
+const TOP_TAB = 'relative my-1.5 inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[14px] font-medium transition xl:gap-2 xl:px-4';
+const TOP_ACTIVE = 'text-white after:absolute after:inset-x-2.5 after:-bottom-1.5 after:h-[2px] after:rounded-full after:bg-white xl:after:inset-x-4';
+const TOP_IDLE = 'text-white/85 hover:bg-white/10 hover:text-white';
 const TOP_LABEL = { dashboard: 'Home', services: 'Repair', employee: 'Employees' };
 
 export function TopMenu({ shopOwner, badges }) {
