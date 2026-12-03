@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from '@/components/PortalLink';
 import {
   ArrowRight, Box, CalendarDays, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Clock, CreditCard, Crown, ShoppingBag,
-  Smartphone, Triangle, Users, Wallet, Wrench, Zap,
+  Boxes, Package, Smartphone, Triangle, Truck, Users, Wallet, Wrench, Zap,
 } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
@@ -240,5 +240,40 @@ export function TrendingBuy({ items }) {
         <button type="button" aria-label="Next" onClick={() => scroll(1)} className="absolute -right-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#E5E7EB] bg-white shadow"><ChevronRight className="h-5 w-5" /></button>
       </div>
     </section>
+  );
+}
+
+/**
+ * Dashboard banner (NearGFix Partner · Buy · Sell · Repair · Grow). Text, logo and icons are HTML so the
+ * banner fills any width edge to edge; only the product photo is an image (object-cover, right side).
+ * Height 160 / 220 / 280px.
+ */
+export function PartnerBanner() {
+  const FEATURES = [[Package, 'List & Sell', 'Devices'], [Wrench, 'Manage', 'Repairs'], [Truck, 'Pickup &', 'Handover'], [Boxes, 'Inventory', '& Stock']];
+  return (
+    <div className="relative flex h-[160px] w-full overflow-hidden rounded-[22px] border border-[#E6EAEE] bg-white md:h-[220px] lg:h-[280px]">
+      <span aria-hidden="true" className="absolute -bottom-1/2 -left-[8%] h-full w-[70%] rounded-[50%] bg-[#0E8A92]/20" />
+      <span aria-hidden="true" className="absolute -bottom-[70%] left-[12%] h-full w-[55%] rounded-[50%] bg-[#0E8A92]/35" />
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col justify-center px-5 md:px-8 lg:px-12">
+        <div className="flex items-center gap-2">
+          <img src="/logo.png" alt="" className="h-7 w-7 rounded-full md:h-9 md:w-9 lg:h-11 lg:w-11" />
+          <span className="leading-tight">
+            <span className="flex items-center gap-1.5 text-[15px] font-extrabold text-[#111111] md:text-[19px] lg:text-[23px]">NearGFix <span className="rounded-full bg-[#0E7C86] px-2 py-0.5 text-[10px] font-bold text-white md:text-[12px]">Partner</span></span>
+            <span className="block text-[10px] font-semibold text-[#111111] md:text-[12px] lg:text-[14px]">Business Platform</span>
+          </span>
+        </div>
+        <h2 className="mt-2 text-[20px] font-extrabold leading-tight text-[#111111] md:mt-3 md:text-[30px] lg:text-[40px]">Buy · Sell · Repair · Grow</h2>
+        <p className="mt-1 hidden text-[13px] text-[#333333] md:block lg:text-[16px]">Manage devices, orders, pickups and inventory for your shop — all in one platform.</p>
+        <div className="mt-3 hidden gap-5 lg:flex">
+          {FEATURES.map(([Icon, a, b]) => (
+            <span key={a} className="flex items-center gap-2">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E5F3F5] text-[#0E7C86]"><Icon className="h-5 w-5" /></span>
+              <span className="text-[12.5px] font-semibold leading-tight text-[#111111]">{a}<br />{b}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+      <img src="/images/partner-banner-photo.webp" alt="NearGFix Partner app on laptop and phone" className="relative z-10 hidden h-full w-[42%] object-cover object-left [mask-image:linear-gradient(to_right,transparent,black_14%)] sm:block lg:w-[46%]" />
+    </div>
   );
 }
