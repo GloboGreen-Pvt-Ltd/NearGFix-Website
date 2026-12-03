@@ -23,7 +23,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
-import { Boxes, Check, CircleCheck, Headphones, Search, ShoppingCart, Smartphone, Wrench } from 'lucide-react';
+import { Boxes, Check, CircleCheck, ClipboardCheck, FileText, Headphones, IndianRupee, LayoutGrid, Search, ShoppingCart, SlidersHorizontal, Smartphone, Tag, Wrench } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
@@ -46,9 +46,9 @@ import PublishPage from '../publish/page';
 import AccessoryListingPage from '../accessory/page';
 
 const TYPES = [
-  { key: 'DEVICE', title: 'Device', sub: 'Mobile, Laptop etc.', Icon: ShoppingCart },
-  { key: 'SPARE_PART', title: 'Spare Part', sub: 'Screens, batteries…', Icon: Wrench },
-  { key: 'ACCESSORY', title: 'Accessory', sub: 'Chargers, cases…', Icon: Headphones },
+  { key: 'DEVICE', title: 'Device', sub: 'Mobile, Laptop etc.', Icon: ShoppingCart, art: () => sellCategoryArt('MOBILE') },
+  { key: 'SPARE_PART', title: 'Spare Part', sub: 'Screens, batteries…', Icon: Wrench, art: () => '/images/category-spares.png' },
+  { key: 'ACCESSORY', title: 'Accessory', sub: 'Chargers, cases…', Icon: Headphones, art: () => sellCategoryArt('AUDIO') },
 ];
 const DEVICE_STEPS = [
   ['type', 'Type'],
@@ -70,24 +70,41 @@ const scrollTo = (key) =>
 
 /* ------------------------------------------------------------------ pieces */
 
+const STEP_ICON = { type: LayoutGrid, category: Boxes, brand: Tag, model: Smartphone, details: SlidersHorizontal, condition: ClipboardCheck, publish: IndianRupee, item: FileText };
+
 function Stepper({ steps, active, reached }) {
   return (
-    <ol className="flex w-full overflow-x-auto pb-1" aria-label="Listing steps">
+    <ol className="flex w-full overflow-x-auto rounded-xl border border-pt-line bg-[#F1F3F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Listing steps">
       {steps.map(([key, label], i) => {
-        const done = i < reached;
+        const done = i < reached && i !== active;
         const on = i === active;
+        const Icon = STEP_ICON[key] || LayoutGrid;
         return (
-          <li key={key} className="relative flex min-w-[64px] flex-1 flex-col items-center">
-            {i > 0 ? <span aria-hidden="true" className={cx('absolute left-0 right-1/2 top-3 h-0.5', i <= reached ? 'bg-pt-primary' : 'bg-pt-line')} /> : null}
-            {i < steps.length - 1 ? <span aria-hidden="true" className={cx('absolute left-1/2 right-0 top-3 h-0.5', i < reached ? 'bg-pt-primary' : 'bg-pt-line')} /> : null}
-            <span className={cx('relative z-10 flex h-6 w-6 items-center justify-center rounded-full border-[1.5px] text-[11px] font-semibold', done || on ? 'border-pt-primary bg-pt-primary text-white' : 'border-pt-line bg-white text-pt-muted')}>
-              {done && !on ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" /> : i + 1}
+          <li key={key} aria-current={on ? 'step' : undefined}
+            className={cx('relative flex min-w-[104px] flex-1 flex-col items-center gap-1 rounded-lg px-2 py-2.5 text-center', on ? 'bg-pt-tint text-pt-primary after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-pt-primary' : done ? 'text-pt-ink' : 'text-pt-muted')}>
+            <span className="relative">
+              <Icon className="h-5 w-5" aria-hidden="true" />
+              {done ? <span className="absolute -right-2 -top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-pt-success text-white"><Check className="h-2.5 w-2.5" strokeWidth={3.5} aria-hidden="true" /></span> : null}
             </span>
-            <span className={cx('mt-1 px-0.5 text-center text-[10.5px] leading-tight sm:text-[11.5px]', on ? 'font-semibold text-pt-primary' : done ? 'font-semibold text-pt-ink' : 'text-pt-muted')}>{label}</span>
+            <span className={cx('whitespace-nowrap text-pt-label', on ? 'font-semibold' : 'font-medium')}>{label}</span>
           </li>
         );
       })}
     </ol>
+  );
+}
+
+/** Type card art: product image, else the type icon. */
+function TypeArt({ x }) {
+  const [broken, setBroken] = useState(false);
+  const src = x.art();
+  return (
+    <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white sm:h-20 sm:w-20">
+      {src && !broken
+        // eslint-disable-next-line @next/next/no-img-element -- category art (CDN / local asset).
+        ? <img src={src} alt="" onError={() => setBroken(true)} className="h-full w-full object-contain p-1" />
+        : <x.Icon className="h-7 w-7 text-pt-primary" strokeWidth={1.8} aria-hidden="true" />}
+    </span>
   );
 }
 
@@ -301,7 +318,7 @@ export default function AddListingPage() {
     );
 
   return (
-    <SellShell title="Add New Listing" subtitle={t ? `${t.title} listing` : 'Choose what you are selling'} width="max-w-5xl">
+    <SellShell title="Add New Listing" subtitle={t ? `${t.title} listing` : 'Choose what you are selling'} width="max-w-[1280px]">
       <Stepper steps={steps} active={activeIdx} reached={reached} />
 
       {/* 1 · Type */}
@@ -309,15 +326,17 @@ export default function AddListingPage() {
         <Picked id="type" n={1} title="Type" value={t?.title} detail={t?.sub} onChange={() => open('type')} />
       ) : (
         <Block id="type" n={1} title="Choose Type" sub="What are you selling?">
-          <div className="grid grid-cols-3 gap-2 sm:max-w-xl sm:gap-3" role="radiogroup" aria-label="Choose Type">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4" role="radiogroup" aria-label="Choose Type">
             {TYPES.map((x) => {
               const on = type === x.key;
               return (
-                <button key={x.key} type="button" role="radio" aria-checked={on} onClick={() => pickType(x.key)} className={cx('relative flex flex-col items-center rounded-xl border px-2 py-3 text-center transition', on ? 'border-[1.5px] border-pt-primary bg-pt-tint' : 'border-pt-line bg-white hover:border-pt-primary/50')}>
-                  {on ? <CircleCheck className="absolute right-1.5 top-1.5 h-4 w-4 text-pt-primary" aria-hidden="true" /> : null}
-                  <x.Icon className="h-7 w-7 text-pt-primary" strokeWidth={1.8} aria-hidden="true" />
-                  <span className="mt-1.5 text-[13.5px] font-semibold text-pt-ink">{x.title}</span>
-                  <span className="text-[11px] text-pt-muted">{x.sub}</span>
+                <button key={x.key} type="button" role="radio" aria-checked={on} onClick={() => pickType(x.key)} className={cx('relative flex flex-col items-center rounded-xl border px-2 py-3 text-center transition sm:flex-row sm:gap-4 sm:px-5 sm:py-4 sm:text-left', on ? 'border-[1.5px] border-pt-primary bg-pt-tint' : 'border-pt-line bg-white hover:border-pt-primary/50 hover:bg-pt-page')}>
+                  {on ? <CircleCheck className="absolute right-2 top-2 h-5 w-5 text-pt-primary" aria-hidden="true" /> : null}
+                  <TypeArt x={x} />
+                  <span className="min-w-0">
+                    <span className="mt-1.5 block text-pt-body font-semibold text-pt-ink sm:mt-0 sm:text-pt-sub">{x.title}</span>
+                    <span className="block text-pt-meta text-pt-muted">{x.sub}</span>
+                  </span>
                 </button>
               );
             })}
