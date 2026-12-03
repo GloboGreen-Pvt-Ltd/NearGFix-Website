@@ -26,6 +26,8 @@ export function toCustomer(c) {
       ? { addressLine: line, landmark: '', pincode: c.pincode || '', city: c.city || '', district: c.district || '', state: c.state || '' }
       : null,
     existing: true,
+    // Registered on the NearGFix customer app (platform account).
+    appUser: Boolean(c.platformUserId) || c.source === 'platform',
   };
 }
 

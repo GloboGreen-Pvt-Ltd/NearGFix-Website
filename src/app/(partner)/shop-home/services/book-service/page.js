@@ -268,6 +268,8 @@ import {
   Volume2,
   Wrench,
   X,
+  MapPin as MapPinIcon,
+  Phone as PhoneIcon,
 } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
@@ -2161,6 +2163,24 @@ export default function BookServicePage() {
   const [moreDetailsOpen, setMoreDetailsOpen] = useState(false);
 
   const [existingCustomer, setExistingCustomer] = useState(null); // phone of the picked / looked-up registered customer
+  const [dupeCustomer, setDupeCustomer] = useState(null); // "Customer Already Exists" popup (typed number of an existing customer)
+  // Popup closed without choosing: keep the customer, but fill only the fields still empty.
+  const keepDupeCustomer = () => {
+    const c = dupeCustomer;
+    if (!c) return;
+    const address = c.address || null;
+    setExistingCustomer(toTenDigitMobile(c.phone) || null);
+    setForm((f) => {
+      const next = { ...f };
+      const fill = (k, val) => { if (val && !String(f[k] || '').trim()) next[k] = val; };
+      fill('customerName', c.name);
+      fill('customerAltMobile', toTenDigitMobile(c.altPhone));
+      fill('customerEmail', c.email);
+      Object.entries(address || {}).forEach(([k, val]) => fill(k, val));
+      return next;
+    });
+    setDupeCustomer(null);
+  };
   const pickExistingCustomer = (customer) => {
     const address = customer.address || addressFieldsFrom(customer.addressBooking);
     const phone = toTenDigitMobile(customer.phone);
@@ -2182,10 +2202,11 @@ export default function BookServicePage() {
 
   useEffect(() => {
     const m = String(form.customerMobile || '');
-    if (m.length !== 10 || m === existingCustomer) return undefined;
+    // Picked from search or editing a booking: the customer is already chosen, so no popup.
+    if (m.length !== 10 || m === existingCustomer || editTicketId) return undefined;
     let live = true;
     const t = setTimeout(() => {
-      lookupCustomer(m).then((c) => { if (live && c) pickExistingCustomer(c); }).catch(() => {});
+      lookupCustomer(m).then((c) => { if (live && c) setDupeCustomer(c); }).catch(() => {});
     }, 300);
     return () => { live = false; clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on the typed number only
@@ -5883,6 +5904,36 @@ export default function BookServicePage() {
 
   return (
     <div className="w-full space-y-5">
+      {dupeCustomer ? (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0B1739]/40 p-4" onMouseDown={keepDupeCustomer}>
+          <div role="dialog" aria-modal="true" aria-labelledby="dupe-title" onMouseDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === 'Escape' && keepDupeCustomer()} className="w-full max-w-[440px] rounded-[22px] bg-white p-5 shadow-xl">
+            <div className="flex items-start gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]"><User className="h-5 w-5" aria-hidden="true" /></span>
+              <div className="min-w-0 flex-1">
+                <h2 id="dupe-title" className="text-[18px] font-extrabold text-[#111111]">Customer Already Exists</h2>
+                <p className="text-[13px] text-[#6B7280]">This mobile number is already registered.</p>
+              </div>
+              <button type="button" onClick={keepDupeCustomer} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3F4F6]"><X className="h-4 w-4" aria-hidden="true" /></button>
+            </div>
+            <div className="mt-4 rounded-2xl border border-[#E5E7EB] p-3.5">
+              <p className="text-[16px] font-extrabold text-[#111111]">{dupeCustomer.name || 'Customer'}</p>
+              <p className="mt-0.5 flex items-center gap-1.5 text-[13.5px] text-[#475467]"><PhoneIcon className="h-3.5 w-3.5" aria-hidden="true" />{dupeCustomer.phone}</p>
+              {dupeCustomer.address?.addressLine || dupeCustomer.address?.city ? (
+                <p className="mt-0.5 flex items-start gap-1.5 text-[13px] text-[#475467]"><MapPinIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />{[dupeCustomer.address.addressLine, dupeCustomer.address.city, dupeCustomer.address.state, dupeCustomer.address.pincode].filter(Boolean).join(', ')}</p>
+              ) : null}
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {dupeCustomer.totalBookings > 0 ? <span className="rounded-full bg-[#E5F3F5] px-2.5 py-0.5 text-[11.5px] font-bold text-[#035C6C]">Existing Customer · {dupeCustomer.totalBookings} booking{dupeCustomer.totalBookings === 1 ? '' : 's'}</span> : null}
+                {dupeCustomer.appUser ? <span className="rounded-full bg-[#EEF6E8] px-2.5 py-0.5 text-[11.5px] font-bold text-[#4D7A2A]">App User</span> : null}
+              </div>
+              {dupeCustomer.appUser && !dupeCustomer.totalBookings ? <p className="mt-2 text-[12.5px] text-[#475467]">Not your customer yet — they&apos;ll be linked to your shop when you save this booking.</p> : null}
+            </div>
+            <div className="mt-4 flex gap-2">
+              <button type="button" onClick={() => { setDupeCustomer(null); setForm((f) => ({ ...f, customerMobile: '' })); setExistingCustomer(null); }} className="flex-1 rounded-xl border border-[#E5E7EB] py-2.5 text-[14px] font-bold text-[#111111] hover:bg-[#F3F4F6]">Change Number</button>
+              <button type="button" autoFocus onClick={() => { const c = dupeCustomer; setDupeCustomer(null); pickExistingCustomer(c); }} className="flex-1 rounded-xl bg-[#035C6C] py-2.5 text-[14px] font-bold text-white hover:bg-[#024A57]">Use This Customer</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       {isEditing ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#035C6C]/30 bg-[#E5F3F5] px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
