@@ -1,6 +1,7 @@
 /**
  * Assignment eligibility for the shop's employees, from real backend data:
- *   GET {TICKET}/technicians           — active flag (isAvailable), userId, role, owner flags when the server sends them
+ *   GET {TICKET}/technicians           — employees with isAvailable and the server's own checkedIn flag
+ *   GET {TICKET}/tickets/owner-technician — Owner as Technician (enabled + the owner's technician id)
  *   GET {TICKET}/technicians/presence  — today's checkedIn / checkInTime / checkOutTime (owner only)
  * Mirrors the server rule (EmployeeAttendance.isAssignable): active AND (owner-with-Owner-as-Technician OR checked in, not out).
  * The server re-checks on every assign call; this only drives the UI.
@@ -8,6 +9,7 @@
 import { TICKET_BASE } from '@/lib/api';
 import { shopRequest } from '@/lib/shopApi';
 import { fetchTechnicians } from '@/lib/shopDashboard';
+import { readShopOwner } from '@/lib/shopAuth';
 
 const STATUS_ORDER = { ELIGIBLE: 0, CHECKED_OUT: 1, NOT_CHECKED_IN: 2, INACTIVE: 3, UNKNOWN: 4 };
 export const STATUS_LABEL = {
@@ -31,20 +33,19 @@ export function timeLabel(v) {
 }
 
 export async function fetchAssignableEmployees() {
-  const [techs, presence] = await Promise.all([
+  const [techs, presence, ownerTech] = await Promise.all([
     fetchTechnicians(),
     shopRequest(TICKET_BASE(), '/technicians/presence').catch(() => null),
+    shopRequest(TICKET_BASE(), '/tickets/owner-technician').catch(() => null),
   ]);
   const byId = new Map((presence?.employees || []).map((p) => [String(p.employeeId), p]));
-  return (Array.isArray(techs) ? techs : []).map((t) => {
+  const rows = (Array.isArray(techs) ? techs : []).map((t) => {
     const p = byId.get(String(t.id));
     const active = t.isAvailable !== false && t.isActive !== false;
-    const ownerTech = t.isOwner === true && t.ownerTechEnabled === true;
     let status;
     if (!active) status = 'INACTIVE';
-    else if (ownerTech) status = 'OWNER';
-    else if (!presence) status = 'UNKNOWN';
-    else if (p?.checkedIn) status = 'ELIGIBLE';
+    else if (t.checkedIn === true || p?.checkedIn) status = 'ELIGIBLE';
+    else if (t.checkedIn == null && !presence) status = 'UNKNOWN';
     else if (p?.checkOutTime) status = 'CHECKED_OUT';
     else status = 'NOT_CHECKED_IN';
     return {
@@ -59,7 +60,13 @@ export async function fetchAssignableEmployees() {
       checkInTime: p?.checkInTime || null,
       checkOutTime: p?.checkOutTime || null,
     };
-  }).sort((a, b) => Number(b.eligible) - Number(a.eligible)
+  });
+  // Owner as Technician: assignable without attendance, only while the owner has it switched on.
+  if (ownerTech?.enabled && ownerTech.technicianId) {
+    const me = readShopOwner() || {};
+    rows.push({ id: String(ownerTech.technicianId), userId: me.userId ? String(me.userId) : null, name: me.name || me.ownerName || 'Me (Owner)', phone: me.mobile || '', role: 'Shop Owner', status: 'OWNER', eligible: true, checkInTime: null, checkOutTime: null });
+  }
+  return rows.sort((a, b) => Number(b.eligible) - Number(a.eligible)
     || (STATUS_ORDER[a.status] ?? 0) - (STATUS_ORDER[b.status] ?? 0)
     || a.name.localeCompare(b.name));
 }
