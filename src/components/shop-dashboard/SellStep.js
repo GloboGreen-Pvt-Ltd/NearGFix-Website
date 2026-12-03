@@ -13,7 +13,7 @@
  * details and cart pages (services/marketplace/*) use the same frame.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import Link from '@/components/PortalLink';
 import { useRouter } from '@/lib/portalNavigation';
 import { ArrowLeft, Check, Loader2, Search, Smartphone, Tag, X } from 'lucide-react';
@@ -130,8 +130,38 @@ export function SellTile({ href, imageUrl, name, fallbackIcon: Fallback, imageCl
 /* Listing steps                                                               */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Embedded mode: the one-page Add Listing (sell/add-listing) renders the step
+ * pages inside its own sections. With this context set, SellShell drops its
+ * header/page frame, SellFooter stops being sticky, SellStepper hides, and
+ * useSellGo() hands "next step" navigation to the host instead of the router.
+ * Without it (the standalone step pages) nothing changes.
+ */
+export const SellEmbedContext = createContext(null);
+export const useSellEmbed = () => useContext(SellEmbedContext);
+
+/** go(href, { replace }) — the host's onNext when embedded (unless it returns false), else router.push / replace. */
+export function useSellGo() {
+  const router = useRouter();
+  const embed = useContext(SellEmbedContext);
+  return (href, { replace = false } = {}) => {
+    if (embed?.onNext && embed.onNext(href) !== false) return;
+    if (replace) router.replace(href);
+    else router.push(href);
+  };
+}
+
 /** Page frame: header, a centred content column, and an optional sticky footer. */
 export function SellShell({ title, subtitle, footer, width = 'max-w-3xl', children }) {
+  const embed = useContext(SellEmbedContext);
+  if (embed) {
+    return (
+      <div className="space-y-3">
+        {children}
+        {footer}
+      </div>
+    );
+  }
   return (
     <div className="-m-4 flex min-h-full flex-col bg-white sm:-m-6">
       <SellStepHeader title={title} subtitle={subtitle} />
@@ -143,6 +173,15 @@ export function SellShell({ title, subtitle, footer, width = 'max-w-3xl', childr
 
 /** Sticky action bar: a progress caption and the step's button(s). */
 export function SellFooter({ caption, width = 'max-w-3xl', children }) {
+  const embed = useContext(SellEmbedContext);
+  if (embed) {
+    return (
+      <div className="flex flex-col gap-2 border-t border-pt-line pt-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-center text-[12.5px] font-semibold text-pt-muted sm:text-left" aria-live="polite">{caption}</p>
+        <div className="flex gap-2 sm:min-w-[240px]">{children}</div>
+      </div>
+    );
+  }
   return (
     <div className="sticky bottom-0 z-10 border-t border-pt-line bg-white/95 backdrop-blur">
       <div className={cx('mx-auto flex w-full flex-col gap-2 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:flex-row sm:items-center sm:justify-between sm:px-6', width)}>

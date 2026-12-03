@@ -13,7 +13,6 @@
  */
 
 import { useEffect, useState } from 'react';
-import { useRouter } from '@/lib/portalNavigation';
 import { ArrowRight, Cpu, HardDrive, Palette } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
@@ -27,6 +26,7 @@ import {
   SellShell,
   SellThumb,
   choiceCls,
+  useSellGo,
 } from '@/components/shop-dashboard/SellStep';
 import { SELL_STEP_HREF, fetchModelOptions, isUuid } from '@/lib/sellFlow';
 import { draftCategoryCode, noRamStorageFor, saveSellDraft, useSellDraft } from '@/lib/sellListing';
@@ -79,7 +79,7 @@ function Swatch({ color, className = 'h-5 w-5' }) {
 }
 
 export default function SelectVariantPage() {
-  const router = useRouter();
+  const go = useSellGo();
   const draft = useSellDraft();
   const modelId = draft?.model?.id;
   const [opts, setOpts] = useState(null); // { colors, specs, rams, storages }
@@ -144,7 +144,7 @@ export default function SelectVariantPage() {
       imei: '',
     };
     saveSellDraft({ device, variantPick: { color, ram, storage } });
-    router.push(SELL_STEP_HREF.description);
+    go(SELL_STEP_HREF.description);
   }
 
   const footer = (

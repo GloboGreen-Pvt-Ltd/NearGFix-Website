@@ -1,12 +1,15 @@
 'use client';
 
 import { cx } from '@/components/site/ui';
+import { useSellEmbed } from '@/components/shop-dashboard/SellStep';
 
 const GREEN = '#01AC77';
 const STEPS = ['Device', 'Details', 'Price', 'Publish'];
 
 /** App Stepper with labels: numbered circles joined by a line, green up to the current step. */
 export default function SellStepper({ step }) {
+  // The one-page Add Listing draws its own section stepper.
+  if (useSellEmbed()) return null;
   return (
     <ol className="mx-auto flex w-full max-w-[560px]" aria-label={`Step ${step} of ${STEPS.length}`}>
       {STEPS.map((label, i) => {

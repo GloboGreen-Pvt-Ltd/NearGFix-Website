@@ -11,9 +11,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { CloudUpload, Loader2, X } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
-import { SellButton, SellFooter, SellShell } from '@/components/shop-dashboard/SellStep';
+import { SellButton, SellFooter, SellShell, useSellEmbed, useSellGo } from '@/components/shop-dashboard/SellStep';
 import SellVideoPicker from '@/components/shop-dashboard/SellVideoPicker';
-import { useRouter, useSearchParams } from '@/lib/portalNavigation';
+import { useSearchParams } from '@/lib/portalNavigation';
 import { currentShopId, fetchAllBrands, fetchColors, fetchSellModels } from '@/lib/sellFlow';
 import { createSellListing, startSellDraft, uploadSellPhoto } from '@/lib/sellListing';
 import { newClientRef } from '@/lib/listingRules';
@@ -52,8 +52,11 @@ function Segmented({ label, options, value, onChange, error }) {
 }
 
 export default function AccessoryListingPage() {
-  const router = useRouter();
-  const part = (useSearchParams().get('type') || '').toUpperCase() === 'SPARE_PART';
+  const go = useSellGo();
+  const embed = useSellEmbed();
+  // Embedded in the one-page Add Listing, the host passes the type; standalone, ?type= does.
+  const typeParam = (useSearchParams().get('type') || '').toUpperCase();
+  const part = (embed?.kind || typeParam) === 'SPARE_PART';
   const [a, setA] = useState({ accessoryType: '', accessoryName: '', partType: '', partName: '', partQuality: null, brandId: '', brandName: '', modelId: '', modelName: '', color: '', compatibleModels: '', itemCondition: null, description: '', photos: [], videoUrl: null, price: '', quantity: '1', clientRef: newClientRef() });
   const [brands, setBrands] = useState([]);
   const [models, setModels] = useState([]);
@@ -106,11 +109,11 @@ export default function AccessoryListingPage() {
       const res = await createSellListing(body, { clientRef: a.clientRef, status: asDraft ? 'DRAFT' : undefined });
       if (asDraft) {
         notifySuccess('Draft Saved. Publish it any time from My Listings → Draft.');
-        router.replace('/shop-home/sell/my-listings/?tab=DRAFT');
+        go('/shop-home/sell/my-listings/?tab=DRAFT', { replace: true });
         return;
       }
       startSellDraft({ listed: { id: res?.id || null, title: body.title, price: body.price, image: body.imageUrl } });
-      router.replace('/shop-home/sell/listed/');
+      go('/shop-home/sell/listed/', { replace: true });
     } catch (e) {
       notifyError(e?.message || 'Could not save the listing.');
     } finally {

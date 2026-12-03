@@ -17,12 +17,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, CircleCheck, CircleHelp, Loader2, Plus, Power, X } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
-import { SellButton, SellFooter, SellLoading, SellMissingDraft, SellShell } from '@/components/shop-dashboard/SellStep';
+import { SellButton, SellFooter, SellLoading, SellMissingDraft, SellShell, useSellGo } from '@/components/shop-dashboard/SellStep';
 import SellStepper from '@/components/shop-dashboard/SellStepper';
 import ConditionArt, { artFor, conditionArtFor } from '@/components/shop-dashboard/ConditionArt';
 import SellVideoPicker from '@/components/shop-dashboard/SellVideoPicker';
 import { notifyError } from '@/lib/toast';
-import { useRouter } from '@/lib/portalNavigation';
 import { SELL_STEP_HREF, fetchConditionGroups, fetchFunctionalIssues, fetchScreeningQuestions } from '@/lib/sellFlow';
 import { draftCategoryCode, draftPhotoList, saveSellDraft, uploadSellPhoto, useSellDraft } from '@/lib/sellListing';
 import { ITEM_CONDITIONS } from '@/lib/sellAccessory';
@@ -115,7 +114,7 @@ function CheckCard({ label, kind, on, onClick, danger }) {
 }
 
 export default function ConditionPage() {
-  const router = useRouter();
+  const go = useSellGo();
   const draft = useSellDraft();
   const ready = Boolean(draft?.model);
   const categoryId = draft?.category?.id || null;
@@ -244,7 +243,7 @@ export default function ConditionPage() {
       videoUrl: c.videoUrl || null,
       warrantyValidTill: c.warrantyType !== 'NONE' && d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : null,
     });
-    router.push(SELL_STEP_HREF.publish);
+    go(SELL_STEP_HREF.publish);
   }
 
   async function addPhotos(files) {

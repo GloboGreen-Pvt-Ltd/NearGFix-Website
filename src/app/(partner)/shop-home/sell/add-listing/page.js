@@ -1,41 +1,141 @@
 'use client';
 
 /**
- * /shop-home/sell/add-listing/ — Partner App SellListingTypeScreen ("Add New
- * Listing", step 1 of Device · Details · Price · Publish): Choose Type (Device /
- * Spare Part / Accessory) → Next. Device then picks its category (live
- * categories, the app's Sell art) and continues to brand selection; Spare Part
- * and Accessory open their details form. "Bulk listing (many units)" opens Bulk.
+ * /shop-home/sell/add-listing/ — "Add New Listing" on ONE progressive page (the
+ * Book Service pattern): each section opens when the one before it is chosen,
+ * and chosen sections fold into a "value + Change" summary.
+ *
+ *   Device:              Type → Category → Brand → Model → Device Details (colour /
+ *                        RAM / storage) → Condition & Images → Pricing, Review & Publish
+ *   Spare Part/Accessory: Type → Details, Images, Pricing & Publish
+ *
+ * The data model is unchanged: the same sessionStorage sell draft
+ * (lib/sellListing.js) the step pages use, started when a model is picked (as
+ * select-model did). The Details / Condition / Publish / Accessory sections ARE
+ * the existing step pages, rendered inside SellEmbedContext (components/
+ * shop-dashboard/SellStep.js), so their fields, validations, uploads, pricing
+ * rules and publish payload are exactly the standalone pages'. Those pages
+ * still work on their own routes.
+ *
+ * Changing an earlier choice clears everything that depends on it (a new
+ * category clears brand, model and the draft; a new model restarts the draft).
  */
 
-import { useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
-import { ArrowRight, Boxes, CircleCheck, Headphones, ShoppingCart, Smartphone, Wrench } from 'lucide-react';
+import { Boxes, Check, CircleCheck, Headphones, Search, ShoppingCart, Smartphone, Wrench } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
-import { SellButton, SellFooter, SellLoading, SellShell } from '@/components/shop-dashboard/SellStep';
-import SellStepper from '@/components/shop-dashboard/SellStepper';
-import { useRouter } from '@/lib/portalNavigation';
+import { SellEmbedContext, SellLoading, SellShell, SellThumb, SellTile } from '@/components/shop-dashboard/SellStep';
 import { resolveMediaUrl } from '@/lib/deviceImage';
-import { fetchSellCategories, sellBrandHref, sellCategoryArt, sortSellCategories } from '@/lib/sellFlow';
+import {
+  SELL_STEP_HREF,
+  fetchCategoryBrands,
+  fetchSellCategories,
+  fetchSellModels,
+  modelImageSrc,
+  sellCategoryArt,
+  sortSellCategories,
+} from '@/lib/sellFlow';
+import { clearSellDraft, deviceSpecs, draftPhotoList, readSellDraft, startSellDraft } from '@/lib/sellListing';
 
-const GREEN = '#01AC77';
+import SelectVariantPage from '../select-variant/page';
+import ConditionPage from '../condition/page';
+import PublishPage from '../publish/page';
+import AccessoryListingPage from '../accessory/page';
+
 const TYPES = [
-  { key: 'DEVICE', title: 'Device', sub: '(Mobile, Laptop etc.)', Icon: ShoppingCart },
-  { key: 'SPARE_PART', title: 'Spare Part', Icon: Wrench, href: '/shop-home/sell/accessory?type=SPARE_PART' },
-  { key: 'ACCESSORY', title: 'Accessory', Icon: Headphones, href: '/shop-home/sell/accessory' },
+  { key: 'DEVICE', title: 'Device', sub: 'Mobile, Laptop etc.', Icon: ShoppingCart },
+  { key: 'SPARE_PART', title: 'Spare Part', sub: 'Screens, batteries…', Icon: Wrench },
+  { key: 'ACCESSORY', title: 'Accessory', sub: 'Chargers, cases…', Icon: Headphones },
 ];
-const WIDE = 'max-w-none';
+const DEVICE_STEPS = [
+  ['type', 'Type'],
+  ['category', 'Category'],
+  ['brand', 'Brand'],
+  ['model', 'Model'],
+  ['details', 'Details'],
+  ['condition', 'Condition & Images'],
+  ['publish', 'Price & Publish'],
+];
+const OTHER_STEPS = [
+  ['type', 'Type'],
+  ['item', 'Details & Publish'],
+];
+const ITEM_LABEL = { NEW: 'New', USED: 'Used', REFURBISHED: 'Refurbished' };
+const WORKING_LABEL = { WORKING: 'Working', DEAD: 'Dead / for parts', UNVERIFIED: 'Unverified' };
+const scrollTo = (key) =>
+  window.requestAnimationFrame(() => document.getElementById(`al-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 
-function TypeTile({ t, on, onPick }) {
+/* ------------------------------------------------------------------ pieces */
+
+function Stepper({ steps, active, reached }) {
   return (
-    <button type="button" role="radio" aria-checked={on} onClick={onPick} className="relative flex h-[118px] flex-col items-center justify-center rounded-xl p-2 transition sm:h-[150px]" style={{ border: on ? `2px solid ${GREEN}` : '1px solid #E6EAEE', backgroundColor: on ? '#E6F7F0' : '#fff' }}>
-      {on ? <CircleCheck className="absolute right-2 top-2 h-[18px] w-[18px]" style={{ color: GREEN }} aria-hidden="true" /> : null}
-      <t.Icon className="h-[34px] w-[34px] sm:h-10 sm:w-10" style={{ color: GREEN }} strokeWidth={1.8} aria-hidden="true" />
-      <span className="mt-2 text-[14px] font-semibold text-pt-ink sm:text-[15px]">{t.title}</span>
-      {t.sub ? <span className="mt-0.5 text-[10.5px] text-pt-muted sm:text-[12px]">{t.sub}</span> : null}
-    </button>
+    <ol className="flex w-full overflow-x-auto pb-1" aria-label="Listing steps">
+      {steps.map(([key, label], i) => {
+        const done = i < reached;
+        const on = i === active;
+        return (
+          <li key={key} className="relative flex min-w-[64px] flex-1 flex-col items-center">
+            {i > 0 ? <span aria-hidden="true" className={cx('absolute left-0 right-1/2 top-3 h-0.5', i <= reached ? 'bg-pt-primary' : 'bg-pt-line')} /> : null}
+            {i < steps.length - 1 ? <span aria-hidden="true" className={cx('absolute left-1/2 right-0 top-3 h-0.5', i < reached ? 'bg-pt-primary' : 'bg-pt-line')} /> : null}
+            <span className={cx('relative z-10 flex h-6 w-6 items-center justify-center rounded-full border-[1.5px] text-[11px] font-semibold', done || on ? 'border-pt-primary bg-pt-primary text-white' : 'border-pt-line bg-white text-pt-muted')}>
+              {done && !on ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" /> : i + 1}
+            </span>
+            <span className={cx('mt-1 px-0.5 text-center text-[10.5px] leading-tight sm:text-[11.5px]', on ? 'font-semibold text-pt-primary' : done ? 'font-semibold text-pt-ink' : 'text-pt-muted')}>{label}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** One section: its title row, then the open body or the folded summary. */
+function Block({ id, n, title, sub, children }) {
+  return (
+    <section id={`al-${id}`} className="scroll-mt-24 rounded-xl border border-pt-line bg-white p-3.5 sm:p-4">
+      <div className="mb-3 flex items-center gap-2.5">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-pt-tint text-[11.5px] font-bold text-pt-primary">{n}</span>
+        <div className="min-w-0">
+          <h2 className="text-[15px] font-semibold text-pt-ink sm:text-[16px]">{title}</h2>
+          {sub ? <p className="text-[12px] text-pt-muted">{sub}</p> : null}
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** A chosen section, folded: image/icon, value, and Change to reopen it. */
+function Picked({ id, n, title, value, detail, image, Icon, onChange }) {
+  return (
+    <section id={`al-${id}`} className="scroll-mt-24 flex items-center gap-3 rounded-xl border-[1.5px] border-pt-primary/60 bg-pt-tint px-3 py-2.5">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-pt-primary text-white" aria-hidden="true">
+        <Check className="h-3.5 w-3.5" strokeWidth={3} />
+      </span>
+      {image !== undefined ? <SellThumb src={image} fallbackIcon={Icon || Smartphone} className="h-10 w-10 rounded-lg bg-white p-1" iconClassName="h-5 w-5" /> : null}
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-pt-muted">
+          <span className="sr-only">Step {n}: </span>
+          {title}
+        </p>
+        <p className="truncate text-[14px] font-semibold text-pt-ink">{value}</p>
+        {detail ? <p className="truncate text-[12px] text-pt-muted">{detail}</p> : null}
+      </div>
+      <button type="button" onClick={onChange} className="inline-flex h-8 shrink-0 items-center rounded-lg border border-[#C7E6EA] bg-white px-3 text-[12.5px] font-bold text-pt-primary transition hover:border-pt-primary">
+        Change
+      </button>
+    </section>
+  );
+}
+
+function SearchBox({ value, onChange, placeholder }) {
+  return (
+    <div className="mb-3 flex max-w-sm items-center gap-2 rounded-lg border border-pt-line bg-pt-page px-3 py-2 focus-within:border-pt-primary focus-within:bg-white">
+      <Search className="h-4 w-4 shrink-0 text-pt-muted" aria-hidden="true" />
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="min-w-0 flex-1 bg-transparent text-[13.5px] text-pt-ink outline-none placeholder:text-pt-muted" />
+    </div>
   );
 }
 
@@ -45,85 +145,296 @@ function CategoryTile({ c, on, onPick }) {
   const [idx, setIdx] = useState(0);
   const src = sources[idx];
   return (
-    <button type="button" role="radio" aria-checked={on} onClick={onPick} className="relative flex flex-col items-center rounded-xl p-3 transition" style={{ border: on ? `2px solid ${GREEN}` : '1px solid #E6EAEE', backgroundColor: on ? '#E6F7F0' : '#fff' }}>
-      {on ? <CircleCheck className="absolute right-2 top-2 h-[18px] w-[18px]" style={{ color: GREEN }} aria-hidden="true" /> : null}
-      <span className="flex aspect-square w-full max-w-[120px] items-center justify-center">
+    <button type="button" role="radio" aria-checked={on} onClick={onPick} className={cx('relative flex flex-col items-center rounded-xl border p-2.5 transition', on ? 'border-[1.5px] border-pt-primary bg-pt-tint' : 'border-pt-line bg-white hover:border-pt-primary/50')}>
+      {on ? <CircleCheck className="absolute right-1.5 top-1.5 h-4 w-4 text-pt-primary" aria-hidden="true" /> : null}
+      <span className="flex h-14 w-14 items-center justify-center">
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element -- category art on cdn.neargfix.com / master data.
           <img src={src} alt="" onError={() => setIdx((i) => i + 1)} className="h-full w-full object-contain" />
         ) : (
-          <Smartphone className="h-10 w-10" style={{ color: GREEN }} aria-hidden="true" />
+          <Smartphone className="h-8 w-8 text-pt-primary" aria-hidden="true" />
         )}
       </span>
-      <span className="mt-2 line-clamp-2 text-center text-[13.5px] font-semibold text-pt-ink">{c.name || c.code}</span>
+      <span className="mt-1.5 line-clamp-2 text-center text-[12.5px] font-semibold leading-tight text-pt-ink">{c.name || c.code}</span>
     </button>
   );
 }
 
-export default function AddListingPage() {
-  const router = useRouter();
-  const [type, setType] = useState(null);
-  const [step, setStep] = useState('type'); // 'type' | 'category'
-  const [cats, setCats] = useState(null);
-  const [cat, setCat] = useState(null);
+/** Loads a master list for an open section; null while loading. */
+function useList(load, deps) {
+  const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
-
   useEffect(() => {
-    if (step !== 'category') return;
+    if (!load) return undefined;
+    let alive = true;
+    setRows(null);
     setError('');
-    fetchSellCategories()
-      .then((list) => setCats(sortSellCategories(list || [])))
-      .catch(() => setError('Could not load categories.'));
-  }, [step, reload]);
+    load()
+      .then((l) => alive && setRows(l || []))
+      .catch((e) => alive && setError(e?.message || 'Could not load the list.'));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reloads on the caller's own keys.
+  }, [...deps, reload]);
+  return { rows, error, retry: () => setReload((k) => k + 1) };
+}
 
-  function next() {
-    if (step === 'category') {
-      if (cat) router.push(sellBrandHref(cat));
-      return;
-    }
-    const t = TYPES.find((x) => x.key === type);
-    if (!t) return;
-    if (t.href) router.push(t.href);
-    else setStep('category');
-  }
+const GRID = 'grid grid-cols-3 gap-2 min-[480px]:grid-cols-4 sm:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8';
 
-  const footer = (
-    <SellFooter width={WIDE} caption={step === 'category' ? (cat ? null : 'Select a category') : type ? null : 'Choose what you are selling'}>
-      {step === 'category' ? <SellButton variant="outline" onClick={() => { setStep('type'); setCat(null); }}>Back</SellButton> : null}
-      <SellButton onClick={next} disabled={step === 'category' ? !cat : !type} icon={ArrowRight}>Next</SellButton>
-    </SellFooter>
+/* -------------------------------------------------------------------- page */
+
+export default function AddListingPage() {
+  const [type, setType] = useState(null);
+  const [cat, setCat] = useState(null);
+  const [brand, setBrand] = useState(null);
+  const [model, setModel] = useState(null);
+  const [active, setActive] = useState('type'); // the open section
+  const [reached, setReached] = useState(0); // index of the furthest section revealed
+  const [query, setQuery] = useState('');
+  const [, setRev] = useState(0); // re-read the draft for the folded summaries
+
+  const steps = type && type !== 'DEVICE' ? OTHER_STEPS : DEVICE_STEPS;
+  const idx = (key) => steps.findIndex(([k]) => k === key);
+  const activeIdx = idx(active);
+
+  // A new listing starts from a clean draft (the old add-listing → select-model did the same on model pick).
+  useEffect(() => {
+    clearSellDraft();
+  }, []);
+
+  const open = useCallback(
+    (key, list = steps) => {
+      const i = list.findIndex(([k]) => k === key);
+      setActive(key);
+      setReached(i);
+      setQuery('');
+      setRev((r) => r + 1);
+      scrollTo(key);
+    },
+    [steps],
   );
 
+  /* picks — each clears what depends on it */
+  function pickType(t) {
+    if (t !== type) {
+      setCat(null);
+      setBrand(null);
+      setModel(null);
+      clearSellDraft();
+    }
+    setType(t);
+    open(t === 'DEVICE' ? 'category' : 'item', t === 'DEVICE' ? DEVICE_STEPS : OTHER_STEPS);
+  }
+  function pickCategory(c) {
+    if (c.code !== cat?.code) {
+      setBrand(null);
+      setModel(null);
+      clearSellDraft();
+    }
+    setCat(c);
+    open('brand');
+  }
+  function pickBrand(b) {
+    if (String(b.id) !== String(brand?.id)) {
+      setModel(null);
+      clearSellDraft();
+    }
+    setBrand(b);
+    open('model');
+  }
+  function pickModel(m) {
+    const draft = readSellDraft();
+    // Same model again keeps the answers; a new one starts a fresh draft (as select-model did).
+    if (String(m.id) !== String(model?.id) || !draft?.model) {
+      startSellDraft({
+        category: { id: cat?.id || null, code: String(cat?.code || '').toUpperCase(), name: cat?.name || '' },
+        brand: { id: brand?.id, name: brand?.name || '' },
+        model: { id: m.id, name: m.name, imageUrl: modelImageSrc(m) || null },
+        mode: 'device',
+      });
+    }
+    setModel(m);
+    open('details');
+  }
+
+  /* embedded step pages: their "next step" opens our next section; anything else (Listed, My Listings) navigates */
+  const embed = useMemo(
+    () => ({
+      kind: type,
+      onNext: (href) => {
+        if (href === SELL_STEP_HREF.description) return open('condition');
+        if (href === SELL_STEP_HREF.publish) return open('publish');
+        return false;
+      },
+      onEdit: (href) => open(href === SELL_STEP_HREF.variant ? 'details' : 'condition'),
+    }),
+    [type, open],
+  );
+
+  /* master lists for the open section */
+  const cats = useList(active === 'category' ? () => fetchSellCategories().then(sortSellCategories) : null, [active]);
+  const brands = useList(active === 'brand' && cat ? () => fetchCategoryBrands(cat.code) : null, [active, cat?.code]);
+  const models = useList(active === 'model' && brand ? () => fetchSellModels(brand.id, cat?.id) : null, [active, brand?.id, cat?.id]);
+  const filter = (rows) => {
+    const q = query.trim().toLowerCase();
+    return q ? (rows || []).filter((r) => String(r.name || '').toLowerCase().includes(q)) : rows || [];
+  };
+
+  const draft = typeof window === 'undefined' ? null : readSellDraft();
+  const device = draft?.device;
+  const t = TYPES.find((x) => x.key === type);
+  const visible = (key) => idx(key) !== -1 && idx(key) <= reached;
+  const folded = (key) => visible(key) && key !== active;
+  const num = (key) => idx(key) + 1;
+
+  const listBody = (list, render, empty) =>
+    list.error ? (
+      <ErrorBanner message={list.error} onRetry={list.retry} />
+    ) : list.rows === null ? (
+      <SellLoading />
+    ) : filter(list.rows).length === 0 ? (
+      <p className="py-4 text-center text-[13px] text-pt-muted">{query ? `Nothing matches “${query}”.` : empty}</p>
+    ) : (
+      render(filter(list.rows))
+    );
+
   return (
-    <SellShell title="Add New Listing" subtitle={step === 'category' ? 'Device · Select category' : 'Choose what you are selling'} width={WIDE} footer={footer}>
-      <SellStepper step={1} />
-      {step === 'type' ? (
-        <>
-          <h2 className="pt-2 text-[16px] font-semibold text-pt-ink sm:text-[18px]">Choose Type</h2>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3" role="radiogroup" aria-label="Choose Type">
-            {TYPES.map((t) => <TypeTile key={t.key} t={t} on={type === t.key} onPick={() => setType(t.key)} />)}
-          </div>
-          <div className="flex justify-center pt-2">
-            <Link href="/shop-home/sell/bulk" className="inline-flex items-center gap-1.5 p-1.5 text-[13px] font-semibold text-pt-primary">
-              <Boxes className="h-4 w-4" aria-hidden="true" /> Bulk listing (many units)
-            </Link>
-          </div>
-        </>
+    <SellShell title="Add New Listing" subtitle={t ? `${t.title} listing` : 'Choose what you are selling'} width="max-w-5xl">
+      <Stepper steps={steps} active={activeIdx} reached={reached} />
+
+      {/* 1 · Type */}
+      {folded('type') ? (
+        <Picked id="type" n={1} title="Type" value={t?.title} detail={t?.sub} onChange={() => open('type')} />
       ) : (
-        <>
-          <h2 className="pt-2 text-[16px] font-semibold text-pt-ink sm:text-[18px]">Select Category</h2>
-          {error ? <ErrorBanner message={error} onRetry={() => setReload((k) => k + 1)} /> : null}
-          {cats === null && !error ? (
-            <SellLoading />
-          ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5 2xl:grid-cols-6" role="radiogroup" aria-label="Category">
-              {(cats || []).map((c) => <CategoryTile key={c.code} c={c} on={cat === c.code} onPick={() => setCat(c.code)} />)}
-            </div>
-          )}
-          {cats && !cats.length && !error ? <p className="text-[13px] text-pt-muted">No categories are available for selling yet.</p> : null}
-        </>
+        <Block id="type" n={1} title="Choose Type" sub="What are you selling?">
+          <div className="grid grid-cols-3 gap-2 sm:max-w-xl sm:gap-3" role="radiogroup" aria-label="Choose Type">
+            {TYPES.map((x) => {
+              const on = type === x.key;
+              return (
+                <button key={x.key} type="button" role="radio" aria-checked={on} onClick={() => pickType(x.key)} className={cx('relative flex flex-col items-center rounded-xl border px-2 py-3 text-center transition', on ? 'border-[1.5px] border-pt-primary bg-pt-tint' : 'border-pt-line bg-white hover:border-pt-primary/50')}>
+                  {on ? <CircleCheck className="absolute right-1.5 top-1.5 h-4 w-4 text-pt-primary" aria-hidden="true" /> : null}
+                  <x.Icon className="h-7 w-7 text-pt-primary" strokeWidth={1.8} aria-hidden="true" />
+                  <span className="mt-1.5 text-[13.5px] font-semibold text-pt-ink">{x.title}</span>
+                  <span className="text-[11px] text-pt-muted">{x.sub}</span>
+                </button>
+              );
+            })}
+          </div>
+          <Link href="/shop-home/sell/bulk" className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-pt-primary">
+            <Boxes className="h-4 w-4" aria-hidden="true" /> Bulk listing (many units)
+          </Link>
+        </Block>
       )}
+
+      {/* Spare Part / Accessory: the existing details form (its own fields, photos, price, Draft / Publish) */}
+      {type && type !== 'DEVICE' && visible('item') ? (
+        <Block id="item" n={2} title={type === 'SPARE_PART' ? 'Spare Part Details, Images & Pricing' : 'Accessory Details, Images & Pricing'} sub="Fill in the details, add photos, set the price, then publish">
+          <SellEmbedContext.Provider value={embed}>
+            <Suspense fallback={<SellLoading />}>
+              <AccessoryListingPage key={type} />
+            </Suspense>
+          </SellEmbedContext.Provider>
+        </Block>
+      ) : null}
+
+      {type === 'DEVICE' ? (
+        <>
+          {/* 2 · Category */}
+          {folded('category') ? (
+            <Picked id="category" n={2} title="Category" value={cat?.name || cat?.code} image={resolveMediaUrl(cat?.imageUrl || cat?.iconUrl) || sellCategoryArt(cat?.code)} onChange={() => open('category')} />
+          ) : visible('category') ? (
+            <Block id="category" n={2} title="Category">
+              {listBody(
+                cats,
+                (rows) => (
+                  <div className={GRID} role="radiogroup" aria-label="Category">
+                    {rows.map((c) => <CategoryTile key={c.code} c={c} on={cat?.code === c.code} onPick={() => pickCategory(c)} />)}
+                  </div>
+                ),
+                'No categories are available for selling yet.',
+              )}
+            </Block>
+          ) : null}
+
+          {/* 3 · Brand */}
+          {folded('brand') ? (
+            <Picked id="brand" n={3} title="Brand" value={brand?.name} image={resolveMediaUrl(brand?.imageUrl) || (brand?.imageBase64 ? `data:image/png;base64,${brand.imageBase64}` : null)} onChange={() => open('brand')} />
+          ) : visible('brand') ? (
+            <Block id="brand" n={3} title="Brand" sub={cat?.name ? `${cat.name} brands` : null}>
+              <SearchBox value={query} onChange={setQuery} placeholder="Search brands" />
+              {listBody(
+                brands,
+                (rows) => (
+                  <div className={GRID}>
+                    {rows.map((b) => (
+                      <SellTile key={b.id} imageUrl={resolveMediaUrl(b.imageUrl) || (b.imageBase64 ? `data:image/png;base64,${b.imageBase64}` : null)} name={b.name} imageClassName="h-10" onClick={() => pickBrand(b)} />
+                    ))}
+                  </div>
+                ),
+                'No brands are linked to this category yet.',
+              )}
+            </Block>
+          ) : null}
+
+          {/* 4 · Model */}
+          {folded('model') ? (
+            <Picked id="model" n={4} title="Model" value={model?.name} detail={brand?.name} image={modelImageSrc(model)} onChange={() => open('model')} />
+          ) : visible('model') ? (
+            <Block id="model" n={4} title="Model" sub={[brand?.name, cat?.name].filter(Boolean).join(' · ')}>
+              <SearchBox value={query} onChange={setQuery} placeholder="Search models" />
+              {listBody(
+                models,
+                (rows) => (
+                  <div className={GRID}>
+                    {rows.map((m) => <SellTile key={m.id} imageUrl={modelImageSrc(m)} name={m.name} fallbackIcon={Smartphone} imageClassName="h-16" onClick={() => pickModel(m)} />)}
+                  </div>
+                ),
+                'No models are enabled for selling in master data.',
+              )}
+            </Block>
+          ) : null}
+
+          {/* 5 · Device Details (colour, RAM / storage) */}
+          {folded('details') ? (
+            <Picked id="details" n={5} title="Device Details" value={[device?.color, deviceSpecs(device)].filter(Boolean).join(' · ') || model?.name} onChange={() => open('details')} />
+          ) : visible('details') ? (
+            <Block id="details" n={5} title="Device Details" sub="Colour and variant">
+              <SellEmbedContext.Provider value={embed}>
+                <SelectVariantPage />
+              </SellEmbedContext.Provider>
+            </Block>
+          ) : null}
+
+          {/* 6–7 · Device Condition & Product Images */}
+          {folded('condition') ? (
+            <Picked
+              id="condition"
+              n={6}
+              title="Condition & Images"
+              value={[ITEM_LABEL[draft?.itemCondition], WORKING_LABEL[draft?.workingCondition]].filter(Boolean).join(' · ') || '—'}
+              detail={`${draftPhotoList(draft).length} photo${draftPhotoList(draft).length === 1 ? '' : 's'}${draft?.videoUrl ? ' + video' : ''}${device?.imei ? ` · IMEI ${device.imei}` : ''}`}
+              onChange={() => open('condition')}
+            />
+          ) : visible('condition') ? (
+            <Block id="condition" n={6} title="Device Condition & Product Images" sub="Condition, device checks, IMEI / serial, photos (3–10) and an optional video">
+              <SellEmbedContext.Provider value={embed}>
+                <ConditionPage />
+              </SellEmbedContext.Provider>
+            </Block>
+          ) : null}
+
+          {/* 8–9 · Pricing, Review & Publish */}
+          {visible('publish') ? (
+            <Block id="publish" n={7} title="Pricing, Review & Publish" sub="Set the price and who can buy, check the summary, then publish">
+              <SellEmbedContext.Provider value={embed}>
+                <PublishPage />
+              </SellEmbedContext.Provider>
+            </Block>
+          ) : null}
+        </>
+      ) : null}
     </SellShell>
   );
 }

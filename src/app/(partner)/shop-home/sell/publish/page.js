@@ -14,9 +14,8 @@ import { Check, Minus, Pencil, Plus } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import Link from '@/components/PortalLink';
-import { SellButton, SellFooter, SellLoading, SellMissingDraft, SellShell } from '@/components/shop-dashboard/SellStep';
+import { SellButton, SellFooter, SellLoading, SellMissingDraft, SellShell, useSellEmbed, useSellGo } from '@/components/shop-dashboard/SellStep';
 import SellStepper from '@/components/shop-dashboard/SellStepper';
-import { useRouter } from '@/lib/portalNavigation';
 import { SELL_STEP_HREF, currentShopId } from '@/lib/sellFlow';
 import { buildDeviceListing, createSellListing, deviceSpecs, draftPhotoList, saveSellDraft, startSellDraft, useSellDraft } from '@/lib/sellListing';
 import { newClientRef } from '@/lib/listingRules';
@@ -45,12 +44,15 @@ const Row = ({ label, value }) => (value ? (
     <span className="min-w-0 flex-1 font-semibold text-pt-ink">{value}</span>
   </div>
 ) : null);
-const Head = ({ title, href }) => (
+function Head({ title, href }) {
+  const embed = useSellEmbed();
+  return (
   <div className="mt-3 flex items-center border-t border-pt-line pt-3">
     <span className="flex-1 text-[13.5px] font-semibold text-pt-ink">{title}</span>
-    {href ? <Link href={href} className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-pt-primary"><Pencil className="h-3.5 w-3.5" aria-hidden="true" />Edit</Link> : null}
+    {href && embed?.onEdit ? <button type="button" onClick={() => embed.onEdit(href)} className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-pt-primary"><Pencil className="h-3.5 w-3.5" aria-hidden="true" />Edit</button> : href ? <Link href={href} className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-pt-primary"><Pencil className="h-3.5 w-3.5" aria-hidden="true" />Edit</Link> : null}
   </div>
-);
+  );
+}
 
 /** App ChoiceCard: title + sub with a round check on the right. */
 function ChoiceCard({ title, sub, on, onClick }) {
@@ -66,7 +68,7 @@ function ChoiceCard({ title, sub, on, onClick }) {
 }
 
 export default function PublishPage() {
-  const router = useRouter();
+  const go = useSellGo();
   const draft = useSellDraft();
   const [priceText, setPriceText] = useState(null); // null = untouched → draft
   const [qty, setQty] = useState(null);
@@ -122,7 +124,7 @@ export default function PublishPage() {
       const body = buildDeviceListing(draft, priceNum, currentShopId());
       const res = await createSellListing({ ...body, fulfilmentOptions: ff.fulfilmentOptions, negotiable: false, quantity, imei: imei || null, assessmentJson: withSellFulfilment(body.assessmentJson, ff.sellFulfilment) }, { clientRef });
       startSellDraft({ listed: { id: res?.id || null, title, price: priceNum, image: photos[0], specs: [device.storageLabel, conditionLine].filter(Boolean).join(' · '), status: 'ACTIVE' } });
-      router.replace(SELL_STEP_HREF.listed);
+      go(SELL_STEP_HREF.listed, { replace: true });
     } catch (err) {
       notifyError(err?.message || 'Could not publish the listing.');
       setBusy(false);
