@@ -10,15 +10,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from '@/components/PortalLink';
 import { useRouter, useSearchParams } from '@/lib/portalNavigation';
-import { ArrowLeft, CheckCircle2, Circle, Copy, Eye, EyeOff, Loader2, Package, Phone, Receipt, Store, Truck, UserCheck, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Circle, Copy, Eye, EyeOff, Loader2, Package, Phone, Receipt, Store, Truck, XCircle } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
+import EmployeeAssignModal from '@/components/shop-dashboard/EmployeeAssignModal';
 import StatusBadge from '@/components/shop-dashboard/StatusBadge';
 import { BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, ConfirmDialog, Modal, rupees } from '@/components/shop-dashboard/listings/ListingDialogs';
-import { asList, buySellErrorMessage, listShopStaff, sellApi } from '@/lib/buySellApi';
+import { buySellErrorMessage, sellApi } from '@/lib/buySellApi';
 import { SELL_ORDER_STATUS } from '@/lib/buySellStatus';
-import { assignableStaff, fmtDateTime, fulfilmentLabel, handoverErrors, isHome, isVisit, orderActions, orderTimeline, pinVisible, receiptEligible } from '@/lib/sellOrders';
+import { fmtDateTime, fulfilmentLabel, handoverErrors, isHome, isVisit, orderActions, orderTimeline, pinVisible, receiptEligible } from '@/lib/sellOrders';
 import { notifyError, notifySuccess } from '@/lib/toast';
 
 const CARD = 'rounded-3xl border border-[#ECECEC] bg-white p-4 sm:p-5';
@@ -35,53 +36,20 @@ function Row({ label, children }) {
 }
 
 function AssignDialog({ order, busy, onAssign, onClose }) {
-  const [staff, setStaff] = useState(null);
-  const [err, setErr] = useState('');
-  const [pick, setPick] = useState(order.assignedStaffUserId || '');
-  useEffect(() => {
-    Promise.all([listShopStaff(), sellApi.listOrders().catch(() => [])])
-      .then(([techs, orders]) => setStaff(assignableStaff(asList(techs), asList(orders))))
-      .catch((e) => setErr(buySellErrorMessage(e, 'Could not load employees.')));
-  }, []);
-  const same = pick && pick === order.assignedStaffUserId && String(order.status).toUpperCase() === 'ASSIGNED';
+  // Shared eligibility popup; the delivery API takes the employee's user id. Server re-checks attendance.
   return (
-    <Modal
+    <EmployeeAssignModal
+      open
       title={order.assignedStaffUserId ? 'Reassign Delivery Employee' : 'Assign Delivery Employee'}
-      onClose={onClose}
-      busy={busy}
-      footer={
-        <>
-          <button type="button" className={BTN_OUTLINE} onClick={onClose} disabled={busy}>Cancel</button>
-          <button type="button" className={BTN_PRIMARY} disabled={busy || !pick || same} onClick={() => onAssign(pick)}>
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Assign
-          </button>
-        </>
-      }
-    >
-      <p className="mb-3 text-[13px] text-[#666666]">Only active employees who are checked in are listed. A new pickup PIN is created on every (re)assignment.</p>
-      {err ? <ErrorBanner message={err} /> : staff === null ? (
-        <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#035C6C]" />
-      ) : !staff.length ? (
-        <p className="rounded-xl bg-[#F8F8F8] px-3 py-6 text-center text-sm text-[#666666]">No employees are checked in right now.</p>
-      ) : (
-        <ul className="space-y-2" role="radiogroup" aria-label="Employee">
-          {staff.map((s) => (
-            <li key={s.userId}>
-              <button type="button" role="radio" aria-checked={pick === s.userId} onClick={() => setPick(s.userId)} className={cx('flex w-full items-center gap-3 rounded-2xl border-[1.5px] p-3 text-left', pick === s.userId ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#ECECEC]')}>
-                <UserCheck className="h-5 w-5 text-[#035C6C]" aria-hidden="true" />
-                <span className="min-w-0 flex-1">
-                  <span className="block font-bold text-[#111111]">{s.name}</span>
-                  <span className="text-[12.5px] text-[#666666]">{s.userId === order.assignedStaffUserId ? 'Currently assigned' : s.role || 'Shop employee'}</span>
-                </span>
-                <span className={cx('rounded-full px-2 py-0.5 text-[11.5px] font-semibold', s.active ? 'bg-amber-50 text-amber-800' : 'bg-[#E3F6EA] text-[#15803D]')}>
-                  {s.active ? `Busy · ${s.active} active` : 'Available'}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Modal>
+      icon={Truck}
+      currentId={order.assignedStaffUserId && String(order.status).toUpperCase() === 'ASSIGNED' ? String(order.assignedStaffUserId) : null}
+      keyOf={(e) => e.userId}
+      onClose={() => !busy && onClose()}
+      onConfirm={async (e) => {
+        const ok = await onAssign(e.userId);
+        if (ok === false) throw new Error('Assignment failed — attendance or order status may have changed. The list was refreshed.');
+      }}
+    />
   );
 }
 

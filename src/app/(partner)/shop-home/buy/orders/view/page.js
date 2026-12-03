@@ -17,12 +17,13 @@ import { ArrowLeft, CalendarClock, Check, CheckCircle2, ClipboardCheck, CreditCa
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
+import EmployeeAssignModal from '@/components/shop-dashboard/EmployeeAssignModal';
 import StatusBadge from '@/components/shop-dashboard/StatusBadge';
 import { BTN_DANGER, BTN_OUTLINE, BTN_PRIMARY, ConfirmDialog, Modal, rupees } from '@/components/shop-dashboard/listings/ListingDialogs';
-import { buyApi, buySellErrorMessage, listShopStaff } from '@/lib/buySellApi';
+import { buyApi, buySellErrorMessage } from '@/lib/buySellApi';
 import ContinueInAppModal from '@/components/shop-dashboard/purchase/ContinueInAppModal';
 import { PURCHASE_STATUS } from '@/lib/buySellStatus';
-import { FULFILMENT, STAFF_STATE, cancelError, nextDays, pickupStaff, pickupSteps, purchaseActionsP4, scheduleError, timeSlots } from '@/lib/buyLeads';
+import { FULFILMENT, cancelError, nextDays, pickupSteps, purchaseActionsP4, scheduleError, timeSlots } from '@/lib/buyLeads';
 import PurchaseLifecycle, { InspectionReview } from '@/components/shop-dashboard/purchase/PurchaseLifecycle';
 import { notifyError, notifySuccess } from '@/lib/toast';
 
@@ -116,47 +117,21 @@ function ScheduleDialog({ p, busy, onSave, onClose }) {
 }
 
 function AssignDialog({ p, busy, onSave, onClose }) {
-  const [staff, setStaff] = useState(null);
-  const [err, setErr] = useState('');
-  const [pick, setPick] = useState('');
-  useEffect(() => {
-    Promise.all([listShopStaff(), buyApi.listPurchases().catch(() => [])])
-      .then(([t, ps]) => setStaff(pickupStaff(Array.isArray(t) ? t : [], Array.isArray(ps) ? ps : [], p.pickup?.personId || p.pickupPersonId)))
-      .catch((e) => setErr(buySellErrorMessage(e, 'Could not load employees.')));
-  }, [p]);
-  const sel = staff?.find((s) => s.id === pick);
+  // Shared eligibility popup (pickup persons first). Server re-checks attendance.
+  const current = p.pickup?.personId || p.pickupPersonId;
   return (
-    <Modal
-      title={p.pickup?.personId || p.pickupPersonId ? 'Reassign Pickup Person' : 'Assign Pickup Person'}
-      onClose={onClose}
-      busy={busy}
-      footer={
-        <>
-          <button type="button" className={BTN_OUTLINE} onClick={onClose} disabled={busy}>Cancel</button>
-          <button type="button" className={BTN_PRIMARY} disabled={busy || !sel || sel.current} onClick={() => onSave(pick)}>
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Assign
-          </button>
-        </>
-      }
-    >
-      <p className="mb-3 text-[13px] text-[#666666]">Employees need an Employee App login and must be checked in today. The server re-checks attendance.</p>
-      {err ? <ErrorBanner message={err} /> : staff === null ? <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#035C6C]" /> : !staff.length ? (
-        <p className="rounded-xl bg-[#F8F8F8] px-3 py-6 text-center text-sm text-[#666666]">No pickup persons yet. Add employees in Employee → Team.</p>
-      ) : (
-        <ul className="space-y-2" role="radiogroup" aria-label="Pickup person">
-          {staff.map((s) => (
-            <li key={s.id}>
-              <button type="button" role="radio" aria-checked={pick === s.id} disabled={!s.selectable} onClick={() => setPick(s.id)} className={cx('flex w-full items-center gap-3 rounded-2xl border-[1.5px] p-3 text-left disabled:cursor-not-allowed disabled:opacity-50', pick === s.id ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#ECECEC]')}>
-                <UserCheck className="h-5 w-5 text-[#035C6C]" />
-                <span className="min-w-0 flex-1"><span className="block font-bold text-[#111111]">{s.name}</span><span className="text-[12.5px] text-[#666666]">{s.current ? 'Currently assigned' : s.role || 'Employee'}</span></span>
-                <span className={cx('rounded-full px-2 py-0.5 text-[11.5px] font-semibold', s.state === 'AVAILABLE' ? 'bg-[#E3F6EA] text-[#15803D]' : s.state === 'ON_JOB' ? 'bg-amber-50 text-amber-800' : 'bg-[#F3F3F3] text-[#666666]')}>{STAFF_STATE[s.state]}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {sel?.current ? <p className="mt-2 text-xs font-semibold text-[#B91C1C]">This employee already has the pickup. Choose another one to reassign.</p> : null}
-    </Modal>
+    <EmployeeAssignModal
+      open
+      title={current ? 'Reassign Pickup Person' : 'Assign Pickup Person'}
+      icon={UserCheck}
+      currentId={current ? String(current) : null}
+      filter={(e) => /pickup/i.test(e.role)}
+      onClose={() => !busy && onClose()}
+      onConfirm={async (e) => {
+        const ok = await onSave(e.id);
+        if (ok === false) throw new Error('Assignment failed — attendance or pickup status may have changed. The list was refreshed.');
+      }}
+    />
   );
 }
 
