@@ -25,7 +25,13 @@ export default function AssignPickupPersonModal({ open, bookingId, currentId, bo
     if (!open) return;
     setSelected(currentId || null);
     setStaff(null);
-    fetchTechnicians().then((r) => setStaff(Array.isArray(r) ? r : [])).catch(() => setStaff([]));
+    fetchTechnicians().then((r) => {
+      const rows = Array.isArray(r) ? r : [];
+      setStaff(rows);
+      const p = rows.filter(isPickupRole);
+      const pool = p.length ? p : rows;
+      if (!currentId && pool.length === 1) setSelected(pool[0].id);
+    }).catch(() => setStaff([]));
   }, [open, currentId]);
 
   if (!open) return null;
@@ -78,8 +84,8 @@ export default function AssignPickupPersonModal({ open, bookingId, currentId, bo
             })}
         </div>
 
-        <button type="button" disabled={!selected || saving || selected === currentId} onClick={save} className="mt-4 w-full rounded-full bg-[#035C6C] py-3 text-[15px] font-extrabold text-white disabled:opacity-50">
-          {saving ? 'Assigning…' : currentId ? 'Reassign' : 'Assign'}
+        <button type="button" disabled={!selected || saving || (Boolean(currentId) && selected === currentId)} onClick={save} className="mt-4 w-full rounded-full bg-[#035C6C] py-3 text-[15px] font-extrabold text-white disabled:opacity-50">
+          {saving ? 'Assigning…' : !selected ? 'Select a pickup person' : currentId ? 'Reassign' : 'Assign'}
         </button>
       </div>
     </div>
