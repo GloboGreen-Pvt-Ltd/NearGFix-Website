@@ -46,12 +46,12 @@ export default function BuyBanner({ banners = [], onBrowse, heroImage }) {
 
   return (
     <section aria-label="Buy offers" aria-roledescription="carousel" className="flex w-full flex-col items-center" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div className="w-full touch-pan-y overflow-hidden rounded-[22px] border border-[#E6EAEE] bg-white shadow-[0_4px_14px_rgba(3,92,108,0.08)] sm:h-[200px] lg:h-[230px]" onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { drag.x = null; setPaused(false); }}>
+      <div className="w-full touch-pan-y overflow-hidden rounded-[22px] border border-[#E6EAEE] bg-white shadow-[0_4px_14px_rgba(3,92,108,0.08)] h-[177px] sm:h-[248px] lg:h-[304px]" onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { drag.x = null; setPaused(false); }}>
         <div className="flex h-full transition-transform duration-300 ease-out motion-reduce:transition-none" style={{ transform: `translateX(-${current * 100}%)` }}>
           {slides.map((x, i) => (
             <div key={x.id || x.src} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${count}`} aria-hidden={i === current ? undefined : 'true'} className="h-full w-full shrink-0">
               {x.id === '__hero' ? (
-                <div className="relative flex aspect-[2/1] w-full items-center overflow-hidden bg-gradient-to-r from-[#EEF7F7] to-[#E2F1F1] p-5 sm:aspect-auto sm:h-full sm:p-7 lg:px-12">
+                <div className="relative flex h-full w-full items-center overflow-hidden bg-gradient-to-r from-[#EEF7F7] to-[#E2F1F1] p-5 sm:p-7 lg:px-12">
                   <span aria-hidden="true" className="absolute -right-[10%] top-1/2 h-[150%] w-[52%] -translate-y-1/2 rounded-full bg-[#A3D8D3]" />
                   <span aria-hidden="true" className="absolute -right-[18%] top-[35%] h-[150%] w-[50%] rounded-full bg-[#1E6E78]" />
                   <div className="relative z-10 min-w-0 flex-1">
@@ -62,12 +62,12 @@ export default function BuyBanner({ banners = [], onBrowse, heroImage }) {
                     </button>
                   </div>
                   {/* eslint-disable-next-line @next/next/no-img-element -- app Buy art on cdn.neargfix.com. */}
-                  <img src={heroImage || HERO_IMAGE} alt="" draggable={false} className="relative z-10 h-[120px] w-[38%] max-w-[320px] object-contain sm:h-[160px] lg:h-[190px]" />
+                  <img src={heroImage || HERO_IMAGE} alt="" draggable={false} className="relative z-10 h-[130px] w-[38%] max-w-[360px] object-contain sm:h-[190px] lg:h-[240px]" />
                 </div>
               ) : (
                 // Same frame as Upgrade Your Business: text + Book Now on the left, the banner's repair photo
                 // (its right part, full height, undistorted) with the warranty badge on the right.
-                <div className="relative flex aspect-[2/1] w-full items-center overflow-hidden bg-gradient-to-r from-white via-[#F7FAFB] to-[#EEF4F6] sm:aspect-auto sm:h-full">
+                <div className="relative flex h-full w-full items-center overflow-hidden bg-gradient-to-r from-white via-[#F7FAFB] to-[#EEF4F6]">
                   <span aria-hidden="true" className="absolute inset-y-0 right-0 w-[44%] max-w-[360px] bg-no-repeat sm:w-[300px] lg:w-[345px]" style={{ backgroundImage: `url("${x.src}")`, backgroundSize: 'auto 100%', backgroundPosition: 'right center' }} />
                   <span aria-hidden="true" className="absolute inset-y-0 right-[calc(min(44%,360px)-48px)] w-12 bg-gradient-to-r from-[#EEF4F6] to-transparent sm:right-[252px] lg:right-[297px]" />
                   <div className="relative z-10 min-w-0 flex-1 p-5 pr-[46%] sm:p-7 sm:pr-[320px] lg:px-12 lg:pr-[370px]">
