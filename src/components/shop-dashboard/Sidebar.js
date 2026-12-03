@@ -266,7 +266,7 @@ function TopDropdown({ section, activeKey, directKeys, badges }) {
   );
 }
 
-const TOP_TAB = 'relative inline-flex h-11 items-center gap-1.5 whitespace-nowrap px-3 text-[14px] font-semibold transition';
+const TOP_TAB = 'relative inline-flex h-11 items-center gap-1 whitespace-nowrap px-2 text-[13px] font-semibold transition xl:gap-1.5 xl:px-3 xl:text-[14px]';
 const TOP_ACTIVE = 'text-[#035C6C] after:absolute after:inset-x-3 after:bottom-0 after:h-[2.5px] after:rounded-full after:bg-[#035C6C]';
 const TOP_IDLE = 'text-[#111111] hover:text-[#035C6C]';
 
