@@ -22,7 +22,7 @@ import { useRouter } from '@/lib/portalNavigation';
 import { ArrowDown, ArrowRight, ArrowUp, Bike, Box, CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, CircleX, Clock, PackageCheck, ShoppingCart, Smartphone, Store, Tag, Truck, Undo2, User, Wrench } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
-import HeroCarousel from '@/components/site/HeroCarousel';
+import BuyBanner from '@/components/shop-dashboard/BuyBanner';
 import BuySellOverview from '@/components/shop-dashboard/BuySellOverview';
 import { BUY_HREF, awaitingQuote, formatRupees, loadBuyFeed, priceOf, rememberBuyItem, sellerLabel } from '@/lib/buyFlow';
 import { loadCatalog, resolveMediaUrl } from '@/lib/deviceImage';
@@ -541,7 +541,7 @@ export default function ShopHomePage() {
 
   return (
     <div className="-m-4 min-w-0 space-y-4 overflow-x-clip bg-[#F7F8FA] p-4 sm:-m-6 sm:space-y-5 sm:p-6">
-      <OverviewKpis rows={orderRows} tickets={tickets} loading={loading} hero={<HeroCarousel height="compact" className="w-full" />} />
+      <OverviewKpis rows={orderRows} tickets={tickets} loading={loading} hero={<BuyBanner onBrowse={() => router.push("/shop-home/services/marketplace/")} />} />
       <ServiceBanners />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]">
         <AttentionPanel rows={orderRows} buyNew={buyRows ? buyRows.length : 0} readyCollection={pickupCounts.ready} />
