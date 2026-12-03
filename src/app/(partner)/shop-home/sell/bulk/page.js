@@ -15,8 +15,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from '@/components/PortalLink';
+import { useRouter } from '@/lib/portalNavigation';
 import {
+  ArrowLeft,
   CheckCircle2,
+  ImageIcon,
+  LayoutGrid,
+  List,
+  Send,
+  Upload,
   Download,
   FileSpreadsheet,
   ImagePlus,
@@ -56,7 +63,7 @@ import {
   templateRows,
   validateAll,
 } from '@/lib/bulkListing';
-import { fetchCategoryBrands, fetchModelOptions, fetchSellCategories, fetchSellModels } from '@/lib/sellFlow';
+import { fetchCategoryBrands, fetchModelOptions, fetchSellCategories, fetchSellModels, sellCategoryArt } from '@/lib/sellFlow';
 import { uploadSellPhoto } from '@/lib/sellListing';
 import { notifyError, notifySuccess } from '@/lib/toast';
 
@@ -101,19 +108,47 @@ const masterSig = (r) => [r.category, r.brand, r.model, r.storage, r.ram].map((v
 
 /* -------------------------------------------------------------- pieces */
 
+const STEP_ICONS = [Upload, LayoutGrid, ImageIcon, Send];
+const TYPE_INFO = {
+  DEVICE: { sub: 'Mobile, Laptop etc.', art: () => [sellCategoryArt('MOBILE'), sellCategoryArt('LAPTOP')] },
+  SPARE_PART: { sub: 'Screens, batteries etc.', art: () => ['/images/category-spares.png'] },
+  ACCESSORY: { sub: 'Chargers, cases etc.', art: () => [sellCategoryArt('AUDIO')] },
+};
+
 function Stepper({ step }) {
   return (
-    <ol className="flex flex-wrap items-center gap-2 text-[12.5px] font-semibold">
-      {STEPS.map((s, i) => (
-        <li key={s} className="flex items-center gap-2">
-          <span className={cx('flex h-6 w-6 items-center justify-center rounded-full text-[11px]', i < step ? 'bg-pt-primary text-white' : i === step ? 'bg-pt-tint text-pt-primary ring-2 ring-pt-primary' : 'bg-[#F3F3F3] text-[#98A2B3]')}>
-            {i < step ? '✓' : i + 1}
-          </span>
-          <span className={i === step ? 'text-pt-ink' : 'text-[#98A2B3]'}>{s}</span>
-          {i < STEPS.length - 1 ? <span className="h-px w-5 bg-pt-line" aria-hidden="true" /> : null}
-        </li>
-      ))}
+    <ol className="flex w-full overflow-x-auto rounded-xl border border-pt-line bg-[#F1F3F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Bulk listing steps">
+      {STEPS.map((s, i) => {
+        const Icon = STEP_ICONS[i];
+        const on = i === step;
+        const done = i < step;
+        return (
+          <li key={s} aria-current={on ? 'step' : undefined} className={cx('relative flex min-w-[96px] flex-1 flex-col items-center gap-1.5 rounded-lg px-2 py-3', on ? 'bg-pt-tint text-pt-primary after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-pt-primary' : done ? 'text-pt-ink' : 'text-pt-muted')}>
+            <span className="relative">
+              <Icon className="h-6 w-6" strokeWidth={1.7} aria-hidden="true" />
+              {done ? <span className="absolute -right-2 -top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-pt-success text-[9px] font-bold text-white">✓</span> : null}
+            </span>
+            <span className={cx('whitespace-nowrap text-pt-label sm:text-pt-sub', on ? 'font-semibold' : 'font-medium')}>{s}</span>
+          </li>
+        );
+      })}
     </ol>
+  );
+}
+
+/** Listing-type card art (same product images as Add Listing). */
+function TypeArt({ type, Icon }) {
+  const [broken, setBroken] = useState([]);
+  const srcs = (TYPE_INFO[type]?.art() || []).filter((u, i) => u && !broken.includes(i));
+  return (
+    <span className="flex h-16 w-28 shrink-0 items-center justify-center gap-1 sm:h-20 sm:w-36">
+      {srcs.length
+        ? srcs.map((u, i) => (
+          // eslint-disable-next-line @next/next/no-img-element -- category art (CDN / local asset).
+          <img key={u} src={u} alt="" onError={() => setBroken((x) => [...x, i])} className="h-full max-w-[50%] flex-1 object-contain" />
+        ))
+        : <Icon className="h-8 w-8 text-pt-primary" aria-hidden="true" />}
+    </span>
   );
 }
 
@@ -138,6 +173,7 @@ function Chip({ tone, children }) {
 /* ------------------------------------------------------------------ page */
 
 export default function BulkListingPage() {
+  const router = useRouter();
   const [s, setS] = useState(null); // persisted flow state
   const [mode, setMode] = useState(null); // 'v2' | 'legacy' | 'error'
   const [modeErr, setModeErr] = useState('');
@@ -299,14 +335,17 @@ export default function BulkListingPage() {
   const editable = s.rows.filter((r) => !r.result?.productId);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-pt-title text-pt-ink">Bulk Listing</h1>
-          <p className="mt-0.5 text-[14px] text-pt-muted">Add multiple products at once</p>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <button type="button" onClick={() => router.back()} aria-label="Back" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pt-line bg-white text-pt-ink transition hover:bg-pt-page"><ArrowLeft className="h-5 w-5" aria-hidden="true" /></button>
+          <div className="min-w-0">
+            <h1 className="text-pt-title text-pt-ink">Bulk Listing</h1>
+            <p className="text-pt-body text-pt-muted">Add multiple products at once</p>
+          </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/shop-home/sell/my-listings" className={BTN_OUTLINE}>My Listings</Link>
+          <Link href="/shop-home/sell/my-listings" className={cx(BTN_OUTLINE, 'border-pt-primary text-pt-primary')}><List className="h-4 w-4" aria-hidden="true" />My Listings</Link>
           {s.rows.length ? <button type="button" className={BTN_OUTLINE} onClick={() => setConfirmReset(true)}>Start New Bulk</button> : null}
         </div>
       </div>
@@ -324,7 +363,7 @@ export default function BulkListingPage() {
       {s.step === 0 ? (
         <>
           <section className="rounded-xl border border-pt-line bg-white p-4 sm:p-5">
-            <h2 className="text-[16px] font-semibold text-pt-ink">Select Listing Type</h2>
+            <h2 className="text-pt-section text-pt-ink">Select Listing Type</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Listing type">
               {Object.entries(BULK_TYPES).map(([key, t]) => {
                 const Icon = TYPE_ICON[key];
@@ -337,12 +376,14 @@ export default function BulkListingPage() {
                     aria-checked={on}
                     disabled={locked && !on}
                     onClick={() => patch((cur) => (cur.type === key ? {} : { type: key, rows: [], shared: [] }))}
-                    className={cx('flex items-center gap-3 rounded-xl border-[1.5px] p-4 text-left transition disabled:opacity-50', on ? 'border-pt-primary bg-pt-tint' : 'border-pt-line hover:bg-pt-page')}
+                    className={cx('flex items-center gap-3 rounded-xl border-[1.5px] p-3 text-left transition disabled:opacity-50 sm:gap-4 sm:p-4', on ? 'border-pt-primary bg-pt-tint' : 'border-pt-line bg-white hover:bg-pt-page')}
                   >
-                    <span className={cx('flex h-11 w-11 items-center justify-center rounded-full', on ? 'bg-pt-primary text-white' : 'bg-[#F3F3F3] text-pt-primary')}>
-                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    <span aria-hidden="true" className={cx('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2', on ? 'border-pt-primary' : 'border-[#C9CED6]')}>{on ? <span className="h-2.5 w-2.5 rounded-full bg-pt-primary" /> : null}</span>
+                    <TypeArt type={key} Icon={Icon} />
+                    <span className="min-w-0">
+                      <span className="block text-pt-sub text-pt-ink sm:text-[18px]">{t.label}</span>
+                      <span className="block text-pt-label font-normal text-pt-muted">{TYPE_INFO[key]?.sub}</span>
                     </span>
-                    <span className="font-bold text-pt-ink">{t.label}</span>
                   </button>
                 );
               })}
