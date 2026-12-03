@@ -222,9 +222,9 @@ const visibleSection = (key, shopOwner, keepDirect = false) => {
   const owner = isOwnerSession(shopOwner);
   return { ...full, items: full.items.filter((i) => (owner || !i.ownerOnly) && (keepDirect || i.inSection !== false)) };
 };
-// Top bar: Home · Repair · Buy · Sell · Employees · Reports · Settings. Customers / Enquiry sit in Repair, Business Overview in Reports.
+// Top bar: Home · Repair · Buy · Sell · Employees · Reports · Settings. Customers / Enquiry sit in Repair; Reports lists Revenue, Service Status and Cash Book.
 const TOP_MENU = [{ type: 'dashboard' }, ...['services', 'buying', 'selling', 'employee', 'reports', 'settings'].map((key) => ({ type: 'section', key }))];
-const TOP_DIRECT = { services: true, reports: true };
+const TOP_DIRECT = { services: true };
 
 /** Desktop top menu (lg+): Dashboard · Services ▾ · Buy ▾ · Sell ▾ · Employee ▾ · Customers · Enquiry · Reports ▾ · Settings ▾ */
 // Tabs whose label itself opens a home page (that item is then left out of the dropdown).
