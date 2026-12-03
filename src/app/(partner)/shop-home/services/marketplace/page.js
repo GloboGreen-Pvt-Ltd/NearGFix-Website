@@ -129,6 +129,8 @@ const SELLERS = [
   { value: 'SHOP', label: 'Shops' },
 ];
 
+// Spares tile art (local asset; Spares is a synthetic tab with no master-data image).
+const SPARES_ART = '/images/category-spares.png';
 const CONTROL = 'rounded-xl border border-pt-line bg-pt-page';
 const RAIL_SIZE = 10;
 
@@ -754,7 +756,7 @@ export default function MarketplacePage() {
               className="group flex w-[84px] shrink-0 flex-col items-center"
             >
               <span className={cx('flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-xl bg-white p-2 shadow-pt-card transition lg:h-[76px] lg:w-[76px]', selected ? 'border-[2.5px] border-pt-primary' : 'border border-[#F0F0F0] group-hover:border-pt-primary/40')}>
-                <Img src={[resolveMediaUrl(c.imageUrl), sellCategoryArt(c.code), sellCategoryArt(c.name)]} fallbackIcon={Fallback} iconClassName={cx('h-8 w-8', c.code === 'ALL' && 'text-pt-primary')} />
+                <Img src={[c.code === 'SPARES' ? SPARES_ART : null, resolveMediaUrl(c.imageUrl), sellCategoryArt(c.code), sellCategoryArt(c.name)].filter(Boolean)} fallbackIcon={Fallback} iconClassName={cx('h-8 w-8', c.code === 'ALL' && 'text-pt-primary')} />
               </span>
               <span className={cx('mt-1.5 line-clamp-2 w-full text-center text-pt-meta leading-tight', selected ? 'font-semibold text-pt-primary' : 'font-semibold text-pt-primary/90')}>{c.name}</span>
             </button>
