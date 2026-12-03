@@ -26,6 +26,23 @@ import { priceItemsFromTicket } from '@/lib/invoice';
 import { bookingRef } from '@/lib/orderStages';
 import { notifyError, notifySuccess } from '@/lib/toast';
 import { uploadShopDevicePhoto } from '@/lib/shopBooking';
+import { enrichWithCatalog, getDeviceImage, resolveMediaUrl } from '@/lib/deviceImage';
+
+/** Device photo: the ticket's own image, else the catalogue model image, else the category art. */
+function useDeviceImage(ticket) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    if (!ticket) return undefined;
+    let live = true;
+    setSrc(resolveMediaUrl(ticket.deviceImageUrl) || '');
+    enrichWithCatalog([ticket])
+      .then(([t]) => { if (live) setSrc(resolveMediaUrl(t?.deviceImageUrl) || getDeviceImage(t || ticket) || ''); })
+      .catch(() => { if (live) setSrc(getDeviceImage(ticket) || ''); });
+    return () => { live = false; };
+  }, [ticket]);
+  return src;
+}
+
 
 const RE_ESTIMABLE = ['CREATED', 'ASSIGNED', 'IN_DIAGNOSIS', 'QUOTED', 'APPROVED', 'IN_REPAIR'];
 const SERVICE_CHARGE_CODE = 'SERVICE_CHARGE';
@@ -57,6 +74,7 @@ export default function ReEstimatePage() {
   const backHref = `/shop-home/services/bookings/view/details/?id=${encodeURIComponent(bookingId)}`;
 
   const [ticket, setTicket] = useState(null);
+  const deviceImg = useDeviceImage(ticket);
   const [catalog, setCatalog] = useState([]);
   const [mainCats, setMainCats] = useState([]);
   const [grouped, setGrouped] = useState([]);
@@ -236,7 +254,7 @@ export default function ReEstimatePage() {
           <>
             {closed ? <div className="mb-3"><ErrorBanner message="Re-estimate is closed once the repair is ready." /></div> : null}
             <Card className="mb-4 flex flex-wrap items-center gap-3 !p-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-pt-tint text-pt-primary"><Smartphone className="h-5 w-5" aria-hidden="true" /></span>
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-pt-page">{deviceImg ? <img src={deviceImg} alt="" className="h-[88%] w-[88%] object-contain" /> : <Smartphone className="h-5 w-5 text-pt-primary" aria-hidden="true" />}</span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-pt-card text-pt-ink">{deviceName}</p>
                 <p className="text-pt-meta text-pt-muted">#{bookingRef(ticket)}{status ? ` · ${status.replace(/_/g, ' ')}` : ''}</p>

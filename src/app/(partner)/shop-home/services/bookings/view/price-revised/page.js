@@ -17,7 +17,23 @@ import { shopRequest } from '@/lib/shopApi';
 import { fetchTicket } from '@/lib/shopDashboard';
 import { priceItemsFromTicket } from '@/lib/invoice';
 import { bookingRef } from '@/lib/orderStages';
-import { resolveMediaUrl } from '@/lib/deviceImage';
+import { enrichWithCatalog, getDeviceImage, resolveMediaUrl } from '@/lib/deviceImage';
+
+/** Device photo: the ticket's own image, else the catalogue model image, else the category art. */
+function useDeviceImage(ticket) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    if (!ticket) return undefined;
+    let live = true;
+    setSrc(resolveMediaUrl(ticket.deviceImageUrl) || '');
+    enrichWithCatalog([ticket])
+      .then(([t]) => { if (live) setSrc(resolveMediaUrl(t?.deviceImageUrl) || getDeviceImage(t || ticket) || ''); })
+      .catch(() => { if (live) setSrc(getDeviceImage(ticket) || ''); });
+    return () => { live = false; };
+  }, [ticket]);
+  return src;
+}
+
 import { notifyError, notifySuccess } from '@/lib/toast';
 
 const REASONS = ['Price Correction', 'Customer Discount', 'Spare Part Price Change', 'Service Cancelled', 'Other'];
@@ -40,6 +56,7 @@ export default function PriceRevisedPage() {
   const ticketId = q.get('ticket');
   const back = `/shop-home/services/bookings/view/details/?id=${encodeURIComponent(id || '')}`;
   const [ticket, setTicket] = useState(null);
+  const deviceImg = useDeviceImage(ticket);
   const [error, setError] = useState('');
   const [prices, setPrices] = useState({});
   const [cancelled, setCancelled] = useState({});
@@ -106,7 +123,7 @@ export default function PriceRevisedPage() {
   }
 
   const device = String(ticket?.deviceDisplayName || ticket?.modelName || 'Device').split(' (')[0];
-  const img = resolveMediaUrl(ticket?.deviceImageUrl);
+  const img = deviceImg;
 
   return (
     <div className="min-h-full bg-pt-page">
