@@ -69,6 +69,16 @@ import {
   Wrench,
 } from 'lucide-react';
 
+// Booking Details tabs (reference: Booking Details tab bar). Order as in the Partner App sections.
+const DETAIL_TABS = [
+  { key: 'customer', label: 'Customer Details', icon: User },
+  { key: 'history', label: 'Service History', icon: Clock },
+  { key: 'price', label: 'Price Summary', icon: IndianRupee },
+  { key: 'info', label: 'Service Info', icon: Wrench },
+  { key: 'tech', label: 'Technician', icon: Users },
+  { key: 'actions', label: 'Actions', icon: ListChecks },
+];
+
 import { cx } from '@/components/site/ui';
 import EmptyState from '@/components/shop-dashboard/EmptyState';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
@@ -311,6 +321,7 @@ export default function BookingDetailsPage() {
   const [qrOpen, setQrOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   // Partner App return flow: Cancel / Return / Close with a mandatory reason.
+  const [tab, setTab] = useState('customer'); // selected section; survives the 10 s live refresh
   const [returnOpen, setReturnOpen] = useState(false);
   const [returnReason, setReturnReason] = useState('');
   const [returnSaving, setReturnSaving] = useState(false);
@@ -502,9 +513,9 @@ export default function BookingDetailsPage() {
           <button type="button" onClick={() => router.back()} aria-label="Back" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-pt-line bg-white text-pt-ink transition hover:bg-[#F3F4F6]">
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </button>
-          <h1 className="text-pt-title font-semibold text-pt-ink">Booking Details</h1>
+          <h1 className="min-w-0 truncate text-[20px] font-semibold text-pt-ink sm:text-pt-title">Booking Details</h1>
           {booking ? (
-            <button type="button" onClick={copyRef} title="Copy tracking ID" className="rounded-full bg-pt-tint px-4 py-1.5 text-pt-section font-semibold text-pt-primary">
+            <button type="button" onClick={copyRef} title="Copy tracking ID" className="shrink-0 whitespace-nowrap rounded-full bg-pt-tint px-3 py-1 text-pt-sub font-semibold text-pt-primary sm:px-4 sm:py-1.5 sm:text-pt-section">
               {copied ? 'Copied' : ref}
             </button>
           ) : null}
@@ -520,6 +531,20 @@ export default function BookingDetailsPage() {
           <EmptyState icon={AlertTriangle} tone="muted" title="Booking not found" description="We couldn't find this booking." />
         ) : (
           <div className="space-y-4">
+            {/* Tabs: only the selected section shows under the device card (state kept across live refreshes). */}
+            <nav role="tablist" aria-label="Booking sections" className="flex overflow-x-auto rounded-xl border border-pt-line bg-[#F1F3F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {DETAIL_TABS.map(({ key, label, icon: Icon }) => {
+                const on = tab === key;
+                return (
+                  <button key={key} type="button" role="tab" aria-selected={on} onClick={() => setTab(key)}
+                    className={cx('relative flex min-w-[120px] flex-1 flex-col items-center gap-1.5 rounded-lg px-3 py-3 text-pt-body font-medium transition sm:py-3.5', on ? 'bg-pt-tint text-pt-primary after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-pt-primary' : 'text-pt-ink hover:bg-white/70')}>
+                    <Icon className="h-6 w-6" aria-hidden="true" />
+                    <span className="whitespace-nowrap">{label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+
             {/* Hero: device · status | tracking · booked on */}
             <section className={cx(CARDX, 'flex flex-col gap-4 sm:flex-row sm:items-center')}>
               <div className="flex min-w-0 flex-1 items-center gap-4">
@@ -539,8 +564,9 @@ export default function BookingDetailsPage() {
               </div>
             </section>
 
-            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <div>
               <div className="space-y-4">
+                {tab === 'customer' ? (<>
                 {/* Customer Details (Show: address, accessories, parts, photos) */}
                 <section className={CARDX}>
                   <Head icon={User} title="Customer Details" right={<button type="button" onClick={() => setBarOpen((x) => !x)} className="inline-flex items-center gap-1 text-[15px] font-semibold text-pt-primary">{barOpen ? 'Hide' : 'Show'}<ChevronDown className={cx('h-4 w-4 transition', barOpen && 'rotate-180')} aria-hidden="true" /></button>} />
@@ -574,7 +600,9 @@ export default function BookingDetailsPage() {
                     </div>
                   ) : null}
                 </section>
+                </>) : null}
 
+                {tab === 'price' ? (<>
                 {/* Price Summary */}
                 <section className={CARDX}>
                   <Head icon={IndianRupee} title="Price Summary" tone="#FAA700" />
@@ -596,7 +624,9 @@ export default function BookingDetailsPage() {
                     </div>
                   ) : null}
                 </section>
+                </>) : null}
 
+                {tab === 'info' ? (<>
                 {/* Service Info */}
                 <section className={CARDX}>
                   <Head icon={Wrench} title="Service Info" />
@@ -607,11 +637,13 @@ export default function BookingDetailsPage() {
                   {imei ? <Info icon={ScanLine} tone="#1C3053" label="IMEI">{imei}</Info> : null}
                   <Info icon={ShieldCheck} tone="#F32C26" label="Security">{humanize(ticket?.deviceSecurityType || booking.deviceSecurityType) || 'None'}</Info>
                 </section>
+                </>) : null}
               </div>
 
               <div className="space-y-4">
                 {/* Return Delivery (doorstep repairs): schedule / assign / reschedule, as in the Partner App. */}
-                {ticketId ? <RepairDeliveryCard ticketId={ticketId} /> : null}
+                {tab === 'actions' && ticketId ? <RepairDeliveryCard ticketId={ticketId} /> : null}
+                {tab === 'history' ? (<>
                 {/* Service History (latest step) */}
                 <section className={CARDX}>
                   <Head icon={ListChecks} title="Service History" />
@@ -664,7 +696,9 @@ export default function BookingDetailsPage() {
                     );
                   })()}
                 </section>
+                </>) : null}
 
+                {tab === 'tech' ? (<>
                 {/* Technician */}
                 <section className={CARDX}>
                   <Head icon={Users} title="Technician" />
@@ -679,9 +713,10 @@ export default function BookingDetailsPage() {
                     </button>
                   </div>
                 </section>
+                </>) : null}
 
                 {/* Invoice (when billed / ready) */}
-                {ticketId && (hasInvoice || statusKey === 'READY') ? (
+                {tab === 'actions' && ticketId && (hasInvoice || statusKey === 'READY') ? (
                   <section className={CARDX}>
                     <Head icon={FileText} title="Invoice" />
                     <Link href={hasInvoice ? `/shop-home/services/invoice/report/?ticketId=${encodeURIComponent(ticketId)}` : `/shop-home/services/invoice/generate/?ticketId=${encodeURIComponent(ticketId)}`} className="flex h-11 items-center justify-center gap-2 rounded-xl border-[1.5px] border-pt-primary text-[15px] font-semibold text-pt-primary hover:bg-pt-tint">
@@ -690,6 +725,7 @@ export default function BookingDetailsPage() {
                   </section>
                 ) : null}
 
+                {tab === 'actions' ? (<>
                 {/* Actions */}
                 <section className={CARDX}>
                   <Head icon={ListChecks} title="Actions" />
@@ -701,6 +737,7 @@ export default function BookingDetailsPage() {
                     })}
                   </div>
                 </section>
+                </>) : null}
               </div>
             </div>
           </div>
