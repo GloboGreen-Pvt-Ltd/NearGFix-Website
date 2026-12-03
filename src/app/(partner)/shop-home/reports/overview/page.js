@@ -43,13 +43,14 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
-import { ArrowRight, CheckCircle2, ClipboardList, Download, FileText, IndianRupee, Loader2, MessageSquare, Package, RefreshCw, Smartphone, Truck, Wrench } from 'lucide-react';
+import { ArrowRight, BarChart3, Boxes, CheckCircle2, ClipboardList, Download, FileText, IndianRupee, Loader2, MessageSquare, Package, RefreshCw, Settings2, ShoppingCart, Smartphone, Tag, Truck, Wrench } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import Icon3D from '@/components/shop-dashboard/Icon3D';
 import PageHeader from '@/components/shop-dashboard/PageHeader';
 import { HEADER_BUTTON } from '@/components/shop-dashboard/HeaderControls';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
+import PromoBanner from '@/components/shop-dashboard/PromoBanner';
 import { SkeletonStatCards } from '@/components/shop-dashboard/SkeletonBlocks';
 import {
   fetchShopBookings,
@@ -277,6 +278,28 @@ export default function BusinessOverviewPage() {
             </button>
           </>
         }
+      />
+
+      <PromoBanner
+        brand={(
+          <p className="flex items-center gap-2">
+            <img src="/logo.png" alt="" className="h-6 w-6 rounded-full sm:h-8 sm:w-8" />
+            <span className="leading-tight">
+              <span className="flex items-center gap-1.5 text-[13px] font-semibold text-pt-ink sm:text-[16px] lg:text-[18px]">NearGFix <span className="rounded-full bg-pt-primary px-2 py-0.5 text-[10px] font-semibold text-white sm:text-[11px]">Partner</span></span>
+              <span className="hidden text-[11px] font-semibold text-pt-ink sm:block sm:text-[12px]">Business Overview</span>
+            </span>
+          </p>
+        )}
+        title="Manage Your"
+        accent="Repair, Buy & Sell Business"
+        description="Track bookings, manage orders, inventory and grow your shop — all in one platform."
+        features={[[BarChart3, 'Bookings', '& Orders'], [Settings2, 'Repairs', '& Service'], [ShoppingCart, 'Buy', 'Devices'], [Tag, 'Sell', 'Devices'], [Boxes, 'Inventory', '& Stock']]}
+        cta="Go to Dashboard"
+        ctaIcon={ArrowRight}
+        href="/shop-home/"
+        image="/images/overview-banner-products.webp"
+        imageAlt="NearGFix Partner dashboard on a laptop and phone, with a shipping box and repair tools"
+        fade={16}
       />
 
       {error ? <ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} /> : null}
