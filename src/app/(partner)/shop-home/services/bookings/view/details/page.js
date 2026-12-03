@@ -482,40 +482,41 @@ export default function BookingDetailsPage() {
     { key: 'barcode', label: 'Barcode', icon: QrCode, href: `/shop-home/services/bookings/view/qr/?id=${qid}` },
   ].filter(Boolean);
 
-  const CARDX = 'overflow-hidden rounded-xl border border-pt-line bg-white p-4 shadow-[0_1px_6px_rgba(5,54,110,0.06)]';
-  const Head = ({ icon: Icon, title, tone = '#035C6C', right }) => (
-    <div className="mb-3 flex items-center gap-2.5 border-b border-[#F1F2F4] pb-3">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white" style={{ background: tone }}><Icon className="h-[18px] w-[18px]" aria-hidden="true" /></span>
-      <p className="flex-1 text-pt-section font-semibold text-pt-ink">{title}</p>
+  const CARDX = 'overflow-hidden rounded-xl border border-pt-line bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]';
+  const Head = ({ icon: Icon, title, right }) => (
+    <div className="mb-4 flex items-center gap-2.5">
+      <Icon className="h-5 w-5 shrink-0 text-pt-primary" aria-hidden="true" />
+      <h2 className="flex-1 text-pt-sub font-semibold text-pt-ink">{title}</h2>
       {right}
     </div>
   );
-  const Info = ({ icon: Icon, tone, label: l, children }) => (
-    <div className="flex items-center gap-3 border-b border-[#F1F2F4] py-2.5 last:border-b-0">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white" style={{ background: tone }}><Icon className="h-4 w-4" aria-hidden="true" /></span>
-      <span className="w-48 shrink-0 text-[14.5px] text-[#475467]">{l}</span>
-      <span className="min-w-0 flex-1 text-[15px] font-semibold text-pt-ink">{children}</span>
+  // Compact label / value row (reference: label column + value).
+  const KV = ({ label: l, children }) => (
+    <div className="grid grid-cols-[112px_minmax(0,1fr)] gap-3 py-2 sm:grid-cols-[150px_minmax(0,1fr)]">
+      <dt className="text-pt-label font-medium text-pt-muted">{l}</dt>
+      <dd className="min-w-0 break-words text-pt-body text-pt-ink">{children}</dd>
     </div>
   );
+  const missingText = flaggedParts.length ? flaggedParts.map((p) => `${p.partName || 'Part'} (${p.damage ? 'Damaged' : 'Missing'})`).join(', ') : booking?.missingDamageParts || '';
   const actionTiles = [
-    { key: 'edit', label: 'Edit', icon: Pencil, color: '#035C6C', t: tiles.find((x) => x.key === 'edit') },
+    { key: 'edit', label: 'Edit Booking', icon: Pencil, color: '#035C6C', t: tiles.find((x) => x.key === 'edit') },
     { key: 'reest', label: 'Re-Estimate', icon: Calculator, color: '#0788C9', t: tiles.find((x) => x.key === 'reest') },
     { key: 'price', label: 'Price Revised', icon: Pencil, color: '#609138', t: { href: ticketId ? `/shop-home/services/bookings/view/price-revised/?id=${qid}&ticket=${encodeURIComponent(ticketId)}` : null, disabled: !ticketId || delivered || statusKey === 'CANCELLED', title: 'Revise the service prices' } },
-    { key: 'resched', label: 'Reschedule', icon: CalendarClock, color: '#FAA700', t: tiles.find((x) => x.key === 'resched') },
-    { key: 'barcode', label: 'QR', icon: QrCode, color: '#1C3053', t: { onClick: () => setQrOpen(true), title: 'Print QR label' } },
+    { key: 'resched', label: 'Reschedule', icon: CalendarClock, color: '#E08E00', t: tiles.find((x) => x.key === 'resched') },
+    { key: 'barcode', label: 'QR E-Print', icon: QrCode, color: '#1C3053', t: { onClick: () => setQrOpen(true), title: 'Print QR label' } },
     { key: 'receipt', label: 'Receipt', icon: Share2, color: '#C8211B', t: { onClick: () => setShareOpen(true), title: 'Share the booking receipt' } },
   ].filter((x) => x.t);
 
   return (
-    <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-[#F7F8FA] sm:-mx-6 sm:-my-6">
-      <div className="mx-auto max-w-[1440px] px-4 pb-8 pt-4 lg:px-6">
+    <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-pt-page sm:-mx-6 sm:-my-6">
+      <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-4 lg:px-6">
         <div className="mb-4 flex items-center gap-3">
-          <button type="button" onClick={() => router.back()} aria-label="Back" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-pt-line bg-white text-pt-ink transition hover:bg-[#F3F4F6]">
+          <button type="button" onClick={() => router.back()} aria-label="Back" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-pt-line bg-white text-pt-ink transition hover:bg-pt-page">
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </button>
-          <h1 className="min-w-0 truncate text-[20px] font-semibold text-pt-ink sm:text-pt-title">Booking Details</h1>
+          <h1 className="min-w-0 truncate text-[20px] font-semibold text-pt-ink sm:text-[24px]">Booking Details</h1>
           {booking ? (
-            <button type="button" onClick={copyRef} title="Copy tracking ID" className="shrink-0 whitespace-nowrap rounded-full bg-pt-tint px-3 py-1 text-pt-sub font-semibold text-pt-primary sm:px-4 sm:py-1.5 sm:text-pt-section">
+            <button type="button" onClick={copyRef} title="Copy tracking ID" className="shrink-0 whitespace-nowrap rounded-full bg-pt-tint px-3 py-1 text-pt-label font-semibold text-pt-primary">
               {copied ? 'Copied' : ref}
             </button>
           ) : null}
@@ -532,130 +533,166 @@ export default function BookingDetailsPage() {
         ) : (
           <div className="space-y-4">
             {/* Tabs: only the selected section shows under the device card (state kept across live refreshes). */}
-            <nav role="tablist" aria-label="Booking sections" className="flex overflow-x-auto rounded-xl border border-pt-line bg-[#F1F3F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <nav role="tablist" aria-label="Booking sections" className="flex overflow-x-auto rounded-xl border border-pt-line bg-white p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {DETAIL_TABS.map(({ key, label, icon: Icon }) => {
                 const on = tab === key;
                 return (
                   <button key={key} type="button" role="tab" aria-selected={on} onClick={() => setTab(key)}
-                    className={cx('relative flex min-w-[120px] flex-1 flex-col items-center gap-1.5 rounded-lg px-3 py-3 text-pt-body font-medium transition sm:py-3.5', on ? 'bg-pt-tint text-pt-primary after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-pt-primary' : 'text-pt-ink hover:bg-white/70')}>
-                    <Icon className="h-6 w-6" aria-hidden="true" />
+                    className={cx('relative flex min-w-[128px] flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-pt-body font-medium transition', on ? 'bg-pt-tint text-pt-primary after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:rounded-full after:bg-pt-primary' : 'text-pt-muted hover:bg-pt-page hover:text-pt-ink')}>
+                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                     <span className="whitespace-nowrap">{label}</span>
                   </button>
                 );
               })}
             </nav>
 
-            {/* Hero: device · status | tracking · booked on */}
+            {/* Device card: device · status | tracking · booked on */}
             <section className={cx(CARDX, 'flex flex-col gap-4 sm:flex-row sm:items-center')}>
               <div className="flex min-w-0 flex-1 items-center gap-4">
                 <DeviceThumb src={image} />
                 <div className="min-w-0">
-                  <p className="break-words text-pt-title font-semibold leading-tight text-pt-ink">{deviceName}</p>
-                  <p className="mt-1 text-[16px] text-[#475467]">{[specLine, booking.color || ticket?.color].filter(Boolean).join('  |  ')}</p>
-                  <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[14px] font-semibold uppercase" style={{ backgroundColor: statusTone.bg, color: statusTone.fg, borderColor: statusTone.border }}>
-                    {statusKey === 'CANCELLED' ? <AlertCircle className="h-4 w-4" aria-hidden="true" /> : <CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+                  <p className="break-words text-pt-section font-semibold leading-tight text-pt-ink">{deviceName}</p>
+                  <p className="mt-0.5 text-pt-body text-pt-muted">{[specLine, booking.color || ticket?.color].filter(Boolean).join('  |  ')}</p>
+                  <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-pt-meta font-semibold uppercase" style={{ backgroundColor: statusTone.bg, color: statusTone.fg, borderColor: statusTone.border }}>
+                    {statusKey === 'CANCELLED' ? <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" /> : <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
                     {statusLabel}
                   </span>
                 </div>
               </div>
-              <div className="shrink-0 space-y-3 sm:border-l sm:border-pt-line sm:pl-8">
-                <div className="flex gap-2.5"><Calendar className="mt-0.5 h-5 w-5 text-[#475467]" aria-hidden="true" /><div><p className="text-[14.5px] text-[#475467]">Tracking ID</p><p className="text-pt-section font-semibold text-pt-primary">{ref}</p></div></div>
-                <div className="flex gap-2.5"><Calendar className="mt-0.5 h-5 w-5 text-[#475467]" aria-hidden="true" /><div><p className="text-[14.5px] text-[#475467]">Booked on</p><p className="text-[17px] font-semibold text-pt-ink">{fmtInstant(booking.createdAt) || '—'}</p></div></div>
-              </div>
+              <dl className="grid shrink-0 grid-cols-2 gap-6 border-t border-pt-line pt-3 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+                <div><dt className="text-pt-label text-pt-muted">Tracking ID</dt><dd className="text-pt-body font-semibold text-pt-primary">{ref}</dd></div>
+                <div><dt className="text-pt-label text-pt-muted">Booked on</dt><dd className="text-pt-body font-semibold text-pt-ink">{fmtInstant(booking.createdAt) || '—'}</dd></div>
+              </dl>
             </section>
 
-            <div>
-              <div className="space-y-4">
-                {tab === 'customer' ? (<>
-                {/* Customer Details (Show: address, accessories, parts, photos) */}
+            <div className="space-y-4">
+                {tab === 'customer' ? (
                 <section className={CARDX}>
-                  <Head icon={User} title="Customer Details" right={<button type="button" onClick={() => setBarOpen((x) => !x)} className="inline-flex items-center gap-1 text-[15px] font-semibold text-pt-primary">{barOpen ? 'Hide' : 'Show'}<ChevronDown className={cx('h-4 w-4 transition', barOpen && 'rotate-180')} aria-hidden="true" /></button>} />
-                  <div className="flex items-center gap-3">
-                    <div className="min-w-0 flex-1 space-y-2 text-[15px]">
-                      <p className="flex items-center gap-3"><User className="h-5 w-5 text-[#475467]" aria-hidden="true" /><span className="w-28 text-[#475467]">Name</span><b className="text-pt-ink">{customerName || '—'}</b></p>
-                      <p className="flex items-center gap-3"><Phone className="h-5 w-5 text-[#475467]" aria-hidden="true" /><span className="w-28 text-[#475467]">Mobile</span><b className="text-pt-ink">{phone || '—'}</b></p>
-                    </div>
+                  <Head icon={User} title="Customer Details" right={<button type="button" onClick={() => setBarOpen((x) => !x)} className="inline-flex items-center gap-1 text-pt-label font-semibold text-pt-primary">{barOpen ? 'Hide' : 'Show'}<ChevronDown className={cx('h-4 w-4 transition', barOpen && 'rotate-180')} aria-hidden="true" /></button>} />
+                  <div className="flex flex-col gap-4 md:flex-row md:items-start">
+                    <dl className="min-w-0 flex-1 divide-y divide-[#F1F2F4]">
+                      <KV label="Name">{customerName || '—'}</KV>
+                      <KV label="Mobile">{phone || '—'}</KV>
+                      {barOpen ? (<>
+                        <KV label="Address">{address || 'None'}</KV>
+                        <KV label="Accessories">{accessories.length ? accessories.join(', ') : 'None'}</KV>
+                        <KV label="Missing Parts">{missingText || 'None reported'}</KV>
+                      </>) : null}
+                    </dl>
                     {phoneDigits ? (
-                      <span className="flex shrink-0 gap-2">
-                        <a href={`tel:${phoneDigits}`} aria-label={`Call ${phone}`} className="flex h-11 w-11 items-center justify-center rounded-full bg-pt-tint text-pt-primary hover:brightness-95"><Phone className="h-5 w-5" aria-hidden="true" /></a>
-                        <a href={`https://wa.me/91${phoneDigits}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${phone}`} className="flex h-11 w-11 items-center justify-center rounded-full bg-[rgba(37,211,102,0.16)] text-[#25D366] hover:brightness-95"><MessageCircle className="h-5 w-5" aria-hidden="true" /></a>
-                      </span>
+                      <div className="flex shrink-0 gap-2 md:w-44 md:flex-col">
+                        <a href={`tel:${phoneDigits}`} aria-label={`Call ${phone}`} className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[10px] border border-pt-primary bg-white px-4 text-pt-body font-semibold text-pt-primary transition hover:bg-pt-tint md:flex-none"><Phone className="h-4 w-4" aria-hidden="true" />Call</a>
+                        <a href={`https://wa.me/91${phoneDigits}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${phone}`} className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[10px] bg-[#25D366] px-4 text-pt-body font-semibold text-white transition hover:brightness-95 md:flex-none"><MessageCircle className="h-4 w-4" aria-hidden="true" />WhatsApp</a>
+                      </div>
                     ) : null}
                   </div>
-                  {barOpen ? (
-                    <div className="mt-3 space-y-2 border-t border-[#F1F2F4] pt-3 text-[14px]">
-                      <p className="flex gap-3"><MapPin className="h-5 w-5 shrink-0 text-[#475467]" aria-hidden="true" /><span className="w-28 shrink-0 text-[#475467]">Address</span><span className="text-pt-ink">{address || 'None'}</span></p>
-                      <p className="flex gap-3"><Headphones className="h-5 w-5 shrink-0 text-[#475467]" aria-hidden="true" /><span className="w-28 shrink-0 text-[#475467]">Accessories</span><span className="text-pt-ink">{accessories.length ? accessories.join(', ') : 'None'}</span></p>
-                      <p className="flex gap-3"><TriangleAlert className="h-5 w-5 shrink-0 text-[#475467]" aria-hidden="true" /><span className="w-28 shrink-0 text-[#475467]">Missing Parts</span><span className="text-pt-ink">{flaggedParts.length ? flaggedParts.map((p) => `${p.partName || 'Part'} (${p.damage ? 'Damaged' : 'Missing'})`).join(', ') : booking.missingDamageParts || 'None reported'}</span></p>
-                      {photos.length ? (
-                        <div className="flex gap-2 overflow-x-auto pt-1">
-                          {photos.map((u) => (
-                            <button key={u} type="button" onClick={() => setPhoto(u)} aria-label="View device photo" className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-pt-line bg-[#F3F4F6]">
-                              {/* eslint-disable-next-line @next/next/no-img-element -- booking photo from the media service. */}
-                              <img src={u} alt="" className="h-full w-full object-cover" />
-                            </button>
-                          ))}
-                        </div>
-                      ) : null}
+                  {barOpen && photos.length ? (
+                    <div className="mt-3 flex gap-2 overflow-x-auto border-t border-[#F1F2F4] pt-3">
+                      {photos.map((u) => (
+                        <button key={u} type="button" onClick={() => setPhoto(u)} aria-label="View device photo" className="h-16 w-16 shrink-0 overflow-hidden rounded-[10px] border border-pt-line bg-pt-page">
+                          {/* eslint-disable-next-line @next/next/no-img-element -- booking photo from the media service. */}
+                          <img src={u} alt="" className="h-full w-full object-cover" />
+                        </button>
+                      ))}
                     </div>
                   ) : null}
                 </section>
-                </>) : null}
+                ) : null}
 
-                {tab === 'price' ? (<>
-                {/* Price Summary */}
+                {tab === 'price' ? (
                 <section className={CARDX}>
-                  <Head icon={IndianRupee} title="Price Summary" tone="#FAA700" />
-                  {items.length ? items.map((it, i) => (
-                    <div key={`${it.label}-${i}`} className="flex items-center gap-3 py-1.5">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-pt-tint text-[13px] font-semibold text-pt-primary">{i + 1}</span>
-                      <span className="min-w-0 flex-1 text-[16px] text-pt-ink">{it.label}</span>
-                      <span className="shrink-0 text-[16px] font-semibold text-pt-ink">{inr(it.amount)}</span>
-                    </div>
-                  )) : <p className="py-1.5 text-[14px] text-pt-muted">No services listed</p>}
-                  <div className="mt-2 flex items-center justify-between rounded-xl bg-[#E8F6F7] px-4 py-3">
-                    <span className="text-pt-section font-semibold text-pt-ink">Estimated Total</span>
-                    <span className="text-pt-section font-semibold text-pt-primary">{inr(total)}</span>
+                  <Head icon={IndianRupee} title="Price Summary" />
+                  <div className="overflow-hidden rounded-[10px] border border-pt-line">
+                    <table className="w-full text-pt-body">
+                      <thead className="bg-pt-page text-left text-pt-label text-pt-muted">
+                        <tr><th className="w-12 px-3 py-2 font-medium">#</th><th className="px-3 py-2 font-medium">Service</th><th className="px-3 py-2 text-right font-medium">Price</th></tr>
+                      </thead>
+                      <tbody>
+                        {items.length ? items.map((it, i) => (
+                          <tr key={`${it.label}-${i}`} className="border-t border-pt-line">
+                            <td className="px-3 py-2.5 text-pt-muted">{i + 1}</td>
+                            <td className="px-3 py-2.5 text-pt-ink">{it.label}</td>
+                            <td className="px-3 py-2.5 text-right tabular-nums text-pt-ink">{inr(it.amount)}</td>
+                          </tr>
+                        )) : <tr className="border-t border-pt-line"><td colSpan={3} className="px-3 py-2.5 text-pt-muted">No services listed</td></tr>}
+                      </tbody>
+                    </table>
                   </div>
-                  {payment ? (
-                    <div className="mt-2 space-y-1 text-[14px]">
-                      <p className="flex justify-between"><span className="text-[#475467]">{payment.label}</span><b className="text-pt-primary">− {inr(payment.amount)}</b></p>
-                      <p className="flex justify-between"><b className="text-pt-ink">Balance Amount</b><b className={payment.balance > 0 ? 'text-[#B45309]' : 'text-pt-primary'}>{inr(payment.balance)}</b></p>
-                    </div>
-                  ) : null}
+                  <div className="ml-auto mt-3 w-full space-y-1 sm:max-w-sm">
+                    <p className="flex items-center justify-between rounded-[10px] bg-pt-tint px-3 py-2.5"><span className="text-pt-body font-semibold text-pt-ink">Estimated Total</span><span className="tabular-nums text-pt-sub font-semibold text-pt-primary">{inr(total)}</span></p>
+                    {payment ? (<>
+                      <p className="flex justify-between px-3 py-1 text-pt-body"><span className="text-pt-muted">Amount Paid <span className="text-pt-meta">({payment.label})</span></span><span className="tabular-nums font-medium text-pt-ink">− {inr(payment.amount)}</span></p>
+                      <p className="flex justify-between border-t border-pt-line px-3 pt-2 text-pt-body"><span className="font-semibold text-pt-ink">Balance Amount</span><span className={cx('tabular-nums font-semibold', payment.balance > 0 ? 'text-[#B45309]' : 'text-pt-primary')}>{inr(payment.balance)}</span></p>
+                    </>) : null}
+                  </div>
                 </section>
-                </>) : null}
+                ) : null}
 
-                {tab === 'info' ? (<>
-                {/* Service Info */}
+                {tab === 'info' ? (
                 <section className={CARDX}>
                   <Head icon={Wrench} title="Service Info" />
-                  <Info icon={FileText} tone="#FAA700" label="Complaint">{complaint || 'Not provided'}</Info>
-                  <Info icon={Clock} tone="#0788C9" label="Booking Date & Time">{fmtInstant(booking.createdAt) || '—'}</Info>
-                  <Info icon={Calendar} tone="#609138" label="Est. Delivery Date & Time">{fmtInstant(deliveryAt || readyAt) || '-'}</Info>
-                  <Info icon={CheckCircle2} tone="#035C6C" label="Approval"><Pill ok={approved} /></Info>
-                  {imei ? <Info icon={ScanLine} tone="#1C3053" label="IMEI">{imei}</Info> : null}
-                  <Info icon={ShieldCheck} tone="#F32C26" label="Security">{humanize(ticket?.deviceSecurityType || booking.deviceSecurityType) || 'None'}</Info>
+                  <div className="flex flex-col-reverse gap-5 md:flex-row">
+                    <dl className="grid min-w-0 flex-1 gap-x-8 lg:grid-cols-2">
+                      {booking.serviceMode ? <KV label="Service Type">{humanize(booking.serviceMode)}</KV> : null}
+                      {booking.categoryName ? <KV label="Category">{booking.categoryName}</KV> : null}
+                      <KV label="Device">{deviceName}</KV>
+                      <KV label="Complaint">{complaint || 'Not provided'}</KV>
+                      <KV label="Booking Date & Time">{fmtInstant(booking.createdAt) || '—'}</KV>
+                      <KV label="Est. Delivery Date & Time">{fmtInstant(deliveryAt || readyAt) || '-'}</KV>
+                      {booking.estimatedDurationHours ? <KV label="Estimated Time">{`${booking.estimatedDurationHours} hrs`}</KV> : null}
+                      {warranties.length ? <KV label="Warranty">{warranties.map((w) => `${w.label}: ${w.warranty}`).join(', ')}</KV> : null}
+                      <KV label="Approval"><Pill ok={approved} /></KV>
+                      {imei ? <KV label="IMEI">{imei}</KV> : null}
+                      <KV label="Security">{humanize(ticket?.deviceSecurityType || booking.deviceSecurityType) || 'None'}</KV>
+                      {accessories.length ? <KV label="Accessories">{accessories.join(', ')}</KV> : null}
+                      {missingText ? <KV label="Missing Parts">{missingText}</KV> : null}
+                      {ticket?.notes || booking.notes ? <KV label="Notes">{ticket?.notes || booking.notes}</KV> : null}
+                    </dl>
+                    <div className="flex shrink-0 justify-center md:w-40 md:justify-end">
+                      <span className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-xl border border-pt-line bg-pt-page p-2">
+                        {image ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- remote catalog photo.
+                          <img src={image} alt={deviceName} className="h-full w-full object-contain" />
+                        ) : <Smartphone className="h-10 w-10 text-pt-muted" aria-hidden="true" />}
+                      </span>
+                    </div>
+                  </div>
                 </section>
-                </>) : null}
-              </div>
+                ) : null}
 
-              <div className="space-y-4">
                 {/* Return Delivery (doorstep repairs): schedule / assign / reschedule, as in the Partner App. */}
                 {tab === 'actions' && ticketId ? <RepairDeliveryCard ticketId={ticketId} /> : null}
-                {tab === 'history' ? (<>
-                {/* Service History (latest step) */}
+                {tab === 'history' ? (
                 <section className={CARDX}>
-                  <Head icon={ListChecks} title="Service History" />
+                  <Head icon={ListChecks} title="Service History" right={<Link href={`/shop-home/services/bookings/view/?id=${qid}`} className="text-pt-label font-semibold text-pt-primary hover:underline">View full history</Link>} />
                   {(() => {
-                    const done = buildTimelineGroups(booking).flatMap((g) => g.steps).filter((s) => s.done);
-                    const s = done[done.length - 1];
-                    return s ? (
-                      <Link href={`/shop-home/services/bookings/view/?id=${qid}`} className="flex items-center gap-3 rounded-xl p-1 hover:bg-[#F5F7F8]" title="View full history">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#609138] text-white"><Check className="h-5 w-5" strokeWidth={3} aria-hidden="true" /></span>
-                        <span className="min-w-0"><span className="block text-[17px] font-semibold text-pt-ink">{s.label}</span><span className="block text-[14px] text-[#475467]">{s.event?.createdAt ? new Date(s.event.createdAt).toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit' }).replace(',', ',') : ''}</span></span>
-                      </Link>
-                    ) : <p className="text-[14px] text-pt-muted">No updates yet.</p>;
+                    const all = buildTimelineGroups(booking).flatMap((g) => g.steps);
+                    let lastDone = -1;
+                    all.forEach((s, i) => { if (s.done) lastDone = i; });
+                    if (lastDone < 0) return <p className="text-pt-body text-pt-muted">No updates yet.</p>;
+                    // Completed steps, then the next few pending ones (the full list is on History).
+                    const shown = all.slice(0, Math.min(all.length, lastDone + 4)).filter((s, i) => s.done || i > lastDone);
+                    const curIdx = shown.findIndex((s) => !s.done);
+                    const fmt = (v) => (v ? new Date(v).toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
+                    return (
+                      <ol>
+                        {shown.map((s, i) => {
+                          const state = s.done ? 'done' : i === curIdx ? 'current' : 'pending';
+                          return (
+                            <li key={s.key || i} className="relative flex gap-3 pb-4 last:pb-0">
+                              {i < shown.length - 1 ? <span className={cx('absolute left-[11px] top-6 h-[calc(100%-24px)] w-0.5', s.done ? 'bg-pt-success' : 'bg-pt-line')} aria-hidden="true" /> : null}
+                              <span className={cx('relative z-[1] flex h-6 w-6 shrink-0 items-center justify-center rounded-full', state === 'done' ? 'bg-pt-success text-white' : state === 'current' ? 'bg-pt-primary text-white ring-4 ring-pt-tint' : 'border-2 border-pt-line bg-white')}>
+                                {state === 'done' ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" /> : state === 'current' ? <Clock className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+                              </span>
+                              <div className="min-w-0 pt-0.5">
+                                <p className={cx('text-pt-body font-medium', state === 'pending' ? 'text-pt-muted' : state === 'current' ? 'text-pt-primary' : 'text-pt-ink')}>{s.label}</p>
+                                <p className="text-pt-meta text-pt-muted">{s.done ? fmt(s.event?.createdAt) : state === 'current' ? 'In progress' : 'Pending'}</p>
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    );
                   })()}
                   {(() => {
                     const recorded = buildTimelineGroups(booking).flatMap((g) => g.steps).filter((s) => s.done).map((s) => s.key);
@@ -679,66 +716,75 @@ export default function BookingDetailsPage() {
                       }
                     }
                     return returnOpen ? (
-                      <div className="mt-4 rounded-xl border border-[#FECACA] bg-white p-3">
-                        <p className="text-[14px] font-semibold text-[#B91C1C]">Cancel / Return / Close — reason</p>
-                        <textarea rows={3} value={returnReason} onChange={(e) => setReturnReason(e.target.value)} placeholder="Why is the device going back? (required)" className="mt-2 w-full resize-none rounded-xl border border-pt-line p-2.5 text-[14px] outline-none focus:border-pt-error" />
-                        <div className="mt-2 flex gap-2">
-                          <button type="button" disabled={returnSaving} onClick={() => { setReturnOpen(false); setReturnReason(''); }} className="h-11 flex-1 rounded-xl border border-pt-line text-[14px] font-bold text-[#374151]">Back</button>
-                          <button type="button" disabled={returnSaving || returnReason.trim().length < 3} onClick={submitReturn} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-pt-error text-[14px] font-semibold text-white disabled:bg-[#FCA5A5]">
+                      <div className="mt-5 rounded-[10px] border border-[#FECACA] bg-white p-3 sm:max-w-xl">
+                        <p className="text-pt-label font-semibold text-[#B91C1C]">Cancel / Return / Close — reason</p>
+                        <textarea rows={3} value={returnReason} onChange={(e) => setReturnReason(e.target.value)} placeholder="Why is the device going back? (required)" className="mt-2 w-full resize-none rounded-[10px] border border-pt-line p-2.5 text-pt-body outline-none focus:border-pt-error" />
+                        <div className="mt-2 flex justify-end gap-2">
+                          <button type="button" disabled={returnSaving} onClick={() => { setReturnOpen(false); setReturnReason(''); }} className="h-10 rounded-[10px] border border-pt-line px-5 text-pt-body font-semibold text-pt-ink hover:bg-pt-page">Back</button>
+                          <button type="button" disabled={returnSaving || returnReason.trim().length < 3} onClick={submitReturn} className="flex h-10 items-center justify-center gap-2 rounded-[10px] bg-pt-error px-5 text-pt-body font-semibold text-white disabled:bg-[#FCA5A5]">
                             {returnSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Submit
                           </button>
                         </div>
                       </div>
                     ) : (
-                      <button type="button" onClick={() => setReturnOpen(true)} className="mt-4 h-12 w-full rounded-xl border-[1.5px] border-[#F32C26] text-[17px] font-semibold text-[#F32C26] transition hover:bg-[#FEF3F2]">
-                        Cancel / Return / Close
-                      </button>
+                      <div className="mt-5 flex justify-end border-t border-pt-line pt-4">
+                        <button type="button" onClick={() => setReturnOpen(true)} className="h-10 rounded-[10px] border border-pt-error px-5 text-pt-body font-semibold text-pt-error transition hover:bg-pt-error-bg">
+                          Cancel / Return / Close
+                        </button>
+                      </div>
                     );
                   })()}
                 </section>
-                </>) : null}
+                ) : null}
 
-                {tab === 'tech' ? (<>
-                {/* Technician */}
+                {tab === 'tech' ? (
                 <section className={CARDX}>
                   <Head icon={Users} title="Technician" />
-                  <div className="flex items-center gap-3">
-                    {techName ? <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-pt-primary text-[16px] font-semibold text-white">{initials || 'T'}</span> : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[#035C6C]/60 text-pt-primary"><UserPlus className="h-6 w-6" aria-hidden="true" /></span>}
+                  <div className="flex items-center gap-3 rounded-[10px] border border-pt-line p-3">
+                    {techName ? <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pt-primary text-pt-label font-semibold text-white">{initials || 'T'}</span> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-dashed border-pt-muted text-pt-muted"><User className="h-5 w-5" aria-hidden="true" /></span>}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[17px] font-semibold text-pt-ink">{techName || 'No technician assigned'}</p>
-                      <p className="text-[14px] text-[#475467]">{techName ? (techAccepted ? 'Accepted' : 'Waiting for acceptance') : delivered ? 'Delivered without a technician' : 'Assign a technician to start the repair.'}</p>
+                      <p className="truncate text-pt-body font-semibold text-pt-ink">{techName || 'No technician assigned'}</p>
+                      <p className="text-pt-label text-pt-muted">{techName ? (techAccepted ? 'Accepted' : 'Waiting for acceptance') : delivered ? 'Delivered without a technician' : 'Assign a technician to start the repair.'}</p>
                     </div>
-                    <button type="button" onClick={() => setAssigning(true)} disabled={!ticketId || techLocked} className={cx('inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-[15px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-50', techName ? 'border-[1.5px] border-pt-primary bg-white text-pt-primary' : 'bg-pt-primary text-white hover:bg-pt-primary-hover')}>
+                    <button type="button" onClick={() => setAssigning(true)} disabled={!ticketId || techLocked} className={cx('inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] px-4 text-pt-body font-semibold transition disabled:cursor-not-allowed disabled:opacity-50', techName ? 'border border-pt-primary bg-white text-pt-primary hover:bg-pt-tint' : 'bg-pt-primary text-white hover:bg-pt-primary-hover')}>
                       {techName ? <RefreshCcw className="h-4 w-4" aria-hidden="true" /> : <UserPlus className="h-4 w-4" aria-hidden="true" />}{techName ? 'Change' : 'Assign'}
                     </button>
                   </div>
+                  <div className="mt-4 flex gap-2.5 rounded-[10px] bg-pt-tint p-3">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-pt-primary" aria-hidden="true" />
+                    <div>
+                      <p className="text-pt-label font-semibold text-pt-ink">Assignment Rules</p>
+                      <ul className="mt-1 list-disc space-y-0.5 pl-4 text-pt-label text-pt-muted">
+                        <li>Employee must be checked-in (attendance)</li>
+                        <li>Only eligible employees will be shown</li>
+                      </ul>
+                    </div>
+                  </div>
                 </section>
-                </>) : null}
+                ) : null}
 
                 {/* Invoice (when billed / ready) */}
                 {tab === 'actions' && ticketId && (hasInvoice || statusKey === 'READY') ? (
                   <section className={CARDX}>
                     <Head icon={FileText} title="Invoice" />
-                    <Link href={hasInvoice ? `/shop-home/services/invoice/report/?ticketId=${encodeURIComponent(ticketId)}` : `/shop-home/services/invoice/generate/?ticketId=${encodeURIComponent(ticketId)}`} className="flex h-11 items-center justify-center gap-2 rounded-xl border-[1.5px] border-pt-primary text-[15px] font-semibold text-pt-primary hover:bg-pt-tint">
+                    <Link href={hasInvoice ? `/shop-home/services/invoice/report/?ticketId=${encodeURIComponent(ticketId)}` : `/shop-home/services/invoice/generate/?ticketId=${encodeURIComponent(ticketId)}`} className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-pt-primary px-4 text-pt-body font-semibold text-pt-primary hover:bg-pt-tint">
                       <Eye className="h-4 w-4" aria-hidden="true" />{hasInvoice ? `View Invoice ${ticket?.invoiceNo || ''}` : 'Generate Invoice'}
                     </Link>
                   </section>
                 ) : null}
 
-                {tab === 'actions' ? (<>
-                {/* Actions */}
+                {tab === 'actions' ? (
                 <section className={CARDX}>
                   <Head icon={ListChecks} title="Actions" />
-                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                     {actionTiles.map(({ key, label: l, icon: Icon, color, t }) => {
-                      const inner = (<><span className="flex h-14 w-14 items-center justify-center rounded-full text-white" style={{ background: color }}><Icon className="h-6 w-6" aria-hidden="true" /></span><span className="text-[15px] font-semibold text-pt-ink">{l}</span></>);
-                      const cls = cx('flex flex-col items-center gap-2 rounded-xl py-2 text-center transition hover:bg-[#F5F7F8]', t.disabled && 'pointer-events-none opacity-50');
+                      const inner = (<><span className="flex h-9 w-9 items-center justify-center rounded-full text-white" style={{ background: t.disabled ? '#D0D5DD' : color }}><Icon className="h-[18px] w-[18px]" aria-hidden="true" /></span><span className={cx('text-pt-label font-medium', t.disabled ? 'text-pt-muted' : 'text-pt-ink')}>{l}</span></>);
+                      const cls = cx('flex flex-col items-center gap-2 rounded-[10px] border border-pt-line bg-white px-2 py-4 text-center transition', t.disabled ? 'cursor-not-allowed bg-pt-page opacity-60' : 'hover:border-pt-primary/40 hover:bg-pt-tint');
                       return t.href && !t.disabled ? <Link key={key} href={t.href} title={t.title || l} className={cls}>{inner}</Link> : <button key={key} type="button" onClick={t.onClick} disabled={t.disabled} title={t.title || l} className={cls}>{inner}</button>;
                     })}
                   </div>
                 </section>
-                </>) : null}
-              </div>
+                ) : null}
             </div>
           </div>
         )}
@@ -746,7 +792,7 @@ export default function BookingDetailsPage() {
 
       {qrOpen ? (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#111111]/60 p-3" role="presentation" onClick={() => setQrOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-label="QR E-Print" onClick={(e) => e.stopPropagation()} className="max-h-[94dvh] w-full max-w-[760px] overflow-y-auto overscroll-contain rounded-xl bg-[#F3F4F6] shadow-[0_24px_60px_rgba(16,24,40,0.25)]">
+          <div role="dialog" aria-modal="true" aria-label="QR E-Print" onClick={(e) => e.stopPropagation()} className="flex max-h-[94dvh] w-full max-w-[min(920px,calc(100vw-24px))] flex-col overflow-hidden rounded-xl bg-white shadow-[0_24px_60px_rgba(16,24,40,0.25)]">
             <BookingQrPanel id={booking?.id || id} onClose={() => setQrOpen(false)} />
           </div>
         </div>

@@ -12,11 +12,12 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from '@/lib/portalNavigation';
-import { ArrowLeft, Camera, ChevronDown, ImageIcon, Circle, CircleCheck, Clock, Loader2, MessageSquarePlus, Search, Wrench, X } from 'lucide-react';
+import { ArrowLeft, Camera, ChevronDown, ImageIcon, Circle, CircleCheck, Clock, Loader2, MessageSquarePlus, Search, Smartphone, X } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
+import { Button, Card, IconButton, SectionHeader, buttonClass } from '@/components/shop-dashboard/pt';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
-import { IssueCheckRow, IssueSheet, IssueTile, SelectedIssueRow } from '@/components/shop-dashboard/RepairIssuePieces';
+import { IssueCheckRow, IssueSheet, SelectedIssueRow } from '@/components/shop-dashboard/RepairIssuePieces';
 import { iconForRepairCategory, iconForRepairService } from '@/lib/repairIcons';
 import { TICKET_BASE, masterApi } from '@/lib/api';
 import { shopRequest } from '@/lib/shopApi';
@@ -26,12 +27,11 @@ import { bookingRef } from '@/lib/orderStages';
 import { notifyError, notifySuccess } from '@/lib/toast';
 import { uploadShopDevicePhoto } from '@/lib/shopBooking';
 
-const TEAL = '#035C6C';
 const RE_ESTIMABLE = ['CREATED', 'ASSIGNED', 'IN_DIAGNOSIS', 'QUOTED', 'APPROVED', 'IN_REPAIR'];
 const SERVICE_CHARGE_CODE = 'SERVICE_CHARGE';
 // Extra repair time on top of the current estimate (0 = keep the delivery time).
 const EXTRA_HOURS = [0, 1, 2, 3, 4, 6, 12, 24, 48];
-const INPUT = 'w-full rounded-xl border border-pt-line bg-white px-3 py-2.5 text-sm text-pt-ink outline-none placeholder:text-[#9CA3AF] focus:border-pt-primary';
+const INPUT = 'w-full rounded-lg border border-pt-line bg-white px-3 py-2.5 text-sm text-pt-ink outline-none placeholder:text-[#9CA3AF] focus:border-pt-primary';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const unwrap = (list) => (Array.isArray(list) ? list : list?.content ?? list?.data ?? []);
@@ -48,13 +48,6 @@ const issueTileRank = (name) => {
   const i = ISSUE_TILE_ORDER.findIndex((re) => re.test(String(name || '')));
   return i === -1 ? ISSUE_TILE_ORDER.length : i;
 };
-
-function Card({ children }) {
-  return <section className="rounded-[14px] border border-pt-line bg-white p-3">{children}</section>;
-}
-function SectionTitle({ title, hint }) {
-  return <h2 className="mb-2 mt-4 text-[13.5px] font-semibold text-pt-ink">{title}{hint ? <span className="ml-1 text-xs font-medium text-[#9CA3AF]">{hint}</span> : null}</h2>;
-}
 
 export default function ReEstimatePage() {
   const router = useRouter();
@@ -225,63 +218,72 @@ export default function ReEstimatePage() {
   const deviceName = String(ticket?.deviceDisplayName || ticket?.modelName || 'Device').split(' (')[0].split(' · ')[0];
 
   return (
-    <div className="min-h-full bg-[#F3F4F6] pb-28">
-      <div className="border-b border-pt-line bg-white px-4 py-2.5">
-        <div className="mx-auto flex max-w-[1440px] items-center">
-          <button type="button" onClick={cancel} aria-label="Go back" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3F4F6] hover:bg-pt-line">
-            <ArrowLeft className="h-[18px] w-[18px] text-pt-ink" aria-hidden="true" />
-          </button>
-          <div className="flex-1 px-2 text-center">
-            <h1 className="text-[17px] font-semibold text-pt-ink">Re-Estimate</h1>
-            <p className="truncate text-[11px] text-pt-muted">{ticket ? `#${bookingRef(ticket)} · ${deviceName}` : ''}</p>
+    <div className="min-h-full bg-pt-page">
+      <div className="mx-auto w-full max-w-[1280px] px-4 pb-6 pt-5 lg:px-8">
+        <div className="mb-4 flex items-start gap-3">
+          <IconButton icon={ArrowLeft} label="Go back" onClick={cancel} />
+          <div className="min-w-0">
+            <h1 className="text-pt-title text-pt-ink">Re-Estimate</h1>
+            <p className="text-pt-body text-pt-muted">Add issues found during repair and price them on top of the current estimate.</p>
           </div>
-          <span className="w-9" />
         </div>
-      </div>
 
-      <div className="mx-auto w-full max-w-[1440px] px-4 pt-3 lg:px-8">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-16 text-sm text-pt-muted"><Loader2 className="h-4 w-4 animate-spin" /> Loading booking…</div>
+          <div className="flex items-center justify-center gap-2 py-16 text-pt-body text-pt-muted"><Loader2 className="h-4 w-4 animate-spin" /> Loading booking…</div>
         ) : loadError ? (
           <ErrorBanner message={loadError} onRetry={ticketId ? load : undefined} />
         ) : ticket ? (
           <>
             {closed ? <div className="mb-3"><ErrorBanner message="Re-estimate is closed once the repair is ready." /></div> : null}
-            <div className="grid gap-x-5 lg:grid-cols-2">
-              <div>
-                <SectionTitle title="Original Estimated Cost" hint="(read-only)" />
+            <Card className="mb-4 flex flex-wrap items-center gap-3 !p-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-pt-tint text-pt-primary"><Smartphone className="h-5 w-5" aria-hidden="true" /></span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-pt-card text-pt-ink">{deviceName}</p>
+                <p className="text-pt-meta text-pt-muted">#{bookingRef(ticket)}{status ? ` · ${status.replace(/_/g, ' ')}` : ''}</p>
+              </div>
+              <div className="rounded-lg border border-pt-line bg-pt-page px-4 py-2 text-right">
+                <p className="text-pt-meta text-pt-muted">Current Estimate</p>
+                <p className="text-pt-sub text-pt-primary">{inr(originalTotal)}</p>
+              </div>
+            </Card>
+
+            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+              <div className="min-w-0 space-y-4">
                 <Card>
-                  {original.map((i, idx) => (
-                    <div key={idx} className="flex items-center justify-between border-b border-[#F3F4F6] py-2 text-[13px] last:border-0">
-                      <span className="font-bold text-pt-ink">{idx + 1}. {i.label || i.serviceName || 'Service'}</span>
-                      <span className="font-semibold text-pt-ink">{inr(i.amount)}</span>
+                  <SectionHeader title="Original Estimated Cost" hint="Read-only" />
+                  <div className="rounded-lg border border-pt-line bg-pt-page px-3">
+                    {original.map((i, idx) => (
+                      <div key={idx} className="flex items-center justify-between gap-3 border-b border-pt-line py-2 text-pt-body last:border-0">
+                        <span className="min-w-0 text-pt-ink">{idx + 1}. {i.label || i.serviceName || 'Service'}</span>
+                        <span className="shrink-0 font-medium text-pt-ink">{inr(i.amount)}</span>
+                      </div>
+                    ))}
+                    <div className={cx('flex justify-between py-2.5 text-pt-body', original.length && 'border-t border-pt-line')}>
+                      <span className="font-medium text-pt-muted">Original Estimated Cost</span>
+                      <span className="font-semibold text-pt-ink">{inr(originalTotal)}</span>
                     </div>
-                  ))}
-                  <div className="mt-1 flex justify-between border-t border-pt-line pt-2.5 text-[13px]">
-                    <span className="font-bold text-pt-muted">Original Estimated Cost</span>
-                    <span className="font-semibold text-pt-primary">{inr(originalTotal)}</span>
                   </div>
                 </Card>
 
-                <h2 className="mb-2 mt-4 text-[13.5px] font-semibold text-pt-ink">Repair Issue <span className="text-pt-error">*</span></h2>
                 <Card>
-                  <label className="flex h-11 items-center gap-2 rounded-xl border border-pt-line bg-[#F9FAFB] px-3 focus-within:border-pt-primary">
-                    <Search className="h-[17px] w-[17px] shrink-0 text-pt-muted" aria-hidden="true" />
+                  <SectionHeader title={<>Repair Issue <span className="text-pt-error">*</span></>} hint="Click a category to pick issues" />
+                  <label className="flex h-11 items-center gap-2 rounded-lg border border-pt-line bg-white px-3 focus-within:border-pt-primary focus-within:ring-2 focus-within:ring-pt-primary/15">
+                    <Search className="h-[18px] w-[18px] shrink-0 text-pt-muted" aria-hidden="true" />
                     <input value={query} onChange={(e) => setQuery(e.target.value)} disabled={closed} placeholder="Search issue (e.g. display, battery)" aria-label="Search repair issue"
-                      className="min-w-0 flex-1 bg-transparent text-base text-pt-ink outline-none placeholder:text-[#9CA3AF] sm:text-[13.5px]" />
+                      className="min-w-0 flex-1 bg-transparent text-base text-pt-ink outline-none placeholder:text-[#94A3B8] sm:text-pt-body" />
                     {query ? (
                       <button type="button" onClick={() => setQuery('')} aria-label="Clear issue search" className="rounded-full p-0.5 text-pt-muted"><X className="h-4 w-4" aria-hidden="true" /></button>
                     ) : null}
                   </label>
 
                   {q ? (
-                    <div className="mt-2 grid grid-cols-1 gap-1.5">
+                    <div className="mt-3 grid grid-cols-1 gap-1.5">
                       {matches.map(({ x, group }) => (
                         <IssueCheckRow key={x.id} name={nameOf(x)} sub={group} Icon={iconForRepairService(nameOf(x), group)} on={takenIds.has(x.id)} onClick={() => !closed && toggleIssue(x, group)} />
                       ))}
                       {!matches.length ? (
                         <button type="button" disabled={closed} onClick={() => { addOther(query); setQuery(''); }}
-                          className="flex min-h-[46px] w-full items-center gap-2.5 rounded-xl border border-dashed border-pt-primary bg-pt-tint px-3 text-left text-[13px] text-pt-ink">
+                          className="flex min-h-[44px] w-full items-center gap-2.5 rounded-lg border border-dashed border-pt-primary bg-pt-tint px-3 text-left text-pt-body text-pt-ink">
                           <MessageSquarePlus className="h-[18px] w-[18px] shrink-0 text-pt-primary" strokeWidth={1.75} aria-hidden="true" />
                           <span className="min-w-0 flex-1">No matching issue — add <span className="font-semibold">“{query.trim()}”</span> as Other Issue</span>
                         </button>
@@ -289,27 +291,27 @@ export default function ReEstimatePage() {
                     </div>
                   ) : (
                     <>
-                      <div className="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-[repeat(auto-fill,minmax(120px,1fr))]">
+                      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
                         {visibleGroups.map((g) => (
-                          <IssueTile key={g.id} name={g.name} Icon={iconForRepairCategory(g.name)} picked={g.services.filter((x) => takenIds.has(x.id)).length} onClick={() => !closed && setSheetId(g.id)} />
+                          <CategoryCard key={g.id} name={g.name} Icon={iconForRepairCategory(g.name)} picked={g.services.filter((x) => takenIds.has(x.id)).length} disabled={closed} onClick={() => setSheetId(g.id)} />
                         ))}
-                        <IssueTile name="Other Issue" Icon={MessageSquarePlus} picked={added.filter((x) => !x.serviceId).length} onClick={() => !closed && setSheetId('__other__')} />
+                        <CategoryCard name="Other Issue" Icon={MessageSquarePlus} picked={added.filter((x) => !x.serviceId).length} disabled={closed} onClick={() => setSheetId('__other__')} />
                       </div>
                       {groups.length > ISSUE_FIRST_TILES ? (
-                        <button type="button" onClick={() => setShowAll((v) => !v)} className="mx-auto mt-1 flex items-center gap-0.5 rounded-md py-1 text-[12.5px] font-bold text-pt-primary">
+                        <button type="button" onClick={() => setShowAll((v) => !v)} className="mx-auto mt-2 flex items-center gap-0.5 rounded-md py-1 text-pt-label font-medium text-pt-primary">
                           {showAll ? 'Show less' : `View All (${groups.length})`}
-                          <ChevronDown className={cx('h-3.5 w-3.5 transition', showAll && 'rotate-180')} aria-hidden="true" />
+                          <ChevronDown className={cx('h-4 w-4 transition', showAll && 'rotate-180')} aria-hidden="true" />
                         </button>
                       ) : null}
-                      {!groups.length ? <p className="mt-2 text-xs text-[#98A2B3]">No repair issues are set up for this device yet — use Other Issue.</p> : null}
+                      {!groups.length ? <p className="mt-2 text-pt-meta text-pt-muted">No repair issues are set up for this device yet — use Other Issue.</p> : null}
                     </>
                   )}
 
                   {added.length ? (
-                    <div className="pt-3">
+                    <div className="mt-4 border-t border-pt-line pt-3">
                       <div className="mb-2 flex items-center justify-between gap-2">
-                        <p className="text-[13px] font-semibold text-pt-ink">Selected Services ({added.length})</p>
-                        <p className={cx('text-[13px] font-semibold', extra > 0 ? 'text-pt-primary' : 'text-pt-muted')}>{extra > 0 ? inr(extra) : 'Not Estimated'}</p>
+                        <p className="text-pt-label text-pt-ink">Selected Issues ({added.length})</p>
+                        <p className={cx('text-pt-label', extra > 0 ? 'text-pt-primary' : 'text-pt-muted')}>{extra > 0 ? inr(extra) : 'Not Estimated'}</p>
                       </div>
                       <div className="space-y-2">
                         {added.map((x) => (
@@ -346,91 +348,104 @@ export default function ReEstimatePage() {
                   <IssueSheet title="Other Issue" Icon={MessageSquarePlus} onClose={() => setSheetId(null)}>
                     <form onSubmit={(e) => { e.preventDefault(); addOther(otherName); setOtherName(''); setSheetId(null); }} className="flex gap-2 p-0.5">
                       <input autoFocus className={INPUT} placeholder="Describe the issue (e.g. Face ID not working)" value={otherName} onChange={(e) => setOtherName(e.target.value)} />
-                      <button type="submit" disabled={!otherName.trim()} className="shrink-0 rounded-xl bg-pt-primary px-4 text-xs font-bold text-white disabled:opacity-50">Add</button>
+                      <Button type="submit" disabled={!otherName.trim()}>Add</Button>
                     </form>
                   </IssueSheet>
                 ) : null}
 
-                <SectionTitle title="Supporting Photos" hint="(Optional)" />
                 <Card>
+                  <SectionHeader title="Supporting Photos" hint="Optional" />
                   <div className="grid grid-cols-2 gap-2">
-                    <label className={cx('flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#C7E6EA] bg-pt-tint text-[13px] font-semibold text-pt-primary', (closed || uploading) && 'pointer-events-none opacity-50')}>
-                      <Camera className="h-4 w-4" aria-hidden="true" />Camera
+                    <label className={cx(buttonClass({ variant: 'secondary' }), 'cursor-pointer', (closed || uploading) && 'pointer-events-none opacity-50')}>
+                      <Camera className="h-[18px] w-[18px]" aria-hidden="true" />Camera
                       <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }} />
                     </label>
-                    <label className={cx('flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#C7E6EA] bg-pt-tint text-[13px] font-semibold text-pt-primary', (closed || uploading) && 'pointer-events-none opacity-50')}>
-                      <ImageIcon className="h-4 w-4" aria-hidden="true" />Gallery
+                    <label className={cx(buttonClass({ variant: 'secondary' }), 'cursor-pointer', (closed || uploading) && 'pointer-events-none opacity-50')}>
+                      <ImageIcon className="h-[18px] w-[18px]" aria-hidden="true" />Gallery
                       <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }} />
                     </label>
                   </div>
-                  <p className="mt-2.5 text-[12.5px] font-bold text-pt-ink">Technician Uploaded Photos ({photos.length}){uploading ? <Loader2 className="ml-1.5 inline h-3.5 w-3.5 animate-spin" /> : null}</p>
+                  <p className="mb-2 mt-4 flex items-center text-pt-label text-pt-ink">Technician Uploaded Photos ({photos.length}){uploading ? <Loader2 className="ml-1.5 h-3.5 w-3.5 animate-spin" /> : null}</p>
                   {photos.length ? (
-                    <div className="mt-2 flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2">
                       {photos.map((u) => (
-                        <span key={u} className="relative block h-16 w-16 overflow-hidden rounded-xl border border-pt-line">
+                        <span key={u} className="relative block h-16 w-16 overflow-hidden rounded-lg border border-pt-line">
                           {/* eslint-disable-next-line @next/next/no-img-element -- uploaded photo */}
                           <img src={u} alt="" className="h-full w-full object-cover" />
                           <button type="button" aria-label="Remove photo" onClick={() => setPhotos((p) => p.filter((x) => x !== u))} className="absolute right-0.5 top-0.5 rounded-full bg-white/90 p-0.5"><X className="h-3 w-3" /></button>
                         </span>
                       ))}
                     </div>
-                  ) : <p className="mt-1 text-[12px] text-pt-muted">No photos uploaded by the technician.</p>}
+                  ) : <p className="rounded-lg border border-dashed border-pt-line px-3 py-3 text-center text-pt-meta text-pt-muted">No photos uploaded by the technician.</p>}
                 </Card>
               </div>
 
-              <div>
-                <SectionTitle title="Additional Repair Time" />
+              <div className="min-w-0 space-y-4">
                 <Card>
-                  <div className="flex flex-wrap gap-1.5">
+                  <SectionHeader title="Additional Repair Time" />
+                  <div className="flex flex-wrap gap-2">
                     {EXTRA_HOURS.map((h) => (
-                      <button key={h} type="button" onClick={() => setExtraHours(h)} disabled={closed}
-                        className={cx('rounded-full border px-3 py-1.5 text-xs font-bold', extraHours === h ? 'border-pt-primary bg-pt-tint text-pt-primary' : 'border-pt-line text-pt-muted')}>
+                      <button key={h} type="button" onClick={() => setExtraHours(h)} disabled={closed} aria-pressed={extraHours === h}
+                        className={cx('h-9 rounded-lg border px-3 text-pt-label transition', extraHours === h ? 'border-pt-primary bg-pt-tint font-semibold text-pt-primary' : 'border-pt-line bg-white text-pt-ink hover:border-pt-primary/50')}>
                         {h === 0 ? 'No change' : `+${h} hr`}
                       </button>
                     ))}
                   </div>
-                  <div className="mt-3 space-y-1.5 text-[12.5px]">
-                    <div className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-pt-muted"><Clock className="h-3.5 w-3.5" />Current delivery</span><span className="font-bold text-pt-ink">{fmtDateTime(currentDelivery)}</span></div>
-                    {proposedDelivery ? <div className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-[#B45309]"><Clock className="h-3.5 w-3.5" />Proposed delivery</span><span className="font-bold text-[#B45309]">{fmtDateTime(proposedDelivery)}</span></div> : null}
+                  <div className="mt-3 space-y-1.5 rounded-lg bg-pt-page px-3 py-2.5 text-pt-label">
+                    <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-pt-muted"><Clock className="h-4 w-4" aria-hidden="true" />Current delivery</span><span className="font-medium text-pt-ink">{fmtDateTime(currentDelivery)}</span></div>
+                    {proposedDelivery ? <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-pt-warning"><Clock className="h-4 w-4" aria-hidden="true" />Proposed delivery</span><span className="font-medium text-pt-warning">{fmtDateTime(proposedDelivery)}</span></div> : null}
                   </div>
                 </Card>
 
-                <SectionTitle title="Revised Summary" />
                 <Card>
-                  <div className="space-y-1.5 text-[13px]">
-                    <div className="flex justify-between"><span className="text-pt-muted">Original Estimated Cost</span><span className="font-bold">{inr(originalTotal)}</span></div>
-                    <div className="flex justify-between"><span className="text-pt-muted">Additional Amount</span><span className="font-bold text-[#B45309]">+ {inr(extra)}</span></div>
-                    <div className="flex justify-between border-t border-pt-line pt-2"><span className="font-bold text-pt-ink">Revised Total</span><span className="text-[15px] font-semibold text-pt-primary">{inr(revisedTotal)}</span></div>
+                  <SectionHeader title="Revised Summary" />
+                  <div className="space-y-2 text-pt-body">
+                    <div className="flex justify-between"><span className="text-pt-muted">Previous Total</span><span className="font-medium text-pt-ink">{inr(originalTotal)}</span></div>
+                    <div className="flex justify-between"><span className="text-pt-muted">Adjustment</span><span className="font-medium text-pt-warning">+ {inr(extra)}</span></div>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between rounded-lg bg-pt-tint px-3 py-2.5">
+                    <span className="text-pt-body font-semibold text-pt-ink">Revised Total</span>
+                    <span className="text-pt-sub text-pt-primary">{inr(revisedTotal)}</span>
                   </div>
                 </Card>
 
-                <h2 className="mb-2 mt-4 text-[13.5px] font-semibold text-pt-ink">Customer Re-Estimate Approval <span className="text-pt-error">*</span></h2>
                 <Card>
-                  <button type="button" onClick={() => setApprovedNow((v) => !v)} disabled={closed}
-                    className={cx('flex w-full items-start gap-2 rounded-xl border p-2.5 text-left', approvedNow ? 'border-[#C7E6EA] bg-pt-tint' : 'border-pt-line')}>
-                    {approvedNow ? <CircleCheck className="h-5 w-5 shrink-0 text-pt-primary" /> : <Circle className="h-5 w-5 shrink-0 text-[#D1D5DB]" />}
+                  <SectionHeader title={<>Customer Re-Estimate Approval <span className="text-pt-error">*</span></>} />
+                  <button type="button" onClick={() => setApprovedNow((v) => !v)} disabled={closed} aria-pressed={approvedNow}
+                    className={cx('flex w-full items-start gap-2.5 rounded-lg border p-3 text-left transition', approvedNow ? 'border-pt-primary bg-pt-tint' : tried ? 'border-pt-error' : 'border-pt-line hover:border-pt-primary/50')}>
+                    {approvedNow ? <CircleCheck className="h-5 w-5 shrink-0 text-pt-primary" aria-hidden="true" /> : <Circle className="h-5 w-5 shrink-0 text-[#CBD5E1]" aria-hidden="true" />}
                     <span>
-                      <span className="block text-[13px] font-bold text-pt-ink">Customer approved at the counter</span>
-                      <span className="block text-xs text-pt-muted">{approvedNow ? `Approved ${inr(originalTotal)} → ${inr(revisedTotal)}.` : 'Required — confirm the customer approved the re-estimate.'}</span>
+                      <span className="block text-pt-body font-medium text-pt-ink">Customer approved at the counter</span>
+                      <span className="block text-pt-meta text-pt-muted">{approvedNow ? `Approved ${inr(originalTotal)} → ${inr(revisedTotal)}.` : 'Required — confirm the customer approved the re-estimate.'}</span>
                     </span>
                   </button>
                 </Card>
               </div>
             </div>
 
-            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-pt-line bg-white px-4 py-3 lg:sticky lg:mt-4 lg:rounded-[14px] lg:border">
-              <div className="mx-auto flex max-w-[1440px] items-center justify-end gap-2">
-                {tried && hint ? <span className="mr-auto text-xs font-semibold text-pt-error">{hint}</span> : null}
-                <button type="button" onClick={cancel} className="flex-1 rounded-xl border border-pt-line px-5 py-2.5 text-sm font-bold text-pt-ink hover:bg-[#F3F4F6] lg:flex-none">Cancel</button>
-                <button type="button" onClick={submit} disabled={saving || closed}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50 lg:flex-none" style={{ backgroundColor: TEAL }}>
-                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Submit Re-Estimate
-                </button>
+            <div className="sticky bottom-0 z-30 -mx-4 mt-4 border-t border-pt-line bg-white px-4 py-3 shadow-[0_-4px_12px_rgba(15,23,42,0.04)] lg:mx-0 lg:rounded-xl lg:border">
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                {tried && hint ? <span role="alert" className="mr-auto w-full text-pt-meta font-medium text-pt-error sm:w-auto">{hint}</span> : null}
+                <Button variant="outline" onClick={cancel} className="flex-1 sm:flex-none">Cancel</Button>
+                <Button onClick={submit} loading={saving} disabled={closed} className="flex-1 sm:flex-none">Submit Re-Estimate</Button>
               </div>
             </div>
           </>
         ) : null}
       </div>
     </div>
+  );
+}
+
+function CategoryCard({ name, Icon, picked, disabled, onClick }) {
+  const on = picked > 0;
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} aria-pressed={on} aria-label={`${name}${on ? `, ${picked} selected` : ''}`}
+      className={cx('relative flex min-h-[48px] min-w-0 items-center gap-2 rounded-lg border px-3 py-2 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary/40 disabled:opacity-50',
+        on ? 'border-pt-primary bg-pt-tint' : 'border-pt-line bg-white hover:border-pt-primary/50')}>
+      <Icon className={cx('h-[18px] w-[18px] shrink-0', on ? 'text-pt-primary' : 'text-pt-muted')} strokeWidth={1.75} aria-hidden="true" />
+      <span className={cx('min-w-0 flex-1 text-pt-label leading-tight', on ? 'font-semibold text-pt-primary' : 'text-pt-ink')}>{name}</span>
+      {on ? <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-pt-primary px-1.5 text-[11px] font-semibold text-white">{picked}</span> : null}
+    </button>
   );
 }
