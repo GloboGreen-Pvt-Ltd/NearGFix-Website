@@ -2,7 +2,7 @@
 
 /** Buy Home banner carousel (Upgrade Your Business + Professional Device Repair). Shared by Buy Home and the dashboard. */
 import { useEffect, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { Boxes, CheckCircle2, ChevronRight, Coins, ShieldCheck } from 'lucide-react';
 import { cx } from '@/components/site/ui';
 
 const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -51,8 +51,30 @@ export default function BuyBanner({ banners = [], onBrowse, heroImage }) {
               {x.id === '__quality' ? (
                 // The artwork sits whole in the middle; the asset continues its own edges (mirrored) on every side,
                 // so it fills the frame at any width with no crop, stretch or gap. Asset = 3× the artwork each way.
-                <div className="h-full w-full [container-type:size]">
-                  <button type="button" onClick={onBrowse} tabIndex={i === current ? 0 : -1} aria-label="Buy quality devices and spares — explore deals" className="block h-full w-full cursor-pointer" style={{ backgroundImage: 'url("/images/buy-banner-quality.webp")', backgroundRepeat: 'no-repeat', backgroundPosition: 'center', backgroundSize: 'min(300cqw, 900cqh) auto' }} />
+                // Text and pills are HTML (always readable, never cropped); only the product group is an image.
+                // One background: white with the artwork's teal waves, product photo on the right at full height.
+                <div className="relative flex h-full w-full items-center overflow-hidden bg-white">
+                  <span aria-hidden="true" className="absolute -bottom-[38%] -left-[8%] h-[70%] w-[75%] rounded-[50%] bg-[#D7EEEE]" />
+                  <span aria-hidden="true" className="absolute -bottom-[52%] left-[22%] h-[70%] w-[60%] rounded-[50%] bg-[#BFE3E2]/70" />
+                  <span aria-hidden="true" className="absolute -top-[40%] right-[8%] h-[70%] w-[45%] rounded-[50%] bg-[#E3F4F3]" />
+                  <div className="relative z-10 flex min-w-0 flex-1 flex-col justify-center py-3 pl-4 pr-2 sm:pl-7 lg:pl-12">
+                    <p className="flex items-center gap-2 text-[11px] text-pt-muted sm:text-[13px] lg:text-[14px]">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-pt-primary text-[10px] font-semibold text-white sm:h-7 sm:w-7 sm:text-[13px]">G</span>
+                      <span className="font-semibold text-pt-ink">GGFIX</span>
+                      <span className="hidden border-l border-pt-line pl-2 md:inline">Your Tech Service Partner</span>
+                    </p>
+                    <h2 className="mt-1.5 text-[18px] font-semibold leading-[1.1] text-pt-ink sm:mt-2 sm:text-[26px] lg:text-[32px] xl:text-[38px]">Buy Quality<span className="block text-pt-primary">Devices &amp; Spares</span></h2>
+                    <p className="mt-1.5 hidden text-[13px] text-pt-ink lg:block xl:text-[15px]">Source trusted pre-owned devices, spare parts and accessories for your shop.</p>
+                    <p className="mt-1.5 hidden items-center gap-1.5 text-[13px] font-semibold text-pt-primary xl:flex"><CheckCircle2 className="h-4 w-4" aria-hidden="true" />Verified sourcing · Better pricing · Fast fulfillment</p>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:mt-3">
+                      <button type="button" onClick={onBrowse} tabIndex={i === current ? 0 : -1} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-pt-primary px-4 text-[12.5px] font-semibold text-white hover:bg-pt-primary-hover sm:h-10 sm:px-6 sm:text-[15px]">Explore Deals <ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
+                      {[[ShieldCheck, 'Quality Checked'], [Coins, 'Best Value'], [Boxes, 'Bulk Orders']].map(([Icon, label]) => (
+                        <span key={label} className="hidden items-center gap-1.5 rounded-full bg-[#E3F4F3] px-3 py-1.5 text-[12.5px] font-semibold text-pt-ink 2xl:inline-flex"><Icon className="h-4 w-4 text-pt-primary" aria-hidden="true" />{label}</span>
+                      ))}
+                    </div>
+                  </div>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- banner product art (local asset). */}
+                  <img src="/images/buy-banner-products.webp" alt="Phones, laptop, tablet, smartwatch, headphones and spare parts" draggable={false} className="relative z-10 h-full w-auto max-w-[46%] shrink-0 object-contain object-right [mask-image:linear-gradient(to_right,transparent,black_11%)] sm:max-w-[52%] lg:max-w-[56%]" />
                 </div>
               ) : x.id === '__hero' ? (
                 <div className="relative flex h-full w-full items-center overflow-hidden bg-gradient-to-r from-[#EEF7F7] to-[#E2F1F1] p-5 sm:p-7 lg:px-12">
