@@ -251,10 +251,10 @@ export function TrendingBuy({ items }) {
 export function PartnerBanner() {
   const FEATURES = [[Package, 'List & Sell', 'Devices'], [Wrench, 'Manage', 'Repairs'], [Truck, 'Pickup &', 'Handover'], [Boxes, 'Inventory', '& Stock']];
   return (
-    <div className="relative flex w-full flex-col overflow-hidden rounded-[22px] border border-[#E6EAEE] bg-white sm:h-[220px] sm:flex-row lg:h-[280px]">
+    <div className="relative flex w-full flex-col overflow-hidden rounded-[22px] border border-[#E6EAEE] bg-gradient-to-r from-white via-[#F2F9F9] to-[#E3F1F2] sm:h-[220px] sm:flex-row lg:h-[280px]">
       <span aria-hidden="true" className="absolute -bottom-1/2 -left-[8%] h-full w-[70%] rounded-[50%] bg-[#0E8A92]/20" />
       <span aria-hidden="true" className="absolute -bottom-[70%] left-[12%] h-full w-[55%] rounded-[50%] bg-[#0E8A92]/35" />
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col justify-center px-5 py-4 sm:py-0 md:px-8 lg:px-12">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col justify-center px-5 py-4 sm:py-0 sm:pr-[100px] md:pl-8 lg:pl-12">
         <div className="flex items-center gap-2">
           <img src="/logo.png" alt="" className="h-7 w-7 rounded-full md:h-9 md:w-9 lg:h-11 lg:w-11" />
           <span className="leading-tight">
@@ -263,7 +263,7 @@ export function PartnerBanner() {
           </span>
         </div>
         <h2 className="mt-2 text-[22px] font-extrabold leading-tight text-[#111111] sm:text-[24px] md:mt-3 md:text-[28px] lg:text-[34px] xl:text-[40px]">Buy · Sell · Repair · Grow</h2>
-        <p className="mt-1 text-[13px] text-[#333333] lg:text-[15px] xl:text-[16px]">Manage devices, orders, pickups and inventory for your shop — all in one platform.</p>
+        <p className="mt-1 text-left text-[13px] text-[#333333] [text-align:left] lg:text-[15px] xl:text-[16px]">Manage devices, orders, pickups and inventory for your shop — all in one platform.</p>
         <div className="mt-3 hidden flex-wrap gap-x-3 gap-y-2 lg:flex xl:gap-x-5">
           {FEATURES.map(([Icon, a, b]) => (
             <span key={a} className="flex items-center gap-2">
@@ -273,7 +273,11 @@ export function PartnerBanner() {
           ))}
         </div>
       </div>
-      <img src="/images/partner-banner-photo.webp" alt="NearGFix Partner app on laptop and phone" className="relative z-10 block h-auto w-full shrink-0 object-contain sm:h-full sm:w-auto sm:max-w-[48%] sm:[mask-image:linear-gradient(to_right,transparent,black_12%)]" />
+      <div className="relative z-10 shrink-0 sm:h-full sm:max-w-[48%]">
+        <img src="/images/partner-banner-photo.webp" alt="NearGFix Partner app on laptop and phone" className="relative z-10 block h-auto w-full shrink-0 object-contain sm:h-full sm:w-auto" />
+        {/* Teal swoosh across the photo edge (as in the original artwork): one continuous banner, no fade. */}
+        <span aria-hidden="true" className="absolute -left-[92px] -top-[15%] z-20 hidden h-[130%] w-[110px] rounded-[50%] border-r-[18px] border-[#0E8A92] bg-[#DCEEEF] sm:block" />
+      </div>
     </div>
   );
 }
