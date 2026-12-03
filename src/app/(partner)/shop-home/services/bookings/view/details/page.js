@@ -75,6 +75,7 @@ import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import ImagePreviewModal from '@/components/shop-dashboard/ImagePreviewModal';
 import AssignTechnicianModal from '@/components/shop-dashboard/AssignTechnicianModal';
 import RescheduleModal from '@/components/shop-dashboard/RescheduleModal';
+import RepairDeliveryCard from '@/components/shop-dashboard/RepairDeliveryCard';
 import { BookingQrPanel } from '@/components/shop-dashboard/BookingQrPanel';
 import ShareReceiptModal from '@/components/shop-dashboard/ShareReceiptModal';
 import ServiceStatusSheet from '@/components/shop-dashboard/ServiceStatusSheet';
@@ -609,6 +610,8 @@ export default function BookingDetailsPage() {
               </div>
 
               <div className="space-y-4">
+                {/* Return Delivery (doorstep repairs): schedule / assign / reschedule, as in the Partner App. */}
+                {ticketId ? <RepairDeliveryCard ticketId={ticketId} /> : null}
                 {/* Service History (latest step) */}
                 <section className={CARDX}>
                   <Head icon={ListChecks} title="Service History" />
