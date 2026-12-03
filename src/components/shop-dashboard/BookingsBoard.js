@@ -29,13 +29,14 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, CircleX, Clock, FileText, PackageCheck, Pencil, ReceiptIndianRupee, Undo2 } from 'lucide-react';
+import { CheckCircle2, CircleX, Clock, Cpu, FileText, PackageCheck, Pencil, ReceiptIndianRupee, Undo2, UserCog, Zap } from 'lucide-react';
 import { useRouter } from '@/lib/portalNavigation';
 
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import AssignTechnicianModal from '@/components/shop-dashboard/AssignTechnicianModal';
 import ServiceStatusSheet from '@/components/shop-dashboard/ServiceStatusSheet';
 import RescheduleModal from '@/components/shop-dashboard/RescheduleModal';
+import PromoBanner from '@/components/shop-dashboard/PromoBanner';
 import { matchesQuery, orderBadgeText, useOrderRows, withHash } from '@/components/shop-dashboard/OrdersList';
 import {
   BookingTile,
@@ -207,6 +208,13 @@ export default function BookingsBoard({ fixedStage = null, technicianId = null }
       {error ? (
         <div className="mb-2.5">
           <ErrorBanner message={error} onRetry={reload} />
+        </div>
+      ) : null}
+
+      {/* Jobs page only (not Job Report, Invoice or fixed-stage views): the Repair banner. */}
+      {!fixedStage && !technicianId ? (
+        <div className="mb-3">
+          <PromoBanner title="Professional" accent="Repair & Service" description="Book trusted repairs, track service jobs and manage pickups for your shop." cta="Book Service" href="/shop-home/services/book-service/" pills={[[UserCog, 'Expert Technicians'], [Cpu, 'Original Parts'], [Zap, 'Fast Service']]} image="/images/repair-banner-products.webp" imageAlt="Phone, laptop and tablet with repair tools, a soldering station and a microscope" />
         </div>
       ) : null}
 

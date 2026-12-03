@@ -12,16 +12,17 @@
 
 import { useEffect, useState } from 'react';
 import Link from '@/components/PortalLink';
-import { ArrowRight, Check, ChevronRight, LayoutGrid, Package, Plus, Search, Smartphone, X } from 'lucide-react';
+import { Check, ChevronRight, LayoutGrid, Package, Plus, Search, Smartphone, Tag, Users, X } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import EmptyState from '@/components/shop-dashboard/EmptyState';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import SellQuickAccess from '@/components/shop-dashboard/SellQuickAccess';
-import { BANNER_INTERVAL_MS, DEVICE_CATEGORIES, sortDeviceCategories } from '@/lib/siteContent';
+import PromoBanner from '@/components/shop-dashboard/PromoBanner';
+import { DEVICE_CATEGORIES, sortDeviceCategories } from '@/lib/siteContent';
 import { fetchMaster } from '@/lib/buyFlow';
 import { resolveMediaUrl } from '@/lib/deviceImage';
-import { fetchMySellListings, fetchSellBanners, sellCategoryArt } from '@/lib/sellFlow';
+import { fetchMySellListings, sellCategoryArt } from '@/lib/sellFlow';
 
 const START_HREF = '/shop-home/sell/add-listing';
 const RECENT_LIMIT = 6; // app: listMyListings size 6
@@ -39,98 +40,12 @@ function listingName(p) {
 
 const formatPrice = (price) => (price != null && price !== '' && Number.isFinite(Number(price)) ? `₹${Number(price).toLocaleString('en-IN')}` : '—');
 
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
 /* -------------------------------------------------------------------------- */
 /* 2. Sell banner / fallback hero                                              */
 /* -------------------------------------------------------------------------- */
 
-/** The admin's Sell banner(s). Each image keeps its own aspect ratio — never cropped. */
-function SellBanner({ banners, startHref, onBroken }) {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const count = banners.length;
-  const current = Math.min(index, count - 1);
 
-  useEffect(() => {
-    if (count < 2 || paused || prefersReducedMotion()) return undefined;
-    const t = setTimeout(() => setIndex((i) => (i + 1) % count), BANNER_INTERVAL_MS);
-    return () => clearTimeout(t);
-  }, [count, current, paused]);
-
-  // All slides share one grid cell, so the frame is as tall as the tallest
-  // image at full width and every slide shows whole.
-  const slides = banners.map((b, i) => (
-    <div
-      key={b.id || b.src}
-      aria-hidden={i === current ? undefined : 'true'}
-      className={cx(
-        'col-start-1 row-start-1 flex items-center transition-opacity duration-700 motion-reduce:transition-none',
-        i === current ? 'opacity-100' : 'pointer-events-none opacity-0',
-      )}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element -- admin banner from the media service, not an app asset. */}
-      <img
-        src={b.src}
-        alt={i === current ? 'Sell on NearGFix' : ''}
-        loading={i === 0 ? 'eager' : 'lazy'}
-        decoding="async"
-        onError={() => onBroken(b.id)}
-        className="block h-auto w-full"
-      />
-    </div>
-  ));
-  const frame = 'grid overflow-hidden rounded-xl border border-pt-line bg-pt-page';
-
-  return (
-    <section aria-label="Sell offers" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      {startHref ? (
-        <Link href={startHref} aria-label="Start selling" className={cx(frame, 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2')}>
-          {slides}
-        </Link>
-      ) : (
-        <div className={frame}>{slides}</div>
-      )}
-      {count > 1 ? (
-        <div className="mt-2.5 flex items-center justify-center gap-1.5">
-          {banners.map((b, i) => (
-            <button
-              key={b.id || b.src}
-              type="button"
-              onClick={() => setIndex(i)}
-              aria-label={`Show banner ${i + 1} of ${count}`}
-              aria-current={i === current ? 'true' : undefined}
-              className={cx('h-1.5 rounded-full transition-all', i === current ? 'w-[18px] bg-pt-primary' : 'w-1.5 bg-pt-line hover:bg-[#98A2B3]')}
-            />
-          ))}
-        </div>
-      ) : null}
-    </section>
-  );
-}
-
-/** Shown only when no Sell banner is published (the app's designed hero). */
-
-/** The app's built-in Sell banner (shown until an admin "Sell" banner exists). */
-function AppBanner() {
-  return (
-    <Link href={START_HREF} aria-label="Start selling" className="relative flex min-h-[168px] items-center overflow-hidden rounded-[22px] bg-pt-primary p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2 sm:min-h-[220px] sm:p-8 lg:min-h-[260px] lg:px-14">
-      <span aria-hidden="true" className="absolute -right-[60px] -top-[40px] h-[240px] w-[240px] rounded-full bg-pt-success/35 sm:h-[340px] sm:w-[340px] lg:right-[2%] lg:h-[420px] lg:w-[420px]" />
-      <span aria-hidden="true" className="absolute -bottom-[80px] right-[18%] h-[180px] w-[180px] rounded-full bg-white/5 lg:h-[260px] lg:w-[260px]" />
-      <span className="relative z-10 min-w-0 flex-1">
-        <span className="block text-[22px] font-semibold leading-[1.2] text-white sm:text-[32px] lg:text-[44px]">Buy &amp; Sell</span>
-        <span className="block text-[22px] font-semibold leading-[1.2] text-white sm:text-[32px] lg:text-[44px]">with <span className="text-[#5BE3A8]">NearGFix</span></span>
-        <span className="mt-1.5 block text-[11.5px] leading-snug text-white/90 sm:text-[15px] lg:text-[18px]">List Devices, Manage Orders &amp; Deliver to Customers</span>
-        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[12.5px] font-semibold text-pt-ink sm:mt-5 sm:px-6 sm:py-3 sm:text-[16px] lg:text-[20px]">
-          Start Selling <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
-        </span>
-      </span>
-      {/* eslint-disable-next-line @next/next/no-img-element -- app Sell art on cdn.neargfix.com. */}
-      <img src={sellCategoryArt('MOBILE')} alt="" className="relative z-10 h-[130px] w-[34%] max-w-[360px] object-contain sm:h-[180px] lg:h-[240px]" />
-    </Link>
-  );
-}
 
 const STATUS = {
   ACTIVE: { label: 'Active', cls: 'bg-pt-success', check: true },
@@ -194,18 +109,11 @@ function shopNameFromSession() {
 
 export default function SellHome() {
   const [shopName, setShopName] = useState('');
-  const [banners, setBanners] = useState(null); // null = loading
-  const [brokenBanners, setBrokenBanners] = useState([]);
   const [listings, setListings] = useState(null); // null = loading
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => setShopName(shopNameFromSession()), []);
-  useEffect(() => {
-    let alive = true;
-    fetchSellBanners().then((rows) => alive && setBanners(rows));
-    return () => { alive = false; };
-  }, []);
   useEffect(() => {
     let alive = true;
     setListings(null);
@@ -216,7 +124,6 @@ export default function SellHome() {
     return () => { alive = false; };
   }, [reloadKey]);
 
-  const liveBanners = (banners || []).filter((b) => !brokenBanners.includes(b.id));
   const [query, setQuery] = useState('');
   const [categories, setCategories] = useState(() => (Array.isArray(DEVICE_CATEGORIES) ? DEVICE_CATEGORIES : []));
   useEffect(() => {
@@ -249,13 +156,7 @@ export default function SellHome() {
         <Link href={START_HREF} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-pt-primary px-4 text-pt-btn text-white hover:bg-pt-primary-hover"><Plus className="h-4 w-4" aria-hidden="true" />Add Listing</Link>
       </div>
 
-      {banners === null ? (
-        <div className="h-[168px] w-full animate-pulse rounded-xl bg-pt-page sm:h-[220px] lg:h-[260px]" aria-hidden="true" />
-      ) : liveBanners.length ? (
-        <SellBanner banners={liveBanners} startHref={START_HREF} onBroken={(id) => setBrokenBanners((ids) => [...ids, id])} />
-      ) : (
-        <AppBanner />
-      )}
+      <PromoBanner title="Sell Devices" accent="With Confidence" description="List refurbished devices, manage enquiries and fulfill customer orders with ease." cta="Start Selling" href={START_HREF} pills={[[Tag, 'Easy Listing'], [Users, 'Better Reach'], [Package, 'Quick Fulfillment']]} image="/images/sell-banner-products.webp" imageAlt="Phone, laptop, tablet, smartwatch and a marketplace app ready for resale" />
 
       {/* Category tiles (as on Buy Home): a category opens Sell a Device at its brands. */}
       <div aria-label="Sell by category" className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
