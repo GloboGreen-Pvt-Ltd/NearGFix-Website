@@ -19,7 +19,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from '@/components/PortalLink';
 import { usePathname } from '@/lib/portalNavigation';
-import { ChevronDown, CircleHelp, X } from 'lucide-react';
+import { ChevronDown, CircleHelp, Home, X } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import { BRAND } from '@/lib/siteContent';
@@ -216,12 +216,15 @@ function useActiveNav() {
   return { clean, sectionKey, activeKey };
 }
 
-const visibleSection = (key, shopOwner) => {
+const visibleSection = (key, shopOwner, keepDirect = false) => {
   const full = sectionByKey(key);
   if (!full) return null;
   const owner = isOwnerSession(shopOwner);
-  return { ...full, items: full.items.filter((i) => (owner || !i.ownerOnly) && i.inSection !== false) };
+  return { ...full, items: full.items.filter((i) => (owner || !i.ownerOnly) && (keepDirect || i.inSection !== false)) };
 };
+// Top bar: Home · Repair · Buy · Sell · Employees · Reports · Settings. Customers / Enquiry sit in Repair, Business Overview in Reports.
+const TOP_MENU = [{ type: 'dashboard' }, ...['services', 'buying', 'selling', 'employee', 'reports', 'settings'].map((key) => ({ type: 'section', key }))];
+const TOP_DIRECT = { services: true, reports: true };
 
 /** Desktop top menu (lg+): Dashboard · Services ▾ · Buy ▾ · Sell ▾ · Employee ▾ · Customers · Enquiry · Reports ▾ · Settings ▾ */
 function TopDropdown({ section, activeKey, directKeys, badges }) {
@@ -240,9 +243,10 @@ function TopDropdown({ section, activeKey, directKeys, badges }) {
   return (
     <div ref={ref} className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={cx(TOP_TAB, FOCUS_RING, hasActive ? TOP_ACTIVE : TOP_IDLE)}>
-        {section.label}
+        {section.icon ? <section.icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" /> : null}
+        {TOP_LABEL[section.key] || section.label}
         {sectionBadge ? <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#F84141] px-1 text-[10px] font-bold text-white">{sectionBadge > 99 ? '99+' : sectionBadge}</span> : null}
-        <ChevronDown className={cx('h-3.5 w-3.5 text-[#98A2B3] transition-transform', open && 'rotate-180')} aria-hidden="true" />
+        <ChevronDown className={cx('h-3.5 w-3.5 transition-transform', hasActive ? 'text-[#035C6C]' : 'text-white/80', open && 'rotate-180')} aria-hidden="true" />
       </button>
       {open ? (
         <div className="absolute left-0 top-full z-50 w-64 pt-1">
@@ -266,19 +270,20 @@ function TopDropdown({ section, activeKey, directKeys, badges }) {
   );
 }
 
-const TOP_TAB = 'relative inline-flex h-11 items-center gap-1 whitespace-nowrap px-2 text-[13px] font-semibold transition xl:gap-1.5 xl:px-3 xl:text-[14px]';
-const TOP_ACTIVE = 'text-[#035C6C] after:absolute after:inset-x-3 after:bottom-0 after:h-[2.5px] after:rounded-full after:bg-[#035C6C]';
-const TOP_IDLE = 'text-[#111111] hover:text-[#035C6C]';
+const TOP_TAB = 'relative my-1.5 inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[8px] px-2.5 text-[13.5px] font-semibold transition xl:gap-2 xl:px-4 xl:text-[15px]';
+const TOP_ACTIVE = 'bg-white text-[#035C6C] shadow-sm';
+const TOP_IDLE = 'text-white hover:bg-white/10';
+const TOP_LABEL = { dashboard: 'Home', services: 'Repair', employee: 'Employees' };
 
 export function TopMenu({ shopOwner, badges }) {
   const { clean, activeKey } = useActiveNav();
-  const directKeys = MENU.filter((m) => m.type === 'link').map((m) => m.key);
+  const directKeys = [];
   return (
-    <nav aria-label="Partner dashboard" className="flex items-center gap-1 overflow-visible">
-      {MENU.map((m) => {
+    <nav aria-label="Partner dashboard" className="flex items-center gap-1 overflow-visible xl:gap-2">
+      {TOP_MENU.map((m) => {
         if (m.type === 'dashboard') {
           const active = clean === '/shop-home';
-          return <Link key="dashboard" href={DASHBOARD_ITEM.href} aria-current={active ? 'page' : undefined} className={cx(TOP_TAB, FOCUS_RING, active ? TOP_ACTIVE : TOP_IDLE)}>{DASHBOARD_ITEM.label}</Link>;
+          return <Link key="dashboard" href={DASHBOARD_ITEM.href} aria-current={active ? 'page' : undefined} className={cx(TOP_TAB, FOCUS_RING, active ? TOP_ACTIVE : TOP_IDLE)}><Home className="h-[18px] w-[18px]" aria-hidden="true" />{TOP_LABEL.dashboard}</Link>;
         }
         if (m.type === 'link') {
           const item = itemByKey(m.key);
@@ -287,12 +292,13 @@ export function TopMenu({ shopOwner, badges }) {
           const n = badges?.[item.key];
           return (
             <Link key={item.key} href={item.href} aria-current={active ? 'page' : undefined} className={cx(TOP_TAB, FOCUS_RING, active ? TOP_ACTIVE : TOP_IDLE)}>
+              {item.icon ? <item.icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" /> : null}
               {item.label}
               {n ? <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#F84141] px-1 text-[10px] font-bold text-white">{n > 99 ? '99+' : n}</span> : null}
             </Link>
           );
         }
-        const section = visibleSection(m.key, shopOwner);
+        const section = visibleSection(m.key, shopOwner, TOP_DIRECT[m.key]);
         return section ? <TopDropdown key={section.key} section={section} activeKey={activeKey} directKeys={directKeys} badges={badges} /> : null;
       })}
     </nav>
