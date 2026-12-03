@@ -11,11 +11,14 @@
  */
 
 import { useState } from 'react';
+import Image from 'next/image';
 import Link from '@/components/PortalLink';
 import { CircleHelp, Menu, MessageSquare, Search } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import { resolveNavContext } from '@/lib/partnerNav';
+import { BRAND } from '@/lib/siteContent';
+import { TopMenu } from './Sidebar';
 import Breadcrumbs from './Breadcrumbs';
 import NotificationsDropdown from './NotificationsDropdown';
 import ProfileDropdown from './ProfileDropdown';
@@ -34,12 +37,20 @@ export default function TopNavbar({ pathname, onOpenMobileMenu, shopOwner, badge
           type="button"
           onClick={onOpenMobileMenu}
           aria-label="Open menu"
-          className={cx('inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#344054] hover:bg-[#F8F8F8] lg:hidden [@media(min-width:768px)_and_(min-height:560px)]:hidden', FOCUS_RING)}
+          className={cx('inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#344054] hover:bg-[#F8F8F8] lg:hidden', FOCUS_RING)}
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        <div className="min-w-0 shrink md:shrink-0">
+        <Link href="/shop-home" className="hidden shrink-0 items-center gap-2.5 lg:flex">
+          <Image src={BRAND.logo} alt="" width={36} height={36} className="h-9 w-9 rounded-full object-contain" />
+          <span className="leading-tight">
+            <span className="block text-[15px] font-extrabold text-[#111111]">NearGFix Partner</span>
+            <span className="block text-[11.5px] text-[#666666]">Business Partner Platform</span>
+          </span>
+        </Link>
+
+        <div className="min-w-0 shrink md:shrink-0 lg:hidden">
           <p className="truncate text-base font-bold leading-tight text-[#111111]">{title}</p>
           <div className="hidden sm:block">
             <Breadcrumbs />
@@ -52,7 +63,7 @@ export default function TopNavbar({ pathname, onOpenMobileMenu, shopOwner, badge
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search bookings, customers, devices..."
+              placeholder="Search bookings, customers, devices, spares..."
               aria-label="Search"
               className="min-w-0 flex-1 bg-transparent text-sm text-[#111111] outline-none placeholder:text-[#98A2B3]"
             />
@@ -92,6 +103,9 @@ export default function TopNavbar({ pathname, onOpenMobileMenu, shopOwner, badge
 
           <ProfileDropdown shopOwner={shopOwner} />
         </div>
+      </div>
+      <div className="hidden border-t border-[#F1F2F4] px-4 sm:px-6 lg:block">
+        <TopMenu shopOwner={shopOwner} badges={badges} />
       </div>
     </header>
   );

@@ -257,7 +257,7 @@ export function StageRail({ items, value, onChange, counts, loading, ariaLabel }
   const g = railGeometry(useWindowWidth());
   return (
     <nav aria-label={ariaLabel} className="shrink-0 border-r border-[#E5E7EB] bg-white" style={{ width: g.width }}>
-      <div className="sticky top-16 max-h-[calc(100vh-4rem)] overflow-y-auto px-[5px] py-1.5 [scrollbar-width:none]">
+      <div className="sticky top-16 lg:top-[110px] max-h-[calc(100vh-4rem)] lg:max-h-[calc(100vh-110px)] overflow-y-auto px-[5px] py-1.5 [scrollbar-width:none]">
         {items.map(({ key, label, icon: Icon, tone, href }) => {
           const active = !href && value === key;
           const count = loading ? '…' : counts[key] ?? 0;
