@@ -152,7 +152,7 @@ export function useSellGo() {
 }
 
 /** Page frame: header, a centred content column, and an optional sticky footer. */
-export function SellShell({ title, subtitle, footer, width = 'max-w-3xl', children }) {
+export function SellShell({ title, subtitle, footer, width = 'max-w-3xl', hideHeader = false, children }) {
   const embed = useContext(SellEmbedContext);
   if (embed) {
     return (
@@ -164,7 +164,7 @@ export function SellShell({ title, subtitle, footer, width = 'max-w-3xl', childr
   }
   return (
     <div className="-m-4 flex min-h-full flex-col bg-white sm:-m-6">
-      <SellStepHeader title={title} subtitle={subtitle} />
+      {hideHeader ? null : <SellStepHeader title={title} subtitle={subtitle} />}
       <div className={cx('mx-auto w-full flex-1 space-y-4 px-4 py-5 sm:px-6 sm:py-6', width)}>{children}</div>
       {footer}
     </div>

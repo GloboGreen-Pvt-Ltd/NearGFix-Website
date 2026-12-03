@@ -23,7 +23,8 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
-import { Boxes, Check, CircleCheck, ClipboardCheck, FileText, Headphones, IndianRupee, LayoutGrid, Search, ShoppingCart, SlidersHorizontal, Smartphone, Tag, Wrench } from 'lucide-react';
+import { useRouter } from '@/lib/portalNavigation';
+import { ArrowLeft, ArrowRight, Boxes, Check, CircleCheck, ClipboardCheck, FileText, Headphones, IndianRupee, LayoutGrid, Search, ShoppingCart, SlidersHorizontal, Smartphone, Tag, Wrench } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
@@ -46,9 +47,9 @@ import PublishPage from '../publish/page';
 import AccessoryListingPage from '../accessory/page';
 
 const TYPES = [
-  { key: 'DEVICE', title: 'Device', sub: 'Mobile, Laptop etc.', Icon: ShoppingCart, art: () => sellCategoryArt('MOBILE') },
-  { key: 'SPARE_PART', title: 'Spare Part', sub: 'Screens, batteries…', Icon: Wrench, art: () => '/images/category-spares.png' },
-  { key: 'ACCESSORY', title: 'Accessory', sub: 'Chargers, cases…', Icon: Headphones, art: () => sellCategoryArt('AUDIO') },
+  { key: 'DEVICE', title: 'Device', sub: 'Mobile, Laptop etc.', Icon: ShoppingCart, art: () => [sellCategoryArt('MOBILE'), sellCategoryArt('LAPTOP')] },
+  { key: 'SPARE_PART', title: 'Spare Part', sub: 'Screens, batteries…', Icon: Wrench, art: () => ['/images/category-spares.png'] },
+  { key: 'ACCESSORY', title: 'Accessory', sub: 'Chargers, cases…', Icon: Headphones, art: () => [sellCategoryArt('AUDIO')] },
 ];
 const DEVICE_STEPS = [
   ['type', 'Type'],
@@ -81,12 +82,12 @@ function Stepper({ steps, active, reached }) {
         const Icon = STEP_ICON[key] || LayoutGrid;
         return (
           <li key={key} aria-current={on ? 'step' : undefined}
-            className={cx('relative flex min-w-[104px] flex-1 flex-col items-center gap-1 rounded-lg px-2 py-2.5 text-center', on ? 'bg-pt-tint text-pt-primary after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-pt-primary' : done ? 'text-pt-ink' : 'text-pt-muted')}>
+            className={cx('relative flex min-w-[112px] flex-1 flex-col items-center gap-1.5 rounded-lg px-2 py-3 text-center sm:py-4', on ? 'bg-pt-tint text-pt-primary after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-pt-primary' : done ? 'text-pt-ink' : 'text-pt-muted')}>
             <span className="relative">
-              <Icon className="h-5 w-5" aria-hidden="true" />
+              <Icon className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.7} aria-hidden="true" />
               {done ? <span className="absolute -right-2 -top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-pt-success text-white"><Check className="h-2.5 w-2.5" strokeWidth={3.5} aria-hidden="true" /></span> : null}
             </span>
-            <span className={cx('whitespace-nowrap text-pt-label', on ? 'font-semibold' : 'font-medium')}>{label}</span>
+            <span className={cx('whitespace-nowrap text-pt-label sm:text-pt-sub', on ? 'font-semibold' : 'font-medium')}>{label}</span>
           </li>
         );
       })}
@@ -96,14 +97,16 @@ function Stepper({ steps, active, reached }) {
 
 /** Type card art: product image, else the type icon. */
 function TypeArt({ x }) {
-  const [broken, setBroken] = useState(false);
-  const src = x.art();
+  const [broken, setBroken] = useState([]);
+  const srcs = x.art().filter((u, i) => u && !broken.includes(i));
   return (
-    <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white sm:h-20 sm:w-20">
-      {src && !broken
-        // eslint-disable-next-line @next/next/no-img-element -- category art (CDN / local asset).
-        ? <img src={src} alt="" onError={() => setBroken(true)} className="h-full w-full object-contain p-1" />
-        : <x.Icon className="h-7 w-7 text-pt-primary" strokeWidth={1.8} aria-hidden="true" />}
+    <span className="flex h-24 min-w-0 flex-1 items-center justify-center gap-1 sm:h-32">
+      {srcs.length
+        ? srcs.map((u, i) => (
+          // eslint-disable-next-line @next/next/no-img-element -- category art (CDN / local asset).
+          <img key={u} src={u} alt="" onError={() => setBroken((b) => [...b, i])} className="h-full max-w-[50%] flex-1 object-contain" />
+        ))
+        : <x.Icon className="h-10 w-10 text-pt-primary" strokeWidth={1.6} aria-hidden="true" />}
     </span>
   );
 }
@@ -111,12 +114,12 @@ function TypeArt({ x }) {
 /** One section: its title row, then the open body or the folded summary. */
 function Block({ id, n, title, sub, children }) {
   return (
-    <section id={`al-${id}`} className="scroll-mt-24 rounded-xl border border-pt-line bg-white p-3.5 sm:p-4">
+    <section id={`al-${id}`} className="scroll-mt-24 rounded-xl border border-pt-line bg-white p-4 sm:p-6">
       <div className="mb-3 flex items-center gap-2.5">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-pt-tint text-[11.5px] font-bold text-pt-primary">{n}</span>
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pt-tint text-[13px] font-bold text-pt-primary">{n}</span>
         <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold text-pt-ink sm:text-[16px]">{title}</h2>
-          {sub ? <p className="text-[12px] text-pt-muted">{sub}</p> : null}
+          <h2 className="text-pt-sub text-pt-ink sm:text-pt-section">{title}</h2>
+          {sub ? <p className="text-pt-label font-normal text-pt-muted">{sub}</p> : null}
         </div>
       </div>
       {children}
@@ -203,6 +206,7 @@ const GRID = 'grid grid-cols-3 gap-2 min-[480px]:grid-cols-4 sm:grid-cols-5 lg:g
 /* -------------------------------------------------------------------- page */
 
 export default function AddListingPage() {
+  const router = useRouter();
   const [type, setType] = useState(null);
   const [cat, setCat] = useState(null);
   const [brand, setBrand] = useState(null);
@@ -318,33 +322,47 @@ export default function AddListingPage() {
     );
 
   return (
-    <SellShell title="Add New Listing" subtitle={t ? `${t.title} listing` : 'Choose what you are selling'} width="max-w-[1280px]">
+    <SellShell title="Add New Listing" subtitle={t ? `${t.title} listing` : 'Choose what you are selling'} width="max-w-none" hideHeader>
+      <div className="flex items-center gap-3">
+        <button type="button" onClick={() => router.back()} aria-label="Back" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-pt-line bg-white text-pt-ink hover:bg-pt-page"><ArrowLeft className="h-5 w-5" aria-hidden="true" /></button>
+        <div className="min-w-0">
+          <h1 className="text-pt-title text-pt-ink">Add New Listing</h1>
+          <p className="text-pt-body text-pt-muted">{t ? `${t.title} listing` : 'Choose what you are selling'}</p>
+        </div>
+      </div>
       <Stepper steps={steps} active={activeIdx} reached={reached} />
 
       {/* 1 · Type */}
       {folded('type') ? (
         <Picked id="type" n={1} title="Type" value={t?.title} detail={t?.sub} onChange={() => open('type')} />
       ) : (
+        <>
         <Block id="type" n={1} title="Choose Type" sub="What are you selling?">
           <div className="grid grid-cols-3 gap-2 sm:gap-4" role="radiogroup" aria-label="Choose Type">
             {TYPES.map((x) => {
               const on = type === x.key;
               return (
-                <button key={x.key} type="button" role="radio" aria-checked={on} onClick={() => pickType(x.key)} className={cx('relative flex flex-col items-center rounded-xl border px-2 py-3 text-center transition sm:flex-row sm:gap-4 sm:px-5 sm:py-4 sm:text-left', on ? 'border-[1.5px] border-pt-primary bg-pt-tint' : 'border-pt-line bg-white hover:border-pt-primary/50 hover:bg-pt-page')}>
-                  {on ? <CircleCheck className="absolute right-2 top-2 h-5 w-5 text-pt-primary" aria-hidden="true" /> : null}
+                <button key={x.key} type="button" role="radio" aria-checked={on} onClick={() => pickType(x.key)} className={cx('relative flex flex-col items-stretch rounded-xl border p-3 text-center transition md:flex-row md:items-center md:gap-5 md:p-5 md:text-left', on ? 'border-[1.5px] border-pt-primary bg-pt-tint' : 'border-pt-line bg-white hover:border-pt-primary/50')}>
+                  {on ? <CircleCheck className="absolute right-2.5 top-2.5 h-5 w-5 text-pt-primary" aria-hidden="true" /> : null}
                   <TypeArt x={x} />
-                  <span className="min-w-0">
-                    <span className="mt-1.5 block text-pt-body font-semibold text-pt-ink sm:mt-0 sm:text-pt-sub">{x.title}</span>
-                    <span className="block text-pt-meta text-pt-muted">{x.sub}</span>
+                  <span aria-hidden="true" className="hidden h-28 w-px shrink-0 bg-pt-line md:block" />
+                  <span className="mt-2 min-w-0 md:mt-0 md:w-[42%] md:shrink-0">
+                    <x.Icon className="mx-auto hidden h-8 w-8 text-pt-primary md:mx-0 md:block" strokeWidth={1.6} aria-hidden="true" />
+                    <span className="block text-pt-body font-semibold text-pt-ink md:mt-2 md:text-[20px]">{x.title}</span>
+                    <span className="block text-pt-meta text-pt-muted md:text-pt-body">{x.sub}</span>
                   </span>
                 </button>
               );
             })}
           </div>
-          <Link href="/shop-home/sell/bulk" className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-pt-primary">
-            <Boxes className="h-4 w-4" aria-hidden="true" /> Bulk listing (many units)
+          <Link href="/shop-home/sell/bulk" className="mt-4 inline-flex items-center gap-2 text-pt-btn font-semibold text-pt-primary underline underline-offset-4">
+            <Boxes className="h-5 w-5" aria-hidden="true" /> Bulk Listing (many units)
           </Link>
         </Block>
+        <div className="flex justify-end">
+          <button type="button" disabled={!type} onClick={() => pickType(type)} className="inline-flex h-12 min-w-[200px] items-center justify-center gap-2 rounded-xl bg-pt-primary px-6 text-pt-btn font-semibold text-white hover:bg-pt-primary-hover disabled:bg-pt-primary/50">Next <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
+        </div>
+        </>
       )}
 
       {/* Spare Part / Accessory: the existing details form (its own fields, photos, price, Draft / Publish) */}
