@@ -378,8 +378,6 @@ export default function ConditionPage() {
           )}
         </Section>
       ) : null}
-      </div>
-      <div className={cx('space-y-4 lg:col-span-2', embedded && 'xl:col-span-1')}>
       <Section id="sec-warranty" title="Warranty Information" error={e.warranty}>
         <div className="grid gap-4">
           <div>
