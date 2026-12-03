@@ -38,18 +38,18 @@ export function SellStepHeader({ title, subtitle, query, onQueryChange, searchPl
 
   return (
     <div className="border-b border-pt-line bg-white">
-      <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-3.5 sm:px-6">
+      <div className="flex items-center gap-3 px-4 py-3 sm:px-6">
         <button
           type="button"
           onClick={() => router.back()}
           aria-label="Back"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-pt-ink transition hover:bg-[#F3F3F3] hover:text-pt-primary"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pt-line bg-white text-pt-ink transition hover:bg-pt-page hover:text-pt-primary"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <div className="min-w-0 text-center">
-          <h1 className="truncate text-[20px] font-semibold tracking-tight text-pt-ink">{title}</h1>
-          {subtitle ? <p className="truncate text-[12.5px] text-pt-muted">{subtitle}</p> : null}
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-pt-title text-pt-ink">{title}</h1>
+          {subtitle ? <p className="truncate text-pt-body text-pt-muted">{subtitle}</p> : null}
         </div>
         {searchable ? (
           <button
@@ -65,8 +65,7 @@ export function SellStepHeader({ title, subtitle, query, onQueryChange, searchPl
             {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Search className="h-5 w-5" aria-hidden="true" />}
           </button>
         ) : (
-          // Keeps the title centred.
-          <span className="h-10 w-10" aria-hidden="true" />
+          null
         )}
       </div>
       {searchable && open ? (
@@ -152,7 +151,7 @@ export function useSellGo() {
 }
 
 /** Page frame: header, a centred content column, and an optional sticky footer. */
-export function SellShell({ title, subtitle, footer, width = 'max-w-3xl', hideHeader = false, children }) {
+export function SellShell({ title, subtitle, footer, width = 'max-w-none', hideHeader = false, children }) {
   const embed = useContext(SellEmbedContext);
   if (embed) {
     return (
@@ -163,7 +162,7 @@ export function SellShell({ title, subtitle, footer, width = 'max-w-3xl', hideHe
     );
   }
   return (
-    <div className="-m-4 flex min-h-full flex-col bg-white sm:-m-6">
+    <div className="-m-4 flex min-h-full flex-col bg-pt-page sm:-m-6">
       {hideHeader ? null : <SellStepHeader title={title} subtitle={subtitle} />}
       <div className={cx('mx-auto w-full flex-1 space-y-4 px-4 py-5 sm:px-6 sm:py-6', width)}>{children}</div>
       {footer}
@@ -172,7 +171,7 @@ export function SellShell({ title, subtitle, footer, width = 'max-w-3xl', hideHe
 }
 
 /** Sticky action bar: a progress caption and the step's button(s). */
-export function SellFooter({ caption, width = 'max-w-3xl', children }) {
+export function SellFooter({ caption, width = 'max-w-none', children }) {
   const embed = useContext(SellEmbedContext);
   if (embed) {
     return (

@@ -12,8 +12,8 @@ module.exports = {
         partner: ['var(--font-partner)', 'Inter', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'Roboto', 'Arial', 'sans-serif'],
       },
       fontSize: {
-        'pt-title': ['26px', { lineHeight: '34px', fontWeight: '600' }],
-        'pt-section': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+        'pt-title': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'pt-section': ['16px', { lineHeight: '24px', fontWeight: '600' }],
         'pt-sub': ['16px', { lineHeight: '24px', fontWeight: '600' }],
         'pt-card': ['15px', { lineHeight: '22px', fontWeight: '600' }],
         'pt-body': ['14px', { lineHeight: '21px', fontWeight: '400' }],

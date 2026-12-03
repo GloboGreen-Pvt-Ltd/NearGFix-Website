@@ -174,13 +174,13 @@ export function BookingsHeader({ eyebrow, title, loading, onRefresh, searchOpen,
         type="button"
         onClick={() => router.back()}
         aria-label="Back"
-        className="mr-2.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] text-pt-ink transition hover:bg-pt-line active:opacity-70"
+        className="mr-3 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pt-line bg-white text-pt-ink transition hover:bg-pt-page active:opacity-70"
       >
-        <ArrowLeft className="h-[19px] w-[19px]" aria-hidden="true" />
+        <ArrowLeft className="h-5 w-5" aria-hidden="true" />
       </button>
-      <div className="pointer-events-none absolute inset-x-0 -inset-y-1 flex flex-col items-center justify-center px-24">
-        <p className="w-full truncate text-center text-[11px] font-bold uppercase tracking-widest text-pt-muted">{eyebrow}</p>
-        <h1 className="mt-0.5 w-full truncate text-center text-[17px] font-semibold text-pt-ink">{title}</h1>
+      <div className="min-w-0 flex-1">
+        {eyebrow ? <p className="truncate text-[11px] font-semibold uppercase tracking-widest text-pt-muted">{eyebrow}</p> : null}
+        <h1 className="truncate text-pt-title text-pt-ink">{title}</h1>
       </div>
       <div className="flex-1" />
       <HeaderButton label={searchOpen ? 'Close search' : 'Search bookings'} active={searchOpen} onClick={onToggleSearch}>
