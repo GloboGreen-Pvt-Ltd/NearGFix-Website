@@ -115,16 +115,19 @@ function SellBanner({ banners, startHref, onBroken }) {
 /** The app's built-in Sell banner (shown until an admin "Sell" banner exists). */
 function AppBanner() {
   return (
-    <Link href={START_HREF} aria-label="Start selling" className="relative flex aspect-[2/1] w-full items-center overflow-hidden rounded-xl border border-pt-line bg-gradient-to-r from-[#EEF7F7] to-[#E2F1F1] p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2 sm:aspect-auto sm:h-[200px] sm:p-7 lg:h-[230px] lg:px-12">
-      <span aria-hidden="true" className="absolute -right-[10%] top-1/2 h-[150%] w-[52%] -translate-y-1/2 rounded-full bg-[#A3D8D3]" />
-      <span aria-hidden="true" className="absolute -right-[18%] top-[35%] h-[150%] w-[50%] rounded-full bg-[#1E6E78]" />
+    <Link href={START_HREF} aria-label="Start selling" className="relative flex min-h-[168px] items-center overflow-hidden rounded-[22px] bg-pt-primary p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2 sm:min-h-[220px] sm:p-8 lg:min-h-[260px] lg:px-14">
+      <span aria-hidden="true" className="absolute -right-[60px] -top-[40px] h-[240px] w-[240px] rounded-full bg-pt-success/35 sm:h-[340px] sm:w-[340px] lg:right-[2%] lg:h-[420px] lg:w-[420px]" />
+      <span aria-hidden="true" className="absolute -bottom-[80px] right-[18%] h-[180px] w-[180px] rounded-full bg-white/5 lg:h-[260px] lg:w-[260px]" />
       <span className="relative z-10 min-w-0 flex-1">
-        <span className="block text-[20px] font-semibold leading-tight text-pt-ink sm:text-[28px] lg:text-[32px]">Buy &amp; Sell with <span className="text-pt-primary">NearGFix</span></span>
-        <span className="mt-1.5 block max-w-[380px] text-[13px] text-pt-muted sm:text-[16px]">List devices, manage orders and deliver to customers</span>
-        <span className="mt-3 inline-flex items-center gap-2 rounded-lg bg-pt-primary px-5 py-2 text-pt-btn text-white">Start Selling <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
+        <span className="block text-[22px] font-semibold leading-[1.2] text-white sm:text-[32px] lg:text-[44px]">Buy &amp; Sell</span>
+        <span className="block text-[22px] font-semibold leading-[1.2] text-white sm:text-[32px] lg:text-[44px]">with <span className="text-[#5BE3A8]">NearGFix</span></span>
+        <span className="mt-1.5 block text-[11.5px] leading-snug text-white/90 sm:text-[15px] lg:text-[18px]">List Devices, Manage Orders &amp; Deliver to Customers</span>
+        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[12.5px] font-semibold text-pt-ink sm:mt-5 sm:px-6 sm:py-3 sm:text-[16px] lg:text-[20px]">
+          Start Selling <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+        </span>
       </span>
       {/* eslint-disable-next-line @next/next/no-img-element -- app Sell art on cdn.neargfix.com. */}
-      <img src={sellCategoryArt('MOBILE')} alt="" className="relative z-10 h-[120px] w-[38%] max-w-[320px] object-contain sm:h-[160px] lg:h-[190px]" />
+      <img src={sellCategoryArt('MOBILE')} alt="" className="relative z-10 h-[130px] w-[34%] max-w-[360px] object-contain sm:h-[180px] lg:h-[240px]" />
     </Link>
   );
 }
@@ -247,7 +250,7 @@ export default function SellHome() {
       </div>
 
       {banners === null ? (
-        <div className="aspect-[2/1] w-full animate-pulse rounded-xl bg-pt-page sm:aspect-auto sm:h-[200px] lg:h-[230px]" aria-hidden="true" />
+        <div className="h-[168px] w-full animate-pulse rounded-xl bg-pt-page sm:h-[220px] lg:h-[260px]" aria-hidden="true" />
       ) : liveBanners.length ? (
         <SellBanner banners={liveBanners} startHref={START_HREF} onBroken={(id) => setBrokenBanners((ids) => [...ids, id])} />
       ) : (
