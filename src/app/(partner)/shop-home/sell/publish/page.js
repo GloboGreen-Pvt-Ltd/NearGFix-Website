@@ -39,16 +39,16 @@ function Section({ title, sub, children }) {
   );
 }
 const Row = ({ label, value }) => (value ? (
-  <div className="flex gap-3 py-1.5 text-[13.5px]">
-    <span className="w-[38%] shrink-0 text-pt-muted">{label}</span>
-    <span className="min-w-0 flex-1 font-semibold text-pt-ink">{value}</span>
+  <div className="flex gap-3 py-1 text-pt-label">
+    <span className="w-[36%] shrink-0 font-normal text-pt-muted">{label}</span>
+    <span className="min-w-0 flex-1 truncate font-medium text-pt-ink" title={typeof value === 'string' ? value : undefined}>{value}</span>
   </div>
 ) : null);
 function Head({ title, href }) {
   const embed = useSellEmbed();
   return (
-  <div className="mt-3 flex items-center border-t border-pt-line pt-3">
-    <span className="flex-1 text-[13.5px] font-semibold text-pt-ink">{title}</span>
+  <div className="mt-2 flex items-center border-t border-pt-line pt-2">
+    <span className="flex-1 text-pt-label font-semibold text-pt-ink">{title}</span>
     {href && embed?.onEdit ? <button type="button" onClick={() => embed.onEdit(href)} className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-pt-primary"><Pencil className="h-3.5 w-3.5" aria-hidden="true" />Edit</button> : href ? <Link href={href} className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-pt-primary"><Pencil className="h-3.5 w-3.5" aria-hidden="true" />Edit</Link> : null}
   </div>
   );
@@ -57,10 +57,10 @@ function Head({ title, href }) {
 /** App ChoiceCard: title + sub with a round check on the right. */
 function ChoiceCard({ title, sub, on, onClick }) {
   return (
-    <button type="button" role="checkbox" aria-checked={on} onClick={onClick} className={cx('mb-2 flex w-full items-center gap-3 rounded-xl border-[1.5px] p-3 text-left transition', on ? 'border-pt-success bg-pt-success-bg' : 'border-pt-line bg-white hover:border-pt-success/50')}>
+    <button type="button" role="checkbox" aria-checked={on} onClick={onClick} className={cx('flex w-full items-center gap-3 rounded-lg border-[1.5px] px-3 py-2 text-left transition', on ? 'border-pt-success bg-pt-success-bg' : 'border-pt-line bg-white hover:border-pt-success/50')}>
       <span className="min-w-0 flex-1">
-        <span className="block text-[13.5px] font-semibold text-pt-ink">{title}</span>
-        <span className="block text-[12px] text-pt-muted">{sub}</span>
+        <span className="block text-pt-label font-semibold text-pt-ink">{title}</span>
+        <span className="block truncate text-pt-meta text-pt-muted">{sub}</span>
       </span>
       <span className={cx('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2', on ? 'border-pt-success bg-pt-success' : 'border-pt-line bg-white')}>{on ? <Check className="h-3 w-3 text-white" strokeWidth={3} /> : null}</span>
     </button>
@@ -131,7 +131,7 @@ export default function PublishPage() {
     }
   }
 
-  const input = 'h-12 w-full rounded-xl border-[1.5px] border-pt-line bg-white px-3.5 text-[15px] font-semibold text-pt-ink outline-none focus:border-pt-primary';
+  const input = 'h-10 w-full rounded-lg border-[1.5px] border-pt-line bg-white px-3 text-pt-body font-semibold text-pt-ink outline-none focus:border-pt-primary';
   return (
     <SellShell
       {...shell}
@@ -143,80 +143,88 @@ export default function PublishPage() {
     >
       <SellStepper step={3} />
 
-      <section className="grid grid-cols-2 gap-3 rounded-xl border border-pt-line bg-white p-4 sm:p-6">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <section className="space-y-4 rounded-xl border border-pt-line bg-white p-4 sm:p-5">
         <div>
-          <label htmlFor="pp-price" className="mb-2 block text-[13.5px] font-bold text-pt-ink">Selling Price (Fixed) <span className="text-pt-error">*</span></label>
-          <div className="relative">
-            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[15px] font-bold text-pt-ink">₹</span>
-            <input id="pp-price" inputMode="numeric" placeholder="0" value={price} onChange={(ev) => setPriceText(ev.target.value.replace(/\D/g, '').slice(0, 8))} onBlur={() => savePricing()} className={cx(input, 'pl-8')} />
-          </div>
+          <h2 className="text-pt-sub text-pt-ink">Pricing &amp; Fulfillment</h2>
+          <p className="text-pt-meta text-pt-muted">Set the price, stock and who can buy</p>
         </div>
-        <div>
-          <p className="mb-2 text-[13.5px] font-bold text-pt-ink">Stock Quantity <span className="text-pt-error">*</span>{imei ? <span className="font-medium text-pt-muted"> (1 · IMEI)</span> : null}</p>
-          <div className="flex h-12 items-center justify-between rounded-xl border-[1.5px] border-pt-line px-2">
-            <button type="button" aria-label="Decrease quantity" disabled={imei || quantity <= 1} onClick={() => setQty(Math.max(1, quantity - 1))} className="p-2 text-pt-ink disabled:text-[#C9CED6]"><Minus className="h-5 w-5" /></button>
-            <span className="text-[16px] font-semibold text-pt-ink">{quantity}</span>
-            <button type="button" aria-label="Increase quantity" disabled={Boolean(imei) || quantity >= 999} onClick={() => setQty(quantity + 1)} className="p-2 text-pt-ink disabled:text-[#C9CED6]"><Plus className="h-5 w-5" /></button>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="pp-price" className="mb-1.5 block text-pt-label text-pt-ink">Selling Price (Fixed) <span className="text-pt-error">*</span></label>
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pt-body font-semibold text-pt-ink">₹</span>
+              <input id="pp-price" inputMode="numeric" placeholder="0" value={price} onChange={(ev) => setPriceText(ev.target.value.replace(/\D/g, '').slice(0, 8))} onBlur={() => savePricing()} className={cx(input, 'pl-7')} />
+            </div>
           </div>
+          <div>
+            <p className="mb-1.5 text-pt-label text-pt-ink">Stock Quantity <span className="text-pt-error">*</span>{imei ? <span className="font-normal text-pt-muted"> (1 · IMEI)</span> : null}</p>
+            <div className="flex h-10 items-center justify-between rounded-lg border-[1.5px] border-pt-line px-1.5">
+              <button type="button" aria-label="Decrease quantity" disabled={imei || quantity <= 1} onClick={() => setQty(Math.max(1, quantity - 1))} className="p-1.5 text-pt-ink disabled:text-[#C9CED6]"><Minus className="h-4 w-4" /></button>
+              <span className="text-pt-body font-semibold text-pt-ink">{quantity}</span>
+              <button type="button" aria-label="Increase quantity" disabled={Boolean(imei) || quantity >= 999} onClick={() => setQty(quantity + 1)} className="p-1.5 text-pt-ink disabled:text-[#C9CED6]"><Plus className="h-4 w-4" /></button>
+            </div>
+          </div>
+          {showErr && priceErr ? <p className="col-span-2 text-pt-meta font-semibold text-pt-error">{priceErr}</p> : null}
         </div>
-        {showErr && priceErr ? <p className="col-span-2 text-[12px] font-semibold text-pt-error">{priceErr}</p> : null}
+
+        <div className="border-t border-pt-line pt-3">
+          <p className="mb-2 text-pt-label text-pt-ink">Order Fulfillment <span className="font-normal text-pt-muted">· who buys and how they get the item</span></p>
+          <div className="grid grid-cols-2 gap-2">
+            {AUDIENCES.map(([k, label, sub]) => {
+              const on = aud.includes(k);
+              return (
+                <button key={k} type="button" role="checkbox" aria-checked={on} onClick={() => toggleAudience(k)} className={cx('flex items-center gap-2.5 rounded-lg border-[1.5px] px-3 py-2 text-left transition', on ? 'border-pt-success bg-pt-success-bg' : 'border-pt-line bg-white')}>
+                  <span className={cx('flex h-4 w-4 shrink-0 items-center justify-center rounded border-2', on ? 'border-pt-success bg-pt-success' : 'border-pt-line bg-white')}>{on ? <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} /> : null}</span>
+                  <span className="min-w-0">
+                    <span className="block text-pt-label font-semibold text-pt-ink">{label}</span>
+                    <span className="block truncate text-pt-meta text-pt-muted">{sub}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {['CUSTOMER', 'SHOP'].filter((k) => aud.includes(k)).map((k) => (
+            <div key={k} className="mt-3">
+              <p className="mb-1.5 text-[11px] font-semibold tracking-wide text-pt-muted">{k === 'CUSTOMER' ? 'CUSTOMER OPTIONS' : 'SHOP OPTIONS'}</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {FULFIL[k].map((f) => (
+                  <div key={f.key} className={f.key === 'HOME' && keys.includes('HOME') ? 'sm:col-span-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_160px] sm:items-end' : ''}>
+                    <ChoiceCard title={f.title} sub={f.sub} on={keys.includes(f.key)} onClick={() => toggleKey(f.key)} />
+                    {f.key === 'HOME' && keys.includes('HOME') ? (
+                      <div>
+                        <label htmlFor="pp-radius" className="mb-1 block text-pt-meta font-medium text-pt-ink">Delivery radius (KM) <span className="text-pt-error">*</span></label>
+                        <input id="pp-radius" inputMode="numeric" placeholder="e.g. 10" value={km} onChange={(ev) => setRadius(ev.target.value.replace(/\D/g, '').slice(0, 3))} className={input} />
+                      </div>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          {aud.length && !keys.length ? <p className="mt-1 text-pt-meta text-pt-muted">Select at least one option to publish.</p> : null}
+          {showErr && fulErr ? <p className="mt-1 text-pt-meta font-semibold text-pt-error">{fulErr}</p> : null}
+        </div>
       </section>
 
-      <Section title="Order Fulfillment" sub="Who buys and how they get the item">
-        <div className="grid grid-cols-2 gap-2.5">
-          {AUDIENCES.map(([k, label, sub]) => {
-            const on = aud.includes(k);
-            return (
-              <button key={k} type="button" role="checkbox" aria-checked={on} onClick={() => toggleAudience(k)} className={cx('flex items-center gap-2.5 rounded-xl border-[1.5px] p-3 text-left transition', on ? 'border-pt-success bg-pt-success-bg' : 'border-pt-line bg-white')}>
-                <span className={cx('flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2', on ? 'border-pt-success bg-pt-success' : 'border-pt-line bg-white')}>{on ? <Check className="h-3 w-3 text-white" strokeWidth={3} /> : null}</span>
-                <span className="min-w-0">
-                  <span className="block text-[14px] font-semibold text-pt-ink">{label}</span>
-                  <span className="block truncate text-[11.5px] text-pt-muted">{sub}</span>
-                </span>
-              </button>
-            );
-          })}
+      <section className="rounded-xl border border-pt-line bg-white p-4 sm:p-5">
+        <h2 className="text-pt-sub text-pt-ink">Listing Summary</h2>
+        <p className="text-pt-meta text-pt-muted">Check everything before you publish</p>
+        <div className="mt-3 flex items-center gap-3">
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-pt-card text-pt-ink">{title}</span>
+            {specLine ? <span className="block truncate text-pt-meta text-pt-muted">{specLine}</span> : null}
+          </span>
+          <span className="shrink-0 text-pt-sub font-semibold text-pt-primary">{priceNum > 0 ? rupees(priceNum) : 'No price yet'}</span>
         </div>
-        {['CUSTOMER', 'SHOP'].filter((k) => aud.includes(k)).map((k) => (
-          <div key={k} className="mt-3">
-            <p className="mb-1.5 text-[11.5px] font-semibold text-pt-muted">{k === 'CUSTOMER' ? 'CUSTOMER OPTIONS' : 'SHOP OPTIONS'}</p>
-            {FULFIL[k].map((f) => (
-              <div key={f.key}>
-                <ChoiceCard title={f.title} sub={f.sub} on={keys.includes(f.key)} onClick={() => toggleKey(f.key)} />
-                {f.key === 'HOME' && keys.includes('HOME') ? (
-                  <div className="mb-3 max-w-[260px]">
-                    <label htmlFor="pp-radius" className="mb-1.5 block text-[13px] font-bold text-pt-ink">Delivery radius (KM) <span className="text-pt-error">*</span></label>
-                    <input id="pp-radius" inputMode="numeric" placeholder="e.g. 10" value={km} onChange={(ev) => setRadius(ev.target.value.replace(/\D/g, '').slice(0, 3))} className={input} />
-                  </div>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        ))}
-        {aud.length && !keys.length ? <p className="mt-1 text-[12px] text-pt-muted">Select at least one option to publish.</p> : null}
-        {showErr && fulErr ? <p className="mt-1 text-[12px] font-semibold text-pt-error">{fulErr}</p> : null}
-      </Section>
-
-      <Section title="Listing Summary" sub="Check everything before you publish">
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1">
           {photos.map((u, i) => (
-            <span key={u} className="relative h-[60px] w-[60px] shrink-0 overflow-hidden rounded-xl bg-[#F3F3F3]">
+            <span key={u} className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[#F3F3F3]">
               {/* eslint-disable-next-line @next/next/no-img-element -- uploaded photo URL. */}
               <img src={u} alt="" className="h-full w-full object-cover" />
               {i === 0 ? <span className="absolute inset-x-0 bottom-0 bg-pt-primary text-center text-[8.5px] font-semibold text-white">COVER</span> : null}
             </span>
           ))}
-        </div>
-        <div className="mt-3 flex items-center gap-3">
-          <span className="h-[72px] w-[72px] shrink-0 overflow-hidden rounded-xl bg-[#F3F3F3]">
-            {/* eslint-disable-next-line @next/next/no-img-element -- uploaded photo URL. */}
-            <img src={photos[0]} alt="" className="h-full w-full object-cover" />
-          </span>
-          <span className="min-w-0">
-            <span className="block text-[15.5px] font-semibold text-pt-ink">{title}</span>
-            {specLine ? <span className="block text-[12.5px] text-pt-muted">{specLine}</span> : null}
-            <span className="block text-[16px] font-semibold text-pt-primary">{priceNum > 0 ? rupees(priceNum) : 'No price yet'}</span>
-          </span>
         </div>
         <Head title="Product" href={SELL_STEP_HREF.variant} />
         <Row label="Item" value={title} />
@@ -231,7 +239,8 @@ export default function PublishPage() {
         <Row label="Photos" value={`${photos.length} photo${photos.length === 1 ? '' : 's'}${draft.videoUrl ? ' + video' : ''}`} />
         <Row label="Stock" value={`${quantity} unit${quantity === 1 ? '' : 's'}`} />
         <Row label="Fulfilment" value={fulLine || '—'} />
-      </Section>
+      </section>
+      </div>
     </SellShell>
   );
 }
