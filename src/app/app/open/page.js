@@ -1,5 +1,7 @@
 'use client';
 
+import { Suspense } from 'react';
+
 /**
  * /app/open/?app=partner&to=buy-order&id=<orderId>&action=<action> — target of the
  * "Continue in Partner App" QR. On a phone it tries the app link for that order; if the
@@ -13,7 +15,7 @@ import { Smartphone } from 'lucide-react';
 import { useSearchParams } from '@/lib/portalNavigation';
 import { APPS, MOBILE_ACTIONS, appLink } from '@/lib/appHandoff';
 
-export default function AppOpenPage() {
+function AppOpen() {
   const q = useSearchParams();
   const appKey = q?.get('app') === 'employee' ? 'employee' : 'partner';
   const id = q?.get('id');
@@ -45,5 +47,14 @@ export default function AppOpenPage() {
         ) : null}
       </div>
     </main>
+  );
+}
+
+// Static export: useSearchParams() needs a Suspense boundary.
+export default function AppOpenPage() {
+  return (
+    <Suspense fallback={null}>
+      <AppOpen />
+    </Suspense>
   );
 }
