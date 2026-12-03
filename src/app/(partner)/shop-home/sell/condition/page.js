@@ -14,10 +14,10 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, CircleCheck, CircleHelp, Loader2, Plus, Power, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CircleCheck, CircleHelp, ImagePlus, Loader2, Plus, Power, X } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
-import { SellButton, SellFooter, SellLoading, SellMissingDraft, SellShell, useSellGo } from '@/components/shop-dashboard/SellStep';
+import { SellButton, SellFooter, SellLoading, SellMissingDraft, SellShell, useSellEmbed, useSellGo } from '@/components/shop-dashboard/SellStep';
 import SellStepper from '@/components/shop-dashboard/SellStepper';
 import ConditionArt, { artFor, conditionArtFor } from '@/components/shop-dashboard/ConditionArt';
 import SellVideoPicker from '@/components/shop-dashboard/SellVideoPicker';
@@ -86,6 +86,7 @@ function parseDmy(s) {
 const maskDate = (t) => { const d = String(t || '').replace(/\D/g, '').slice(0, 8); return [d.slice(0, 2), d.slice(2, 4), d.slice(4, 8)].filter(Boolean).join('/'); };
 const showDate = (v) => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v || ''); };
 
+const seg = (on) => cx('inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2 text-[13px] font-semibold transition', on ? 'border-pt-primary bg-pt-primary text-white' : 'border-pt-line bg-white text-pt-ink hover:border-pt-primary/40');
 const chip = (on, danger) => cx('rounded-xl border-[1.5px] px-4 py-2 text-[13.5px] font-semibold transition', on ? (danger ? 'border-pt-error bg-pt-error-bg text-pt-error' : 'border-pt-primary bg-pt-tint text-pt-primary') : 'border-pt-line bg-white text-pt-ink hover:border-pt-primary/40');
 
 function Section({ id, title, sub, error, required, children }) {
@@ -115,6 +116,8 @@ function CheckCard({ label, kind, on, onClick, danger }) {
 
 export default function ConditionPage() {
   const go = useSellGo();
+  const embed = useSellEmbed();
+  const embedded = Boolean(embed);
   const draft = useSellDraft();
   const ready = Boolean(draft?.model);
   const categoryId = draft?.category?.id || null;
@@ -269,32 +272,32 @@ export default function ConditionPage() {
     <SellShell
       {...shell}
       footer={
-        <SellFooter width={WIDE} caption={uploading ? 'Uploading…' : showErr && firstErr ? firstErr : null}>
-          <SellButton onClick={next} disabled={uploading} icon={ArrowRight}>Next</SellButton>
+        <SellFooter width={WIDE} caption={uploading ? 'Uploading…' : showErr && firstErr ? firstErr : embed?.stepOf ? `Step ${embed.stepOf('condition')} of ${embed.total}` : null}>
+          {embed?.onPrev ? <SellButton variant="outline" onClick={() => embed.onPrev('condition')}><ArrowLeft className="h-5 w-5" aria-hidden="true" />Back</SellButton> : null}
+          <SellButton onClick={next} disabled={uploading} icon={ArrowRight}>{embedded ? 'Continue' : 'Next'}</SellButton>
         </SellFooter>
       }
     >
       <SellStepper step={2} />
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className={cx('grid items-start gap-4', embedded ? 'lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.9fr)]' : 'lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]')}>
       <div className="space-y-4">
       <Section id="sec-item" title="Item Condition" required error={e.working}>
-        <div className="grid grid-cols-3 gap-2 sm:gap-3" role="radiogroup" aria-label="Item Condition">
+        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Item Condition">
           {WORKING.map(({ value, label, sub, Icon }) => {
             const on = c.working === value;
             return (
-              <button key={value} type="button" role="radio" aria-checked={on} onClick={() => set({ working: value })} className={cx('flex flex-col items-center rounded-xl border-[1.5px] px-2 py-3 text-center transition', on ? (value === 'WORKING' ? 'border-pt-primary bg-pt-tint' : 'border-pt-error bg-pt-error-bg') : 'border-pt-line bg-white hover:border-pt-primary/40')}>
-                <Icon className={cx('h-5 w-5', value === 'WORKING' ? 'text-pt-success' : 'text-pt-error')} aria-hidden="true" />
-                <span className="mt-1 text-[14px] font-semibold text-pt-ink">{label}</span>
-                <span className="text-[11.5px] text-pt-muted">{sub}</span>
+              <button key={value} type="button" role="radio" aria-checked={on} title={sub} onClick={() => set({ working: value })} className={seg(on)}>
+                {on ? <Check className="h-4 w-4 shrink-0" strokeWidth={3} aria-hidden="true" /> : <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                <span className="truncate">{label}</span>
               </button>
             );
           })}
         </div>
-        <div className="mt-4 grid gap-4 border-t border-pt-line pt-4 md:grid-cols-2">
+        <div className={cx('mt-4 grid gap-4 border-t border-pt-line pt-4', !embedded && 'md:grid-cols-2')}>
           <div>
             <Label required>Condition Type</Label>
-            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Condition Type">
-              {ITEM_CONDITIONS.map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={c.itemCondition === v} onClick={() => set({ itemCondition: v })} className={chip(c.itemCondition === v)}>{l}</button>)}
+            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Condition Type">
+              {ITEM_CONDITIONS.map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={c.itemCondition === v} onClick={() => set({ itemCondition: v })} className={seg(c.itemCondition === v)}><span className="truncate">{l}</span></button>)}
             </div>
             {e.itemCondition ? <p className="mt-1 text-[12px] font-semibold text-pt-error">{e.itemCondition}</p> : null}
           </div>
@@ -320,12 +323,12 @@ export default function ConditionPage() {
         <>
           <Section id="sec-screening" title="Quick Device Check" required sub="Answer each question about the device's current condition" error={e.screening}>
             {questions === null ? <SellLoading /> : (
-              <div className="grid gap-2 xl:grid-cols-2">
+              <div className={cx('grid gap-2', !embedded && 'xl:grid-cols-2')}>
                 {questions.map((q) => (
                   <div key={q.id} className="flex items-center gap-3 rounded-lg border border-pt-line px-3 py-2">
                     <p className="min-w-0 flex-1 text-pt-body text-pt-ink">{q.question}</p>
-                    <div className="flex shrink-0 overflow-hidden rounded-lg border border-pt-line" role="radiogroup" aria-label={q.question}>
-                      {uniq(Array.isArray(q.options) && q.options.length ? q.options : ['Yes', 'No']).map((o) => <button key={o} type="button" role="radio" aria-checked={c.answers[q.id] === o} onClick={() => setC((x) => ({ ...x, answers: { ...x.answers, [q.id]: o } }))} className={cx('min-w-[56px] px-3 py-1.5 text-pt-label font-medium transition', c.answers[q.id] === o ? 'bg-pt-tint font-semibold text-pt-primary' : 'bg-white text-pt-ink hover:bg-pt-page')}>{o}</button>)}
+                    <div className="flex shrink-0 gap-0.5 rounded-lg border border-pt-line p-0.5" role="radiogroup" aria-label={q.question}>
+                      {uniq(Array.isArray(q.options) && q.options.length ? q.options : ['Yes', 'No']).map((o) => <button key={o} type="button" role="radio" aria-checked={c.answers[q.id] === o} onClick={() => setC((x) => ({ ...x, answers: { ...x.answers, [q.id]: o } }))} className={cx('h-8 min-w-[48px] rounded-md px-2.5 text-pt-label font-medium transition', c.answers[q.id] === o ? 'bg-pt-primary font-semibold text-white' : 'bg-white text-pt-ink hover:bg-pt-page')}>{o}</button>)}
                     </div>
                   </div>
                 ))}
@@ -334,6 +337,8 @@ export default function ConditionPage() {
           </Section>
         </>
       ) : null}
+      </div>
+      <div className="space-y-4">
 
       {!deadFlow && issueList.length ? (
         <Section title="Functional or Physical Problems" sub="Select every problem the device has" error={e.issues}>
@@ -354,8 +359,6 @@ export default function ConditionPage() {
         <input className={cx(input, 'mt-3')} maxLength={80} placeholder="Other (specify)" value={c.accessoriesOther} onChange={(ev) => set({ accessoriesOther: ev.target.value })} />
       </Section>
 
-      </div>
-      <div className="space-y-4">
       {!deadFlow ? (
         <Section id="sec-physical" title="Physical Condition" required sub="Pick the option that best matches each part of the device" error={e.physical}>
           {groups === null ? <SellLoading /> : (
@@ -375,6 +378,8 @@ export default function ConditionPage() {
           )}
         </Section>
       ) : null}
+      </div>
+      <div className={cx('space-y-4 lg:col-span-2', embedded && 'xl:col-span-1')}>
       <Section id="sec-warranty" title="Warranty Information" error={e.warranty}>
         <div className="grid gap-4">
           <div>
@@ -397,6 +402,14 @@ export default function ConditionPage() {
           <span>Photos <span className="font-medium text-pt-muted">(Min. {MIN_PHOTOS}, Max. {MAX_PHOTOS})</span></span>
           <span className="text-pt-muted">{c.photos.length}/{MAX_PHOTOS}</span>
         </div>
+        {c.photos.length === 0 ? (
+          <label className={cx('flex flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] border-dashed border-pt-primary/60 bg-pt-tint px-3 py-6 text-center', uploading ? 'cursor-wait' : 'cursor-pointer')}>
+            {uploading ? <Loader2 className="h-8 w-8 animate-spin text-pt-primary" aria-hidden="true" /> : <ImagePlus className="h-8 w-8 text-pt-primary" aria-hidden="true" />}
+            <span className="text-[15px] font-semibold text-pt-primary">Add Photos</span>
+            <span className="text-[12px] text-pt-muted">Click to upload · JPG, PNG, WebP</span>
+            <input type="file" accept="image/*" multiple className="sr-only" disabled={uploading} onChange={(ev) => { addPhotos(ev.target.files); ev.target.value = ''; }} />
+          </label>
+        ) : (
         <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
           {c.photos.map((u, i) => (
             <div key={u} className="relative aspect-square overflow-hidden rounded-xl border border-pt-line">
@@ -416,6 +429,7 @@ export default function ConditionPage() {
             </label>
           ) : null}
         </div>
+        )}
         <p className="mt-2 text-[11.5px] text-pt-muted">Front, back, sides and any damage help buyers decide.</p>
         {c.photos.length > 1 ? (
           // App "Cover Image": pick which photo buyers see first (shown with 2+ photos).

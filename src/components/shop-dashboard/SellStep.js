@@ -200,7 +200,7 @@ export function SellButton({ children, onClick, disabled, loading, variant = 'pr
       onClick={onClick}
       disabled={disabled || loading}
       className={cx(
-        'inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-[14.5px] font-semibold transition disabled:cursor-not-allowed',
+        'inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-[14.5px] font-semibold transition disabled:cursor-not-allowed',
         variant === 'outline'
           ? 'border-[1.5px] border-pt-line bg-white text-pt-ink hover:border-pt-primary hover:text-pt-primary disabled:opacity-60'
           : variant === 'danger'

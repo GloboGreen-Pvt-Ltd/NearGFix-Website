@@ -24,7 +24,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
 import { useRouter } from '@/lib/portalNavigation';
-import { ArrowLeft, ArrowRight, Boxes, Check, Pencil, CircleCheck, ClipboardCheck, FileText, Headphones, IndianRupee, LayoutGrid, Search, ShoppingCart, SlidersHorizontal, Smartphone, Tag, Wrench } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, Boxes, Check, Pencil, CircleCheck, ClipboardCheck, FileText, Headphones, IndianRupee, LayoutGrid, Search, ShoppingCart, SlidersHorizontal, Smartphone, Tag, Wrench } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
@@ -166,9 +166,9 @@ function CategoryTile({ c, on, onPick }) {
   const [idx, setIdx] = useState(0);
   const src = sources[idx];
   return (
-    <button type="button" role="radio" aria-checked={on} onClick={onPick} className={cx('relative flex flex-col items-center rounded-xl border p-2.5 transition', on ? 'border-[1.5px] border-pt-primary bg-pt-tint' : 'border-pt-line bg-white hover:border-pt-primary/50')}>
-      {on ? <CircleCheck className="absolute right-1.5 top-1.5 h-4 w-4 text-pt-primary" aria-hidden="true" /> : null}
-      <span className="flex h-14 w-14 items-center justify-center">
+    <button type="button" role="radio" aria-checked={on} onClick={onPick} className={cx('relative flex flex-col items-center rounded-xl border px-3 py-4 transition', on ? 'border-2 border-pt-primary bg-pt-tint' : 'border-pt-line bg-white hover:border-pt-primary/50')}>
+      {on ? <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-pt-primary text-white"><Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" /></span> : null}
+      <span className="flex h-20 w-20 items-center justify-center sm:h-24 sm:w-24">
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element -- category art on cdn.neargfix.com / master data.
           <img src={src} alt="" onError={() => setIdx((i) => i + 1)} className="h-full w-full object-contain" />
@@ -176,7 +176,7 @@ function CategoryTile({ c, on, onPick }) {
           <Smartphone className="h-8 w-8 text-pt-primary" aria-hidden="true" />
         )}
       </span>
-      <span className="mt-1.5 line-clamp-2 text-center text-[12.5px] font-semibold leading-tight text-pt-ink">{c.name || c.code}</span>
+      <span className="mt-2 line-clamp-2 text-center text-[14px] font-semibold leading-tight text-pt-ink">{c.name || c.code}</span>
     </button>
   );
 }
@@ -291,8 +291,14 @@ export default function AddListingPage() {
         return false;
       },
       onEdit: (href) => open(href === SELL_STEP_HREF.variant ? 'details' : 'condition'),
+      onPrev: (key) => {
+        const i = steps.findIndex(([k]) => k === key);
+        if (i > 0) open(steps[i - 1][0]);
+      },
+      stepOf: (key) => steps.findIndex(([k]) => k === key) + 1,
+      total: steps.length,
     }),
-    [type, open],
+    [type, open, steps],
   );
 
   /* master lists for the open section */
@@ -337,7 +343,18 @@ export default function AddListingPage() {
 
       {/* 1 · Type */}
       {folded('type') ? (
-        <Picked hide={late} id="type" n={1} title="Type" value={t?.title} detail={t?.sub} onChange={() => open('type')} />
+        late ? null : (
+          <section id="al-type" className="scroll-mt-24 flex items-center gap-3 rounded-xl border border-[#C7E6EA] bg-pt-tint px-3 py-2.5 sm:px-4">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-pt-primary"><FileText className="h-5 w-5" aria-hidden="true" /></span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[14px] font-semibold text-pt-ink">Listing Type: {t?.title}</p>
+              <p className="truncate text-[12px] text-pt-muted">{t?.sub}</p>
+            </div>
+            <button type="button" onClick={() => open('type')} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-pt-primary bg-white px-3 text-[13px] font-semibold text-pt-primary hover:bg-pt-tint">
+              <ArrowLeftRight className="h-4 w-4" aria-hidden="true" /><span className="hidden min-[400px]:inline">Change Type</span><span className="min-[400px]:hidden">Change</span>
+            </button>
+          </section>
+        )
       ) : (
         <>
         <Block id="type" n={1} title="Choose Type" sub="What are you selling?">
@@ -385,17 +402,23 @@ export default function AddListingPage() {
           {folded('category') ? (
             <Picked hide={late} id="category" n={2} title="Category" value={cat?.name || cat?.code} image={resolveMediaUrl(cat?.imageUrl || cat?.iconUrl) || sellCategoryArt(cat?.code)} onChange={() => open('category')} />
           ) : visible('category') ? (
-            <Block id="category" n={2} title="Category">
+            <>
+            <Block id="category" n={2} title="Select Category" sub="Choose the device category you want to list.">
               {listBody(
                 cats,
                 (rows) => (
-                  <div className={GRID} role="radiogroup" aria-label="Category">
+                  <div className="grid grid-cols-2 gap-3 min-[560px]:grid-cols-3 md:grid-cols-4 xl:grid-cols-5" role="radiogroup" aria-label="Category">
                     {rows.map((c) => <CategoryTile key={c.code} c={c} on={cat?.code === c.code} onPick={() => pickCategory(c)} />)}
                   </div>
                 ),
                 'No categories are available for selling yet.',
               )}
             </Block>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => open('type')} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-pt-primary bg-white px-5 text-pt-btn font-semibold text-pt-primary hover:bg-pt-tint"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Back</button>
+              <button type="button" disabled={!cat} onClick={() => pickCategory(cat)} className="inline-flex h-11 min-w-[140px] items-center justify-center gap-2 rounded-xl bg-pt-primary px-6 text-pt-btn font-semibold text-white hover:bg-pt-primary-hover disabled:bg-pt-primary/50">Next <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
+            </div>
+            </>
           ) : null}
 
           {/* 3 · Brand */}
@@ -440,11 +463,11 @@ export default function AddListingPage() {
           {folded('details') ? (
             <Picked hide={late} id="details" n={5} title="Device Details" value={[device?.color, deviceSpecs(device)].filter(Boolean).join(' · ') || model?.name} onChange={() => open('details')} />
           ) : visible('details') ? (
-            <Block id="details" n={5} title="Device Details" sub="Colour and variant">
+            <section id="al-details" className="scroll-mt-24">
               <SellEmbedContext.Provider value={embed}>
                 <SelectVariantPage />
               </SellEmbedContext.Provider>
-            </Block>
+            </section>
           ) : null}
 
           {late ? (
@@ -459,7 +482,7 @@ export default function AddListingPage() {
                 <p className="truncate text-pt-sub text-pt-ink sm:text-pt-section">{[brand?.name, model?.name].filter(Boolean).join(' ')}</p>
                 <p className="truncate text-pt-body text-pt-muted">{[cat?.name, device?.color, deviceSpecs(device)].filter(Boolean).join('  •  ')}</p>
               </div>
-              <button type="button" onClick={() => open('details')} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-pt-primary px-4 text-pt-btn font-semibold text-pt-primary hover:bg-pt-tint"><Pencil className="h-4 w-4" aria-hidden="true" />Change</button>
+              <button type="button" onClick={() => open('details')} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-pt-primary px-4 text-pt-btn font-semibold text-pt-primary hover:bg-pt-tint"><Pencil className="h-4 w-4" aria-hidden="true" /><span className="hidden sm:inline">Change Device</span><span className="sm:hidden">Change</span></button>
             </section>
           ) : null}
 

@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, Cpu, HardDrive, Palette } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Cpu, FileText, HardDrive, Laptop, Layers, Palette, Smartphone, Tag } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import {
@@ -26,6 +26,7 @@ import {
   SellShell,
   SellThumb,
   choiceCls,
+  useSellEmbed,
   useSellGo,
 } from '@/components/shop-dashboard/SellStep';
 import { SELL_STEP_HREF, fetchModelOptions, isUuid } from '@/lib/sellFlow';
@@ -80,6 +81,7 @@ function Swatch({ color, className = 'h-5 w-5' }) {
 
 export default function SelectVariantPage() {
   const go = useSellGo();
+  const embed = useSellEmbed();
   const draft = useSellDraft();
   const modelId = draft?.model?.id;
   const [opts, setOpts] = useState(null); // { colors, specs, rams, storages }
@@ -154,6 +156,98 @@ export default function SelectVariantPage() {
       </SellButton>
     </SellFooter>
   );
+
+  if (embed) {
+    const sel = 'h-10 w-full min-w-0 rounded-xl border border-pt-line bg-white px-3 text-pt-body text-pt-ink outline-none focus:border-pt-primary';
+    const Row = ({ label, req, children }) => (
+      <label className="grid items-center gap-1.5 sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-3">
+        <span className="text-[13px] font-semibold text-pt-ink">{label}{req ? <span className="text-pt-error"> *</span> : <span className="font-medium text-pt-primary"> (Optional)</span>}</span>
+        {children}
+      </label>
+    );
+    const specKey = (sp) => String(sp.id);
+    const curSpec = opts.specs.find((sp) => (sp.storageOnly ? storage?.id === sp.storageOptionId : ram?.id === sp.ramOptionId && storage?.id === sp.storageOptionId));
+    const rows = [
+      ['Type', 'Device', Smartphone],
+      ['Category', category?.name || code, Layers],
+      ['Brand', brand?.name, Tag],
+      ['Model', model.name, Laptop],
+    ].filter((r) => r[1]);
+    return (
+      <div className="space-y-3">
+        <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <section className="rounded-xl border border-pt-line bg-white p-4">
+            <div className="mb-4 flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pt-tint text-pt-primary"><FileText className="h-5 w-5" aria-hidden="true" /></span>
+              <div className="min-w-0">
+                <h3 className="text-pt-sub text-pt-ink">Device Details</h3>
+                <p className="text-pt-label font-normal text-pt-muted">Add device specifications and key information.</p>
+              </div>
+            </div>
+            <div className="grid gap-3 xl:grid-cols-2">
+              <div className="xl:col-span-2"><Row label="Device Name" req><input readOnly value={model.name || ''} className={cx(sel, 'bg-pt-page')} /></Row></div>
+              <Row label="Color / Variant" req>
+                <select className={sel} value={color?.name || ''} onChange={(ev) => { const c = opts.colors.find((x) => (x.name || x.id) === ev.target.value); if (c) setColor({ id: c.id || c.name, name: c.name || c.id, hexCode: c.hexCode }); }}>
+                  <option value="">Select…</option>
+                  {opts.colors.map((c) => <option key={c.id || c.name} value={c.name || c.id}>{c.name || c.id}</option>)}
+                </select>
+              </Row>
+              {!noRamStorage && opts.specs.length > 0 ? (
+                <Row label={specsStorageOnly ? 'Storage' : 'RAM / Storage'} req>
+                  <select className={sel} value={curSpec ? specKey(curSpec) : ''} onChange={(ev) => { const sp = opts.specs.find((x) => specKey(x) === ev.target.value); if (!sp) return; setRam(sp.storageOnly ? null : { id: sp.ramOptionId, label: sp.ramLabel }); setStorage({ id: sp.storageOptionId, label: sp.storageLabel }); }}>
+                    <option value="">Select…</option>
+                    {opts.specs.map((sp) => <option key={sp.id} value={specKey(sp)}>{sp.label}</option>)}
+                  </select>
+                </Row>
+              ) : null}
+              {!noRamStorage && opts.specs.length === 0 && opts.storages.length > 0 ? (
+                <Row label="Storage" req>
+                  <select className={sel} value={storage?.id || ''} onChange={(ev) => { const s = opts.storages.find((x) => String(x.id) === ev.target.value); setStorage(s ? { id: s.id, label: s.label } : null); }}>
+                    <option value="">Select…</option>
+                    {opts.storages.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                  </select>
+                </Row>
+              ) : null}
+              {!noRamStorage && opts.specs.length === 0 && opts.rams.length > 0 ? (
+                <Row label="RAM" req>
+                  <select className={sel} value={ram?.id || ''} onChange={(ev) => { const r = opts.rams.find((x) => String(x.id) === ev.target.value); setRam(r ? { id: r.id, label: r.label } : null); }}>
+                    <option value="">Select…</option>
+                    {opts.rams.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+                  </select>
+                </Row>
+              ) : null}
+            </div>
+          </section>
+          <section className="overflow-hidden rounded-xl border border-pt-line bg-white">
+            <p className="bg-pt-tint px-4 py-3 text-pt-sub font-semibold text-pt-primary">Selected Device</p>
+            <div className="flex items-center gap-3 p-4">
+              <SellThumb src={model.imageUrl} className="h-20 w-24 shrink-0 rounded-xl border border-pt-line bg-white p-1.5" />
+              <div className="min-w-0">
+                <p className="line-clamp-2 text-pt-body font-semibold text-pt-ink">{model.name}</p>
+                {brand?.name ? <p className="text-pt-label text-pt-muted">{brand.name}</p> : null}
+              </div>
+            </div>
+            <dl className="divide-y divide-pt-line border-t border-pt-line text-[13px]">
+              {rows.map(([l, v, I]) => (
+                <div key={l} className="grid grid-cols-[20px_80px_minmax(0,1fr)] items-center gap-2 px-4 py-2.5">
+                  <I className="h-4 w-4 text-pt-muted" aria-hidden="true" />
+                  <dt className="font-semibold text-pt-ink">{l}</dt>
+                  <dd className="truncate text-pt-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </div>
+        <div className="flex flex-col gap-2 border-t border-pt-line pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[12.5px] font-semibold text-pt-muted" aria-live="polite">{embed.stepOf ? `Step ${embed.stepOf('details')} of ${embed.total}` : null}{ready ? '' : ` · Pick a colour${needsStorage ? ' and variant' : ''}`}</p>
+          <div className="flex gap-2">
+            {embed.onPrev ? <SellButton variant="outline" onClick={() => embed.onPrev('details')} className="sm:flex-none sm:px-6"><ChevronLeft className="h-4 w-4" aria-hidden="true" />Previous</SellButton> : null}
+            <SellButton onClick={onContinue} disabled={!ready} icon={ChevronRight} className="sm:flex-none sm:px-6">Continue</SellButton>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <SellShell {...shell} footer={footer}>
