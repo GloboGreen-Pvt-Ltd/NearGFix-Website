@@ -282,7 +282,7 @@ import { MIN_SEARCH_LENGTH, lookupCustomer, mergeCustomers, searchCustomers } fr
 import { resolveMediaUrl } from '@/lib/deviceImage';
 import { iconForRepairCategory, iconForRepairService } from '@/lib/repairIcons';
 import { bookingRef } from '@/lib/orderStages';
-import { fetchShopBookings, fetchTicket } from '@/lib/shopDashboard';
+import { fetchShopBookings, fetchTicket, fetchTicketsPaged } from '@/lib/shopDashboard';
 import { deriveCustomers } from '@/lib/customerDirectory';
 import { readShopOwner } from '@/lib/shopAuth';
 import { getShopPublic } from '@/lib/repairBooking';
@@ -2150,9 +2150,14 @@ export default function BookServicePage() {
 
   useEffect(() => {
     let alive = true;
-    fetchShopBookings()
-      .then((rows) => alive && setDirectoryBookings(rows))
-      .catch(() => {}); // Non-fatal: the plain Customer Name field still works with no directory loaded.
+    // Customers from doorstep bookings AND walk-in jobs (tickets), so every past customer of this shop is searchable.
+    Promise.all([fetchShopBookings().catch(() => []), fetchTicketsPaged({ maxPages: 3 }).catch(() => [])])
+      .then(([rows, tickets]) => {
+        if (!alive) return;
+        const fromTickets = (Array.isArray(tickets) ? tickets : []).filter((t) => t.customerName || t.customerPhone)
+          .map((t) => ({ customerName: t.customerName, customerMobile: toTenDigitMobile(t.customerPhone || t.customerMobile), customerEmail: t.customerEmail, createdAt: t.createdAt }));
+        setDirectoryBookings([...(Array.isArray(rows) ? rows : []), ...fromTickets]);
+      }); // Non-fatal: the plain Customer Name field still works with no directory loaded.
     return () => {
       alive = false;
     };
