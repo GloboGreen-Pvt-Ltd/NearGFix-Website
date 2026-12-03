@@ -228,7 +228,7 @@ const TOP_DIRECT = { services: true, reports: true };
 
 /** Desktop top menu (lg+): Dashboard · Services ▾ · Buy ▾ · Sell ▾ · Employee ▾ · Customers · Enquiry · Reports ▾ · Settings ▾ */
 // Tabs whose label itself opens a home page (that item is then left out of the dropdown).
-const TOP_HOME = { buying: 'marketplace' };
+const TOP_HOME = { buying: 'marketplace', selling: 'sell' };
 
 function TopDropdown({ section: full, activeKey, directKeys, badges }) {
   const router = useRouter();
