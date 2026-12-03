@@ -106,7 +106,7 @@ export default function PickupDetailsPage() {
   ].filter(([, u]) => u);
   const image = resolveMediaUrl(booking?.deviceImageUrl) || resolveMediaUrl(booking?.frontImageUrl) || (booking ? getDeviceImage(booking) : null);
   const phone = booking?.customerMobile || ticket?.customerPhone || '';
-  const person = booking?.assignedPickupPersonName || booking?.pickupPersonName || ticket?.assignedTechnicianName || '';
+  const person = booking?.assignedPickupPersonName || booking?.pickupPersonName || ticket?.assignedTechnicianName || (booking?.assignedPickupPersonId ? 'Assigned' : '');
   const slot = booking?.pickupSlotStart ? `${slotTime(booking.pickupSlotStart)}${booking.pickupSlotEnd ? ` – ${slotTime(booking.pickupSlotEnd)}` : ''}` : '—';
   const complaint = (booking?.services || []).map((s) => s.serviceName).filter(Boolean).join(', ') || booking?.issueDescription || '—';
   const ticketId = ticket?.id || booking?.ticketId || null;

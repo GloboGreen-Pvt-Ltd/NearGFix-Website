@@ -43,7 +43,9 @@ function AssignDialog({ order, busy, onAssign, onClose }) {
       title={order.assignedStaffUserId ? 'Reassign Delivery Employee' : 'Assign Delivery Employee'}
       icon={Truck}
       currentId={order.assignedStaffUserId && String(order.status).toUpperCase() === 'ASSIGNED' ? String(order.assignedStaffUserId) : null}
-      keyOf={(e) => e.userId}
+      // Owner as Technician is not accepted by the marketplace delivery API, so it is not offered here.
+      keyOf={(e) => (e.status === 'OWNER' ? null : e.userId)}
+      filter={(e) => e.status !== 'OWNER'}
       onClose={() => !busy && onClose()}
       onConfirm={async (e) => {
         const ok = await onAssign(e.userId);

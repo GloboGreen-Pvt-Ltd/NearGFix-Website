@@ -107,7 +107,7 @@ export default function EmployeeAssignModal({ open, title = 'Assign Employee', s
               const on = selected === key;
               const current = key && key === currentId;
               const can = e.eligible && key && !current;
-              const time = e.status === 'CHECKED_OUT' ? `Out ${timeLabel(e.checkOutTime)}` : e.checkInTime ? `In ${timeLabel(e.checkInTime)}` : '';
+              const time = e.status === 'INACTIVE' ? '' : e.status === 'CHECKED_OUT' ? `Out ${timeLabel(e.checkOutTime)}` : e.checkInTime ? `In ${timeLabel(e.checkInTime)}` : '';
               return (
                 <li key={e.id}>
                   <button type="button" role="radio" aria-checked={on} disabled={!can} onClick={() => setSelected(key)}
