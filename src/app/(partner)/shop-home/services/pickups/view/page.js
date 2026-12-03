@@ -12,7 +12,7 @@ import { ArrowLeft, CalendarClock, Camera, Check, ChevronDown, Clock, FileText, 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import ImagePreviewModal from '@/components/shop-dashboard/ImagePreviewModal';
-import AssignTechnicianModal from '@/components/shop-dashboard/AssignTechnicianModal';
+import AssignPickupPersonModal from '@/components/shop-dashboard/AssignPickupPersonModal';
 import { withHash } from '@/components/shop-dashboard/OrdersList';
 import { fetchShopBookingDetail, fetchTicket } from '@/lib/shopDashboard';
 import { bookingEstimatedAmount, formatPickupAddress } from '@/lib/bookingFormat';
@@ -232,7 +232,7 @@ export default function PickupDetailsPage() {
 
             <Section icon={Wrench} title="ACTIONS">
               <div className="flex gap-6">
-                <button type="button" disabled={!ticketId} onClick={() => setAssigning(true)} className="flex flex-col items-center gap-1 disabled:opacity-50">
+                <button type="button" disabled={!booking} onClick={() => setAssigning(true)} className="flex flex-col items-center gap-1 disabled:opacity-50">
                   <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#035C6C] text-white"><UserCog className="h-5 w-5" /></span><span className="text-[12px] font-bold">{person ? 'Reassign' : 'Assign'}</span>
                 </button>
                 {phone ? (
@@ -247,10 +247,10 @@ export default function PickupDetailsPage() {
       </div>
 
       <ImagePreviewModal open={Boolean(photo)} src={photo} title="Device photo" onClose={() => setPhoto(null)} />
-      <AssignTechnicianModal
+      <AssignPickupPersonModal
         open={assigning}
-        ticketId={ticketId}
-        currentTechnicianId={ticket?.assignedTechnicianId}
+        bookingId={booking?.id}
+        currentId={booking?.assignedPickupPersonId}
         bookingLabel={ref}
         onClose={() => setAssigning(false)}
         onAssigned={() => load()}
