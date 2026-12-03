@@ -20,7 +20,7 @@ export const PT = {
   card: 'rounded-xl border border-pt-line bg-pt-card p-4 sm:p-5',
   cardFlat: 'rounded-xl border border-pt-line bg-pt-card',
   focus: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary/40 focus-visible:ring-offset-1',
-  input: 'h-11 w-full rounded-lg border border-pt-line bg-white px-3 text-pt-body text-pt-ink outline-none transition placeholder:text-[#94A3B8] focus:border-pt-primary focus:ring-2 focus:ring-pt-primary/15 disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:text-pt-muted',
+  input: 'h-10 w-full rounded-lg border border-pt-line bg-white px-3 text-pt-body text-pt-ink outline-none transition placeholder:text-[#94A3B8] focus:border-pt-primary focus:ring-2 focus:ring-pt-primary/15 disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:text-pt-muted',
   label: 'mb-1.5 block text-pt-label text-pt-ink',
   th: 'px-3 py-2.5 text-left text-pt-th text-pt-muted',
   td: 'px-3 py-3 text-pt-body text-pt-ink',

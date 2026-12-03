@@ -8,8 +8,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
-import { useSearchParams } from '@/lib/portalNavigation';
-import { ArrowRight, Calendar, ClipboardCheck, Download, Filter, MapPin, Package, RefreshCw, Search, Store, Truck } from 'lucide-react';
+import { useRouter, useSearchParams } from '@/lib/portalNavigation';
+import { Activity, ArrowRight, Calendar, CheckCircle2, ClipboardCheck, Clock, Download, Filter, Inbox, MapPin, Package, RefreshCw, Search, Store, Truck, XCircle } from 'lucide-react';
+import { Button, IconButton, Input, ListHeader, Select, StatusTabs } from '@/components/shop-dashboard/pt';
 
 
 import { cx } from '@/components/site/ui';
@@ -24,7 +25,10 @@ import { PENDING_INSPECTION_PAYMENT } from '@/lib/bizStats';
 import { paginate } from '@/lib/listingRules';
 import { fmtDateTime } from '@/lib/sellOrders';
 
+const TAB_ICONS = { ACTIVE: Activity, NEW: Inbox, PROGRESS: Clock, DONE: CheckCircle2, CLOSED: XCircle };
+
 export default function PurchaseOrdersPage() {
+  const router = useRouter();
   const params = useSearchParams();
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
@@ -73,43 +77,31 @@ export default function PurchaseOrdersPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-pt-tint text-pt-primary"><ClipboardCheck className="h-7 w-7" aria-hidden="true" /></span>
-          <div>
-            <h1 className="text-pt-title font-semibold text-pt-ink sm:text-pt-metric">Purchase Orders</h1>
-            <p className="text-pt-body text-pt-muted">Devices customers agreed to sell to your shop.</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={load} disabled={loading} aria-label="Refresh purchase orders" className="flex h-11 w-11 items-center justify-center rounded-full border border-pt-line bg-white hover:bg-pt-page disabled:opacity-50"><RefreshCw className={cx('h-5 w-5', loading && 'animate-spin')} /></button>
-          <button type="button" onClick={exportCsv} disabled={!shown.length} className="inline-flex h-11 items-center gap-2 rounded-full border border-pt-line bg-white px-5 text-pt-body font-bold text-pt-ink hover:bg-pt-page disabled:opacity-50"><Download className="h-4 w-4" />Export</button>
-        </div>
-      </div>
+    <div className="space-y-4">
+      <ListHeader
+        icon={ClipboardCheck}
+        title="Purchase Orders"
+        subtitle="Devices customers agreed to sell to your shop."
+        onBack={() => router.back()}
+        actions={<>
+          <IconButton icon={RefreshCw} label="Refresh purchase orders" onClick={load} disabled={loading} className={loading ? "[&_svg]:animate-spin" : undefined} />
+          <Button variant="outline" icon={Download} onClick={exportCsv} disabled={!shown.length}>Export</Button>
+        </>}
+      />
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Purchase status">
-        {PURCHASE_TAB_BAR.map((t) => (
-          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cx('shrink-0 rounded-full border px-5 py-2 text-pt-body font-bold transition', tab === t.key ? 'border-pt-primary bg-pt-primary text-white' : 'border-pt-line bg-white text-pt-ink hover:bg-pt-page')}>
-            {t.label} ({rows ? counts[t.key] : '…'})
-          </button>
-        ))}
-      </div>
-      <div className="flex flex-col gap-2.5 sm:flex-row">
-        <label className="flex h-11 flex-1 items-center gap-2 rounded-full border border-pt-line bg-white px-4 focus-within:border-pt-primary">
-          <Search className="h-4 w-4 text-[#98A2B3]" aria-hidden="true" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search order no., device, customer or pickup person..." aria-label="Search purchase orders" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#98A2B3]" />
-        </label>
-        <label className="flex h-11 items-center gap-2 rounded-full border border-pt-line bg-white pl-4 pr-2 sm:w-56">
-          <MapPin className="h-4 w-4 shrink-0 text-pt-muted" aria-hidden="true" />
-          <select value={fil} onChange={(e) => setFil(e.target.value)} aria-label="Collection method" className="min-w-0 flex-1 bg-transparent text-pt-body font-semibold outline-none">
-            <option value="ALL">All Collection</option>
-            <option value="PICKUP">Doorstep Pickup</option>
-            <option value="SHOP_VISIT">Shop Visit</option>
-          </select>
-        </label>
-        <button type="button" aria-pressed={Boolean(stage)} title="Pending inspection & payment" onClick={() => setStage((s) => (s ? '' : 'SHOP'))} className={cx('inline-flex h-11 items-center justify-center gap-2 rounded-full border px-5 text-pt-body font-bold', stage ? 'border-pt-primary bg-pt-tint text-pt-primary' : 'border-pt-line bg-white text-pt-ink')}><Filter className="h-4 w-4" />Filters{stage ? ' · Pending' : ''}</button>
+      <StatusTabs ariaLabel="Purchase status" items={PURCHASE_TAB_BAR.map((t) => ({ key: t.key, label: t.label, icon: TAB_ICONS[t.key] }))} value={tab} onChange={setTab} counts={counts} loading={!rows} />
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden="true" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search order no., device, customer or pickup person..." aria-label="Search purchase orders" className="pl-9" />
+        </div>
+        <Select value={fil} onChange={(e) => setFil(e.target.value)} aria-label="Collection method" className="sm:w-56">
+          <option value="ALL">All Collection</option>
+          <option value="PICKUP">Doorstep Pickup</option>
+          <option value="SHOP_VISIT">Shop Visit</option>
+        </Select>
+        <Button variant={stage ? "secondary" : "outline"} icon={Filter} aria-pressed={Boolean(stage)} title="Pending inspection & payment" onClick={() => setStage((s) => (s ? "" : "SHOP"))}>Filters{stage ? " · Pending" : ""}</Button>
       </div>
 
       {rows === null ? (

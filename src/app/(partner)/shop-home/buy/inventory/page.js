@@ -10,6 +10,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
 import { Boxes, IndianRupee, RefreshCw, Search } from 'lucide-react';
 import BuyStatCards from '@/components/shop-dashboard/BuyStatCards';
+import { IconButton, Input, ListHeader } from '@/components/shop-dashboard/pt';
+import { useRouter } from '@/lib/portalNavigation';
 
 
 import { cx } from '@/components/site/ui';
@@ -20,6 +22,7 @@ import { buyApi, buySellErrorMessage } from '@/lib/buySellApi';
 import { paginate } from '@/lib/listingRules';
 
 export default function PurchaseInventoryPage() {
+  const router = useRouter();
   const [rows, setRows] = useState(null);
   const [orders, setOrders] = useState(new Map());
   const [error, setError] = useState('');
@@ -49,23 +52,20 @@ export default function PurchaseInventoryPage() {
   const total = (rows || []).reduce((s, r) => s + (Number(r.unitPrice) || 0) * (Number(r.quantity) || 0), 0);
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-pt-tint text-pt-primary"><Boxes className="h-7 w-7" aria-hidden="true" /></span>
-          <div>
-            <h1 className="text-pt-title font-semibold text-pt-ink sm:text-pt-metric">Purchased Inventory</h1>
-            <p className="text-pt-body text-pt-muted">Devices bought from customers and added to stock.</p>
-          </div>
-        </div>
-        <button type="button" onClick={load} disabled={loading} aria-label="Refresh inventory" className="rounded-xl border border-pt-line bg-white p-3 hover:bg-pt-page disabled:opacity-50"><RefreshCw className={cx('h-5 w-5', loading && 'animate-spin')} /></button>
-      </div>
+    <div className="space-y-4">
+      <ListHeader
+        icon={Boxes}
+        title="Purchased Inventory"
+        subtitle="Devices bought from customers and added to stock."
+        onBack={() => router.back()}
+        actions={<IconButton icon={RefreshCw} label="Refresh inventory" onClick={load} disabled={loading} className={loading ? "[&_svg]:animate-spin" : undefined} />}
+      />
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
       {rows?.length ? <BuyStatCards items={[{ key: "n", label: "Total Items", value: rows.length, Icon: Boxes }, { key: "v", label: "Total Value", value: rupees(total), Icon: IndianRupee, tone: "green" }]} /> : null}
-      <label className="flex h-11 items-center gap-2 rounded-full border border-pt-line bg-white px-4 focus-within:border-pt-primary">
-        <Search className="h-4 w-4 text-[#98A2B3]" aria-hidden="true" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search device, IMEI or SKU..." aria-label="Search inventory" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#98A2B3]" />
-      </label>
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden="true" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search device, IMEI or SKU..." aria-label="Search inventory" className="pl-9" />
+      </div>
       {rows === null ? (
         <div className="h-48 animate-pulse rounded-xl bg-pt-page" />
       ) : !view.total ? (

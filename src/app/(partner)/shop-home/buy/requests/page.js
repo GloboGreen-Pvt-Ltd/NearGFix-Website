@@ -11,9 +11,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
-import { useSearchParams } from '@/lib/portalNavigation';
-import { Bookmark, BookmarkCheck, CheckCircle2, FileText, Inbox, MapPin, Package, RefreshCw, Search, Users, XCircle } from 'lucide-react';
-import BuyStatCards from '@/components/shop-dashboard/BuyStatCards';
+import { useRouter, useSearchParams } from '@/lib/portalNavigation';
+import { Bookmark, BookmarkCheck, CheckCircle2, FileText, Inbox, MapPin, Package, RefreshCw, Search, ShoppingCart, Users, XCircle } from 'lucide-react';
+import { IconButton, Input, ListHeader, StatusTabs } from '@/components/shop-dashboard/pt';
 
 
 import { cx } from '@/components/site/ui';
@@ -27,10 +27,12 @@ import { loadBuyFeed } from '@/lib/buyFlow';
 import { paginate } from '@/lib/listingRules';
 
 const PAGE = 12;
+const TAB_ICONS = { ALL: Users, NEW: Inbox, QUOTED: FileText, ACCEPTED: CheckCircle2, CLOSED: XCircle, SAVED: ShoppingCart };
 const store = () => (typeof window !== 'undefined' ? window.localStorage : null);
 
 export default function CustomerRequestsPage() {
   const params = useSearchParams();
+  const router = useRouter();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [denied, setDenied] = useState(false);
@@ -79,42 +81,24 @@ export default function CustomerRequestsPage() {
   const view = paginate(rows, page, PAGE);
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-pt-tint text-pt-primary"><Inbox className="h-7 w-7" aria-hidden="true" /></span>
-          <div>
-            <h1 className="text-pt-title font-semibold text-pt-ink sm:text-pt-metric">Customer Requests</h1>
-            <p className="text-pt-body text-pt-muted">Customers within 20 km who want to sell their device.</p>
-          </div>
-        </div>
-        <button type="button" onClick={load} disabled={loading} aria-label="Refresh requests" className="rounded-xl border border-pt-line bg-white p-3 hover:bg-pt-page disabled:opacity-50">
-          <RefreshCw className={cx('h-5 w-5', loading && 'animate-spin')} />
-        </button>
-      </div>
+    <div className="space-y-4">
+      <ListHeader
+        icon={Inbox}
+        title="Customer Requests"
+        subtitle="Customers within 20 km who want to sell their device."
+        onBack={() => router.back()}
+        actions={<IconButton icon={RefreshCw} label="Refresh requests" onClick={load} disabled={loading} className={loading ? "[&_svg]:animate-spin" : undefined} />}
+      />
 
       {denied ? <ErrorBanner message="Only the shop owner account can send quotations and manage purchases. Sign in as the owner to continue." /> : null}
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
-      <BuyStatCards active={tab} onPick={setTab} items={[
-        { key: 'ALL', label: 'Total Requests', value: data ? counts.ALL : null, Icon: Users, tone: 'grey' },
-        { key: 'NEW', label: 'New Requests', value: data ? counts.NEW : null, Icon: Inbox },
-        { key: 'QUOTED', label: 'Quoted', value: data ? counts.QUOTED : null, Icon: FileText, tone: 'amber' },
-        { key: 'ACCEPTED', label: 'Accepted', value: data ? counts.ACCEPTED : null, Icon: CheckCircle2, tone: 'green' },
-        { key: 'CLOSED', label: 'Closed', value: data ? counts.CLOSED : null, Icon: XCircle, tone: 'red' },
-      ]} />
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Request status">
-        {REQUEST_TABS.map((t) => (
-          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cx('shrink-0 rounded-xl border px-5 py-2.5 text-pt-body transition', tab === t.key ? 'border-pt-primary bg-pt-primary font-bold text-white' : 'border-pt-line bg-white font-semibold text-pt-ink hover:bg-pt-page')}>
-            {t.label} ({data ? counts[t.key] : '…'})
-          </button>
-        ))}
-      </div>
+      <StatusTabs ariaLabel="Request status" items={REQUEST_TABS.map((t) => ({ ...t, icon: TAB_ICONS[t.key] }))} value={tab} onChange={setTab} counts={counts} loading={!data} />
 
-      <label className="flex h-11 items-center gap-2 rounded-full border border-pt-line bg-white px-4 focus-within:border-pt-primary">
-        <Search className="h-4 w-4 text-[#98A2B3]" aria-hidden="true" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search device, city, condition..." aria-label="Search requests" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#98A2B3]" />
-      </label>
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden="true" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search device, city, condition..." aria-label="Search requests" className="pl-9" />
+      </div>
 
       {data === null ? (
         <div className="grid gap-3 md:grid-cols-2">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-36 animate-pulse rounded-xl border border-pt-line bg-pt-page" />)}</div>

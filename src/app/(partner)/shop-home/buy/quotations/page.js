@@ -11,9 +11,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
-import { useSearchParams } from '@/lib/portalNavigation';
-import { Archive, ArrowUpDown, Calendar, CheckCircle2, ChevronLeft, ChevronRight, FileText, MapPin, Package, Pencil, Plus, RefreshCw, Search, Send, Store, Truck, XCircle } from 'lucide-react';
-import BuyStatCards from '@/components/shop-dashboard/BuyStatCards';
+import { useRouter, useSearchParams } from '@/lib/portalNavigation';
+import { Archive, Calendar, CheckCircle2, ChevronLeft, ChevronRight, FileText, MapPin, Package, Pencil, Plus, RefreshCw, Search, Send, Store, Truck, XCircle } from 'lucide-react';
+import { IconButton, Input, ListHeader, Select, StatusTabs, buttonClass } from '@/components/shop-dashboard/pt';
 
 
 import { cx } from '@/components/site/ui';
@@ -27,13 +27,14 @@ import { loadBuyFeed } from '@/lib/buyFlow';
 import { paginate } from '@/lib/listingRules';
 
 const TABS = [
-  { key: 'WAITING', label: 'Sent' },
-  { key: 'ACCEPTED', label: 'Accepted' },
-  { key: 'LOST', label: 'Lost' },
-  { key: 'CANCELLED', label: 'Closed' },
+  { key: 'WAITING', label: 'Sent', icon: Send },
+  { key: 'ACCEPTED', label: 'Accepted', icon: CheckCircle2 },
+  { key: 'LOST', label: 'Lost', icon: XCircle },
+  { key: 'CANCELLED', label: 'Closed', icon: Archive },
 ];
 
 export default function QuotationsPage() {
+  const router = useRouter();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const params = useSearchParams();
@@ -69,49 +70,31 @@ export default function QuotationsPage() {
   const view = paginate(sorted, page, 10);
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-pt-tint text-pt-primary"><FileText className="h-7 w-7" aria-hidden="true" /></span>
-          <div>
-            <h1 className="text-pt-title font-semibold text-pt-ink sm:text-pt-metric">Quotations</h1>
-            <p className="text-pt-body text-pt-muted">Quotes you sent on customer sell requests.</p>
-          </div>
-        </div>
-        <button type="button" onClick={load} disabled={loading} aria-label="Refresh quotations" className="rounded-xl border border-pt-line bg-white p-3 hover:bg-pt-page disabled:opacity-50"><RefreshCw className={cx('h-5 w-5', loading && 'animate-spin')} /></button>
-      </div>
+    <div className="space-y-4">
+      <ListHeader
+        icon={FileText}
+        title="Quotations"
+        subtitle="Quotes you sent on customer sell requests."
+        onBack={() => router.back()}
+        actions={<>
+          <IconButton icon={RefreshCw} label="Refresh quotations" onClick={load} disabled={loading} className={loading ? "[&_svg]:animate-spin" : undefined} />
+          <Link href="/shop-home/buy/requests" className={buttonClass()}><Plus className="h-[18px] w-[18px]" aria-hidden="true" />Create Quotation</Link>
+        </>}
+      />
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
-      <BuyStatCards active={tab} onPick={(k) => k !== 'ALL' && setTab(k)} items={[
-        { key: 'ALL', label: 'Total Quotations', value: rows.length, Icon: FileText, tone: 'grey' },
-        { key: 'WAITING', label: 'Sent', value: counts.WAITING, Icon: Send },
-        { key: 'ACCEPTED', label: 'Accepted', value: counts.ACCEPTED, Icon: CheckCircle2, tone: 'green' },
-        { key: 'LOST', label: 'Lost', value: counts.LOST, Icon: XCircle, tone: 'red' },
-        { key: 'CANCELLED', label: 'Closed', value: counts.CANCELLED, Icon: Archive, tone: 'grey' },
-      ]} />
-      <div className="flex flex-wrap items-center gap-3">
-      <div className="-mx-1 flex flex-1 gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Quotation status">
-        {TABS.map((t) => (
-          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cx('shrink-0 rounded-xl border px-5 py-2.5 text-pt-body transition', tab === t.key ? 'border-pt-primary bg-pt-primary font-bold text-white' : 'border-pt-line bg-white font-semibold text-pt-ink hover:bg-pt-page')}>
-            {t.label} ({data ? counts[t.key] : '…'})
-          </button>
-        ))}
-      </div>
-        <Link href="/shop-home/buy/requests" className="inline-flex h-11 items-center gap-2 rounded-xl bg-pt-primary px-5 text-pt-body font-bold text-white hover:bg-pt-primary-hover"><Plus className="h-5 w-5" />Create Quotation</Link>
-      </div>
-      <div className="flex flex-col gap-2.5 sm:flex-row">
-        <label className="flex h-11 flex-1 items-center gap-2 rounded-full border border-pt-line bg-white px-4 focus-within:border-pt-primary">
-          <Search className="h-4 w-4 text-[#98A2B3]" aria-hidden="true" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search device or customer..." aria-label="Search quotations" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#98A2B3]" />
-        </label>
-        <label className="flex h-11 items-center gap-2 rounded-full border border-pt-line bg-white pl-4 pr-2 sm:w-56">
-          <ArrowUpDown className="h-4 w-4 shrink-0 text-pt-muted" aria-hidden="true" />
-          <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort quotations" className="min-w-0 flex-1 bg-transparent text-pt-body font-semibold outline-none">
-            <option value="NEW">Sort: Latest First</option>
-            <option value="OLD">Sort: Oldest First</option>
-            <option value="PRICE">Sort: Highest Quote</option>
-          </select>
-        </label>
+      <StatusTabs ariaLabel="Quotation status" items={TABS} value={tab} onChange={setTab} counts={counts} loading={!data} />
+
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden="true" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search device or customer..." aria-label="Search quotations" className="pl-9" />
+        </div>
+        <Select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort quotations" className="sm:w-56">
+          <option value="NEW">Sort: Latest First</option>
+          <option value="OLD">Sort: Oldest First</option>
+          <option value="PRICE">Sort: Highest Quote</option>
+        </Select>
       </div>
 
       {data === null ? (

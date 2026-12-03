@@ -45,6 +45,7 @@ import {
 } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
+import { ListHeader, PT, StatusTabs, buttonClass } from '@/components/shop-dashboard/pt';
 import EmptyState from '@/components/shop-dashboard/EmptyState';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import StatusBadge from '@/components/shop-dashboard/StatusBadge';
@@ -88,43 +89,11 @@ const CATEGORIES = [
 
 /* ------------------------------------------------------------------ pieces */
 
-const STATS = [
-  { tab: 'ALL', label: 'Total Listings', icon: Tag, card: '', dot: 'bg-pt-primary' },
-  { tab: 'ACTIVE', label: 'Active Listings', icon: Play, card: '', dot: 'bg-pt-success' },
-  { tab: 'ORDER', label: 'Reserved / Order', icon: ShoppingCart, card: '', dot: 'bg-[#F59E0B]' },
-  { tab: 'SOLD', label: 'Sold Listings', icon: CheckCircle2, card: '', dot: 'bg-[#8B5CF6]' },
-];
-
-function StatTile({ stat, value, active, onClick }) {
-  const Icon = stat.icon;
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cx(
-        'flex items-center gap-3 rounded-xl border bg-white p-4 text-left transition hover:border-pt-primary/40 sm:gap-4 sm:p-5',
-        stat.card,
-        active ? 'border-pt-primary/40 ring-2 ring-pt-primary/15' : 'border-pt-line',
-      )}
-    >
-      <span className={cx('flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white sm:h-12 sm:w-12', stat.dot)}>
-        <Icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-pt-metric text-pt-ink">{value ?? '—'}</span>
-        <span className="block truncate text-[13px] text-pt-muted sm:text-[14px]">{stat.label}</span>
-      </span>
-      <span className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/80 text-pt-primary sm:flex">
-        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </span>
-    </button>
-  );
-}
+const TAB_ICONS = { ALL: Tag, ACTIVE: Play, ORDER: ShoppingCart, SOLD: CheckCircle2, DRAFT: Pencil, INACTIVE: Pause };
 
 function Select({ icon: Icon, label, value, options, onChange }) {
   return (
-    <label className="relative flex h-11 min-w-0 items-center gap-2 rounded-full border border-pt-line bg-white pl-3.5 pr-8 text-[13.5px] text-pt-ink focus-within:border-pt-primary">
+    <label className="relative flex h-11 min-w-0 items-center gap-2 rounded-lg border border-pt-line bg-white pl-3.5 pr-8 text-pt-body text-pt-ink focus-within:border-pt-primary">
       <Icon className="h-4 w-4 shrink-0 text-pt-muted" aria-hidden="true" />
       <span className="whitespace-nowrap font-semibold">{label}:</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="min-w-0 cursor-pointer appearance-none truncate bg-transparent font-semibold outline-none" aria-label={label}>
@@ -448,23 +417,17 @@ export default function MyListingsPage() {
   const id = l?.id;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-pt-title text-pt-ink">My Listings</h1>
-          <p className="mt-0.5 text-[14px] text-pt-muted">Manage your products and listings.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/shop-home/sell/bulk" className="inline-flex items-center gap-2 rounded-xl border border-pt-primary px-4 py-3 text-[15px] font-bold text-pt-primary hover:bg-pt-tint">
-            <Layers className="h-5 w-5" aria-hidden="true" />
-            Bulk Listing
-          </Link>
-          <Link href={ADD_HREF} className="inline-flex items-center gap-2 rounded-xl bg-pt-primary px-5 py-3 text-[15px] font-bold text-white hover:bg-pt-primary-hover">
-            <Plus className="h-5 w-5" aria-hidden="true" />
-            Add Listing
-          </Link>
-        </div>
-      </div>
+    <div className="space-y-4">
+      <ListHeader
+        icon={Tag}
+        title="My Listings"
+        subtitle="Manage your products and listings."
+        onBack={() => router.back()}
+        actions={<>
+          <Link href="/shop-home/sell/bulk" className={buttonClass({ variant: "outline" })}><Layers className="h-[18px] w-[18px]" aria-hidden="true" />Bulk Listing</Link>
+          <Link href={ADD_HREF} className={buttonClass()}><Plus className="h-[18px] w-[18px]" aria-hidden="true" />Add Listing</Link>
+        </>}
+      />
 
       {mode === 'legacy' ? (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -473,33 +436,13 @@ export default function MyListingsPage() {
       ) : null}
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {STATS.map((s) => <StatTile key={s.tab} stat={s} value={rows ? counts[s.tab] : null} active={tab === s.tab} onClick={() => setTab(s.tab)} />)}
-      </div>
+      <StatusTabs ariaLabel="Listing status" items={tabs.map((t) => ({ key: t.key, label: t.label, icon: TAB_ICONS[t.key] }))} value={tab} onChange={setTab} counts={counts} loading={!rows} />
 
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Listing status">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.key}
-            onClick={() => setTab(t.key)}
-            className={cx(
-              'shrink-0 rounded-xl border px-5 py-2.5 text-[14px] transition',
-              tab === t.key ? 'border-pt-primary bg-pt-tint font-bold text-pt-primary-hover' : 'border-pt-line bg-white font-semibold text-pt-ink hover:bg-[#F3F3F3]',
-            )}
-          >
-            {t.label} ({rows ? counts[t.key] : '…'})
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
-        <label className="flex h-11 flex-1 items-center gap-2 rounded-full border border-pt-line bg-white px-4 focus-within:border-pt-primary">
-          <Search className="h-4 w-4 shrink-0 text-[#98A2B3]" aria-hidden="true" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by product name, listing ID, variant..." aria-label="Search listings" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#98A2B3]" />
-        </label>
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden="true" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by product name, listing ID, variant..." aria-label="Search listings" className={cx(PT.input, "pl-9")} />
+        </div>
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <Select icon={Filter} label="Category" value={category} options={CATEGORIES} onChange={setCategory} />
           <Select icon={Tag} label="Status" value={tab} options={tabs.map((t) => ({ key: t.key, label: t.label }))} onChange={setTab} />

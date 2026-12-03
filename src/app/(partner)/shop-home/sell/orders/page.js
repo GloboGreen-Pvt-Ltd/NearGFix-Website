@@ -9,8 +9,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
-import { useSearchParams } from '@/lib/portalNavigation';
-import { ArrowRight, Calendar, CheckCircle2, Clock, ClipboardList, Package, RefreshCw, Search, ShoppingCart, SlidersHorizontal, Store, Truck, Archive } from 'lucide-react';
+import { useRouter, useSearchParams } from '@/lib/portalNavigation';
+import { ArrowRight, Calendar, CheckCircle2, Clock, ClipboardList, Package, RefreshCw, List, Search, ShoppingCart, Store, Truck, Archive, XCircle } from 'lucide-react';
+import { IconButton, Input, ListHeader, Select, StatusTabs, buttonClass } from '@/components/shop-dashboard/pt';
 
 import { cx } from '@/components/site/ui';
 import EmptyState from '@/components/shop-dashboard/EmptyState';
@@ -23,12 +24,7 @@ import { paginate } from '@/lib/listingRules';
 import { ORDER_TAB_BAR, fmtDateTime, fulfilmentLabel, isHome, orderCounts, orderTab, searchOrders } from '@/lib/sellOrders';
 
 const PAGE_SIZE = 10;
-const STATS = [
-  { key: 'NEW', label: 'New Orders', icon: ShoppingCart, card: '', dot: 'bg-[#F59E0B]', ghost: ShoppingCart },
-  { key: 'PROGRESS', label: 'In Progress', icon: Clock, card: '', dot: 'bg-[#0EA5E9]', ghost: Truck },
-  { key: 'DONE', label: 'Completed', icon: CheckCircle2, card: '', dot: 'bg-pt-success', ghost: CheckCircle2 },
-  { key: 'CLOSED', label: 'Closed', icon: Package, card: '', dot: 'bg-[#98A2B3]', ghost: Archive },
-];
+const TAB_ICONS = { ALL: List, NEW: ShoppingCart, PROGRESS: Clock, DONE: CheckCircle2, CLOSED: Archive, CANCELLED: XCircle };
 const FILTERS = [
   { key: 'ALL', label: 'All fulfilment' },
   { key: 'HOME_DELIVERY', label: 'Home Delivery' },
@@ -37,6 +33,7 @@ const FILTERS = [
 
 export default function BuyerOrdersPage() {
   const params = useSearchParams();
+  const router = useRouter();
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState('');
   const [legacy, setLegacy] = useState(false);
@@ -46,7 +43,6 @@ export default function BuyerOrdersPage() {
     const f = String(params?.get('fulfilment') || 'ALL').toUpperCase();
     return ['HOME_DELIVERY', 'VISIT_SHOP'].includes(f) ? f : 'ALL';
   });
-  const [showFilters, setShowFilters] = useState(false);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
 
@@ -80,24 +76,17 @@ export default function BuyerOrdersPage() {
   const view = paginate(filtered, page, PAGE_SIZE);
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-pt-tint text-pt-primary">
-            <ClipboardList className="h-7 w-7" aria-hidden="true" />
-          </span>
-          <div>
-            <h1 className="text-pt-title text-pt-ink">Buyer Orders</h1>
-            <p className="text-[14px] text-pt-muted">Manage customer orders and deliveries.</p>
-          </div>
-        </div>
-        <div className="flex gap-2">
-        <Link href="/shop-home/sell/assign" className="inline-flex items-center gap-2 rounded-xl border border-pt-primary px-4 text-[14px] font-bold text-pt-primary hover:bg-pt-tint"><Truck className="h-4 w-4" aria-hidden="true" />Assign Pickup</Link>
-        <button type="button" onClick={load} disabled={loading} aria-label="Refresh orders" className="rounded-xl border border-pt-line bg-white p-3 text-pt-ink hover:bg-[#F3F3F3] disabled:opacity-50">
-          <RefreshCw className={cx('h-5 w-5', loading && 'animate-spin')} />
-        </button>
-        </div>
-      </div>
+    <div className="space-y-4">
+      <ListHeader
+        icon={ClipboardList}
+        title="Buyer Orders"
+        subtitle="Manage customer orders and deliveries."
+        onBack={() => router.back()}
+        actions={<>
+          <Link href="/shop-home/sell/assign" className={buttonClass({ variant: "outline" })}><Truck className="h-4 w-4" aria-hidden="true" />Assign Pickup</Link>
+          <IconButton icon={RefreshCw} label="Refresh orders" onClick={load} disabled={loading} className={loading ? "[&_svg]:animate-spin" : undefined} />
+        </>}
+      />
 
       {legacy ? (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -106,68 +95,16 @@ export default function BuyerOrdersPage() {
       ) : null}
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {STATS.map((s) => {
-          const Icon = s.icon;
-          const Ghost = s.ghost;
-          return (
-            <button
-              key={s.key}
-              type="button"
-              onClick={() => setTab(s.key)}
-              aria-pressed={tab === s.key}
-              className={cx('relative overflow-hidden rounded-xl border bg-white p-4 text-left transition hover:border-pt-primary/40 sm:p-5', s.card, tab === s.key ? 'border-pt-primary/40 ring-2 ring-pt-primary/15' : 'border-pt-line')}
-            >
-              <span className="flex items-start gap-3">
-                <span className={cx('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white', s.dot)}>
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span>
-                  <span className="block text-[14px] font-bold text-pt-ink">{s.label}</span>
-                  <span className="block text-pt-metric text-pt-ink">{orders ? counts[s.key] : '—'}</span>
-                </span>
-              </span>
-              <Ghost className="pointer-events-none absolute -bottom-2 right-3 h-16 w-16 text-black/[0.06]" aria-hidden="true" />
-            </button>
-          );
-        })}
-      </div>
+      <StatusTabs ariaLabel="Order status" items={ORDER_TAB_BAR.map((t) => ({ key: t.key, label: t.label, icon: TAB_ICONS[t.key] }))} value={tab} onChange={setTab} counts={counts} loading={!orders} />
 
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Order status">
-        {ORDER_TAB_BAR.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.key}
-            onClick={() => setTab(t.key)}
-            className={cx('shrink-0 rounded-xl border px-5 py-2.5 text-[14px] transition', tab === t.key ? 'border-pt-primary bg-pt-primary font-bold text-white' : 'border-pt-line bg-white font-semibold text-pt-ink hover:bg-[#F3F3F3]')}
-          >
-            {t.label} ({orders ? counts[t.key] : '…'})
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-col gap-2.5 sm:flex-row">
-        <label className="flex h-11 flex-1 items-center gap-2 rounded-full border border-pt-line bg-white px-4 focus-within:border-pt-primary">
-          <Search className="h-4 w-4 shrink-0 text-[#98A2B3]" aria-hidden="true" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search order ID, customer, product..." aria-label="Search orders" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#98A2B3]" />
-        </label>
-        <div className="relative">
-          <button type="button" onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-pt-line bg-white px-5 text-[14px] font-bold text-pt-ink hover:bg-[#F3F3F3]">
-            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-            Filters{filter !== 'ALL' ? ' · 1' : ''}
-          </button>
-          {showFilters ? (
-            <div className="absolute right-0 z-20 mt-1 w-56 rounded-xl border border-pt-line bg-white p-1.5 shadow-[0_12px_32px_rgba(16,24,40,0.12)]">
-              {FILTERS.map((f) => (
-                <button key={f.key} type="button" onClick={() => { setFilter(f.key); setShowFilters(false); }} className={cx('flex w-full rounded-xl px-3 py-2 text-left text-[13.5px] hover:bg-[#F3F3F3]', filter === f.key ? 'font-bold text-pt-primary' : 'text-pt-ink')}>
-                  {f.label}
-                </button>
-              ))}
-            </div>
-          ) : null}
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden="true" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search order ID, customer, product..." aria-label="Search orders" className="pl-9" />
         </div>
+        <Select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Fulfilment filter" className="sm:w-56">
+          {FILTERS.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
+        </Select>
       </div>
 
       {orders === null ? (
