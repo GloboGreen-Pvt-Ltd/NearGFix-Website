@@ -10,8 +10,9 @@
  * text-pt-status 12/500 · text-pt-metric 28/600.
  */
 import { forwardRef, useEffect } from 'react';
-import { Loader2, X } from 'lucide-react';
+import { ArrowLeft as ArrowLeftIcon, Loader2, X } from 'lucide-react';
 
+import Link from '@/components/PortalLink';
 import { cx } from '@/components/site/ui';
 
 /* ---------- class tokens (for places that must stay plain elements, e.g. <Link>) ---------- */
@@ -150,6 +151,54 @@ export function MetricCard({ icon: Icon, label, value, hint, tone = '#035C6C', c
         <p className="text-pt-metric text-pt-ink">{value}</p>
         {hint ? <p className="truncate text-pt-meta text-pt-muted">{hint}</p> : null}
       </div>
+    </div>
+  );
+}
+
+/**
+ * StatusTabs — the one horizontal status tab bar for list pages (Jobs, Pickups, Quotations, Orders…):
+ * icon above label, count badge, equal widths, light teal selected background + bottom teal underline,
+ * scrolls sideways on small screens. items: [{ key, label, icon, href? }].
+ */
+export function StatusTabs({ items, value, onChange, counts = {}, loading = false, ariaLabel = 'Status', className }) {
+  return (
+    <div role="tablist" aria-label={ariaLabel} className={cx('flex w-full overflow-x-auto rounded-xl border border-pt-line bg-[#F1F3F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', className)}>
+      {items.map(({ key, label, icon: Icon, href }) => {
+        const on = !href && value === key;
+        const n = loading ? '…' : counts?.[key];
+        const body = (
+          <>
+            <span className="relative">
+              {Icon ? <Icon className="h-5 w-5" aria-hidden="true" /> : null}
+              {n != null && n !== '' ? <span className={cx('absolute -right-3.5 -top-2 min-w-[18px] rounded-full px-1 text-center text-[10.5px] font-semibold leading-[18px]', on ? 'bg-pt-primary text-white' : 'bg-white text-pt-ink ring-1 ring-pt-line')}>{n}</span> : null}
+            </span>
+            <span className={cx('whitespace-nowrap text-pt-label', on ? 'font-semibold' : 'font-medium')}>{label}</span>
+          </>
+        );
+        const cls = cx('relative flex min-w-[96px] flex-1 flex-col items-center gap-1.5 rounded-lg px-3 py-2.5 transition', PT.focus, on ? 'bg-pt-tint text-pt-primary after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-pt-primary' : 'text-pt-muted hover:bg-white/70 hover:text-pt-ink');
+        return href ? (
+          <Link key={key} href={href} className={cls}>{body}</Link>
+        ) : (
+          <button key={key} type="button" role="tab" aria-selected={on} onClick={() => onChange?.(key)} className={cls}>{body}</button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** ListHeader — list-page heading: optional back, icon, 24px title, description, actions on the right. */
+export function ListHeader({ icon: Icon, title, subtitle, actions, onBack }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-3">
+        {onBack ? <IconButton icon={ArrowLeftIcon} label="Back" onClick={onBack} className="rounded-full" /> : null}
+        {Icon ? <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pt-tint text-pt-primary"><Icon className="h-5 w-5" aria-hidden="true" /></span> : null}
+        <div className="min-w-0">
+          <h1 className="truncate text-pt-title text-pt-ink">{title}</h1>
+          {subtitle ? <p className="truncate text-pt-body text-pt-muted">{subtitle}</p> : null}
+        </div>
+      </div>
+      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
   );
 }

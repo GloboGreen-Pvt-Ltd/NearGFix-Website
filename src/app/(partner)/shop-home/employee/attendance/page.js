@@ -131,17 +131,7 @@ export default function AttendancePage() {
           <button type="button" onClick={() => moveMonth(1)} aria-label="Next month" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-ink"><ChevronRight className="h-6 w-6" /></button>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-          {RAIL.map((r) => {
-            const Ic = KPI_ICON[r.key];
-            return (
-              <button key={r.key} type="button" onClick={() => setTab(r.key)} className="flex items-center gap-3 rounded-xl border border-pt-line px-3 py-3 text-left" style={{ background: `${r.color}0D` }}>
-                <Ic className="h-9 w-9 shrink-0" style={{ color: r.color }} />
-                <span><span className="block text-[14px] font-semibold text-pt-ink">{r.key === 'all' ? 'Total Staff' : r.label}</span><b className="text-pt-title text-pt-ink">{staff ? counts[r.key] : '—'}</b></span>
-              </button>
-            );
-          })}
-        </div>
+        {/* Status counts live in the tab bar above (no duplicate summary cards). */}
 
         <div className="flex flex-wrap items-center gap-3">
           <label className="relative inline-flex h-12 items-center gap-2 rounded-xl border border-pt-line bg-white px-4 text-[15px] font-semibold text-pt-ink">

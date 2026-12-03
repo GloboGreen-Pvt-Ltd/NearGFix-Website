@@ -53,6 +53,7 @@ import {
 } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
+import { StatusTabs } from '@/components/shop-dashboard/pt';
 import ImagePreviewModal from '@/components/shop-dashboard/ImagePreviewModal';
 import { orderBadgeText, withHash } from '@/components/shop-dashboard/OrdersList';
 import { bookingEstimatedAmount, formatPickupAddress, formatSlotTime } from '@/lib/bookingFormat';
@@ -135,13 +136,12 @@ function formatTime(value) {
 /** Full-bleed white page under the dashboard navbar, as the app screen. */
 export function BookingsShell({ header, search, rail, children }) {
   return (
-    <div className="-mx-4 -my-5 flex min-h-[calc(100vh-4rem)] flex-col bg-white sm:-mx-6 sm:-my-6">
-      <div className="border-b border-pt-line bg-white px-3.5 pb-3 pt-2">{header}</div>
-      {search ? <div className="mt-2.5 px-4">{search}</div> : null}
-      {/* Left: stage rail · right: the bookings list. */}
-      <div className="flex flex-1">
+    <div className="-mx-4 -my-5 flex min-h-[calc(100vh-4rem)] flex-col bg-pt-page sm:-mx-6 sm:-my-6">
+      <div className="space-y-4 px-4 py-4 sm:px-6 sm:py-5">
+        {header}
+        {search ? <div>{search}</div> : null}
         {rail}
-        <div className="min-w-0 flex-1 px-2.5 pb-4 pt-2.5">{children}</div>
+        <div className="min-w-0">{children}</div>
       </div>
     </div>
   );
@@ -253,54 +253,9 @@ function railGeometry(winW) {
  * tone (~14% selected, ~6% idle) under a soft tone shadow; the selected one
  * gets a 1.5px tone border. The count badge sits on the disc's top-right.
  */
+// Status bar for every list page: now the shared horizontal StatusTabs (icon + label + count).
 export function StageRail({ items, value, onChange, counts, loading, ariaLabel }) {
-  const g = railGeometry(useWindowWidth());
-  return (
-    <nav aria-label={ariaLabel} className="shrink-0 border-r border-[#E5E7EB] bg-white" style={{ width: g.width }}>
-      <div className="sticky top-16 lg:top-[110px] max-h-[calc(100vh-4rem)] lg:max-h-[calc(100vh-110px)] overflow-y-auto px-[5px] py-1.5 [scrollbar-width:none]">
-        {items.map(({ key, label, icon: Icon, tone, href }) => {
-          const active = !href && value === key;
-          const count = loading ? '…' : counts[key] ?? 0;
-          const cls = 'my-1 flex w-full flex-col items-center px-[3px] py-2 transition active:opacity-80 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#035C6C]/15 rounded-2xl';
-          const style = undefined;
-          const body = (
-            <>
-              <span className="relative">
-                <span className="flex items-center justify-center rounded-full bg-white" style={{ width: g.disc, height: g.disc, border: active ? '2px solid #035C6C' : '1px solid #F1F2F4' }}>
-                  <span className="flex items-center justify-center rounded-full" style={{ width: g.inner, height: g.inner, backgroundColor: active ? '#E8F3F5' : '#F7F9FA' }}>
-                    {Icon ? <Icon size={g.icon} color={active ? '#035C6C' : '#111111'} strokeWidth={1.9} aria-hidden="true" /> : null}
-                  </span>
-                </span>
-                <span
-                  className="absolute -right-2 -top-1 flex items-center justify-center rounded-full border-[1.5px] bg-white px-1 text-[10.5px] font-bold leading-none"
-                  style={{ borderColor: tone, color: tone, height: g.badge, minWidth: g.badge }}
-                  aria-hidden="true"
-                >
-                  {count}
-                </span>
-              </span>
-              <span
-                className={cx('mt-1.5 whitespace-nowrap text-center text-[12px] leading-4', active ? 'font-semibold' : 'font-medium')}
-                style={{ color: active ? '#035C6C' : '#111111' }}
-                aria-hidden="true"
-              >
-                {label}
-              </span>
-            </>
-          );
-          return href ? (
-            <Link key={key} href={href} aria-label={`${label}, ${count}`} title={label} className={cls} style={style}>
-              {body}
-            </Link>
-          ) : (
-            <button key={key} type="button" onClick={() => onChange(key)} aria-pressed={active} aria-label={`${label}, ${count}`} title={label} className={cls} style={style}>
-              {body}
-            </button>
-          );
-        })}
-      </div>
-    </nav>
-  );
+  return <StatusTabs items={items.map(({ key, label, icon, href }) => ({ key, label, icon, href }))} value={value} onChange={onChange} counts={counts} loading={loading} ariaLabel={ariaLabel} />;
 }
 
 /** Below md: one centred column (app: max 720px). md+: tiles of ~264–360px, as many as fit. */
