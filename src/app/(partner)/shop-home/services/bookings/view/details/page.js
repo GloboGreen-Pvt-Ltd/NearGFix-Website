@@ -201,7 +201,7 @@ function TrackingText({ value }) {
   return (
     <>
       {m ? m[1] : value}
-      {m?.[2] ? <span className="text-[#035C6C]">{m[2]}</span> : null}
+      {m?.[2] ? <span className="text-pt-primary">{m[2]}</span> : null}
     </>
   );
 }
@@ -212,8 +212,8 @@ function SectionHeader({ icon: Icon, label }) {
       <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: tone(SECTION_TONE[label] ?? 0) }}>
         <Icon className="h-3 w-3 text-white" aria-hidden="true" />
       </span>
-      <span className="text-[12px] font-extrabold tracking-[0.08em] text-[#111111]">{label}</span>
-      <span className="h-px flex-1 bg-[#E5E7EB]" aria-hidden="true" />
+      <span className="text-[12px] font-semibold tracking-[0.08em] text-pt-ink">{label}</span>
+      <span className="h-px flex-1 bg-pt-line" aria-hidden="true" />
     </div>
   );
 }
@@ -224,9 +224,9 @@ function DetailRow({ icon: Icon, label, value, children, full = false }) {
       <span className="flex h-[24.5px] w-[24.5px] shrink-0 items-center justify-center rounded-[7px]" style={{ backgroundColor: tone(ROW_TONE[label] ?? 0) }}>
         <Icon className="h-3.5 w-3.5 text-white" aria-hidden="true" />
       </span>
-      <span className="w-[78px] shrink-0 pt-1 text-[12px] text-[#6B7280]">{label}</span>
+      <span className="w-[78px] shrink-0 pt-1 text-[12px] text-pt-muted">{label}</span>
       <div className="flex min-w-0 flex-1 items-start gap-2 pt-1">
-        <span className={cx('min-w-0 flex-1 break-words text-[12px] font-bold text-[#111111]', !full && 'line-clamp-2')}>{value}</span>
+        <span className={cx('min-w-0 flex-1 break-words text-[12px] font-bold text-pt-ink', !full && 'line-clamp-2')}>{value}</span>
         {children}
       </div>
     </div>
@@ -235,12 +235,12 @@ function DetailRow({ icon: Icon, label, value, children, full = false }) {
 
 function Pill({ ok, okLabel = 'Approved', pendingLabel = 'Pending' }) {
   return ok ? (
-    <span className="inline-flex items-center gap-1 rounded-full bg-[#E5F3F5] px-2 py-0.5 text-[11px] font-extrabold text-[#035C6C]">
+    <span className="inline-flex items-center gap-1 rounded-full bg-pt-tint px-2 py-0.5 text-[11px] font-semibold text-pt-primary">
       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
       {okLabel}
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-extrabold text-[#B45309]">
+    <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-semibold text-[#B45309]">
       <AlertCircle className="h-3 w-3" aria-hidden="true" />
       {pendingLabel}
     </span>
@@ -249,7 +249,7 @@ function Pill({ ok, okLabel = 'Approved', pendingLabel = 'Pending' }) {
 
 function DisabledPill({ label, title }) {
   return (
-    <span title={title} className="shrink-0 cursor-not-allowed rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-extrabold text-[#9CA3AF]">
+    <span title={title} className="shrink-0 cursor-not-allowed rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-semibold text-[#9CA3AF]">
       {label}
     </span>
   );
@@ -259,12 +259,12 @@ function DeviceThumb({ src }) {
   const [broken, setBroken] = useState(false);
   useEffect(() => setBroken(false), [src]);
   return (
-    <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#E5F3F5]">
+    <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-pt-tint">
       {src && !broken ? (
         // eslint-disable-next-line @next/next/no-img-element -- remote catalog photo, not an app asset Next can optimize.
         <img src={src} alt="" onError={() => setBroken(true)} className="h-full w-full object-contain" />
       ) : (
-        <Smartphone className="h-6 w-6 text-[#6B7280]" aria-hidden="true" />
+        <Smartphone className="h-6 w-6 text-pt-muted" aria-hidden="true" />
       )}
     </span>
   );
@@ -277,7 +277,7 @@ function ActionTile({ icon: Icon, label, color, href, onClick, disabled, title }
       <span className="flex h-10 w-10 items-center justify-center rounded-full" style={{ backgroundColor: disabled ? '#E5E7EB' : color }}>
         <Icon className={cx('h-[18px] w-[18px]', disabled ? 'text-[#9CA3AF]' : 'text-white')} aria-hidden="true" />
       </span>
-      <span className={cx('mt-1.5 max-w-full truncate text-[11px] font-extrabold', disabled ? 'text-[#9CA3AF]' : 'text-[#111111]')}>{label}</span>
+      <span className={cx('mt-1.5 max-w-full truncate text-[11px] font-semibold', disabled ? 'text-[#9CA3AF]' : 'text-pt-ink')}>{label}</span>
     </>
   );
   const cls = cx('flex min-w-0 flex-col items-center rounded-xl px-1 py-1.5 transition', disabled ? 'cursor-not-allowed' : 'hover:bg-[#F3F4F6] active:opacity-70');
@@ -471,11 +471,11 @@ export default function BookingDetailsPage() {
     { key: 'barcode', label: 'Barcode', icon: QrCode, href: `/shop-home/services/bookings/view/qr/?id=${qid}` },
   ].filter(Boolean);
 
-  const CARDX = 'overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-[0_1px_6px_rgba(5,54,110,0.06)]';
+  const CARDX = 'overflow-hidden rounded-xl border border-pt-line bg-white p-4 shadow-[0_1px_6px_rgba(5,54,110,0.06)]';
   const Head = ({ icon: Icon, title, tone = '#035C6C', right }) => (
     <div className="mb-3 flex items-center gap-2.5 border-b border-[#F1F2F4] pb-3">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white" style={{ background: tone }}><Icon className="h-[18px] w-[18px]" aria-hidden="true" /></span>
-      <p className="flex-1 text-[18px] font-extrabold text-[#111111]">{title}</p>
+      <p className="flex-1 text-pt-section font-semibold text-pt-ink">{title}</p>
       {right}
     </div>
   );
@@ -483,7 +483,7 @@ export default function BookingDetailsPage() {
     <div className="flex items-center gap-3 border-b border-[#F1F2F4] py-2.5 last:border-b-0">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white" style={{ background: tone }}><Icon className="h-4 w-4" aria-hidden="true" /></span>
       <span className="w-48 shrink-0 text-[14.5px] text-[#475467]">{l}</span>
-      <span className="min-w-0 flex-1 text-[15px] font-semibold text-[#111111]">{children}</span>
+      <span className="min-w-0 flex-1 text-[15px] font-semibold text-pt-ink">{children}</span>
     </div>
   );
   const actionTiles = [
@@ -499,12 +499,12 @@ export default function BookingDetailsPage() {
     <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-[#F7F8FA] sm:-mx-6 sm:-my-6">
       <div className="mx-auto max-w-[1440px] px-4 pb-8 pt-4 lg:px-6">
         <div className="mb-4 flex items-center gap-3">
-          <button type="button" onClick={() => router.back()} aria-label="Back" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#111111] transition hover:bg-[#F3F4F6]">
+          <button type="button" onClick={() => router.back()} aria-label="Back" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-pt-line bg-white text-pt-ink transition hover:bg-[#F3F4F6]">
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </button>
-          <h1 className="text-[26px] font-extrabold text-[#111111]">Booking Details</h1>
+          <h1 className="text-pt-title font-semibold text-pt-ink">Booking Details</h1>
           {booking ? (
-            <button type="button" onClick={copyRef} title="Copy tracking ID" className="rounded-full bg-[#E5F3F5] px-4 py-1.5 text-[18px] font-extrabold text-[#035C6C]">
+            <button type="button" onClick={copyRef} title="Copy tracking ID" className="rounded-full bg-pt-tint px-4 py-1.5 text-pt-section font-semibold text-pt-primary">
               {copied ? 'Copied' : ref}
             </button>
           ) : null}
@@ -513,7 +513,7 @@ export default function BookingDetailsPage() {
         {!id ? (
           <EmptyState icon={AlertTriangle} tone="muted" title="No booking selected" description="Open a booking from Recent Bookings or the Bookings list." />
         ) : loading && !booking ? (
-          <div className="h-[520px] animate-pulse rounded-2xl border border-[#E5E7EB] bg-white" />
+          <div className="h-[520px] animate-pulse rounded-xl border border-pt-line bg-white" />
         ) : error ? (
           <ErrorBanner message={error} onRetry={reload} />
         ) : !booking ? (
@@ -525,17 +525,17 @@ export default function BookingDetailsPage() {
               <div className="flex min-w-0 flex-1 items-center gap-4">
                 <DeviceThumb src={image} />
                 <div className="min-w-0">
-                  <p className="break-words text-[22px] font-extrabold leading-tight text-[#111111]">{deviceName}</p>
+                  <p className="break-words text-pt-title font-semibold leading-tight text-pt-ink">{deviceName}</p>
                   <p className="mt-1 text-[16px] text-[#475467]">{[specLine, booking.color || ticket?.color].filter(Boolean).join('  |  ')}</p>
-                  <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[14px] font-extrabold uppercase" style={{ backgroundColor: statusTone.bg, color: statusTone.fg, borderColor: statusTone.border }}>
+                  <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[14px] font-semibold uppercase" style={{ backgroundColor: statusTone.bg, color: statusTone.fg, borderColor: statusTone.border }}>
                     {statusKey === 'CANCELLED' ? <AlertCircle className="h-4 w-4" aria-hidden="true" /> : <CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
                     {statusLabel}
                   </span>
                 </div>
               </div>
-              <div className="shrink-0 space-y-3 sm:border-l sm:border-[#E5E7EB] sm:pl-8">
-                <div className="flex gap-2.5"><Calendar className="mt-0.5 h-5 w-5 text-[#475467]" aria-hidden="true" /><div><p className="text-[14.5px] text-[#475467]">Tracking ID</p><p className="text-[20px] font-extrabold text-[#035C6C]">{ref}</p></div></div>
-                <div className="flex gap-2.5"><Calendar className="mt-0.5 h-5 w-5 text-[#475467]" aria-hidden="true" /><div><p className="text-[14.5px] text-[#475467]">Booked on</p><p className="text-[17px] font-extrabold text-[#111111]">{fmtInstant(booking.createdAt) || '—'}</p></div></div>
+              <div className="shrink-0 space-y-3 sm:border-l sm:border-pt-line sm:pl-8">
+                <div className="flex gap-2.5"><Calendar className="mt-0.5 h-5 w-5 text-[#475467]" aria-hidden="true" /><div><p className="text-[14.5px] text-[#475467]">Tracking ID</p><p className="text-pt-section font-semibold text-pt-primary">{ref}</p></div></div>
+                <div className="flex gap-2.5"><Calendar className="mt-0.5 h-5 w-5 text-[#475467]" aria-hidden="true" /><div><p className="text-[14.5px] text-[#475467]">Booked on</p><p className="text-[17px] font-semibold text-pt-ink">{fmtInstant(booking.createdAt) || '—'}</p></div></div>
               </div>
             </section>
 
@@ -543,28 +543,28 @@ export default function BookingDetailsPage() {
               <div className="space-y-4">
                 {/* Customer Details (Show: address, accessories, parts, photos) */}
                 <section className={CARDX}>
-                  <Head icon={User} title="Customer Details" right={<button type="button" onClick={() => setBarOpen((x) => !x)} className="inline-flex items-center gap-1 text-[15px] font-extrabold text-[#035C6C]">{barOpen ? 'Hide' : 'Show'}<ChevronDown className={cx('h-4 w-4 transition', barOpen && 'rotate-180')} aria-hidden="true" /></button>} />
+                  <Head icon={User} title="Customer Details" right={<button type="button" onClick={() => setBarOpen((x) => !x)} className="inline-flex items-center gap-1 text-[15px] font-semibold text-pt-primary">{barOpen ? 'Hide' : 'Show'}<ChevronDown className={cx('h-4 w-4 transition', barOpen && 'rotate-180')} aria-hidden="true" /></button>} />
                   <div className="flex items-center gap-3">
                     <div className="min-w-0 flex-1 space-y-2 text-[15px]">
-                      <p className="flex items-center gap-3"><User className="h-5 w-5 text-[#475467]" aria-hidden="true" /><span className="w-28 text-[#475467]">Name</span><b className="text-[#111111]">{customerName || '—'}</b></p>
-                      <p className="flex items-center gap-3"><Phone className="h-5 w-5 text-[#475467]" aria-hidden="true" /><span className="w-28 text-[#475467]">Mobile</span><b className="text-[#111111]">{phone || '—'}</b></p>
+                      <p className="flex items-center gap-3"><User className="h-5 w-5 text-[#475467]" aria-hidden="true" /><span className="w-28 text-[#475467]">Name</span><b className="text-pt-ink">{customerName || '—'}</b></p>
+                      <p className="flex items-center gap-3"><Phone className="h-5 w-5 text-[#475467]" aria-hidden="true" /><span className="w-28 text-[#475467]">Mobile</span><b className="text-pt-ink">{phone || '—'}</b></p>
                     </div>
                     {phoneDigits ? (
                       <span className="flex shrink-0 gap-2">
-                        <a href={`tel:${phoneDigits}`} aria-label={`Call ${phone}`} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C] hover:brightness-95"><Phone className="h-5 w-5" aria-hidden="true" /></a>
+                        <a href={`tel:${phoneDigits}`} aria-label={`Call ${phone}`} className="flex h-11 w-11 items-center justify-center rounded-full bg-pt-tint text-pt-primary hover:brightness-95"><Phone className="h-5 w-5" aria-hidden="true" /></a>
                         <a href={`https://wa.me/91${phoneDigits}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${phone}`} className="flex h-11 w-11 items-center justify-center rounded-full bg-[rgba(37,211,102,0.16)] text-[#25D366] hover:brightness-95"><MessageCircle className="h-5 w-5" aria-hidden="true" /></a>
                       </span>
                     ) : null}
                   </div>
                   {barOpen ? (
                     <div className="mt-3 space-y-2 border-t border-[#F1F2F4] pt-3 text-[14px]">
-                      <p className="flex gap-3"><MapPin className="h-5 w-5 shrink-0 text-[#475467]" aria-hidden="true" /><span className="w-28 shrink-0 text-[#475467]">Address</span><span className="text-[#111111]">{address || 'None'}</span></p>
-                      <p className="flex gap-3"><Headphones className="h-5 w-5 shrink-0 text-[#475467]" aria-hidden="true" /><span className="w-28 shrink-0 text-[#475467]">Accessories</span><span className="text-[#111111]">{accessories.length ? accessories.join(', ') : 'None'}</span></p>
-                      <p className="flex gap-3"><TriangleAlert className="h-5 w-5 shrink-0 text-[#475467]" aria-hidden="true" /><span className="w-28 shrink-0 text-[#475467]">Missing Parts</span><span className="text-[#111111]">{flaggedParts.length ? flaggedParts.map((p) => `${p.partName || 'Part'} (${p.damage ? 'Damaged' : 'Missing'})`).join(', ') : booking.missingDamageParts || 'None reported'}</span></p>
+                      <p className="flex gap-3"><MapPin className="h-5 w-5 shrink-0 text-[#475467]" aria-hidden="true" /><span className="w-28 shrink-0 text-[#475467]">Address</span><span className="text-pt-ink">{address || 'None'}</span></p>
+                      <p className="flex gap-3"><Headphones className="h-5 w-5 shrink-0 text-[#475467]" aria-hidden="true" /><span className="w-28 shrink-0 text-[#475467]">Accessories</span><span className="text-pt-ink">{accessories.length ? accessories.join(', ') : 'None'}</span></p>
+                      <p className="flex gap-3"><TriangleAlert className="h-5 w-5 shrink-0 text-[#475467]" aria-hidden="true" /><span className="w-28 shrink-0 text-[#475467]">Missing Parts</span><span className="text-pt-ink">{flaggedParts.length ? flaggedParts.map((p) => `${p.partName || 'Part'} (${p.damage ? 'Damaged' : 'Missing'})`).join(', ') : booking.missingDamageParts || 'None reported'}</span></p>
                       {photos.length ? (
                         <div className="flex gap-2 overflow-x-auto pt-1">
                           {photos.map((u) => (
-                            <button key={u} type="button" onClick={() => setPhoto(u)} aria-label="View device photo" className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F3F4F6]">
+                            <button key={u} type="button" onClick={() => setPhoto(u)} aria-label="View device photo" className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-pt-line bg-[#F3F4F6]">
                               {/* eslint-disable-next-line @next/next/no-img-element -- booking photo from the media service. */}
                               <img src={u} alt="" className="h-full w-full object-cover" />
                             </button>
@@ -580,19 +580,19 @@ export default function BookingDetailsPage() {
                   <Head icon={IndianRupee} title="Price Summary" tone="#FAA700" />
                   {items.length ? items.map((it, i) => (
                     <div key={`${it.label}-${i}`} className="flex items-center gap-3 py-1.5">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#E5F3F5] text-[13px] font-extrabold text-[#035C6C]">{i + 1}</span>
-                      <span className="min-w-0 flex-1 text-[16px] text-[#111111]">{it.label}</span>
-                      <span className="shrink-0 text-[16px] font-extrabold text-[#111111]">{inr(it.amount)}</span>
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-pt-tint text-[13px] font-semibold text-pt-primary">{i + 1}</span>
+                      <span className="min-w-0 flex-1 text-[16px] text-pt-ink">{it.label}</span>
+                      <span className="shrink-0 text-[16px] font-semibold text-pt-ink">{inr(it.amount)}</span>
                     </div>
-                  )) : <p className="py-1.5 text-[14px] text-[#6B7280]">No services listed</p>}
+                  )) : <p className="py-1.5 text-[14px] text-pt-muted">No services listed</p>}
                   <div className="mt-2 flex items-center justify-between rounded-xl bg-[#E8F6F7] px-4 py-3">
-                    <span className="text-[18px] font-extrabold text-[#111111]">Estimated Total</span>
-                    <span className="text-[20px] font-extrabold text-[#035C6C]">{inr(total)}</span>
+                    <span className="text-pt-section font-semibold text-pt-ink">Estimated Total</span>
+                    <span className="text-pt-section font-semibold text-pt-primary">{inr(total)}</span>
                   </div>
                   {payment ? (
                     <div className="mt-2 space-y-1 text-[14px]">
-                      <p className="flex justify-between"><span className="text-[#475467]">{payment.label}</span><b className="text-[#035C6C]">− {inr(payment.amount)}</b></p>
-                      <p className="flex justify-between"><b className="text-[#111111]">Balance Amount</b><b className={payment.balance > 0 ? 'text-[#B45309]' : 'text-[#035C6C]'}>{inr(payment.balance)}</b></p>
+                      <p className="flex justify-between"><span className="text-[#475467]">{payment.label}</span><b className="text-pt-primary">− {inr(payment.amount)}</b></p>
+                      <p className="flex justify-between"><b className="text-pt-ink">Balance Amount</b><b className={payment.balance > 0 ? 'text-[#B45309]' : 'text-pt-primary'}>{inr(payment.balance)}</b></p>
                     </div>
                   ) : null}
                 </section>
@@ -621,9 +621,9 @@ export default function BookingDetailsPage() {
                     return s ? (
                       <Link href={`/shop-home/services/bookings/view/?id=${qid}`} className="flex items-center gap-3 rounded-xl p-1 hover:bg-[#F5F7F8]" title="View full history">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#609138] text-white"><Check className="h-5 w-5" strokeWidth={3} aria-hidden="true" /></span>
-                        <span className="min-w-0"><span className="block text-[17px] font-extrabold text-[#111111]">{s.label}</span><span className="block text-[14px] text-[#475467]">{s.event?.createdAt ? new Date(s.event.createdAt).toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit' }).replace(',', ',') : ''}</span></span>
+                        <span className="min-w-0"><span className="block text-[17px] font-semibold text-pt-ink">{s.label}</span><span className="block text-[14px] text-[#475467]">{s.event?.createdAt ? new Date(s.event.createdAt).toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit' }).replace(',', ',') : ''}</span></span>
                       </Link>
-                    ) : <p className="text-[14px] text-[#6B7280]">No updates yet.</p>;
+                    ) : <p className="text-[14px] text-pt-muted">No updates yet.</p>;
                   })()}
                   {(() => {
                     const recorded = buildTimelineGroups(booking).flatMap((g) => g.steps).filter((s) => s.done).map((s) => s.key);
@@ -647,18 +647,18 @@ export default function BookingDetailsPage() {
                       }
                     }
                     return returnOpen ? (
-                      <div className="mt-4 rounded-2xl border border-[#FECACA] bg-white p-3">
-                        <p className="text-[14px] font-extrabold text-[#B91C1C]">Cancel / Return / Close — reason</p>
-                        <textarea rows={3} value={returnReason} onChange={(e) => setReturnReason(e.target.value)} placeholder="Why is the device going back? (required)" className="mt-2 w-full resize-none rounded-xl border border-[#E5E7EB] p-2.5 text-[14px] outline-none focus:border-[#DC2626]" />
+                      <div className="mt-4 rounded-xl border border-[#FECACA] bg-white p-3">
+                        <p className="text-[14px] font-semibold text-[#B91C1C]">Cancel / Return / Close — reason</p>
+                        <textarea rows={3} value={returnReason} onChange={(e) => setReturnReason(e.target.value)} placeholder="Why is the device going back? (required)" className="mt-2 w-full resize-none rounded-xl border border-pt-line p-2.5 text-[14px] outline-none focus:border-pt-error" />
                         <div className="mt-2 flex gap-2">
-                          <button type="button" disabled={returnSaving} onClick={() => { setReturnOpen(false); setReturnReason(''); }} className="h-11 flex-1 rounded-xl border border-[#E5E7EB] text-[14px] font-bold text-[#374151]">Back</button>
-                          <button type="button" disabled={returnSaving || returnReason.trim().length < 3} onClick={submitReturn} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#DC2626] text-[14px] font-extrabold text-white disabled:bg-[#FCA5A5]">
+                          <button type="button" disabled={returnSaving} onClick={() => { setReturnOpen(false); setReturnReason(''); }} className="h-11 flex-1 rounded-xl border border-pt-line text-[14px] font-bold text-[#374151]">Back</button>
+                          <button type="button" disabled={returnSaving || returnReason.trim().length < 3} onClick={submitReturn} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-pt-error text-[14px] font-semibold text-white disabled:bg-[#FCA5A5]">
                             {returnSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Submit
                           </button>
                         </div>
                       </div>
                     ) : (
-                      <button type="button" onClick={() => setReturnOpen(true)} className="mt-4 h-12 w-full rounded-2xl border-[1.5px] border-[#F32C26] text-[17px] font-extrabold text-[#F32C26] transition hover:bg-[#FEF3F2]">
+                      <button type="button" onClick={() => setReturnOpen(true)} className="mt-4 h-12 w-full rounded-xl border-[1.5px] border-[#F32C26] text-[17px] font-semibold text-[#F32C26] transition hover:bg-[#FEF3F2]">
                         Cancel / Return / Close
                       </button>
                     );
@@ -669,12 +669,12 @@ export default function BookingDetailsPage() {
                 <section className={CARDX}>
                   <Head icon={Users} title="Technician" />
                   <div className="flex items-center gap-3">
-                    {techName ? <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-[16px] font-extrabold text-white">{initials || 'T'}</span> : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[#035C6C]/60 text-[#035C6C]"><UserPlus className="h-6 w-6" aria-hidden="true" /></span>}
+                    {techName ? <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-pt-primary text-[16px] font-semibold text-white">{initials || 'T'}</span> : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[#035C6C]/60 text-pt-primary"><UserPlus className="h-6 w-6" aria-hidden="true" /></span>}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[17px] font-extrabold text-[#111111]">{techName || 'No technician assigned'}</p>
+                      <p className="truncate text-[17px] font-semibold text-pt-ink">{techName || 'No technician assigned'}</p>
                       <p className="text-[14px] text-[#475467]">{techName ? (techAccepted ? 'Accepted' : 'Waiting for acceptance') : delivered ? 'Delivered without a technician' : 'Assign a technician to start the repair.'}</p>
                     </div>
-                    <button type="button" onClick={() => setAssigning(true)} disabled={!ticketId || techLocked} className={cx('inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-[15px] font-extrabold transition disabled:cursor-not-allowed disabled:opacity-50', techName ? 'border-[1.5px] border-[#035C6C] bg-white text-[#035C6C]' : 'bg-[#035C6C] text-white hover:bg-[#024A57]')}>
+                    <button type="button" onClick={() => setAssigning(true)} disabled={!ticketId || techLocked} className={cx('inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-[15px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-50', techName ? 'border-[1.5px] border-pt-primary bg-white text-pt-primary' : 'bg-pt-primary text-white hover:bg-pt-primary-hover')}>
                       {techName ? <RefreshCcw className="h-4 w-4" aria-hidden="true" /> : <UserPlus className="h-4 w-4" aria-hidden="true" />}{techName ? 'Change' : 'Assign'}
                     </button>
                   </div>
@@ -684,7 +684,7 @@ export default function BookingDetailsPage() {
                 {ticketId && (hasInvoice || statusKey === 'READY') ? (
                   <section className={CARDX}>
                     <Head icon={FileText} title="Invoice" />
-                    <Link href={hasInvoice ? `/shop-home/services/invoice/report/?ticketId=${encodeURIComponent(ticketId)}` : `/shop-home/services/invoice/generate/?ticketId=${encodeURIComponent(ticketId)}`} className="flex h-11 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15px] font-extrabold text-[#035C6C] hover:bg-[#E5F3F5]">
+                    <Link href={hasInvoice ? `/shop-home/services/invoice/report/?ticketId=${encodeURIComponent(ticketId)}` : `/shop-home/services/invoice/generate/?ticketId=${encodeURIComponent(ticketId)}`} className="flex h-11 items-center justify-center gap-2 rounded-xl border-[1.5px] border-pt-primary text-[15px] font-semibold text-pt-primary hover:bg-pt-tint">
                       <Eye className="h-4 w-4" aria-hidden="true" />{hasInvoice ? `View Invoice ${ticket?.invoiceNo || ''}` : 'Generate Invoice'}
                     </Link>
                   </section>
@@ -695,8 +695,8 @@ export default function BookingDetailsPage() {
                   <Head icon={ListChecks} title="Actions" />
                   <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                     {actionTiles.map(({ key, label: l, icon: Icon, color, t }) => {
-                      const inner = (<><span className="flex h-14 w-14 items-center justify-center rounded-full text-white" style={{ background: color }}><Icon className="h-6 w-6" aria-hidden="true" /></span><span className="text-[15px] font-extrabold text-[#111111]">{l}</span></>);
-                      const cls = cx('flex flex-col items-center gap-2 rounded-2xl py-2 text-center transition hover:bg-[#F5F7F8]', t.disabled && 'pointer-events-none opacity-50');
+                      const inner = (<><span className="flex h-14 w-14 items-center justify-center rounded-full text-white" style={{ background: color }}><Icon className="h-6 w-6" aria-hidden="true" /></span><span className="text-[15px] font-semibold text-pt-ink">{l}</span></>);
+                      const cls = cx('flex flex-col items-center gap-2 rounded-xl py-2 text-center transition hover:bg-[#F5F7F8]', t.disabled && 'pointer-events-none opacity-50');
                       return t.href && !t.disabled ? <Link key={key} href={t.href} title={t.title || l} className={cls}>{inner}</Link> : <button key={key} type="button" onClick={t.onClick} disabled={t.disabled} title={t.title || l} className={cls}>{inner}</button>;
                     })}
                   </div>
@@ -709,7 +709,7 @@ export default function BookingDetailsPage() {
 
       {qrOpen ? (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#111111]/60 p-3" role="presentation" onClick={() => setQrOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-label="QR E-Print" onClick={(e) => e.stopPropagation()} className="max-h-[94dvh] w-full max-w-[760px] overflow-y-auto overscroll-contain rounded-[22px] bg-[#F3F4F6] shadow-[0_24px_60px_rgba(16,24,40,0.25)]">
+          <div role="dialog" aria-modal="true" aria-label="QR E-Print" onClick={(e) => e.stopPropagation()} className="max-h-[94dvh] w-full max-w-[760px] overflow-y-auto overscroll-contain rounded-xl bg-[#F3F4F6] shadow-[0_24px_60px_rgba(16,24,40,0.25)]">
             <BookingQrPanel id={booking?.id || id} onClose={() => setQrOpen(false)} />
           </div>
         </div>

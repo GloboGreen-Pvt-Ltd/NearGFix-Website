@@ -21,14 +21,14 @@ import { isOwnerSession } from '@/lib/shopAccess';
 
 const inr = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 const sameDay = (d, ref) => { const x = new Date(d || 0); return x.getFullYear() === ref.getFullYear() && x.getMonth() === ref.getMonth() && x.getDate() === ref.getDate(); };
-const CARD = 'rounded-2xl border border-[#E5E7EB] bg-white';
+const CARD = 'rounded-xl border border-pt-line bg-white';
 
 function Trend({ today, yesterday }) {
-  if (!yesterday) return <p className="text-[12.5px] text-[#6B7280]">{today ? 'New today' : '—'}</p>;
+  if (!yesterday) return <p className="text-[12.5px] text-pt-muted">{today ? 'New today' : '—'}</p>;
   const pct = Math.round(((today - yesterday) / yesterday) * 100);
   const up = pct >= 0;
   return (
-    <p className="flex items-center gap-1 text-[12.5px] text-[#6B7280]">
+    <p className="flex items-center gap-1 text-[12.5px] text-pt-muted">
       <Triangle className={cx('h-3 w-3 fill-current', up ? 'text-[#15803D]' : 'rotate-180 text-[#D92D20]')} />
       <b className={up ? 'text-[#15803D]' : 'text-[#D92D20]'}>{up ? '+' : ''}{pct}%</b> vs yesterday
     </p>
@@ -37,14 +37,14 @@ function Trend({ today, yesterday }) {
 
 function Kpi({ icon: Icon, tone, label, value, today, yesterday, href }) {
   return (
-    <Link href={href} className={cx(CARD, 'flex items-center gap-4 p-4 transition hover:border-[#035C6C]')}>
+    <Link href={href} className={cx(CARD, 'flex items-center gap-4 p-4 transition hover:border-pt-primary')}>
       <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl" style={{ background: `${tone}1A`, color: tone }}><Icon className="h-7 w-7" /></span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-bold text-[#111111]">{label}</span>
-        <span className="block text-[28px] font-extrabold leading-tight text-[#111111]">{value}</span>
+        <span className="block text-pt-body font-bold text-pt-ink">{label}</span>
+        <span className="block text-pt-title font-semibold leading-tight text-pt-ink">{value}</span>
         <Trend today={today} yesterday={yesterday} />
       </span>
-      <ChevronRight className="h-5 w-5 text-[#111111]" />
+      <ChevronRight className="h-5 w-5 text-pt-ink" />
     </Link>
   );
 }
@@ -67,10 +67,10 @@ export function OverviewKpis({ rows, tickets, loading, hero }) {
     <section>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-[28px] font-extrabold text-[#111111]">Business overview</h1>
-          <p className="text-[14px] text-[#475467]">{ctx ? `${shopName ? `${shopName} • ` : ''}Today, ${now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ' '}</p>
+          <h1 className="text-pt-title font-semibold text-pt-ink">Business overview</h1>
+          <p className="text-pt-body text-pt-muted">{ctx ? `${shopName ? `${shopName} • ` : ''}Today, ${now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ' '}</p>
         </div>
-        <span className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 text-[15px] font-bold text-[#111111]"><CalendarDays className="h-5 w-5" />Today<ChevronDown className="h-4 w-4" /></span>
+        <span className="inline-flex h-11 items-center gap-2 rounded-xl border border-pt-line bg-white px-4 text-pt-card font-bold text-pt-ink"><CalendarDays className="h-5 w-5" />Today<ChevronDown className="h-4 w-4" /></span>
       </div>
       {hero ? <div className="mb-3">{hero}</div> : null}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -92,11 +92,11 @@ export function ServiceBanners() {
   return (
     <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
       {BANNERS.map((b) => (
-        <div key={b.title} className="relative flex min-h-[160px] overflow-hidden rounded-2xl bg-gradient-to-br from-[#E8F6F7] to-[#F5FBFB] p-5">
+        <div key={b.title} className="relative flex min-h-[160px] overflow-hidden rounded-xl bg-pt-tint p-5">
           <div className="relative z-10 max-w-[60%]">
-            <p className="text-[28px] font-extrabold text-[#035C6C]">{b.title}</p>
-            <p className="mt-1 text-[14.5px] text-[#111111] text-left [text-align:left]">{b.text}</p>
-            <Link href={b.href} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#035C6C] px-4 py-2.5 text-[14px] font-bold text-white hover:bg-[#024A57]">{b.cta}<ArrowRight className="h-4 w-4" /></Link>
+            <p className="text-pt-title font-semibold text-pt-primary">{b.title}</p>
+            <p className="mt-1 text-[14.5px] text-pt-ink text-left [text-align:left]">{b.text}</p>
+            <Link href={b.href} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-pt-primary px-4 py-2.5 text-pt-body font-bold text-white hover:bg-pt-primary-hover">{b.cta}<ArrowRight className="h-4 w-4" /></Link>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- static illustration */}
           <img src={b.image} alt="" className="absolute bottom-0 right-2 h-[88%] max-w-[45%] object-contain" />
@@ -118,13 +118,13 @@ export function AttentionPanel({ rows, buyNew, readyCollection }) {
   ];
   return (
     <section className={cx(CARD, 'p-4')}>
-      <p className="mb-2 flex items-center gap-2 text-[18px] font-extrabold text-[#111111]"><Zap className="h-5 w-5 fill-[#FAA700] text-[#FAA700]" />Needs your attention</p>
+      <p className="mb-2 flex items-center gap-2 text-pt-section font-semibold text-pt-ink"><Zap className="h-5 w-5 fill-[#FAA700] text-[#FAA700]" />Needs your attention</p>
       {items.map((it) => (
         <Link key={it.label} href={it.href} className="flex items-center gap-3 border-b border-[#F1F2F4] py-2.5 last:border-b-0 hover:bg-[#FAFBFB]">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E5F3F5] text-[#035C6C]"><it.icon className="h-[18px] w-[18px]" /></span>
-          <span className="flex-1 text-[14.5px] text-[#111111]">{it.label}</span>
-          <span className={cx('rounded-full px-2.5 py-0.5 text-[13px] font-extrabold', it.hot && it.n ? 'bg-[#FDE7E7] text-[#C8211B]' : 'bg-[#E5F3F5] text-[#035C6C]')}>{String(it.n ?? 0).padStart(2, '0')}</span>
-          <ChevronRight className="h-4 w-4 text-[#111111]" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-pt-tint text-pt-primary"><it.icon className="h-[18px] w-[18px]" /></span>
+          <span className="flex-1 text-[14.5px] text-pt-ink">{it.label}</span>
+          <span className={cx('rounded-full px-2.5 py-0.5 text-pt-label font-semibold', it.hot && it.n ? 'bg-[#FDE7E7] text-[#C8211B]' : 'bg-pt-tint text-pt-primary')}>{String(it.n ?? 0).padStart(2, '0')}</span>
+          <ChevronRight className="h-4 w-4 text-pt-ink" />
         </Link>
       ))}
     </section>
@@ -142,24 +142,24 @@ export function RecentOrdersTable({ rows, loading }) {
   return (
     <section className={cx(CARD, 'p-4')}>
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-[18px] font-extrabold text-[#111111]">Recent orders &amp; bookings</p>
-        <Link href={bookingsHref('all')} className="inline-flex items-center gap-1 text-[14px] font-bold text-[#035C6C]">View All<ArrowRight className="h-4 w-4" /></Link>
+        <p className="text-pt-section font-semibold text-pt-ink">Recent orders &amp; bookings</p>
+        <Link href={bookingsHref('all')} className="inline-flex items-center gap-1 text-pt-body font-bold text-pt-primary">View All<ArrowRight className="h-4 w-4" /></Link>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[620px] text-[13.5px]">
-          <thead><tr className="bg-[#F5F7F8] text-left text-[#475467]"><th className="px-2 py-2 font-semibold">ID</th><th className="px-2 font-semibold">Type</th><th className="px-2 font-semibold">Device</th><th className="px-2 font-semibold">Customer</th><th className="px-2 text-right font-semibold">Amount</th><th className="px-2 font-semibold">Status</th></tr></thead>
+          <thead><tr className="bg-[#F5F7F8] text-left text-pt-muted"><th className="px-2 py-2 font-semibold">ID</th><th className="px-2 font-semibold">Type</th><th className="px-2 font-semibold">Device</th><th className="px-2 font-semibold">Customer</th><th className="px-2 text-right font-semibold">Amount</th><th className="px-2 font-semibold">Status</th></tr></thead>
           <tbody>
-            {loading ? <tr><td colSpan={6} className="py-6 text-center text-[#6B7280]">Loading…</td></tr> : list.length === 0 ? <tr><td colSpan={6} className="py-6 text-center text-[#6B7280]">No bookings yet.</td></tr> : list.map((r) => {
+            {loading ? <tr><td colSpan={6} className="py-6 text-center text-pt-muted">Loading…</td></tr> : list.length === 0 ? <tr><td colSpan={6} className="py-6 text-center text-pt-muted">No bookings yet.</td></tr> : list.map((r) => {
               const st = String(r.ticketStatus || '').toUpperCase();
               const [label, bg, fg] = STATUS_TONE[st] || [st.replace(/_/g, ' '), '#F3F4F6', '#475467'];
               return (
                 <tr key={r.id} className="border-b border-[#F1F2F4] last:border-b-0">
                   <td className="px-2 py-2 font-bold"><Link href={`/shop-home/services/bookings/view/details/?id=${encodeURIComponent(r.id)}`} className="hover:underline">{String(bookingRef(r) || '').replace(/^#/, '')}</Link></td>
-                  <td className="px-2"><span className="inline-flex items-center gap-1.5"><Wrench className="h-4 w-4 text-[#035C6C]" />Repair</span></td>
+                  <td className="px-2"><span className="inline-flex items-center gap-1.5"><Wrench className="h-4 w-4 text-pt-primary" />Repair</span></td>
                   <td className="max-w-[180px] truncate px-2">{r.deviceDisplayName || r.modelName || '—'}</td>
                   <td className="px-2">{r.customerName || '—'}</td>
                   <td className="px-2 text-right">{inr(r.finalAmount ?? r.estimateAmount ?? r.estimatedPrice)}</td>
-                  <td className="px-2"><span className="rounded-full px-2.5 py-0.5 text-[12px] font-bold" style={{ background: bg, color: fg }}>{label}</span></td>
+                  <td className="px-2"><span className="rounded-full px-2.5 py-0.5 text-pt-meta font-bold" style={{ background: bg, color: fg }}>{label}</span></td>
                 </tr>
               );
             })}
@@ -181,16 +181,16 @@ export function EmployeeAvailability() {
   return (
     <section className={cx(CARD, 'flex flex-wrap items-center gap-4 p-4')}>
       <div className="min-w-0 flex-1">
-        <p className="mb-2 flex items-center gap-2 text-[18px] font-extrabold text-[#111111]"><Users className="h-5 w-5 text-[#035C6C]" />Employee availability</p>
+        <p className="mb-2 flex items-center gap-2 text-pt-section font-semibold text-pt-ink"><Users className="h-5 w-5 text-pt-primary" />Employee availability</p>
         <div className="flex flex-wrap">
           {cells.map(([l, n, c], i) => (
-            <div key={l} className={cx('min-w-[90px] px-3', i && 'border-l border-[#E5E7EB]')}>
-              <p className="text-[13.5px] text-[#475467]">{l}</p><p className="text-[22px] font-extrabold" style={{ color: c }}>{staff ? n : '—'}</p>
+            <div key={l} className={cx('min-w-[90px] px-3', i && 'border-l border-pt-line')}>
+              <p className="text-[13.5px] text-pt-muted">{l}</p><p className="text-pt-title font-semibold" style={{ color: c }}>{staff ? n : '—'}</p>
             </div>
           ))}
         </div>
       </div>
-      <Link href="/shop-home/employee/team/" className="inline-flex items-center gap-1.5 rounded-xl border border-[#C7E6EA] bg-[#F3FAFB] px-4 py-2.5 text-[14px] font-bold text-[#035C6C]">Manage Staff<ArrowRight className="h-4 w-4" /></Link>
+      <Link href="/shop-home/employee/team/" className="inline-flex items-center gap-1.5 rounded-xl border border-[#C7E6EA] bg-[#F3FAFB] px-4 py-2.5 text-pt-body font-bold text-pt-primary">Manage Staff<ArrowRight className="h-4 w-4" /></Link>
     </section>
   );
 }
@@ -202,14 +202,14 @@ export function PlanCard() {
   const name = s.planName || s.planCode || s.plan || (me ? 'No active plan' : '…');
   const until = s.endDate || s.expiresAt || s.validTill || s.currentPeriodEnd;
   return (
-    <section className="flex flex-wrap items-center gap-4 rounded-2xl bg-gradient-to-r from-[#035C6C] to-[#0B6E7E] p-5 text-white">
+    <section className="flex flex-wrap items-center gap-4 rounded-xl bg-pt-primary p-5 text-white">
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15"><Crown className="h-6 w-6 fill-[#FAA700] text-[#FAA700]" /></span>
       <div className="min-w-0 flex-1">
-        <p className="text-[20px] font-extrabold">Your Plan: {String(name).replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}</p>
-        {until ? <p className="text-[14px] text-white/85">Valid till {new Date(until).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p> : null}
+        <p className="text-[20px] font-semibold">Your Plan: {String(name).replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}</p>
+        {until ? <p className="text-pt-body text-white/85">Valid till {new Date(until).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p> : null}
       </div>
       {/* Subscription is owner-only; a shop login would be sent back to the dashboard. */}
-      {isOwnerSession(readShopOwner()) ? <Link href="/shop-home/settings/subscription/" className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-[14px] font-bold text-[#035C6C]">Renew Plan<ArrowRight className="h-4 w-4" /></Link> : null}
+      {isOwnerSession(readShopOwner()) ? <Link href="/shop-home/settings/subscription/" className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-pt-body font-bold text-pt-primary">Renew Plan<ArrowRight className="h-4 w-4" /></Link> : null}
     </section>
   );
 }
@@ -219,27 +219,27 @@ export function TrendingBuy({ items }) {
   const scroll = (dir) => ref.current?.scrollBy({ left: dir * 280, behavior: 'smooth' });
   return (
     <section className={cx(CARD, 'p-4')}>
-      <p className="flex items-center gap-2 text-[22px] font-extrabold text-[#111111]"><ShoppingBag className="h-6 w-6 text-[#035C6C]" />Trending Buy Products</p>
-      <p className="mb-3 ml-8 text-[14px] text-[#475467]">Popular devices customers are buying now.</p>
+      <p className="flex items-center gap-2 text-pt-title font-semibold text-pt-ink"><ShoppingBag className="h-6 w-6 text-pt-primary" />Trending Buy Products</p>
+      <p className="mb-3 ml-8 text-pt-body text-pt-muted">Popular devices customers are buying now.</p>
       <div className="relative">
-        <button type="button" aria-label="Previous" onClick={() => scroll(-1)} className="absolute -left-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#E5E7EB] bg-white shadow"><ChevronLeft className="h-5 w-5" /></button>
+        <button type="button" aria-label="Previous" onClick={() => scroll(-1)} className="absolute -left-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-pt-line bg-white shadow"><ChevronLeft className="h-5 w-5" /></button>
         <div ref={ref} className="flex snap-x gap-3 overflow-x-auto px-8 pb-1 [scrollbar-width:none]">
-          {(items || []).length === 0 ? <p className="py-8 text-[14px] text-[#6B7280]">No devices listed yet.</p> : items.map((it) => (
-            <div key={it.key} className="flex w-[260px] shrink-0 snap-start items-center gap-3 rounded-2xl border border-[#E5E7EB] p-3">
+          {(items || []).length === 0 ? <p className="py-8 text-pt-body text-pt-muted">No devices listed yet.</p> : items.map((it) => (
+            <div key={it.key} className="flex w-[260px] shrink-0 snap-start items-center gap-3 rounded-xl border border-pt-line p-3">
               <span className="flex h-28 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F8F9FA]">
                 {/* eslint-disable-next-line @next/next/no-img-element -- device photo */}
-                {it.image ? <img src={it.image} alt="" className="h-full w-full object-contain" /> : <Smartphone className="h-8 w-8 text-[#035C6C]" />}
+                {it.image ? <img src={it.image} alt="" className="h-full w-full object-contain" /> : <Smartphone className="h-8 w-8 text-pt-primary" />}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 text-[15px] font-extrabold text-[#111111]">{it.title}</p>
+                <p className="line-clamp-2 text-pt-card font-semibold text-pt-ink">{it.title}</p>
                 {it.tag ? <span className="mt-1 inline-block rounded-full bg-[#E6F7F0] px-2.5 py-0.5 text-[11.5px] font-bold text-[#15803D]">{it.tag}</span> : null}
-                <p className="mt-1 text-[17px] font-extrabold text-[#111111]">{it.price || '—'}</p>
-                <button type="button" onClick={it.onClick} className="mt-1.5 inline-flex items-center gap-1 rounded-lg bg-[#035C6C] px-3 py-1.5 text-[12.5px] font-bold text-white">Buy Now<ArrowRight className="h-3.5 w-3.5" /></button>
+                <p className="mt-1 text-pt-section font-semibold text-pt-ink">{it.price || '—'}</p>
+                <button type="button" onClick={it.onClick} className="mt-1.5 inline-flex items-center gap-1 rounded-lg bg-pt-primary px-3 py-1.5 text-[12.5px] font-bold text-white">Buy Now<ArrowRight className="h-3.5 w-3.5" /></button>
               </div>
             </div>
           ))}
         </div>
-        <button type="button" aria-label="Next" onClick={() => scroll(1)} className="absolute -right-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#E5E7EB] bg-white shadow"><ChevronRight className="h-5 w-5" /></button>
+        <button type="button" aria-label="Next" onClick={() => scroll(1)} className="absolute -right-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-pt-line bg-white shadow"><ChevronRight className="h-5 w-5" /></button>
       </div>
     </section>
   );

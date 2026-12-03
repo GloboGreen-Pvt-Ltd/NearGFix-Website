@@ -87,29 +87,29 @@ function parseDmy(s) {
 const maskDate = (t) => { const d = String(t || '').replace(/\D/g, '').slice(0, 8); return [d.slice(0, 2), d.slice(2, 4), d.slice(4, 8)].filter(Boolean).join('/'); };
 const showDate = (v) => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v || ''); };
 
-const chip = (on, danger) => cx('rounded-xl border-[1.5px] px-4 py-2 text-[13.5px] font-semibold transition', on ? (danger ? 'border-[#D92D20] bg-[#FEF3F2] text-[#B42318]' : 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]') : 'border-[#E6EAEE] bg-white text-[#111111] hover:border-[#035C6C]/40');
+const chip = (on, danger) => cx('rounded-xl border-[1.5px] px-4 py-2 text-[13.5px] font-semibold transition', on ? (danger ? 'border-pt-error bg-pt-error-bg text-pt-error' : 'border-pt-primary bg-pt-tint text-pt-primary') : 'border-pt-line bg-white text-pt-ink hover:border-pt-primary/40');
 
 function Section({ id, title, sub, error, required, children }) {
   return (
-    <section id={id} className="scroll-mt-24 rounded-[20px] border border-[#E6EAEE] bg-white p-4 sm:p-6">
-      <h2 className="text-[15.5px] font-extrabold text-[#111111] sm:text-[17px]">{title}{required ? <span className="text-[#B91C1C]"> *</span> : null}</h2>
-      {sub ? <p className="mt-0.5 text-[12.5px] text-[#6B7280]">{sub}</p> : null}
+    <section id={id} className="scroll-mt-24 rounded-xl border border-pt-line bg-white p-4 sm:p-6">
+      <h2 className="text-[15.5px] font-semibold text-pt-ink sm:text-[17px]">{title}{required ? <span className="text-pt-error"> *</span> : null}</h2>
+      {sub ? <p className="mt-0.5 text-[12.5px] text-pt-muted">{sub}</p> : null}
       <div className="mt-3">{children}</div>
-      {error ? <p className="mt-2 text-[12px] font-semibold text-[#B91C1C]">{error}</p> : null}
+      {error ? <p className="mt-2 text-[12px] font-semibold text-pt-error">{error}</p> : null}
     </section>
   );
 }
-const Label = ({ children, required }) => <p className="mb-2 text-[13.5px] font-bold text-[#111111]">{children} {required ? <span className="text-[#B91C1C]">*</span> : null}</p>;
+const Label = ({ children, required }) => <p className="mb-2 text-[13.5px] font-bold text-pt-ink">{children} {required ? <span className="text-pt-error">*</span> : null}</p>;
 
 /** App ArtCard: the condition / accessory drawing on top, the label strip below, a tick when selected. */
 function CheckCard({ label, kind, on, onClick, danger }) {
   return (
-    <button type="button" role="checkbox" aria-checked={on} onClick={onClick} className={cx('relative flex flex-col overflow-hidden rounded-xl bg-white text-left transition', on ? (danger ? 'border-[1.6px] border-[#D92D20]' : 'border-[1.6px] border-[#035C6C]') : 'border border-[#E6EAEE] hover:border-[#035C6C]/40')}>
-      <span className={cx('flex items-center justify-center pb-2 pt-3', on ? (danger ? 'bg-[#FEF3F2]' : 'bg-[#E9F7F2]') : 'bg-white')}>
+    <button type="button" role="checkbox" aria-checked={on} onClick={onClick} className={cx('relative flex flex-col overflow-hidden rounded-xl bg-white text-left transition', on ? (danger ? 'border-[1.6px] border-pt-error' : 'border-[1.6px] border-pt-primary') : 'border border-pt-line hover:border-pt-primary/40')}>
+      <span className={cx('flex items-center justify-center pb-2 pt-3', on ? (danger ? 'bg-pt-error-bg' : 'bg-[#E9F7F2]') : 'bg-white')}>
         <ConditionArt kind={kind} size={56} />
       </span>
-      <span className="flex min-h-[42px] items-center justify-center bg-[#F7F8FA] px-1.5 py-1.5 text-center text-[11.5px] font-bold leading-snug text-[#111111]">{label}</span>
-      {on ? <span className={cx('absolute right-1.5 top-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full', danger ? 'bg-[#D92D20]' : 'bg-[#035C6C]')}><Check className="h-3 w-3 text-white" strokeWidth={3} /></span> : null}
+      <span className="flex min-h-[42px] items-center justify-center bg-[#F7F8FA] px-1.5 py-1.5 text-center text-[11.5px] font-bold leading-snug text-pt-ink">{label}</span>
+      {on ? <span className={cx('absolute right-1.5 top-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full', danger ? 'bg-pt-error' : 'bg-pt-primary')}><Check className="h-3 w-3 text-white" strokeWidth={3} /></span> : null}
     </button>
   );
 }
@@ -264,7 +264,7 @@ export default function ConditionPage() {
 
   const toggle = (key, v) => setC((x) => ({ ...x, [key]: x[key].includes(v) ? x[key].filter((y) => y !== v) : [...x[key], v] }));
   const limit = DESC_LIMIT[c.descriptionMode];
-  const input = 'w-full rounded-xl border-[1.5px] border-[#E6EAEE] bg-white px-3.5 py-2.5 text-[14.5px] font-semibold text-[#111111] outline-none focus:border-[#035C6C]';
+  const input = 'w-full rounded-xl border-[1.5px] border-pt-line bg-white px-3.5 py-2.5 text-[14.5px] font-semibold text-pt-ink outline-none focus:border-pt-primary';
 
   return (
     <SellShell
@@ -281,10 +281,10 @@ export default function ConditionPage() {
           {WORKING.map(({ value, label, sub, Icon }) => {
             const on = c.working === value;
             return (
-              <button key={value} type="button" role="radio" aria-checked={on} onClick={() => set({ working: value })} className={cx('flex flex-col items-center rounded-2xl border-[1.5px] px-2 py-3 text-center transition', on ? (value === 'WORKING' ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#D92D20] bg-[#FEF3F2]') : 'border-[#E6EAEE] bg-white hover:border-[#035C6C]/40')}>
-                <Icon className={cx('h-5 w-5', value === 'WORKING' ? 'text-[#01AC77]' : 'text-[#D92D20]')} aria-hidden="true" />
-                <span className="mt-1 text-[14px] font-extrabold text-[#111111]">{label}</span>
-                <span className="text-[11.5px] text-[#6B7280]">{sub}</span>
+              <button key={value} type="button" role="radio" aria-checked={on} onClick={() => set({ working: value })} className={cx('flex flex-col items-center rounded-xl border-[1.5px] px-2 py-3 text-center transition', on ? (value === 'WORKING' ? 'border-pt-primary bg-pt-tint' : 'border-pt-error bg-pt-error-bg') : 'border-pt-line bg-white hover:border-pt-primary/40')}>
+                <Icon className={cx('h-5 w-5', value === 'WORKING' ? 'text-pt-success' : 'text-pt-error')} aria-hidden="true" />
+                <span className="mt-1 text-[14px] font-semibold text-pt-ink">{label}</span>
+                <span className="text-[11.5px] text-pt-muted">{sub}</span>
               </button>
             );
           })}
@@ -295,12 +295,12 @@ export default function ConditionPage() {
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Condition Type">
               {ITEM_CONDITIONS.map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={c.itemCondition === v} onClick={() => set({ itemCondition: v })} className={chip(c.itemCondition === v)}>{l}</button>)}
             </div>
-            {e.itemCondition ? <p className="mt-1 text-[12px] font-semibold text-[#B91C1C]">{e.itemCondition}</p> : null}
+            {e.itemCondition ? <p className="mt-1 text-[12px] font-semibold text-pt-error">{e.itemCondition}</p> : null}
           </div>
           <div>
-            <Label>{isMobile ? 'IMEI Number' : 'Serial Number'} <span className="font-medium text-[#6B7280]">(Optional)</span></Label>
+            <Label>{isMobile ? 'IMEI Number' : 'Serial Number'} <span className="font-medium text-pt-muted">(Optional)</span></Label>
             <input className={input} inputMode={isMobile ? 'numeric' : 'text'} maxLength={isMobile ? 15 : 30} placeholder={isMobile ? '15-digit IMEI (dial *#06#)' : 'Serial number on the device label'} value={c.imei} onChange={(ev) => set({ imei: isMobile ? ev.target.value.replace(/\D/g, '') : ev.target.value })} />
-            {e.imei ? <p className="mt-1 text-[12px] font-semibold text-[#B91C1C]">{e.imei}</p> : null}
+            {e.imei ? <p className="mt-1 text-[12px] font-semibold text-pt-error">{e.imei}</p> : null}
           </div>
         </div>
       </Section>
@@ -311,7 +311,7 @@ export default function ConditionPage() {
           {[['DETAILED', 'Detailed (Recommended)'], ['SHORT', 'Short']].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={c.descriptionMode === v} onClick={() => set({ descriptionMode: v, description: c.description.slice(0, DESC_LIMIT[v]) })} className={chip(c.descriptionMode === v)}>{l}</button>)}
         </div>
         <textarea className={cx(input, 'min-h-[110px] font-medium')} maxLength={limit} placeholder={c.descriptionMode === 'SHORT' ? 'A line or two about the device' : 'Describe the condition, usage, repairs and anything a buyer should know'} value={c.description} onChange={(ev) => set({ description: ev.target.value })} />
-        <p className="mt-1 text-right text-[11.5px] text-[#6B7280]">{c.description.length}/{limit}</p>
+        <p className="mt-1 text-right text-[11.5px] text-pt-muted">{c.description.length}/{limit}</p>
       </Section>
       ) : null}
 
@@ -321,8 +321,8 @@ export default function ConditionPage() {
             {questions === null ? <SellLoading /> : (
               <div className="grid gap-3 lg:grid-cols-2">
                 {questions.map((q) => (
-                  <div key={q.id} className="rounded-xl border border-[#E6EAEE] p-3">
-                    <p className="text-[13.5px] font-bold text-[#111111]">{q.question}</p>
+                  <div key={q.id} className="rounded-xl border border-pt-line p-3">
+                    <p className="text-[13.5px] font-bold text-pt-ink">{q.question}</p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {uniq(Array.isArray(q.options) && q.options.length ? q.options : ['Yes', 'No']).map((o) => <button key={o} type="button" role="radio" aria-checked={c.answers[q.id] === o} onClick={() => setC((x) => ({ ...x, answers: { ...x.answers, [q.id]: o } }))} className={chip(c.answers[q.id] === o)}>{o}</button>)}
                     </div>
@@ -338,15 +338,15 @@ export default function ConditionPage() {
               if (picked && !openPick[g.code]) {
                 return (
                   <div key={g.code} className="mb-2.5 flex items-center gap-2 py-1">
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-[#111111]">{g.name}</span>
-                    <span className="min-w-0 shrink truncate text-[13px] font-extrabold text-[#035C6C]">{picked.label}</span>
-                    <button type="button" onClick={() => setOpenPick((x) => ({ ...x, [g.code]: true }))} aria-label={`Change ${g.name}`} className="h-8 shrink-0 rounded-full border border-[#035C6C] px-3.5 text-[12px] font-extrabold text-[#035C6C] hover:bg-[#E5F3F5]">Change</button>
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-pt-ink">{g.name}</span>
+                    <span className="min-w-0 shrink truncate text-[13px] font-semibold text-pt-primary">{picked.label}</span>
+                    <button type="button" onClick={() => setOpenPick((x) => ({ ...x, [g.code]: true }))} aria-label={`Change ${g.name}`} className="h-8 shrink-0 rounded-full border border-pt-primary px-3.5 text-[12px] font-semibold text-pt-primary hover:bg-pt-tint">Change</button>
                   </div>
                 );
               }
               return (
                 <div key={g.code} className="mb-4 last:mb-0">
-                  <p className="mb-2 text-[13.5px] font-bold text-[#111111]">{g.name}</p>
+                  <p className="mb-2 text-[13.5px] font-bold text-pt-ink">{g.name}</p>
                   <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
                     {g.opts.map((o) => <CheckCard key={o.id} label={o.label} kind={conditionArtFor(o.label)} on={String(c.picks[g.code]) === String(o.id)} onClick={() => {
                       // Click the picked option again to unselect it (cards stay open); a new pick collapses the part.
@@ -399,35 +399,35 @@ export default function ConditionPage() {
       </Section>
 
       <Section id="sec-photos" title="Photos" required sub="Camera or gallery · tap a photo to set it as cover, or remove it" error={e.photos}>
-        <div className="mb-2 flex items-center justify-between text-[13px] font-bold text-[#111111]">
-          <span>Photos <span className="font-medium text-[#6B7280]">(Min. {MIN_PHOTOS}, Max. {MAX_PHOTOS})</span></span>
-          <span className="text-[#6B7280]">{c.photos.length}/{MAX_PHOTOS}</span>
+        <div className="mb-2 flex items-center justify-between text-[13px] font-bold text-pt-ink">
+          <span>Photos <span className="font-medium text-pt-muted">(Min. {MIN_PHOTOS}, Max. {MAX_PHOTOS})</span></span>
+          <span className="text-pt-muted">{c.photos.length}/{MAX_PHOTOS}</span>
         </div>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
           {c.photos.map((u, i) => (
-            <div key={u} className="relative aspect-square overflow-hidden rounded-2xl border border-[#E6EAEE]">
+            <div key={u} className="relative aspect-square overflow-hidden rounded-xl border border-pt-line">
               <button type="button" onClick={() => makeCover(u)} aria-label={i === 0 ? 'Cover photo' : 'Make this photo the cover'} className="h-full w-full">
                 {/* eslint-disable-next-line @next/next/no-img-element -- uploaded photo URL. */}
                 <img src={u} alt="" className="h-full w-full object-cover" />
               </button>
-              {i === 0 ? <span className="absolute bottom-1.5 left-1.5 rounded-md bg-[#01AC77] px-1.5 text-[10.5px] font-bold text-white">COVER</span> : null}
+              {i === 0 ? <span className="absolute bottom-1.5 left-1.5 rounded-md bg-pt-success px-1.5 text-[10.5px] font-bold text-white">COVER</span> : null}
               <button type="button" aria-label="Remove photo" onClick={() => setC((x) => ({ ...x, photos: x.photos.filter((y) => y !== u) }))} className="absolute right-1.5 top-1.5 rounded-full bg-black/60 p-1"><X className="h-3.5 w-3.5 text-white" /></button>
             </div>
           ))}
           {c.photos.length < MAX_PHOTOS ? (
-            <label className={cx('flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl border-[1.5px] border-dashed border-[#01AC77] bg-[#F3FBF8] text-[12.5px] font-bold text-[#01AC77]', uploading ? 'cursor-wait' : 'cursor-pointer')}>
+            <label className={cx('flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] border-dashed border-pt-success bg-[#F3FBF8] text-[12.5px] font-bold text-pt-success', uploading ? 'cursor-wait' : 'cursor-pointer')}>
               {uploading ? <Loader2 className="h-7 w-7 animate-spin" /> : <Plus className="h-7 w-7" />}
               Add More
               <input type="file" accept="image/*" multiple className="sr-only" disabled={uploading} onChange={(ev) => { addPhotos(ev.target.files); ev.target.value = ''; }} />
             </label>
           ) : null}
         </div>
-        <p className="mt-2 text-[11.5px] text-[#6B7280]">Front, back, sides and any damage help buyers decide.</p>
+        <p className="mt-2 text-[11.5px] text-pt-muted">Front, back, sides and any damage help buyers decide.</p>
         {c.photos.length > 1 ? (
           // App "Cover Image": pick which photo buyers see first (shown with 2+ photos).
           <div className="mt-4">
-            <p className="text-[14.5px] font-bold text-[#111111]">Cover Image</p>
-            <p className="mb-2 mt-0.5 text-[12.5px] text-[#6B7280]">Shown first in search and on your listing</p>
+            <p className="text-[14.5px] font-bold text-pt-ink">Cover Image</p>
+            <p className="mb-2 mt-0.5 text-[12.5px] text-pt-muted">Shown first in search and on your listing</p>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Cover Image">
               {c.photos.map((u, i) => (
                 <button key={u} type="button" role="radio" aria-checked={i === 0} aria-label={i === 0 ? 'Current cover' : `Use photo ${i + 1} as cover`} onClick={() => makeCover(u)} className="h-[60px] w-[60px] overflow-hidden rounded-[10px]" style={{ border: i === 0 ? '2.5px solid #035C6C' : '1px solid #E6EAEE' }}>

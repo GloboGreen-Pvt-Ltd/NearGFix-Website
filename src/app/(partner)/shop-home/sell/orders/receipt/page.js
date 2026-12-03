@@ -28,7 +28,7 @@ export default function SaleReceiptPage() {
   }, [id]);
 
   if (error) return <ErrorBanner message={error} />;
-  if (!order) return <div className="h-64 animate-pulse rounded-3xl bg-[#F8F8F8]" />;
+  if (!order) return <div className="h-64 animate-pulse rounded-xl bg-pt-page" />;
   const back = `/shop-home/sell/orders/view?id=${encodeURIComponent(order.id)}`;
   if (!receiptEligible(order)) {
     return (
@@ -43,37 +43,37 @@ export default function SaleReceiptPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-        <Link href={back} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#035C6C]"><ArrowLeft className="h-4 w-4" />Order</Link>
+        <Link href={back} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-pt-primary"><ArrowLeft className="h-4 w-4" />Order</Link>
         <button type="button" className={BTN_PRIMARY} onClick={() => window.print()}><Printer className="h-4 w-4" />Print / Save PDF</button>
       </div>
-      <article className="mx-auto max-w-xl rounded-3xl border border-[#ECECEC] bg-white p-6 print:border-0 print:p-0">
+      <article className="mx-auto max-w-xl rounded-xl border border-pt-line bg-white p-6 print:border-0 print:p-0">
         <header className="border-b border-dashed border-[#D0D5DD] pb-4 text-center">
-          <p className="text-[20px] font-extrabold text-[#035C6C]">{order.shopName || 'NearGFix Partner'}</p>
-          {order.shopAddress ? <p className="text-[12.5px] text-[#475467]">{order.shopAddress}</p> : null}
-          {order.shopPhone ? <p className="text-[12.5px] text-[#475467]">Ph: {order.shopPhone}</p> : null}
-          <p className="mt-3 text-[13px] font-bold uppercase tracking-widest text-[#111111]">Sale Receipt</p>
+          <p className="text-[20px] font-semibold text-pt-primary">{order.shopName || 'NearGFix Partner'}</p>
+          {order.shopAddress ? <p className="text-[12.5px] text-pt-muted">{order.shopAddress}</p> : null}
+          {order.shopPhone ? <p className="text-[12.5px] text-pt-muted">Ph: {order.shopPhone}</p> : null}
+          <p className="mt-3 text-[13px] font-bold uppercase tracking-widest text-pt-ink">Sale Receipt</p>
         </header>
         <dl className="grid grid-cols-2 gap-y-1.5 py-4 text-[13px]">
-          <dt className="text-[#666666]">Receipt no.</dt><dd className="text-right font-semibold">RCPT-{order.orderNumber || String(order.id).slice(0, 8)}</dd>
-          <dt className="text-[#666666]">Order no.</dt><dd className="text-right font-semibold">{order.orderNumber || order.id}</dd>
-          <dt className="text-[#666666]">Date</dt><dd className="text-right font-semibold">{fmtDateTime(done?.at || order.updatedAt)}</dd>
-          <dt className="text-[#666666]">Customer</dt><dd className="text-right font-semibold">{order.customerName || '—'}</dd>
-          {order.customerPhone ? (<><dt className="text-[#666666]">Phone</dt><dd className="text-right font-semibold">{order.customerPhone}</dd></>) : null}
-          <dt className="text-[#666666]">Fulfilment</dt><dd className="text-right font-semibold">{fulfilmentLabel(order)}</dd>
+          <dt className="text-pt-muted">Receipt no.</dt><dd className="text-right font-semibold">RCPT-{order.orderNumber || String(order.id).slice(0, 8)}</dd>
+          <dt className="text-pt-muted">Order no.</dt><dd className="text-right font-semibold">{order.orderNumber || order.id}</dd>
+          <dt className="text-pt-muted">Date</dt><dd className="text-right font-semibold">{fmtDateTime(done?.at || order.updatedAt)}</dd>
+          <dt className="text-pt-muted">Customer</dt><dd className="text-right font-semibold">{order.customerName || '—'}</dd>
+          {order.customerPhone ? (<><dt className="text-pt-muted">Phone</dt><dd className="text-right font-semibold">{order.customerPhone}</dd></>) : null}
+          <dt className="text-pt-muted">Fulfilment</dt><dd className="text-right font-semibold">{fulfilmentLabel(order)}</dd>
         </dl>
-        <table className="w-full border-y border-[#ECECEC] text-[13px]">
-          <thead><tr className="text-left text-[#666666]"><th className="py-2 font-semibold">Item</th><th className="py-2 text-center font-semibold">Qty</th><th className="py-2 text-right font-semibold">Rate</th><th className="py-2 text-right font-semibold">Amount</th></tr></thead>
+        <table className="w-full border-y border-pt-line text-[13px]">
+          <thead><tr className="text-left text-pt-muted"><th className="py-2 font-semibold">Item</th><th className="py-2 text-center font-semibold">Qty</th><th className="py-2 text-right font-semibold">Rate</th><th className="py-2 text-right font-semibold">Amount</th></tr></thead>
           <tbody>
             <tr>
-              <td className="py-2 pr-2 font-semibold">{order.productTitle}{order.verifiedImei ? <span className="block text-[11.5px] font-normal text-[#666666]">IMEI/Serial: {order.verifiedImei}</span> : null}</td>
+              <td className="py-2 pr-2 font-semibold">{order.productTitle}{order.verifiedImei ? <span className="block text-[11.5px] font-normal text-pt-muted">IMEI/Serial: {order.verifiedImei}</span> : null}</td>
               <td className="py-2 text-center">{order.quantity}</td>
               <td className="py-2 text-right">{rupees(order.unitPrice)}</td>
               <td className="py-2 text-right">{rupees(order.totalAmount)}</td>
             </tr>
           </tbody>
         </table>
-        <div className="flex justify-between py-3 text-[16px] font-extrabold"><span>Total paid</span><span>{rupees(order.totalAmount)}</span></div>
-        <p className="text-[12.5px] text-[#475467]">Payment: {order.paymentMethod === 'COD' ? 'Cash on delivery' : order.paymentMethod === 'PAY_AT_SHOP' ? 'Paid at shop' : order.paymentMethod} · Paid</p>
+        <div className="flex justify-between py-3 text-[16px] font-semibold"><span>Total paid</span><span>{rupees(order.totalAmount)}</span></div>
+        <p className="text-[12.5px] text-pt-muted">Payment: {order.paymentMethod === 'COD' ? 'Cash on delivery' : order.paymentMethod === 'PAY_AT_SHOP' ? 'Paid at shop' : order.paymentMethod} · Paid</p>
         <p className="mt-6 text-center text-[11.5px] text-[#98A2B3]">Computer-generated receipt from the NearGFix Partner portal. Not a tax invoice.</p>
       </article>
     </div>

@@ -135,19 +135,19 @@ export default function LeaveRequestsBoard({ kind = 'LEAVE' }) {
           {error && shown.length > 0 ? (
             <div className="mb-2.5 flex items-center gap-2 rounded-xl border border-[#F9C5C3] bg-[#FDEBEA] px-3 py-2">
               <p className="min-w-0 flex-1 text-[11.5px] font-semibold text-[#F32C26]">{error}</p>
-              <button type="button" onClick={load} className="text-xs font-extrabold text-[#035C6C]">Retry</button>
+              <button type="button" onClick={load} className="text-xs font-semibold text-pt-primary">Retry</button>
             </div>
           ) : null}
           {loading && entries.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-10 text-xs text-gray-500">
-              <RefreshCw size={18} className="animate-spin text-[#035C6C]" /> Loading {copy.title.toLowerCase()}…
+              <RefreshCw size={18} className="animate-spin text-pt-primary" /> Loading {copy.title.toLowerCase()}…
             </div>
           ) : error && shown.length === 0 ? (
-            <div className="mx-auto flex max-w-md flex-col items-center gap-1.5 rounded-2xl border border-gray-200 bg-white px-4 py-6 text-center">
+            <div className="mx-auto flex max-w-md flex-col items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-6 text-center">
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F32C26] text-white"><WifiOff size={20} /></span>
-              <p className="text-sm font-extrabold">Couldn&apos;t load {copy.noun}</p>
+              <p className="text-sm font-semibold">Couldn&apos;t load {copy.noun}</p>
               <p className="text-xs text-gray-500">{error}</p>
-              <button type="button" onClick={load} className="mt-1.5 rounded-full bg-[#035C6C] px-5 py-2 text-xs font-bold text-white">Retry</button>
+              <button type="button" onClick={load} className="mt-1.5 rounded-full bg-pt-primary px-5 py-2 text-xs font-bold text-white">Retry</button>
             </div>
           ) : shown.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-6 text-center text-xs text-gray-500">
@@ -168,7 +168,7 @@ export default function LeaveRequestsBoard({ kind = 'LEAVE' }) {
 
 function SearchInput({ value, onChange, autoFocus }) {
   return (
-    <div className="flex items-center gap-2 rounded-full border border-gray-200 bg-[#F3F4F6] px-3 py-2">
+    <div className="flex items-center gap-2 rounded-full border border-gray-200 bg-pt-page px-3 py-2">
       <Search size={15} className="text-gray-400" />
       <input
         value={value}
@@ -193,16 +193,16 @@ function RequestTile({ entry, kind, actionId, onRespond }) {
   const showDays = item.appliedDaysLabel && kind !== 'PERMISSION';
   const type = kind === 'LEAVE' ? typeLabel(item.leaveType) : null;
   return (
-    <div className="flex overflow-hidden rounded-2xl border border-gray-200 bg-white" aria-label={`${name}, ${dateRange(item)}, ${meta.label}`}>
+    <div className="flex overflow-hidden rounded-xl border border-gray-200 bg-white" aria-label={`${name}, ${dateRange(item)}, ${meta.label}`}>
       <div className="relative flex w-[92px] shrink-0 items-center justify-center border-r border-gray-200 sm:w-[110px]">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full text-[18px] font-extrabold text-white" style={{ background: toneFor(item.technicianId || name) }}>
+        <span className="flex h-14 w-14 items-center justify-center rounded-full text-pt-section font-semibold text-white" style={{ background: toneFor(item.technicianId || name) }}>
           {ini || <User size={24} />}
         </span>
-        <span className="absolute left-0 top-0 max-w-[90%] truncate rounded-br-xl px-2 py-1 text-[10px] font-extrabold text-white" style={{ background: meta.tone }}>{meta.label}</span>
+        <span className="absolute left-0 top-0 max-w-[90%] truncate rounded-br-xl px-2 py-1 text-[10px] font-semibold text-white" style={{ background: meta.tone }}>{meta.label}</span>
       </div>
       <div className="min-w-0 flex-1 px-3 pb-2.5">
-        <p className="mt-2 line-clamp-2 text-[11px] font-extrabold text-[#035C6C]">{dateRange(item)}</p>
-        <Link href={`/shop-home/employee/leave/view/?id=${encodeURIComponent(item.technicianId || '')}`} className="mt-1 line-clamp-2 text-xs font-extrabold leading-4 text-[#111] hover:underline">{name}</Link>
+        <p className="mt-2 line-clamp-2 text-[11px] font-semibold text-pt-primary">{dateRange(item)}</p>
+        <Link href={`/shop-home/employee/leave/view/?id=${encodeURIComponent(item.technicianId || '')}`} className="mt-1 line-clamp-2 text-xs font-semibold leading-4 text-pt-ink hover:underline">{name}</Link>
         {type ? <p className="mt-0.5 truncate text-xs text-gray-500">{type}</p> : null}
         {item.reason ? (
           <p className="mt-0.5 flex items-start gap-1 text-[11px] text-gray-500"><FileText size={11} className="mt-0.5 shrink-0" /><span className="line-clamp-3 break-words">{item.reason}</span></p>
@@ -220,7 +220,7 @@ function RequestTile({ entry, kind, actionId, onRespond }) {
               onClick={() => onRespond(item, 'APPROVED')}
               disabled={busy}
               aria-label={`Approve ${name}`}
-              className={`flex min-h-[34px] min-w-[84px] flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-[#035C6C] px-2 text-xs font-extrabold text-white hover:bg-[#024A57] ${busy && !acting ? 'opacity-60' : ''}`}
+              className={`flex min-h-[34px] min-w-[84px] flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-pt-primary px-2 text-xs font-semibold text-white hover:bg-pt-primary-hover ${busy && !acting ? 'opacity-60' : ''}`}
             >
               {acting ? <RefreshCw size={14} className="animate-spin" /> : <CircleCheck size={14} />} Approve
             </button>
@@ -229,7 +229,7 @@ function RequestTile({ entry, kind, actionId, onRespond }) {
               onClick={() => onRespond(item, 'REJECTED')}
               disabled={busy}
               aria-label={`Reject ${name}`}
-              className={`flex min-h-[34px] min-w-[84px] flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-[#F9C5C3] bg-[#FDEBEA] px-2 text-xs font-extrabold text-[#F32C26] ${busy && !acting ? 'opacity-60' : ''}`}
+              className={`flex min-h-[34px] min-w-[84px] flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-[#F9C5C3] bg-[#FDEBEA] px-2 text-xs font-semibold text-[#F32C26] ${busy && !acting ? 'opacity-60' : ''}`}
             >
               <CircleX size={14} /> Reject
             </button>

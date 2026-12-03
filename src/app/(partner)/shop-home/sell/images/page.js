@@ -101,9 +101,9 @@ export default function ImagesPage() {
               <div key={key} className="relative">
                 <label
                   className={cx(
-                    'relative flex h-36 flex-col items-center justify-center overflow-hidden rounded-[14px] border-[1.5px] transition focus-within:ring-4 focus-within:ring-[#035C6C]/20 sm:h-40',
-                    url ? 'border-solid border-[#035C6C] bg-white' : 'border-dashed border-[#C7E6EA] bg-[#E5F3F5]',
-                    uploading ? 'cursor-wait' : 'cursor-pointer hover:border-[#035C6C]',
+                    'relative flex h-36 flex-col items-center justify-center overflow-hidden rounded-[14px] border-[1.5px] transition focus-within:ring-4 focus-within:ring-pt-primary/20 sm:h-40',
+                    url ? 'border-solid border-pt-primary bg-white' : 'border-dashed border-[#C7E6EA] bg-pt-tint',
+                    uploading ? 'cursor-wait' : 'cursor-pointer hover:border-pt-primary',
                   )}
                 >
                   <input
@@ -115,20 +115,20 @@ export default function ImagesPage() {
                     aria-label={url ? `Replace ${label} photo` : `Add ${label} photo`}
                   />
                   {busy ? (
-                    <Loader2 className="h-6 w-6 animate-spin text-[#035C6C]" aria-hidden="true" />
+                    <Loader2 className="h-6 w-6 animate-spin text-pt-primary" aria-hidden="true" />
                   ) : url ? (
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element -- uploaded photo URL. */}
                       <img src={url} alt="" className="absolute inset-0 h-full w-full object-cover" />
-                      <span className="absolute inset-x-0 bottom-0 truncate bg-white/90 py-1 text-center text-[12px] font-bold text-[#111111]">{label}</span>
+                      <span className="absolute inset-x-0 bottom-0 truncate bg-white/90 py-1 text-center text-[12px] font-bold text-pt-ink">{label}</span>
                     </>
                   ) : (
                     <>
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#035C6C]">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-pt-primary">
                         <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                       </span>
-                      <span className="mt-2 text-[13px] font-bold text-[#111111]">{label}</span>
-                      <span className="text-[11.5px] text-[#666666]">Click to add</span>
+                      <span className="mt-2 text-[13px] font-bold text-pt-ink">{label}</span>
+                      <span className="text-[11.5px] text-pt-muted">Click to add</span>
                     </>
                   )}
                 </label>
@@ -153,10 +153,10 @@ export default function ImagesPage() {
       </SellCard>
 
       <SellCard>
-        <p className="text-[14.5px] font-bold text-[#111111]">Condition Type <span className="text-[#B91C1C]">*</span></p>
+        <p className="text-[14.5px] font-bold text-pt-ink">Condition Type <span className="text-pt-error">*</span></p>
         <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Condition Type">
           {ITEM_CONDITIONS.map(([v, l]) => (
-            <button key={v} type="button" role="radio" aria-checked={itemCondition === v} onClick={() => setItemCondition(v)} className={itemCondition === v ? 'rounded-xl border-[1.5px] border-[#035C6C] bg-[#E5F3F5] px-4 py-2 text-[13.5px] font-semibold text-[#035C6C]' : 'rounded-xl border-[1.5px] border-[#ECECEC] px-4 py-2 text-[13.5px] font-semibold'}>{l}</button>
+            <button key={v} type="button" role="radio" aria-checked={itemCondition === v} onClick={() => setItemCondition(v)} className={itemCondition === v ? 'rounded-xl border-[1.5px] border-pt-primary bg-pt-tint px-4 py-2 text-[13.5px] font-semibold text-pt-primary' : 'rounded-xl border-[1.5px] border-pt-line px-4 py-2 text-[13.5px] font-semibold'}>{l}</button>
           ))}
         </div>
       </SellCard>
@@ -164,16 +164,16 @@ export default function ImagesPage() {
       {/* A dead device always lists as "Dead / Unknown", so its condition text would go nowhere. */}
       {!dead ? (
         <SellCard>
-          <label htmlFor="device-condition" className="block text-[14.5px] font-bold text-[#111111]">
+          <label htmlFor="device-condition" className="block text-[14.5px] font-bold text-pt-ink">
             Device condition
           </label>
-          <p className="mb-2 mt-0.5 text-[12.5px] text-[#666666]">A word or two buyers will see, e.g. Good, Like new.</p>
+          <p className="mb-2 mt-0.5 text-[12.5px] text-pt-muted">A word or two buyers will see, e.g. Good, Like new.</p>
           <input
             id="device-condition"
             value={condition}
             onChange={(e) => setCondition(e.target.value)}
             placeholder="Good"
-            className="h-12 w-full rounded-xl border-[1.5px] border-[#ECECEC] bg-white px-3.5 text-[14px] font-semibold text-[#111111] outline-none transition placeholder:text-[#98A2B3] focus:border-[#035C6C] focus:ring-4 focus:ring-[#035C6C]/10"
+            className="h-12 w-full rounded-xl border-[1.5px] border-pt-line bg-white px-3.5 text-[14px] font-semibold text-pt-ink outline-none transition placeholder:text-[#98A2B3] focus:border-pt-primary focus:ring-4 focus:ring-pt-primary/10"
           />
         </SellCard>
       ) : null}

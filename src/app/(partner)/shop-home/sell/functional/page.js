@@ -102,7 +102,7 @@ export default function FunctionalPage() {
                 {active ? (
                   <CheckDot className="h-6 w-6" />
                 ) : (
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FEF3C7] text-[#B45309]" aria-hidden="true">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-pt-warning-bg text-pt-warning" aria-hidden="true">
                     <TriangleAlert className="h-3.5 w-3.5" />
                   </span>
                 )}

@@ -97,13 +97,13 @@ const CATEGORY_ICONS = {
 };
 
 // Soft per-category card tints (All first), cycled by position.
-const TINTS = ['bg-[#F3F3F3]', 'bg-[#EEF7FF]', 'bg-[#F5EFFF]', 'bg-[#FFF0F2]', 'bg-[#FFF5E8]', 'bg-[#F3F3F3]', 'bg-[#F3F3F3]'];
+const TINTS = ['bg-pt-page', 'bg-[#EEF7FF]', 'bg-[#F5EFFF]', 'bg-[#FFF0F2]', 'bg-pt-warning-bg', 'bg-pt-page', 'bg-pt-page'];
 
 // The app's trust strip.
 const BENEFITS = [
-  { icon: ShieldCheck, title: 'Verified Sellers', subtitle: '100% Trusted', card: 'from-[#E5F3F5] to-[#CFF2DA]', chip: 'from-[#035C6C] to-[#035C6C]', text: 'text-[#024A57]' },
+  { icon: ShieldCheck, title: 'Verified Sellers', subtitle: '100% Trusted', card: 'from-[#E5F3F5] to-[#CFF2DA]', chip: 'from-pt-primary to-pt-primary', text: 'text-pt-primary-hover' },
   { icon: BadgePercent, title: 'Best Prices', subtitle: 'Great Discounts', card: 'from-[#EEF5FF] to-[#D6E7FF]', chip: 'from-[#5EA2FF] to-[#1570EF]', text: 'text-[#175CD3]' },
-  { icon: RotateCcw, title: 'Easy Returns', subtitle: '7 Days Policy', card: 'from-[#FFF6EA] to-[#FFE3BF]', chip: 'from-[#FDB022] to-[#F79009]', text: 'text-[#B54708]' },
+  { icon: RotateCcw, title: 'Easy Returns', subtitle: '7 Days Policy', card: 'from-[#FFF6EA] to-[#FFE3BF]', chip: 'from-[#FDB022] to-[#F79009]', text: 'text-pt-warning' },
   { icon: BadgeCheck, title: 'Warranty', subtitle: 'Brand Warranty', card: 'from-[#F5EFFF] to-[#E4D6FF]', chip: 'from-[#A48AFB] to-[#7F56D9]', text: 'text-[#6941C6]' },
   { icon: Lock, title: 'Secure Payments', subtitle: 'Safe checkout', card: 'from-[#E8FAF8] to-[#C8F1EC]', chip: 'from-[#2ED3B7] to-[#0E9384]', text: 'text-[#107569]' },
   { icon: Truck, title: 'Fast Delivery', subtitle: 'Quick doorstep handover', card: 'from-[#FFF0F3] to-[#FFD9E1]', chip: 'from-[#FD6F8E] to-[#E31B54]', text: 'text-[#C01048]' },
@@ -129,7 +129,7 @@ const SELLERS = [
   { value: 'SHOP', label: 'Shops' },
 ];
 
-const CONTROL = 'rounded-[14px] border border-[#ECECEC] bg-[#F8F8F8]';
+const CONTROL = 'rounded-xl border border-pt-line bg-pt-page';
 const RAIL_SIZE = 10;
 
 const prefersReducedMotion = () => {
@@ -147,7 +147,7 @@ function Img({ src, fallbackIcon: Fallback, className = 'h-full w-full', iconCla
   const [index, setIndex] = useState(0);
   useEffect(() => setIndex(0), [listKey]);
   const current = list[index];
-  if (!current) return <Fallback className={cx(iconClassName, 'text-[#035C6C]/50')} aria-hidden="true" />;
+  if (!current) return <Fallback className={cx(iconClassName, 'text-pt-primary/50')} aria-hidden="true" />;
   // eslint-disable-next-line @next/next/no-img-element -- remote catalog photos, not app assets Next can optimize.
   return <img src={current} alt="" loading="lazy" onError={() => setIndex((i) => i + 1)} className={cx('object-contain object-center', className)} />;
 }
@@ -163,14 +163,14 @@ function Benefits() {
   return (
     <section aria-label="Why buy here" className="grid flex-1 grid-cols-2 gap-2.5">
       {BENEFITS.map(({ icon: Icon, title, subtitle, card, chip, text }) => (
-        <div key={title} className={cx('relative flex items-center gap-3 overflow-hidden rounded-[16px] bg-gradient-to-br px-3.5 py-3', card)}>
+        <div key={title} className={cx('relative flex items-center gap-3 overflow-hidden rounded-xl bg-gradient-to-br px-3.5 py-3', card)}>
           <Icon className={cx('pointer-events-none absolute -bottom-3 -right-3 h-16 w-16 opacity-[0.12]', text)} aria-hidden="true" />
-          <span className={cx('relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md', chip)}>
+          <span className={cx('relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-pt-card', chip)}>
             <Icon className="h-5 w-5" aria-hidden="true" />
           </span>
           <span className="relative min-w-0">
-            <span className="block truncate text-[14px] font-extrabold text-[#111111]">{title}</span>
-            <span className={cx('block truncate text-[12px] font-semibold', text)}>{subtitle}</span>
+            <span className="block truncate text-pt-body font-semibold text-pt-ink">{title}</span>
+            <span className={cx('block truncate text-pt-meta font-semibold', text)}>{subtitle}</span>
           </span>
         </div>
       ))}
@@ -196,7 +196,7 @@ function HScroll({ children, label }) {
   });
   const go = (dir) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.85, behavior: 'smooth' });
   const btn =
-    'absolute top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#ECECEC] bg-white text-[#111111] shadow-md transition hover:border-[#035C6C] hover:text-[#035C6C] sm:flex';
+    'absolute top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-pt-line bg-white text-pt-ink shadow-pt-card transition hover:border-pt-primary hover:text-pt-primary sm:flex';
   return (
     <div className="relative">
       {!edge.start ? (
@@ -221,15 +221,15 @@ function HScroll({ children, label }) {
 /* -------------------------------------------------------------------------- */
 
 function PriceTag({ item, className }) {
-  if (awaitingQuote(item)) return <span className={cx('font-extrabold text-[#B54708]', className)}>Awaiting quote</span>;
+  if (awaitingQuote(item)) return <span className={cx('font-semibold text-pt-warning', className)}>Awaiting quote</span>;
   const price = priceOf(item);
-  return <span className={cx('font-extrabold text-[#024A57]', className)}>{price > 0 ? formatRupees(price) : '—'}</span>;
+  return <span className={cx('font-semibold text-pt-primary-hover', className)}>{price > 0 ? formatRupees(price) : '—'}</span>;
 }
 
 function SellerBadge({ item }) {
   const customer = item.sellerType === 'CUSTOMER';
   return (
-    <span className={cx('rounded-full px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wide shadow-sm', customer ? 'bg-[#EEF4FF] text-[#3538CD]' : 'bg-white text-[#024A57]')}>
+    <span className={cx('rounded-full px-2 py-0.5 text-pt-meta font-semibold uppercase tracking-wide shadow-sm', customer ? 'bg-[#EEF4FF] text-[#3538CD]' : 'bg-white text-pt-primary-hover')}>
       {customer ? 'Customer' : 'Shop'}
     </span>
   );
@@ -250,22 +250,22 @@ function BuyCard({ item, onOpen, tag }) {
   const t = tag || (String(item.sellerType || '').toUpperCase() === 'CUSTOMER' ? { text: 'For Customer', cls: 'bg-[#FFF1E0] text-[#B45309]', Icon: UserRound } : { text: 'Shop Listing', cls: 'bg-[#E7F6EE] text-[#0B6B4B]', Icon: Store });
   const TagIcon = t.Icon || FileText;
   return (
-    <button type="button" onClick={onOpen} aria-label={name} className="flex w-full items-center gap-3 rounded-[18px] border border-[#E6EAEE] bg-white p-3 text-left shadow-[0_2px_10px_rgba(0,0,0,0.04)] transition hover:border-[#035C6C]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C]">
-      <span className="flex h-[104px] w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-white">
+    <button type="button" onClick={onOpen} aria-label={name} className="flex w-full items-center gap-3 rounded-xl border border-pt-line bg-white p-3 text-left shadow-pt-card transition hover:border-pt-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary">
+      <span className="flex h-[104px] w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white">
         <Img src={item.images} fallbackIcon={fallbackIconFor(item)} className="h-[88%] w-[88%]" iconClassName="h-8 w-8" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[16px] font-extrabold text-[#111111]" title={name}>{name}</span>
-        {specs ? <span className="mt-0.5 block truncate text-[12.5px] text-[#4B5563]">{specs}</span> : null}
+        <span className="block truncate text-pt-sub font-semibold text-pt-ink" title={name}>{name}</span>
+        {specs ? <span className="mt-0.5 block truncate text-pt-meta text-[#4B5563]">{specs}</span> : null}
         <span className="mt-1.5 flex min-w-0 items-center gap-2">
-          <span className={cx('inline-flex max-w-[58%] shrink-0 items-center gap-1 rounded-[7px] px-2 py-0.5 text-[11px] font-extrabold', t.cls)}>
+          <span className={cx('inline-flex max-w-[58%] shrink-0 items-center gap-1 rounded-[7px] px-2 py-0.5 text-pt-meta font-semibold', t.cls)}>
             <TagIcon className="h-3 w-3 shrink-0" strokeWidth={2.2} aria-hidden="true" /><span className="truncate">{t.text}</span>
           </span>
-          {isSparePart(item) ? <span className="shrink-0 rounded-[7px] bg-[#FFF5E8] px-1.5 py-0.5 text-[10.5px] font-extrabold text-[#B54708]">Spare part</span> : null}
-          {place ? <span className="flex min-w-0 items-center gap-1 text-[11.5px] text-[#6B7280]"><MapPin className="h-3 w-3 shrink-0" aria-hidden="true" /><span className="truncate">{place}</span></span> : null}
+          {isSparePart(item) ? <span className="shrink-0 rounded-[7px] bg-pt-warning-bg px-1.5 py-0.5 text-pt-meta font-semibold text-pt-warning">Spare part</span> : null}
+          {place ? <span className="flex min-w-0 items-center gap-1 text-pt-meta text-pt-muted"><MapPin className="h-3 w-3 shrink-0" aria-hidden="true" /><span className="truncate">{place}</span></span> : null}
         </span>
         <span className="mt-1.5 block truncate">
-          {price ? <span className="text-[18px] font-extrabold text-[#035C6C]">{price}</span> : <span className="text-[13px] font-bold text-[#E08A00]">(Open for Quote)</span>}
+          {price ? <span className="text-pt-section font-semibold text-pt-primary">{price}</span> : <span className="text-pt-label font-bold text-[#E08A00]">(Open for Quote)</span>}
         </span>
       </span>
     </button>
@@ -281,19 +281,19 @@ function RailCard({ item, onOpen, onAdd, adding }) {
       <button
         type="button"
         onClick={onOpen}
-        className="flex h-full w-full flex-col overflow-hidden rounded-[16px] border border-[#ECECEC] bg-white text-left transition hover:border-[#D0D5DD]"
+        className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-pt-line bg-white text-left transition hover:border-pt-line"
       >
-        <span className="flex h-20 w-full items-center justify-center bg-[#F8F8F8] p-2">
+        <span className="flex h-20 w-full items-center justify-center bg-pt-page p-2">
           <Img src={item.images} fallbackIcon={fallbackIconFor(item)} iconClassName="h-9 w-9" />
         </span>
         <span className="flex flex-1 flex-col p-3">
-          <span className="line-clamp-2 text-[13px] font-bold leading-snug text-[#111111]">{name}</span>
-          {sub ? <span className="mt-0.5 truncate text-[11.5px] text-[#666666]">{sub}</span> : null}
-          <span className="mt-1 truncate text-[11.5px] font-semibold text-[#475467]">{sellerLabel(item)}</span>
+          <span className="line-clamp-2 text-pt-label font-bold leading-snug text-pt-ink">{name}</span>
+          {sub ? <span className="mt-0.5 truncate text-pt-meta text-pt-muted">{sub}</span> : null}
+          <span className="mt-1 truncate text-pt-meta font-semibold text-pt-muted">{sellerLabel(item)}</span>
           <span className="mt-auto flex items-end justify-between gap-2 pt-2">
-            <PriceTag item={item} className="text-[14.5px]" />
+            <PriceTag item={item} className="text-pt-body" />
             {item.distanceKm != null ? (
-              <span className="flex shrink-0 items-center gap-0.5 text-[11px] text-[#666666]">
+              <span className="flex shrink-0 items-center gap-0.5 text-pt-meta text-pt-muted">
                 <Navigation className="h-3 w-3" aria-hidden="true" />
                 {item.distanceKm} km
               </span>
@@ -307,7 +307,7 @@ function RailCard({ item, onOpen, onAdd, adding }) {
           onClick={onAdd}
           disabled={adding}
           aria-label={`Add ${name} to cart`}
-          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-[#035C6C] text-white shadow-sm transition hover:bg-[#024A57] disabled:opacity-60"
+          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-pt-primary text-white shadow-sm transition hover:bg-pt-primary-hover disabled:opacity-60"
         >
           {adding ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
         </button>
@@ -320,8 +320,8 @@ function Rail({ title, items, onViewAll, renderItem }) {
   return (
     <section className="space-y-2.5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-extrabold tracking-tight text-[#111111]">{title}</h2>
-        <button type="button" onClick={onViewAll} className="inline-flex items-center gap-0.5 text-[13px] font-bold text-[#035C6C] hover:underline">
+        <h2 className="text-pt-card font-semibold tracking-tight text-pt-ink">{title}</h2>
+        <button type="button" onClick={onViewAll} className="inline-flex items-center gap-0.5 text-pt-label font-bold text-pt-primary hover:underline">
           View all
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -569,7 +569,7 @@ export default function MarketplacePage() {
     );
   }
 
-  const selectCls = cx(CONTROL, 'h-11 px-3 text-[13.5px] font-semibold text-[#111111] focus:border-[#035C6C] focus:outline-none');
+  const selectCls = cx(CONTROL, 'h-11 px-3 text-pt-body font-semibold text-pt-ink focus:border-pt-primary focus:outline-none');
   const cardProps = (item) => ({
     item,
     onOpen: () => openDetails(item),
@@ -614,9 +614,9 @@ export default function MarketplacePage() {
   const stageTag = (it) => {
     if (!isCustomer(it)) return null;
     const b = buyBy.get(String(it.id));
-    if (b) return String(b.status).toUpperCase() === 'COMPLETED' ? { text: 'Completed', cls: 'bg-[#E6F7F0] text-[#05603A]', Icon: CheckCircle2 } : { text: 'Order in progress', cls: 'bg-[#FFF4E0] text-[#B45309]', Icon: ShoppingCart };
+    if (b) return String(b.status).toUpperCase() === 'COMPLETED' ? { text: 'Completed', cls: 'bg-pt-success-bg text-pt-success', Icon: CheckCircle2 } : { text: 'Order in progress', cls: 'bg-[#FFF4E0] text-[#B45309]', Icon: ShoppingCart };
     const q = String(quoteBy.get(String(it.id))?.quotationStatus || '').toUpperCase();
-    if (q === 'ACCEPTED') return { text: 'Quote Accepted', cls: 'bg-[#E6F7F0] text-[#05603A]', Icon: CheckCircle2 };
+    if (q === 'ACCEPTED') return { text: 'Quote Accepted', cls: 'bg-pt-success-bg text-pt-success', Icon: CheckCircle2 };
     if (q) return { text: 'Quote Sent', cls: 'bg-[#E8F4FB] text-[#0788C9]', Icon: FileText };
     return { text: 'For Customer', cls: 'bg-[#FFF1E0] text-[#B45309]', Icon: UserRound };
   };
@@ -628,20 +628,20 @@ export default function MarketplacePage() {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="mr-2 min-w-0">
-            <h1 className="text-[24px] font-extrabold leading-tight tracking-tight text-[#111111] sm:text-[28px]">Buy</h1>
-            <p className="text-[13px] text-[#666666]">Source devices and spares</p>
+            <h1 className="text-pt-title font-semibold leading-tight tracking-tight text-pt-ink sm:text-[28px]">Buy</h1>
+            <p className="text-pt-label text-pt-muted">Source devices and spares</p>
           </div>
-          <label className={cx(CONTROL, 'order-last flex h-10 w-full min-w-0 items-center gap-2.5 px-3.5 transition sm:order-none sm:w-auto sm:flex-1 focus-within:border-[#035C6C] focus-within:ring-4 focus-within:ring-[#035C6C]/10')}>
+          <label className={cx(CONTROL, 'order-last flex h-10 w-full min-w-0 items-center gap-2.5 px-3.5 transition sm:order-none sm:w-auto sm:flex-1 focus-within:border-pt-primary focus-within:ring-4 focus-within:ring-pt-primary/10')}>
             <Search className="h-4 w-4 shrink-0 text-[#98A2B3]" aria-hidden="true" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search mobiles, spares, accessories..."
               aria-label="Search marketplace"
-              className="min-w-0 flex-1 bg-transparent text-[14px] text-[#111111] outline-none placeholder:text-[#98A2B3]"
+              className="min-w-0 flex-1 bg-transparent text-pt-body text-pt-ink outline-none placeholder:text-[#98A2B3]"
             />
             {query ? (
-              <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="-m-1.5 shrink-0 p-1.5 text-[#98A2B3] hover:text-[#344054]">
+              <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="-m-1.5 shrink-0 p-1.5 text-[#98A2B3] hover:text-pt-ink">
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             ) : null}
@@ -652,23 +652,23 @@ export default function MarketplacePage() {
             aria-expanded={filtersOpen}
             className={cx(
               CONTROL,
-              'inline-flex h-10 shrink-0 items-center gap-2 px-3 text-[13px] font-bold transition sm:px-3.5',
-              filtersOpen || activeFilters ? 'border-[#035C6C] bg-[#F3F3F3] text-[#024A57]' : 'text-[#111111] hover:border-[#035C6C]',
+              'inline-flex h-10 shrink-0 items-center gap-2 px-3 text-pt-label font-bold transition sm:px-3.5',
+              filtersOpen || activeFilters ? 'border-pt-primary bg-pt-page text-pt-primary-hover' : 'text-pt-ink hover:border-pt-primary',
             )}
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Filters</span>
-            {activeFilters ? <span className="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#035C6C] px-1 text-[11px] text-white">{activeFilters}</span> : null}
+            {activeFilters ? <span className="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-pt-primary px-1 text-pt-meta text-white">{activeFilters}</span> : null}
           </button>
           <Link
             href={BUY_HREF.cart}
             aria-label={`My cart${cartCount ? `, ${cartCount} item${cartCount === 1 ? '' : 's'}` : ''}`}
-            className="relative inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-[#ECECEC] bg-white px-3.5 text-[13px] font-bold text-[#111111] transition hover:border-[#035C6C] hover:text-[#035C6C]"
+            className="relative inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-pt-line bg-white px-3.5 text-pt-label font-bold text-pt-ink transition hover:border-pt-primary hover:text-pt-primary"
           >
             <ShoppingCart className="h-5 w-5" aria-hidden="true" />
             <span className="hidden sm:inline">My Cart</span>
             {cartCount ? (
-              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#D92D20] px-1 text-[11px] font-extrabold text-white">
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#D92D20] px-1 text-pt-meta font-semibold text-white">
                 {cartCount > 9 ? '9+' : cartCount}
               </span>
             ) : null}
@@ -677,7 +677,7 @@ export default function MarketplacePage() {
 
         {filtersOpen ? (
           <div className={cx(CONTROL, 'flex flex-wrap items-end gap-3 p-4')}>
-            <label className="flex min-w-[180px] flex-1 flex-col gap-1 text-[12px] font-bold uppercase tracking-wide text-[#666666]">
+            <label className="flex min-w-[180px] flex-1 flex-col gap-1 text-pt-meta font-bold uppercase tracking-wide text-pt-muted">
               Sort by
               <select value={sort} onChange={(e) => setSort(e.target.value)} className={selectCls}>
                 {SORTS.map((s) => (
@@ -687,7 +687,7 @@ export default function MarketplacePage() {
                 ))}
               </select>
             </label>
-            <label className="flex min-w-[180px] flex-1 flex-col gap-1 text-[12px] font-bold uppercase tracking-wide text-[#666666]">
+            <label className="flex min-w-[180px] flex-1 flex-col gap-1 text-pt-meta font-bold uppercase tracking-wide text-pt-muted">
               Brand
               <select value={brandFilter} onChange={(e) => setBrandFilter(e.target.value)} className={selectCls}>
                 <option value="">All brands</option>
@@ -699,7 +699,7 @@ export default function MarketplacePage() {
               </select>
             </label>
             <fieldset className="flex min-w-[240px] flex-1 flex-col gap-1">
-              <legend className="mb-1 text-[12px] font-bold uppercase tracking-wide text-[#666666]">Seller</legend>
+              <legend className="mb-1 text-pt-meta font-bold uppercase tracking-wide text-pt-muted">Seller</legend>
               <div className="flex gap-1.5">
                 {SELLERS.map((s) => (
                   <button
@@ -708,8 +708,8 @@ export default function MarketplacePage() {
                     aria-pressed={sellerFilter === s.value}
                     onClick={() => setSellerFilter(s.value)}
                     className={cx(
-                      'h-11 flex-1 rounded-[12px] border px-2 text-[13px] font-bold transition',
-                      sellerFilter === s.value ? 'border-[#035C6C] bg-[#E5F3F5] text-[#024A57]' : 'border-[#ECECEC] bg-white text-[#344054] hover:border-[#D0D5DD]',
+                      'h-11 flex-1 rounded-lg border px-2 text-pt-label font-bold transition',
+                      sellerFilter === s.value ? 'border-pt-primary bg-pt-tint text-pt-primary-hover' : 'border-pt-line bg-white text-pt-ink hover:border-pt-line',
                     )}
                   >
                     {s.label}
@@ -721,7 +721,7 @@ export default function MarketplacePage() {
               type="button"
               onClick={clearFilters}
               disabled={!activeFilters}
-              className="h-11 rounded-[14px] px-4 text-[13.5px] font-bold text-[#024A57] transition hover:bg-[#F3F3F3] disabled:cursor-not-allowed disabled:text-[#98A2B3] disabled:hover:bg-transparent"
+              className="h-11 rounded-xl px-4 text-pt-body font-bold text-pt-primary-hover transition hover:bg-pt-page disabled:cursor-not-allowed disabled:text-[#98A2B3] disabled:hover:bg-transparent"
             >
               Clear all
             </button>
@@ -753,10 +753,10 @@ export default function MarketplacePage() {
               onClick={() => selectCategory(c.code)}
               className="group flex w-[84px] shrink-0 flex-col items-center"
             >
-              <span className={cx('flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-[18px] bg-white p-2 shadow-[0_3px_10px_rgba(0,0,0,0.06)] transition lg:h-[76px] lg:w-[76px]', selected ? 'border-[2.5px] border-[#035C6C]' : 'border border-[#F0F0F0] group-hover:border-[#035C6C]/40')}>
-                <Img src={[resolveMediaUrl(c.imageUrl), sellCategoryArt(c.code), sellCategoryArt(c.name)]} fallbackIcon={Fallback} iconClassName={cx('h-8 w-8', c.code === 'ALL' && 'text-[#035C6C]')} />
+              <span className={cx('flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-xl bg-white p-2 shadow-pt-card transition lg:h-[76px] lg:w-[76px]', selected ? 'border-[2.5px] border-pt-primary' : 'border border-[#F0F0F0] group-hover:border-pt-primary/40')}>
+                <Img src={[resolveMediaUrl(c.imageUrl), sellCategoryArt(c.code), sellCategoryArt(c.name)]} fallbackIcon={Fallback} iconClassName={cx('h-8 w-8', c.code === 'ALL' && 'text-pt-primary')} />
               </span>
-              <span className={cx('mt-1.5 line-clamp-2 w-full text-center text-[12.5px] leading-tight', selected ? 'font-extrabold text-[#035C6C]' : 'font-semibold text-[#035C6C]/90')}>{c.name}</span>
+              <span className={cx('mt-1.5 line-clamp-2 w-full text-center text-pt-meta leading-tight', selected ? 'font-semibold text-pt-primary' : 'font-semibold text-pt-primary/90')}>{c.name}</span>
             </button>
           );
         })}
@@ -769,8 +769,8 @@ export default function MarketplacePage() {
       {/* ---- Section header + products ------------------------------------ */}
       <section ref={gridRef} className="scroll-mt-4 space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-[18px] font-extrabold tracking-tight text-[#111111] sm:text-[20px]">Top Listings</h2>
-          <Link href="/shop-home/buy/requests?tab=ALL" className="ml-auto inline-flex items-center gap-1 text-[14px] font-extrabold text-[#035C6C] sm:text-[16px]">View All <ChevronRight className="h-4 w-4" aria-hidden="true" /></Link>
+          <h2 className="text-pt-section font-semibold tracking-tight text-pt-ink sm:text-pt-section">Top Listings</h2>
+          <Link href="/shop-home/buy/requests?tab=ALL" className="ml-auto inline-flex items-center gap-1 text-pt-body font-semibold text-pt-primary sm:text-pt-sub">View All <ChevronRight className="h-4 w-4" aria-hidden="true" /></Link>
           <select
             value={brandFilter}
             onChange={(e) => setBrandFilter(e.target.value)}
@@ -789,14 +789,14 @@ export default function MarketplacePage() {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div role="tablist" aria-label="Listing status" className="flex max-w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {STAGES.map((t) => (
-            <button key={t.key} type="button" role="tab" aria-selected={stage === t.key} onClick={() => setStage(t.key)} className={cx('shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-bold transition', stage === t.key ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#E6EAEE] bg-white text-[#111111] hover:border-[#035C6C]/40')}>
+            <button key={t.key} type="button" role="tab" aria-selected={stage === t.key} onClick={() => setStage(t.key)} className={cx('shrink-0 rounded-full border px-3.5 py-1.5 text-pt-label font-bold transition', stage === t.key ? 'border-pt-primary bg-pt-primary text-white' : 'border-pt-line bg-white text-pt-ink hover:border-pt-primary/40')}>
               {t.label} ({loading ? '…' : stageCount(t.key)})
             </button>
           ))}
         </div>
         {!loading && !error ? (
-          <p className="flex items-center gap-1.5 text-[12px] text-[#666666]">
-            <MapPin className="h-3.5 w-3.5 text-[#035C6C]" aria-hidden="true" />
+          <p className="flex items-center gap-1.5 text-pt-meta text-pt-muted">
+            <MapPin className="h-3.5 w-3.5 text-pt-primary" aria-hidden="true" />
             {located
               ? `Listings within ${BUY_RADIUS_KM} km of your shop, plus shop catalogue items.`
               : "Add your shop's location to see the listings nearest to you."}
@@ -807,20 +807,20 @@ export default function MarketplacePage() {
         {loading ? (
           <div className="flex gap-3 overflow-hidden">
             {Array.from({ length: 7 }, (_, i) => (
-              <div key={i} className="h-[300px] w-[240px] shrink-0 animate-pulse rounded-[18px] border border-[#ECECEC] bg-[#F8F8F8]" />
+              <div key={i} className="h-[300px] w-[240px] shrink-0 animate-pulse rounded-xl border border-pt-line bg-pt-page" />
             ))}
           </div>
         ) : error ? null : staged.length === 0 ? (
-          <div className="flex flex-col items-center rounded-[20px] border border-[#ECECEC] bg-[#F8F8F8] px-4 py-14 text-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F3F3F3] text-[#035C6C]">
+          <div className="flex flex-col items-center rounded-xl border border-pt-line bg-pt-page px-4 py-14 text-center">
+            <span className="flex h-16 w-16 items-center justify-center rounded-xl bg-pt-page text-pt-primary">
               <Store className="h-8 w-8" aria-hidden="true" />
             </span>
-            <p className="mt-4 text-[16px] font-extrabold text-[#111111]">
+            <p className="mt-4 text-pt-sub font-semibold text-pt-ink">
               {query || activeFilters
                 ? 'No items match your search'
                 : `No ${brandName ? `${brandName} ` : ''}${activeCategory ? `${activeCategory.name.toLowerCase()} ` : ''}products available`}
             </p>
-            <p className="mt-1 max-w-md text-[13.5px] text-[#666666]">
+            <p className="mt-1 max-w-md text-pt-body text-pt-muted">
               {query || activeFilters ? 'Try a different search term, brand or filter.' : 'Listings from customers & shops and shop catalogue items will show up here.'}
             </p>
             {query || activeFilters ? (
@@ -830,7 +830,7 @@ export default function MarketplacePage() {
                   setQuery('');
                   clearFilters();
                 }}
-                className="mt-4 rounded-xl border border-[#ECECEC] bg-white px-4 py-2 text-[13.5px] font-bold text-[#024A57] transition hover:bg-[#F3F3F3]"
+                className="mt-4 rounded-xl border border-pt-line bg-white px-4 py-2 text-pt-body font-bold text-pt-primary-hover transition hover:bg-pt-page"
               >
                 Clear search &amp; filters
               </button>

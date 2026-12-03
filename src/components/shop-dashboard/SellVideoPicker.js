@@ -42,15 +42,15 @@ export default function SellVideoPicker({ value, onChange, disabled }) {
 
   return (
     <div>
-      <p className="text-[14.5px] font-bold text-[#111111]">Add Video <span className="font-medium text-[#666666]">(Optional)</span></p>
-      <p className="mb-2 mt-0.5 text-[12.5px] text-[#666666]">Up to {MAX_VIDEO_SEC} seconds · MP4 or WebM · 10 MB max</p>
+      <p className="text-[14.5px] font-bold text-pt-ink">Add Video <span className="font-medium text-pt-muted">(Optional)</span></p>
+      <p className="mb-2 mt-0.5 text-[12.5px] text-pt-muted">Up to {MAX_VIDEO_SEC} seconds · MP4 or WebM · 10 MB max</p>
       {value ? (
-        <div className="relative w-full max-w-[320px] overflow-hidden rounded-2xl border border-[#ECECEC] bg-black">
+        <div className="relative w-full max-w-[320px] overflow-hidden rounded-xl border border-pt-line bg-black">
           <video src={value} controls preload="metadata" className="aspect-video w-full" />
           <button type="button" aria-label="Remove video" onClick={() => onChange(null)} className="absolute right-2 top-2 rounded-full bg-white/90 p-1"><X className="h-3.5 w-3.5" /></button>
         </div>
       ) : (
-        <label className={`inline-flex items-center gap-2 rounded-2xl border-[1.5px] border-dashed border-[#035C6C]/40 px-4 py-3 text-[13.5px] font-semibold text-[#035C6C] ${busy || disabled ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}>
+        <label className={`inline-flex items-center gap-2 rounded-xl border-[1.5px] border-dashed border-pt-primary/40 px-4 py-3 text-[13.5px] font-semibold text-pt-primary ${busy || disabled ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}>
           {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Video className="h-5 w-5" aria-hidden="true" />}
           {busy ? 'Uploading video…' : 'Add Video'}
           <input type="file" accept="video/mp4,video/webm,video/quicktime" className="sr-only" disabled={busy || disabled} onChange={onPick} />

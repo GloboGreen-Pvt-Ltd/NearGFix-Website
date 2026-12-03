@@ -57,9 +57,9 @@ function range(period, custom) {
 function Glance({ icon: Icon, label, value, tone, bg, onClick }) {
   const Tag = onClick ? 'button' : 'div';
   return (
-    <Tag type={onClick ? 'button' : undefined} onClick={onClick} className="flex items-center gap-3 rounded-2xl border p-4 text-left" style={{ background: bg, borderColor: `${tone}33` }}>
+    <Tag type={onClick ? 'button' : undefined} onClick={onClick} className="flex items-center gap-3 rounded-xl border p-4 text-left" style={{ background: bg, borderColor: `${tone}33` }}>
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white" style={{ color: tone }}><Icon className="h-6 w-6" /></span>
-      <span className="min-w-0 flex-1"><span className="block text-[15px] font-bold text-[#111111]">{label}</span><span className="block text-[26px] font-extrabold leading-tight" style={{ color: tone }}>{value}</span></span>
+      <span className="min-w-0 flex-1"><span className="block text-pt-card font-bold text-pt-ink">{label}</span><span className="block text-pt-title font-semibold leading-tight" style={{ color: tone }}>{value}</span></span>
       {onClick ? <ChevronRight className="h-5 w-5" style={{ color: tone }} /> : null}
     </Tag>
   );
@@ -108,14 +108,14 @@ export default function BookingDashboard() {
     : stage ? (() => { const s = STAGES.find((x) => x.key === stage); return (['DELIVERED', 'CANCELLED', 'RETURN_DELIVERY'].some((x) => s.st.includes(x)) ? happened : booked).filter((r) => s.st.includes(statusOf(r))); })()
     : null;
   const stageLabel = stage === 'previous' ? 'Previous Pending Jobs' : stage === 'pending' ? 'Pending' : STAGES.find((x) => x.key === stage)?.label;
-  const chip = (on) => cx('rounded-full border-[1.5px] px-4 py-2 text-[14px] font-bold transition', on ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#E5E7EB] bg-white text-[#111111] hover:border-[#C7E6EA]');
-  const H = ({ children }) => <h2 className="mb-3 mt-6 border-l-4 border-[#035C6C] pl-2.5 text-[20px] font-extrabold text-[#111111]">{children}</h2>;
+  const chip = (on) => cx('rounded-full border-[1.5px] px-4 py-2 text-pt-body font-bold transition', on ? 'border-pt-primary bg-pt-primary text-white' : 'border-pt-line bg-white text-pt-ink hover:border-[#C7E6EA]');
+  const H = ({ children }) => <h2 className="mb-3 mt-6 border-l-4 border-pt-primary pl-2.5 text-[20px] font-semibold text-pt-ink">{children}</h2>;
 
   return (
     <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-white px-4 pb-10 pt-4 sm:-mx-6 sm:-my-6 sm:px-6">
       <div className="mx-auto max-w-[1100px]">
-        <h1 className="text-center text-[24px] font-extrabold text-[#111111]">Booking Dashboard</h1>
-        <p className="mt-1 text-center text-[15px] text-[#6B7280]">See {label?.toLowerCase()} bookings, completed jobs, and pending work.</p>
+        <h1 className="text-center text-pt-title font-semibold text-pt-ink">Booking Dashboard</h1>
+        <p className="mt-1 text-center text-pt-card text-pt-muted">See {label?.toLowerCase()} bookings, completed jobs, and pending work.</p>
         {error ? <div className="mt-3"><ErrorBanner message={error} onRetry={reload} /></div> : null}
 
         <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -123,26 +123,26 @@ export default function BookingDashboard() {
         </div>
         {customOpen ? (
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-6" role="presentation" onClick={() => setCustomOpen(false)}>
-            <div role="dialog" aria-modal="true" aria-label="Custom Date Range" onClick={(e) => e.stopPropagation()} className="w-full max-w-[420px] rounded-3xl bg-white p-5">
-              <p className="text-[16px] font-extrabold text-[#111111]">Custom Date Range</p>
-              <p className="mt-1 text-[13px] text-[#6B7280]">Booking date, DD-MM-YYYY</p>
+            <div role="dialog" aria-modal="true" aria-label="Custom Date Range" onClick={(e) => e.stopPropagation()} className="w-full max-w-[420px] rounded-xl bg-white p-5">
+              <p className="text-pt-sub font-semibold text-pt-ink">Custom Date Range</p>
+              <p className="mt-1 text-pt-label text-pt-muted">Booking date, DD-MM-YYYY</p>
               {[['From', fromText, setFromText], ['To', toText, setToText]].map(([l, val, set]) => (
                 <label key={l} className="mt-3 block">
-                  <span className="mb-1 block text-[12.5px] font-bold text-[#6B7280]">{l}</span>
+                  <span className="mb-1 block text-[12.5px] font-bold text-pt-muted">{l}</span>
                   <input value={val} onChange={(e) => { set(e.target.value.replace(/[^0-9-]/g, '').slice(0, 10)); setCustomErr(''); }} placeholder="DD-MM-YYYY" inputMode="numeric" maxLength={10} aria-label={`${l} date`}
-                    className="h-11 w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 text-[14px] outline-none focus:border-[#035C6C]" />
+                    className="h-11 w-full rounded-xl border border-pt-line bg-[#F9FAFB] px-3 text-pt-body outline-none focus:border-pt-primary" />
                 </label>
               ))}
-              {customErr ? <p className="mt-2 text-[13px] text-[#B3261E]">{customErr}</p> : null}
+              {customErr ? <p className="mt-2 text-pt-label text-[#B3261E]">{customErr}</p> : null}
               <div className="mt-4 flex gap-2">
-                <button type="button" onClick={() => setCustomOpen(false)} className="h-12 flex-1 rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] text-[14px] font-extrabold text-[#6B7280]">Cancel</button>
-                <button type="button" onClick={applyCustom} className="h-12 flex-1 rounded-2xl bg-[#035C6C] text-[14px] font-extrabold text-white">Apply</button>
+                <button type="button" onClick={() => setCustomOpen(false)} className="h-12 flex-1 rounded-xl border border-pt-line bg-[#F9FAFB] text-pt-body font-semibold text-pt-muted">Cancel</button>
+                <button type="button" onClick={applyCustom} className="h-12 flex-1 rounded-xl bg-pt-primary text-pt-body font-semibold text-white">Apply</button>
               </div>
             </div>
           </div>
         ) : null}
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {TYPES.map(([k, l]) => <button key={k} type="button" onClick={() => setType(k)} className={cx('rounded-full border-[1.5px] px-4 py-2 text-[14px] font-bold', type === k ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#E5E7EB] bg-white text-[#111111]')}>{l}</button>)}
+          {TYPES.map(([k, l]) => <button key={k} type="button" onClick={() => setType(k)} className={cx('rounded-full border-[1.5px] px-4 py-2 text-pt-body font-bold', type === k ? 'border-pt-primary bg-pt-tint text-pt-primary' : 'border-pt-line bg-white text-pt-ink')}>{l}</button>)}
         </div>
 
         <H>{label} at a Glance</H>
@@ -153,12 +153,12 @@ export default function BookingDashboard() {
           <Glance icon={Settings} label="Under Repair" value={loading ? '…' : count(booked, ['IN_REPAIR'])} tone="#1C3D7A" bg="#EEF2FA" onClick={() => setStage('repair')} />
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <div className="flex items-center gap-3 rounded-2xl border border-[#E5E7EB] px-4 py-3 text-[16px]"><Boxes className="h-5 w-5 text-[#035C6C]" /><span className="flex-1">Delivered</span><b className="text-[#035C6C]">{delivered}</b></div>
-          <div className="flex items-center gap-3 rounded-2xl border border-[#E5E7EB] px-4 py-3 text-[16px]"><XCircle className="h-5 w-5 text-[#D92D20]" /><span className="flex-1">Cancelled</span><b className="text-[#D92D20]">{cancelled}</b></div>
+          <div className="flex items-center gap-3 rounded-xl border border-pt-line px-4 py-3 text-pt-sub"><Boxes className="h-5 w-5 text-pt-primary" /><span className="flex-1">Delivered</span><b className="text-pt-primary">{delivered}</b></div>
+          <div className="flex items-center gap-3 rounded-xl border border-pt-line px-4 py-3 text-pt-sub"><XCircle className="h-5 w-5 text-[#D92D20]" /><span className="flex-1">Cancelled</span><b className="text-[#D92D20]">{cancelled}</b></div>
         </div>
         {from ? (
-          <button type="button" onClick={() => setStage('previous')} className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-[#F5D9A8] bg-[#FFF8EC] px-4 py-3 text-left">
-            <Clock className="h-5 w-5 text-[#B45309]" /><span className="flex-1 text-[16px]"><b>Previous Pending Jobs</b> <span className="text-[#6B7280]">(booked earlier)</span></span><b className="text-[18px] text-[#B45309]">{previous.length}</b><ChevronRight className="h-5 w-5 text-[#B45309]" />
+          <button type="button" onClick={() => setStage('previous')} className="mt-3 flex w-full items-center gap-3 rounded-xl border border-[#F5D9A8] bg-[#FFF8EC] px-4 py-3 text-left">
+            <Clock className="h-5 w-5 text-[#B45309]" /><span className="flex-1 text-pt-sub"><b>Previous Pending Jobs</b> <span className="text-pt-muted">(booked earlier)</span></span><b className="text-pt-section text-[#B45309]">{previous.length}</b><ChevronRight className="h-5 w-5 text-[#B45309]" />
           </button>
         ) : null}
 
@@ -171,27 +171,27 @@ export default function BookingDashboard() {
         <H>Service Stages</H>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {STAGES.map((s) => (
-            <button key={s.key} type="button" onClick={() => setStage(s.key)} className={cx('flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition hover:border-[#035C6C]', stage === s.key ? 'border-[#035C6C] bg-[#F3FAFB]' : 'border-[#E5E7EB]')}>
+            <button key={s.key} type="button" onClick={() => setStage(s.key)} className={cx('flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition hover:border-pt-primary', stage === s.key ? 'border-pt-primary bg-[#F3FAFB]' : 'border-pt-line')}>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3F4F6]" style={{ color: s.tone || '#035C6C' }}><s.icon className="h-5 w-5" /></span>
-              <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-[#111111]">{s.label}</span>
-              <b className="text-[18px]" style={{ color: s.tone || '#035C6C' }}>{loading ? '…' : stageCount(s)}</b>
-              <ChevronRight className="h-4 w-4 text-[#475467]" />
+              <span className="min-w-0 flex-1 truncate text-pt-card font-bold text-pt-ink">{s.label}</span>
+              <b className="text-pt-section" style={{ color: s.tone || '#035C6C' }}>{loading ? '…' : stageCount(s)}</b>
+              <ChevronRight className="h-4 w-4 text-pt-muted" />
             </button>
           ))}
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3">
-          <Link href="/shop-home/services/update-status/" className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-[#035C6C] text-[17px] font-extrabold text-white"><PencilLine className="h-5 w-5" />Update Status</Link>
-          <Link href="/shop-home/reports/previous/" className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-[#035C6C] text-[17px] font-extrabold text-white"><BarChart3 className="h-5 w-5" />View Reports</Link>
+          <Link href="/shop-home/services/update-status/" className="flex h-14 items-center justify-center gap-2 rounded-xl bg-pt-primary text-pt-section font-semibold text-white"><PencilLine className="h-5 w-5" />Update Status</Link>
+          <Link href="/shop-home/reports/previous/" className="flex h-14 items-center justify-center gap-2 rounded-xl bg-pt-primary text-pt-section font-semibold text-white"><BarChart3 className="h-5 w-5" />View Reports</Link>
         </div>
-        <p className="mt-4 flex gap-2 rounded-2xl bg-[#EEF7F8] p-4 text-[14px] text-[#475467]"><Info className="mt-0.5 h-4 w-4 shrink-0 text-[#035C6C]" />Tap any stage to view matching bookings. Total, Pending and stages count bookings made in this period; Completed, Delivered and Cancelled count what happened in this period.</p>
+        <p className="mt-4 flex gap-2 rounded-xl bg-[#EEF7F8] p-4 text-pt-body text-pt-muted"><Info className="mt-0.5 h-4 w-4 shrink-0 text-pt-primary" />Tap any stage to view matching bookings. Total, Pending and stages count bookings made in this period; Completed, Delivered and Cancelled count what happened in this period.</p>
 
         {list ? (
           <section className="mt-6">
-            <div className="mb-3 flex items-center justify-between"><h2 className="text-[18px] font-extrabold text-[#111111]">{stageLabel} · {list.length}</h2><button type="button" onClick={() => setStage(null)} className="text-[14px] font-bold text-[#035C6C]">Close</button></div>
+            <div className="mb-3 flex items-center justify-between"><h2 className="text-pt-section font-semibold text-pt-ink">{stageLabel} · {list.length}</h2><button type="button" onClick={() => setStage(null)} className="text-pt-body font-bold text-pt-primary">Close</button></div>
             {list.length ? (
               <BookingTilesGrid wide>{list.map((r) => <BookingTile key={r.id} row={r} variant={variantLabel(r, options)} hideActions />)}</BookingTilesGrid>
-            ) : <p className="rounded-2xl bg-[#F9FAFB] py-8 text-center text-[14px] text-[#6B7280]">No bookings here.</p>}
+            ) : <p className="rounded-xl bg-[#F9FAFB] py-8 text-center text-pt-body text-pt-muted">No bookings here.</p>}
           </section>
         ) : null}
       </div>

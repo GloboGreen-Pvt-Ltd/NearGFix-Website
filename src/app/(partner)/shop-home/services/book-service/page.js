@@ -292,23 +292,23 @@ import { focusField, registerField } from '@/lib/formFocus';
 import { notifyError, notifySuccess } from '@/lib/toast';
 
 const FOCUS_RING =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] focus-visible:ring-offset-2';
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2';
 // Page-local, compact tokens — see file header for why these aren't the
 // shared FIELD_INPUT_CLS/CardShell used elsewhere in the dashboard.
 // 16px text below sm so iOS Safari doesn't auto-zoom on focus.
 const COMPACT_INPUT_CLS =
-  'w-full rounded-xl border border-[#ECECEC] bg-white px-3.5 py-3 text-base text-[#111111] sm:text-sm placeholder:text-[#98A2B3] transition focus:border-[#035C6C] focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-[#ECECEC] disabled:cursor-not-allowed disabled:bg-[#F3F3F3] disabled:text-[#98A2B3]';
+  'w-full rounded-xl border border-pt-line bg-white px-3.5 py-3 text-base text-pt-ink sm:text-sm placeholder:text-[#98A2B3] transition focus:border-pt-primary focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-pt-line disabled:cursor-not-allowed disabled:bg-[#F3F3F3] disabled:text-[#98A2B3]';
 // Same box, with room carved out on the left for a leading icon (see
 // IconField, below) — used wherever a field shows one, so the input text
 // never sits underneath the icon.
 const ICON_INPUT_CLS = cx(COMPACT_INPUT_CLS, 'pl-10');
 // Booking Confirmation action rows (Assign Technician / Share Receipt / Barcode Print).
 const CONFIRM_ACTION_CLS = cx(
-  'group flex items-center gap-3 rounded-2xl border border-[#ECECEC] bg-white px-4 py-3 text-left transition hover:border-[#035C6C]/50 hover:bg-[#E5F3F5]',
+  'group flex items-center gap-3 rounded-xl border border-pt-line bg-white px-4 py-3 text-left transition hover:border-[#035C6C]/50 hover:bg-pt-tint',
   FOCUS_RING,
 );
 const CONFIRM_ACTION_ICON_CLS =
-  'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C] transition group-hover:bg-white';
+  'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-primary transition group-hover:bg-white';
 
 // Per-service Price/Warranty in "Add Issue / Service" (below) — neither has
 // a field on repair-services or the booking payload's `services` array
@@ -557,10 +557,10 @@ function sectionForField(field) {
 
 function ReceiptSection({ label, icon: Icon, last = false, children }) {
   return (
-    <div className={cx('overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white', !last && 'mb-4')}>
-      <p className="flex items-center gap-2 border-b border-[#E5E7EB] bg-[#F7FAFB] px-4 py-2.5 text-[17px] font-extrabold text-[#111111]">
-        <span className="-ml-4 h-6 w-[4px] shrink-0 rounded-r-full bg-[#035C6C]" aria-hidden="true" />
-        {Icon ? <Icon className="h-5 w-5 text-[#035C6C]" aria-hidden="true" /> : null}
+    <div className={cx('overflow-hidden rounded-xl border border-pt-line bg-white', !last && 'mb-4')}>
+      <p className="flex items-center gap-2 border-b border-pt-line bg-[#F7FAFB] px-4 py-2.5 text-[17px] font-semibold text-pt-ink">
+        <span className="-ml-4 h-6 w-[4px] shrink-0 rounded-r-full bg-pt-primary" aria-hidden="true" />
+        {Icon ? <Icon className="h-5 w-5 text-pt-primary" aria-hidden="true" /> : null}
         {label}
       </p>
       <div className="divide-y divide-[#F1F2F4] px-4 py-1">{children}</div>
@@ -573,10 +573,10 @@ function ReceiptRow({ icon: Icon, label, value, bold = false }) {
   return (
     <div className="flex items-start gap-3 py-2">
       <span className="flex w-40 shrink-0 items-start gap-2.5 text-[14px] text-[#344054] sm:w-52">
-        {Icon ? <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#035C6C]" aria-hidden="true" /> : null}
+        {Icon ? <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-pt-primary" aria-hidden="true" /> : null}
         <span className="min-w-0 break-words">{label}</span>
       </span>
-      <span className={cx('min-w-0 flex-1 break-words text-right text-[14.5px] leading-5 text-[#111111]', bold ? 'font-extrabold' : 'font-semibold')}>
+      <span className={cx('min-w-0 flex-1 break-words text-right text-[14.5px] leading-5 text-pt-ink', bold ? 'font-semibold' : 'font-semibold')}>
         {value || value === 0 ? value : '—'}
       </span>
     </div>
@@ -635,7 +635,7 @@ function BookingSuccessBurst({ onDone }) {
           </span>
         ))}
         <div
-          className="bs-anim absolute left-1/2 top-1/2 -ml-[64px] -mt-[64px] flex h-32 w-32 items-center justify-center rounded-full bg-[#035C6C] shadow-[0_12px_32px_rgba(3,92,108,0.28)]"
+          className="bs-anim absolute left-1/2 top-1/2 -ml-[64px] -mt-[64px] flex h-32 w-32 items-center justify-center rounded-full bg-pt-primary shadow-[0_12px_32px_rgba(3,92,108,0.28)]"
           style={{ animation: 'bsPop 520ms cubic-bezier(.2,.9,.3,1.2) both' }}
         >
           <svg viewBox="0 0 52 52" className="h-16 w-16" aria-hidden="true">
@@ -652,7 +652,7 @@ function BookingSuccessBurst({ onDone }) {
           </svg>
         </div>
       </div>
-      <p className="bs-anim -mt-4 text-[18px] font-extrabold text-[#111111]" style={{ animation: 'bsFade 400ms 650ms both' }}>
+      <p className="bs-anim -mt-4 text-pt-section font-semibold text-pt-ink" style={{ animation: 'bsFade 400ms 650ms both' }}>
         Booking Confirmed
       </p>
     </div>,
@@ -671,7 +671,7 @@ function FoldCard({ id, icon: Icon, title, summary, invalid = false, open, onTog
               type="button"
               onClick={onToggle}
               aria-expanded="true"
-              className={cx('inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-[#035C6C] hover:bg-[#E5F3F5]', FOCUS_RING)}
+              className={cx('inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-pt-primary hover:bg-pt-tint', FOCUS_RING)}
             >
               Fold {title}
               <ChevronDown className="h-3.5 w-3.5 rotate-180" aria-hidden="true" />
@@ -685,18 +685,18 @@ function FoldCard({ id, icon: Icon, title, summary, invalid = false, open, onTog
           onClick={onToggle}
           aria-expanded="false"
           className={cx(
-            'flex w-full items-center gap-3 rounded-[22px] border bg-[#F3F3F3] p-4 text-left transition hover:border-[#C7E6EA] sm:p-5',
-            invalid ? 'border-[#F84141]' : 'border-[#ECECEC]',
+            'flex w-full items-center gap-3 rounded-xl border bg-[#F3F3F3] p-4 text-left transition hover:border-[#C7E6EA] sm:p-5',
+            invalid ? 'border-[#F84141]' : 'border-pt-line',
             FOCUS_RING,
           )}
         >
           <Icon3D flat icon={Icon} tone="green" size="md" />
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] font-bold text-[#111111]">{title}</p>
-            <p className={cx('truncate text-xs', invalid ? 'text-[#F84141]' : 'text-[#666666]')}>{summary}</p>
+            <p className="text-[15px] font-bold text-pt-ink">{title}</p>
+            <p className={cx('truncate text-xs', invalid ? 'text-[#F84141]' : 'text-pt-muted')}>{summary}</p>
           </div>
-          <span className="shrink-0 text-xs font-bold text-[#035C6C]">Edit</span>
-          <ChevronDown className="h-4 w-4 shrink-0 text-[#666666]" aria-hidden="true" />
+          <span className="shrink-0 text-xs font-bold text-pt-primary">Edit</span>
+          <ChevronDown className="h-4 w-4 shrink-0 text-pt-muted" aria-hidden="true" />
         </button>
       )}
     </div>
@@ -707,7 +707,7 @@ function Section({ title, subtitle, icon: Icon, action, children, className }) {
   return (
     <section
       className={cx(
-        'relative overflow-hidden rounded-[22px] border border-[#ECECEC] bg-[#F3F3F3] p-4 sm:p-5',
+        'relative overflow-hidden rounded-xl border border-pt-line bg-[#F3F3F3] p-4 sm:p-5',
         className,
       )}
     >
@@ -715,8 +715,8 @@ function Section({ title, subtitle, icon: Icon, action, children, className }) {
         <div className="relative mb-4 flex flex-wrap items-center gap-3">
           {Icon ? <Icon3D flat icon={Icon} tone="green" size="md" /> : null}
           <div className="min-w-0">
-            <h2 className="break-words text-[17px] font-bold text-[#111111]">{title}</h2>
-            {subtitle ? <p className="mt-0.5 text-xs text-[#666666]">{subtitle}</p> : null}
+            <h2 className="break-words text-[17px] font-bold text-pt-ink">{title}</h2>
+            {subtitle ? <p className="mt-0.5 text-xs text-pt-muted">{subtitle}</p> : null}
           </div>
           {action ? <div className="ml-auto shrink-0">{action}</div> : null}
         </div>
@@ -739,7 +739,7 @@ function IconField({ icon: Icon, children }) {
 function FormField({ label, required, error, fieldRef, className, children }) {
   return (
     <div ref={fieldRef} className={className}>
-      <label className="mb-1 block text-[0.7rem] font-semibold uppercase tracking-wide text-[#666666]">
+      <label className="mb-1 block text-[0.7rem] font-semibold uppercase tracking-wide text-pt-muted">
         {label}
         {required ? <span className="text-red-500"> *</span> : null}
       </label>
@@ -806,13 +806,13 @@ function useCustomerSuggest({ value, directory, onPick }) {
     props: { onFocus: () => setOpen(true), onInput: () => setOpen(true), onKeyDown: (e) => { if (e.key === 'Escape') setOpen(false); }, autoComplete: 'off' },
     ref,
     list: open && term.length >= MIN_SEARCH_LENGTH ? (
-      <div className="absolute left-0 top-[calc(100%+0.25rem)] z-30 w-full min-w-[260px] rounded-xl border border-[#ECECEC] bg-white p-1.5 shadow-[0_12px_28px_rgba(16,24,40,0.12)]">
-        {loading && !matches.length ? <p className="px-2 py-1.5 text-[12.5px] text-[#6B7280]">Searching…</p> : null}
-        {!loading && !matches.length ? <p className="px-2 py-1.5 text-[12.5px] text-[#6B7280]">No existing customer — continue as a new customer.</p> : null}
+      <div className="absolute left-0 top-[calc(100%+0.25rem)] z-30 w-full min-w-[260px] rounded-xl border border-pt-line bg-white p-1.5 shadow-[0_12px_28px_rgba(16,24,40,0.12)]">
+        {loading && !matches.length ? <p className="px-2 py-1.5 text-[12.5px] text-pt-muted">Searching…</p> : null}
+        {!loading && !matches.length ? <p className="px-2 py-1.5 text-[12.5px] text-pt-muted">No existing customer — continue as a new customer.</p> : null}
         {matches.map((c) => (
           <button key={c.key || c.phone} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { onPick(c); setOpen(false); }} className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm transition hover:bg-[#F8F8F8]">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[10px] font-bold text-[#035C6C]">{initials(c.name)}</span>
-            <span className="min-w-0 flex-1"><span className="block truncate font-medium text-[#111111]">{c.name || 'Customer'}</span><span className="block truncate text-xs text-[#666666]">{c.phone || 'No phone'}</span></span>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pt-tint text-[10px] font-bold text-pt-primary">{initials(c.name)}</span>
+            <span className="min-w-0 flex-1"><span className="block truncate font-medium text-pt-ink">{c.name || 'Customer'}</span><span className="block truncate text-xs text-pt-muted">{c.phone || 'No phone'}</span></span>
           </button>
         ))}
       </div>
@@ -824,17 +824,17 @@ function CustomerSearch({ directory, onPick, onNewNumber }) {
   const [q, setQ] = useState('');
   const { term, matches, loading } = useCustomerMatches(q, directory);  return (
     <div>
-      <label className="flex h-11 items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 focus-within:border-[#035C6C]">
-        <Search className="h-[18px] w-[18px] shrink-0 text-[#6B7280]" aria-hidden="true" />
+      <label className="flex h-11 items-center gap-2.5 rounded-xl border border-pt-line bg-[#F9FAFB] px-3.5 focus-within:border-pt-primary">
+        <Search className="h-[18px] w-[18px] shrink-0 text-pt-muted" aria-hidden="true" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value.slice(0, 40))}
           placeholder="Search by mobile number or name"
           aria-label="Search customer by mobile number or name"
-          className="min-w-0 flex-1 bg-transparent text-base text-[#111111] outline-none placeholder:text-[#9CA3AF] sm:text-sm"
+          className="min-w-0 flex-1 bg-transparent text-base text-pt-ink outline-none placeholder:text-[#9CA3AF] sm:text-sm"
         />
         {q ? (
-          <button type="button" onClick={() => setQ('')} aria-label="Clear search" className={cx('rounded-full p-0.5 text-[#6B7280]', FOCUS_RING)}>
+          <button type="button" onClick={() => setQ('')} aria-label="Clear search" className={cx('rounded-full p-0.5 text-pt-muted', FOCUS_RING)}>
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         ) : null}
@@ -853,12 +853,12 @@ function CustomerSearch({ directory, onPick, onNewNumber }) {
               aria-label={`Use ${c.name || 'customer'}`}
               className={cx('flex min-h-[52px] items-center gap-2.5 rounded-xl border border-[#C7E6EA] bg-white px-3 text-left transition hover:bg-[#F8FBFB]', FOCUS_RING)}
             >
-              <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[#E5F3F5]">
-                <User className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />
+              <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-pt-tint">
+                <User className="h-4 w-4 text-pt-primary" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13.5px] font-extrabold text-[#111111]">{c.name || 'Customer'}</span>
-                <span className="block truncate text-[12px] text-[#6B7280]">{c.phone}</span>
+                <span className="block truncate text-[13.5px] font-semibold text-pt-ink">{c.name || 'Customer'}</span>
+                <span className="block truncate text-[12px] text-pt-muted">{c.phone}</span>
               </span>
               <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-[#609138]/15 px-2 py-0.5 text-[10.5px] font-bold text-[#4B7A2B]">
                 <Check className="h-[11px] w-[11px]" strokeWidth={3} aria-hidden="true" />
@@ -868,9 +868,9 @@ function CustomerSearch({ directory, onPick, onNewNumber }) {
           ))}
         </div>
       ) : term.length >= 2 && loading ? (
-        <p className="mt-2 text-[12px] font-semibold text-[#6B7280]">Searching customers…</p>
+        <p className="mt-2 text-[12px] font-semibold text-pt-muted">Searching customers…</p>
       ) : term.length >= 2 ? (
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-semibold text-[#035C6C]">
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-semibold text-pt-primary">
           <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
           <span>New customer — enter the details below</span>
           {/^\d{10}$/.test(term) ? (
@@ -880,7 +880,7 @@ function CustomerSearch({ directory, onPick, onNewNumber }) {
                 onNewNumber(term);
                 setQ('');
               }}
-              className={cx('rounded-full bg-[#035C6C] px-2.5 py-0.5 text-[11.5px] font-bold text-white', FOCUS_RING)}
+              className={cx('rounded-full bg-pt-primary px-2.5 py-0.5 text-[11.5px] font-bold text-white', FOCUS_RING)}
             >
               Use {term}
             </button>
@@ -916,7 +916,7 @@ function CustomerNameField({ value, onChangeText, directory, onPick }) {
 
   return (
     <div ref={wrapRef} className="relative">
-      <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#035C6C]" aria-hidden="true" />
+      <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-pt-primary" aria-hidden="true" />
       <input
         className={ICON_INPUT_CLS}
         value={value}
@@ -929,7 +929,7 @@ function CustomerNameField({ value, onChangeText, directory, onPick }) {
         autoComplete="off"
       />
       {open && matches.length > 0 ? (
-        <div className="absolute left-0 top-[calc(100%+0.25rem)] z-30 w-full min-w-[260px] rounded-xl border border-[#ECECEC] bg-white p-1.5 shadow-[0_12px_28px_rgba(16,24,40,0.12)]">
+        <div className="absolute left-0 top-[calc(100%+0.25rem)] z-30 w-full min-w-[260px] rounded-xl border border-pt-line bg-white p-1.5 shadow-[0_12px_28px_rgba(16,24,40,0.12)]">
           <p className="px-2 pb-1 pt-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-[#98A2B3]">Previous customers</p>
           {matches.map((c) => (
             <button
@@ -941,12 +941,12 @@ function CustomerNameField({ value, onChangeText, directory, onPick }) {
               }}
               className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm transition hover:bg-[#F8F8F8]"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-[10px] font-bold text-[#035C6C]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-[10px] font-bold text-pt-primary">
                 {initials(c.name)}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium text-[#111111]">{c.name}</span>
-                <span className="block truncate text-xs text-[#666666]">
+                <span className="block truncate font-medium text-pt-ink">{c.name}</span>
+                <span className="block truncate text-xs text-pt-muted">
                   {c.phone || 'No phone'} · {c.totalBookings} booking{c.totalBookings === 1 ? '' : 's'}
                 </span>
               </span>
@@ -984,12 +984,12 @@ function Thumb({ url, name, size = 'h-7 w-7' }) {
   }, [url]);
   const src = resolveMediaUrl(url);
   return src && !broken ? (
-    <span className={cx('inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#ECECEC] bg-white p-0.5', size)}>
+    <span className={cx('inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-pt-line bg-white p-0.5', size)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- master-data brand/model images, remote S3 URLs. */}
       <img src={src} alt={name || ''} onError={() => setBroken(true)} className="block h-full max-h-full w-full max-w-full object-contain" />
     </span>
   ) : (
-    <span className={cx('inline-flex shrink-0 items-center justify-center rounded-lg border border-[#ECECEC] bg-[#F8F8F8] text-[#98A2B3]', size)}>
+    <span className={cx('inline-flex shrink-0 items-center justify-center rounded-lg border border-pt-line bg-[#F8F8F8] text-[#98A2B3]', size)}>
       <Smartphone className="h-1/2 w-1/2" aria-hidden="true" />
     </span>
   );
@@ -1001,7 +1001,7 @@ function Thumb({ url, name, size = 'h-7 w-7' }) {
 function DeviceField({ label, required = false, optional = false, children }) {
   return (
     <div>
-      <p className="mb-2 text-[13.5px] font-bold text-[#111111]">
+      <p className="mb-2 text-[13.5px] font-bold text-pt-ink">
         {label}
         {required ? <span className="text-red-500"> *</span> : null}
         {optional ? <span className="font-medium text-[#9CA3AF]"> (optional)</span> : null}
@@ -1013,7 +1013,7 @@ function DeviceField({ label, required = false, optional = false, children }) {
 
 function TickBadge() {
   return (
-    <span className="absolute right-1.5 top-1.5 z-10 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#035C6C] text-white" aria-hidden="true">
+    <span className="absolute right-1.5 top-1.5 z-10 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-pt-primary text-white" aria-hidden="true">
       <Check className="h-[11px] w-[11px]" strokeWidth={3} />
     </span>
   );
@@ -1021,7 +1021,7 @@ function TickBadge() {
 
 function OtherIcon() {
   return (
-    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F3F4F6] text-[#035C6C]">
+    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F3F4F6] text-pt-primary">
       <Plus className="h-5 w-5" aria-hidden="true" />
     </span>
   );
@@ -1037,13 +1037,13 @@ function OptionCard({ on, onClick, label, className, children }) {
       className={cx(
         'relative flex min-h-[96px] min-w-0 flex-col items-center justify-center gap-2 rounded-[14px] border px-2 py-3 text-center transition',
         FOCUS_RING,
-        on ? 'border-[1.5px] border-[#035C6C] bg-[#E5F3F5]' : 'border-[#E5E7EB] bg-white hover:border-[#035C6C]/50',
+        on ? 'border-[1.5px] border-pt-primary bg-pt-tint' : 'border-pt-line bg-white hover:border-[#035C6C]/50',
         className,
       )}
     >
       {on ? <TickBadge /> : null}
       {children}
-      <span className={cx('line-clamp-2 break-words text-[12.5px] leading-tight', on ? 'font-bold text-[#024A57]' : 'font-medium text-[#111111]')}>{label}</span>
+      <span className={cx('line-clamp-2 break-words text-[12.5px] leading-tight', on ? 'font-bold text-[#024A57]' : 'font-medium text-pt-ink')}>{label}</span>
     </button>
   );
 }
@@ -1058,7 +1058,7 @@ function ChipTile({ on, onClick, children }) {
       className={cx(
         'flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-[13px] transition',
         FOCUS_RING,
-        on ? 'border-[1.5px] border-[#035C6C] bg-[#E5F3F5] font-bold text-[#024A57]' : 'border-[#E5E7EB] bg-white font-medium text-[#111111] hover:border-[#035C6C]/50',
+        on ? 'border-[1.5px] border-pt-primary bg-pt-tint font-bold text-[#024A57]' : 'border-pt-line bg-white font-medium text-pt-ink hover:border-[#035C6C]/50',
       )}
     >
       {children}
@@ -1069,18 +1069,18 @@ function ChipTile({ on, onClick, children }) {
 /** A picked level, folded: image, name, and Change to re-open its list. */
 function PickedCard({ image, title, subtitle, onChange, wide = false }) {
   return (
-    <div className="flex items-center gap-3 rounded-[14px] border-[1.5px] border-[#035C6C] bg-[#E5F3F5] p-3">
+    <div className="flex items-center gap-3 rounded-[14px] border-[1.5px] border-pt-primary bg-pt-tint p-3">
       <span className={cx('flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white', wide ? 'h-14 w-28 px-2' : 'h-14 w-14')}>
         <PickImage url={image} name={title} className={wide ? 'h-11 w-full' : 'h-12 w-12'} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-bold text-[#111111]">{title}</p>
-        {subtitle ? <p className="truncate text-xs text-[#6B7280]">{subtitle}</p> : null}
+        <p className="truncate text-[15px] font-bold text-pt-ink">{title}</p>
+        {subtitle ? <p className="truncate text-xs text-pt-muted">{subtitle}</p> : null}
       </div>
       <button
         type="button"
         onClick={onChange}
-        className={cx('inline-flex h-9 shrink-0 items-center gap-1 rounded-xl border border-[#C7E6EA] bg-white px-3.5 text-[13px] font-bold text-[#035C6C] transition hover:border-[#035C6C]', FOCUS_RING)}
+        className={cx('inline-flex h-9 shrink-0 items-center gap-1 rounded-xl border border-[#C7E6EA] bg-white px-3.5 text-[13px] font-bold text-pt-primary transition hover:border-pt-primary', FOCUS_RING)}
       >
         Change
       </button>
@@ -1104,9 +1104,9 @@ function TypeSheet({ sheet, onClose }) {
         onSubmit={done}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.key === 'Escape' && onClose()}
-        className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl"
+        className="w-full max-w-sm rounded-xl bg-white p-5 shadow-pt-pop"
       >
-        <p className="text-[16px] font-extrabold text-[#111111]">{sheet.title}</p>
+        <p className="text-[16px] font-semibold text-pt-ink">{sheet.title}</p>
         {/* eslint-disable-next-line jsx-a11y/no-autofocus -- the popup exists only to take this one value. */}
         <input
           autoFocus
@@ -1115,13 +1115,13 @@ function TypeSheet({ sheet, onClose }) {
           placeholder={sheet.placeholder}
           aria-label={sheet.title}
           maxLength={60}
-          className="mt-3 h-11 w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 text-base text-[#111111] outline-none placeholder:text-[#9CA3AF] focus:border-[#035C6C] sm:text-sm"
+          className="mt-3 h-11 w-full rounded-xl border border-pt-line bg-white px-3.5 text-base text-pt-ink outline-none placeholder:text-[#9CA3AF] focus:border-pt-primary sm:text-sm"
         />
         <div className="mt-4 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className={cx('h-10 rounded-xl border border-[#E5E7EB] px-4 text-sm font-semibold text-[#111111]', FOCUS_RING)}>
+          <button type="button" onClick={onClose} className={cx('h-10 rounded-xl border border-pt-line px-4 text-sm font-semibold text-pt-ink', FOCUS_RING)}>
             Cancel
           </button>
-          <button type="submit" disabled={!value.trim()} className={cx('h-10 rounded-xl bg-[#035C6C] px-5 text-sm font-bold text-white disabled:opacity-50', FOCUS_RING)}>
+          <button type="submit" disabled={!value.trim()} className={cx('h-10 rounded-xl bg-pt-primary px-5 text-sm font-bold text-white disabled:opacity-50', FOCUS_RING)}>
             Use
           </button>
         </div>
@@ -1140,12 +1140,12 @@ function PickImage({ url, name, className }) {
     // eslint-disable-next-line @next/next/no-img-element -- master-data category/brand/model images, remote S3 URLs.
     <img src={url} alt="" loading="lazy" onError={() => setBroken(true)} className={cx('object-contain', className)} />
   ) : (
-    <span className={cx('flex items-center justify-center rounded-xl bg-[#F3F3F3] text-sm font-bold text-[#035C6C]', className)}>{initials(name)}</span>
+    <span className={cx('flex items-center justify-center rounded-xl bg-[#F3F3F3] text-sm font-bold text-pt-primary', className)}>{initials(name)}</span>
   );
 }
 
 function ColorSwatch({ hex, size = 'h-7 w-7' }) {
-  return <span className={cx('shrink-0 rounded-full border border-[#ECECEC]', size)} style={{ backgroundColor: hex }} aria-hidden="true" />;
+  return <span className={cx('shrink-0 rounded-full border border-pt-line', size)} style={{ backgroundColor: hex }} aria-hidden="true" />;
 }
 
 const DOW_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -1275,7 +1275,7 @@ function ReadyByPicker({ value, onChange }) {
   };
 
   return (
-    <div className="rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] p-4">
+    <div className="rounded-xl border border-pt-line bg-[#F8F8F8] p-4">
       <div className="flex items-center justify-between">
         <button
           type="button"
@@ -1286,7 +1286,7 @@ function ReadyByPicker({ value, onChange }) {
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
-        <p className="text-sm font-bold text-[#111111]">
+        <p className="text-sm font-bold text-pt-ink">
           {MO_FULL[viewDate.getMonth()]}, {viewDate.getFullYear()}
         </p>
         <button
@@ -1301,7 +1301,7 @@ function ReadyByPicker({ value, onChange }) {
 
       <div className="mt-3 grid grid-cols-7 gap-y-1.5 text-center">
         {DOW_SHORT.map((d) => (
-          <span key={d} className="text-[0.65rem] font-bold uppercase tracking-wide text-[#666666]">
+          <span key={d} className="text-[0.65rem] font-bold uppercase tracking-wide text-pt-muted">
             {d}
           </span>
         ))}
@@ -1318,14 +1318,14 @@ function ReadyByPicker({ value, onChange }) {
               className={cx(
                 'mx-auto flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold transition sm:h-8 sm:w-8',
                 selected
-                  ? 'bg-[#035C6C] text-white'
+                  ? 'bg-pt-primary text-white'
                   : disabled
                     ? 'cursor-not-allowed text-[#D0D5DD]'
                     : !inMonth
                       ? 'text-[#98A2B3] hover:bg-[#F8F8F8]'
                       : isToday
-                        ? 'text-[#035C6C] hover:bg-[#F8F8F8]'
-                        : 'text-[#111111] hover:bg-[#F8F8F8]',
+                        ? 'text-pt-primary hover:bg-[#F8F8F8]'
+                        : 'text-pt-ink hover:bg-[#F8F8F8]',
               )}
             >
               {date.getDate()}
@@ -1336,10 +1336,10 @@ function ReadyByPicker({ value, onChange }) {
 
       <div className="mt-4 grid grid-cols-3 gap-3">
         <div>
-          <p className="mb-1 text-[0.65rem] font-bold uppercase tracking-wide text-[#666666]">Hour</p>
+          <p className="mb-1 text-[0.65rem] font-bold uppercase tracking-wide text-pt-muted">Hour</p>
           <select
             aria-label="Ready by hour"
-            className="w-full rounded-lg border border-[#D0D5DD] bg-[#F3F3F3] px-2.5 py-2 text-base font-semibold text-[#111111] focus:outline-none sm:text-sm focus:ring-2 focus:ring-[#ECECEC]"
+            className="w-full rounded-lg border border-[#D0D5DD] bg-[#F3F3F3] px-2.5 py-2 text-base font-semibold text-pt-ink focus:outline-none sm:text-sm focus:ring-2 focus:ring-pt-line"
             value={hour12}
             onChange={(e) => setTime(Number(e.target.value), minute, ampm)}
           >
@@ -1351,10 +1351,10 @@ function ReadyByPicker({ value, onChange }) {
           </select>
         </div>
         <div>
-          <p className="mb-1 text-[0.65rem] font-bold uppercase tracking-wide text-[#666666]">Minute</p>
+          <p className="mb-1 text-[0.65rem] font-bold uppercase tracking-wide text-pt-muted">Minute</p>
           <select
             aria-label="Ready by minute"
-            className="w-full rounded-lg border border-[#D0D5DD] bg-[#F3F3F3] px-2.5 py-2 text-base font-semibold text-[#111111] focus:outline-none sm:text-sm focus:ring-2 focus:ring-[#ECECEC]"
+            className="w-full rounded-lg border border-[#D0D5DD] bg-[#F3F3F3] px-2.5 py-2 text-base font-semibold text-pt-ink focus:outline-none sm:text-sm focus:ring-2 focus:ring-pt-line"
             value={minute}
             onChange={(e) => setTime(hour12, Number(e.target.value), ampm)}
           >
@@ -1366,10 +1366,10 @@ function ReadyByPicker({ value, onChange }) {
           </select>
         </div>
         <div>
-          <p className="mb-1 text-[0.65rem] font-bold uppercase tracking-wide text-[#666666]">AM / PM</p>
+          <p className="mb-1 text-[0.65rem] font-bold uppercase tracking-wide text-pt-muted">AM / PM</p>
           <select
             aria-label="Ready by AM or PM"
-            className="w-full rounded-lg border border-[#D0D5DD] bg-[#F3F3F3] px-2.5 py-2 text-base font-semibold text-[#111111] focus:outline-none sm:text-sm focus:ring-2 focus:ring-[#ECECEC]"
+            className="w-full rounded-lg border border-[#D0D5DD] bg-[#F3F3F3] px-2.5 py-2 text-base font-semibold text-pt-ink focus:outline-none sm:text-sm focus:ring-2 focus:ring-pt-line"
             value={ampm}
             onChange={(e) => setTime(hour12, minute, e.target.value)}
           >
@@ -1380,7 +1380,7 @@ function ReadyByPicker({ value, onChange }) {
       </div>
 
       <div className="mt-4 rounded-xl bg-[#F8F8F8] px-4 py-3">
-        <p className="text-sm font-bold text-[#035C6C]">
+        <p className="text-sm font-bold text-pt-primary">
           {DOW_SHORT[value.getDay()]}, {value.getDate()} {MO[value.getMonth()]} – {hour12}:{pad2(minute)} {ampm}
         </p>
         <p className="text-xs text-[#5C8F74]">{relativeFromNow(value, now)}</p>
@@ -1406,12 +1406,12 @@ function DateTimeSheet({ title, description, confirmLabel, initialValue, onConfi
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={onClose}>
       <div
-        className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-3xl"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto mb-3 h-1 w-10 shrink-0 rounded-full bg-[#EAECF0] sm:hidden" />
-        <h2 className="text-lg font-bold text-[#111111]">{title}</h2>
-        <p className="mt-1 text-sm text-[#666666]">{description}</p>
+        <h2 className="text-lg font-bold text-pt-ink">{title}</h2>
+        <p className="mt-1 text-sm text-pt-muted">{description}</p>
 
         <div className="mt-4">
           <ReadyByPicker value={draft} onChange={setDraft} />
@@ -1420,7 +1420,7 @@ function DateTimeSheet({ title, description, confirmLabel, initialValue, onConfi
         <button
           type="button"
           onClick={() => onConfirm(draft)}
-          className={cx('mt-4 w-full rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-bold text-[#111111] transition hover:bg-[#E5B11A]', FOCUS_RING)}
+          className={cx('mt-4 w-full rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-bold text-pt-ink transition hover:bg-[#E5B11A]', FOCUS_RING)}
         >
           {confirmLabel}
         </button>
@@ -1443,12 +1443,12 @@ function DurationSheet({ initialMinutes, onConfirm, onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={onClose}>
       <div
-        className="max-h-[90dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-3xl"
+        className="max-h-[90dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto mb-3 h-1 w-10 shrink-0 rounded-full bg-[#EAECF0] sm:hidden" />
-        <h2 className="text-lg font-bold text-[#111111]">Duration</h2>
-        <p className="mt-1 text-sm text-[#666666]">How long will this repair take?</p>
+        <h2 className="text-lg font-bold text-pt-ink">Duration</h2>
+        <p className="mt-1 text-sm text-pt-muted">How long will this repair take?</p>
 
         <div className="mt-4 grid grid-cols-3 gap-2">
           {DURATION_PRESETS.map((p) => (
@@ -1459,8 +1459,8 @@ function DurationSheet({ initialMinutes, onConfirm, onClose }) {
               className={cx(
                 'rounded-xl border px-3 py-2.5 text-sm font-bold transition',
                 mode === 'preset' && initialMinutes === p.minutes
-                  ? 'border-[#035C6C] bg-[#F8F8F8] text-[#035C6C]'
-                  : 'border-[#ECECEC] text-[#344054] hover:border-[#ECECEC]',
+                  ? 'border-pt-primary bg-[#F8F8F8] text-pt-primary'
+                  : 'border-pt-line text-[#344054] hover:border-pt-line',
               )}
             >
               {p.label}
@@ -1471,7 +1471,7 @@ function DurationSheet({ initialMinutes, onConfirm, onClose }) {
             onClick={() => setMode('custom')}
             className={cx(
               'rounded-xl border px-3 py-2.5 text-sm font-bold transition',
-              mode === 'custom' ? 'border-[#035C6C] bg-[#F8F8F8] text-[#035C6C]' : 'border-[#ECECEC] text-[#344054] hover:border-[#ECECEC]',
+              mode === 'custom' ? 'border-pt-primary bg-[#F8F8F8] text-pt-primary' : 'border-pt-line text-[#344054] hover:border-pt-line',
             )}
           >
             Custom
@@ -1481,31 +1481,31 @@ function DurationSheet({ initialMinutes, onConfirm, onClose }) {
         {mode === 'custom' ? (
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div>
-              <p className="mb-1 text-[0.65rem] font-bold uppercase tracking-wide text-[#666666]">Hours</p>
+              <p className="mb-1 text-[0.65rem] font-bold uppercase tracking-wide text-pt-muted">Hours</p>
               <input
                 type="number"
                 min={0}
                 max={999}
                 value={customHours}
                 onChange={(e) => setCustomHours(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full rounded-lg border border-[#D0D5DD] bg-[#F3F3F3] px-2.5 py-2 text-base font-semibold text-[#111111] focus:outline-none sm:text-sm focus:ring-2 focus:ring-[#ECECEC]"
+                className="w-full rounded-lg border border-[#D0D5DD] bg-[#F3F3F3] px-2.5 py-2 text-base font-semibold text-pt-ink focus:outline-none sm:text-sm focus:ring-2 focus:ring-pt-line"
               />
             </div>
             <div>
-              <p className="mb-1 text-[0.65rem] font-bold uppercase tracking-wide text-[#666666]">Minutes</p>
+              <p className="mb-1 text-[0.65rem] font-bold uppercase tracking-wide text-pt-muted">Minutes</p>
               <input
                 type="number"
                 min={0}
                 max={59}
                 value={customMinutes}
                 onChange={(e) => setCustomMinutes(Math.min(59, Math.max(0, Number(e.target.value) || 0)))}
-                className="w-full rounded-lg border border-[#D0D5DD] bg-[#F3F3F3] px-2.5 py-2 text-base font-semibold text-[#111111] focus:outline-none sm:text-sm focus:ring-2 focus:ring-[#ECECEC]"
+                className="w-full rounded-lg border border-[#D0D5DD] bg-[#F3F3F3] px-2.5 py-2 text-base font-semibold text-pt-ink focus:outline-none sm:text-sm focus:ring-2 focus:ring-pt-line"
               />
             </div>
             <button
               type="button"
               onClick={() => onConfirm(Math.max(1, customHours * 60 + customMinutes))}
-              className={cx('col-span-2 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-bold text-[#111111] transition hover:bg-[#E5B11A]', FOCUS_RING)}
+              className={cx('col-span-2 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-bold text-pt-ink transition hover:bg-[#E5B11A]', FOCUS_RING)}
             >
               Apply
             </button>
@@ -1636,7 +1636,7 @@ function VoiceNoteCard({ voice, readOnly = false }) {
         <button
           type="button"
           onClick={startRecording}
-          className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#F3BF23] px-4 py-3.5 text-sm font-bold text-[#111111] transition hover:bg-[#E5B11A]"
+          className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#F3BF23] px-4 py-3.5 text-sm font-bold text-pt-ink transition hover:bg-[#E5B11A]"
         >
           <Mic className="h-[18px] w-[18px]" aria-hidden="true" />
           Record voice note
@@ -1664,19 +1664,19 @@ function VoiceNoteCard({ voice, readOnly = false }) {
       ) : (
         <div className="space-y-2">
           <div className="flex items-center gap-3 rounded-xl bg-[#F8F8F8] px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#035C6C]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-pt-primary">
               <Music2 className="h-4 w-4" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-[#111111]">Voice Note</p>
-              <p className="text-xs text-[#666666]">{fmt(seconds)}</p>
+              <p className="text-sm font-bold text-pt-ink">Voice Note</p>
+              <p className="text-xs text-pt-muted">{fmt(seconds)}</p>
             </div>
           </div>
           <div className={cx('grid gap-2', readOnly ? 'grid-cols-1' : 'grid-cols-2')}>
             <button
               type="button"
               onClick={togglePlay}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#D0D5DD] bg-white px-3 py-2.5 text-sm font-bold text-[#035C6C] transition hover:bg-[#F8F8F8]"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#D0D5DD] bg-white px-3 py-2.5 text-sm font-bold text-pt-primary transition hover:bg-[#F8F8F8]"
             >
               {isPlaying ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
               {isPlaying ? 'Pause' : 'Play'}
@@ -1742,14 +1742,14 @@ function PhotoTile({ slot, url, uploading, invalid, fieldRef, onUpload, onRemove
         }}
       />
       {url ? (
-        <div className="relative h-28 w-full overflow-hidden rounded-2xl border-2 border-[#035C6C] bg-[#E5F3F5]">
+        <div className="relative h-28 w-full overflow-hidden rounded-xl border-2 border-pt-primary bg-pt-tint">
           {slot.video ? (
             <>
               {/* #t=0.1 makes the browser paint a frame instead of a blank box. */}
               <video src={`${url}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" />
               <span className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 text-white">
                 <Video className="h-6 w-6" aria-hidden="true" />
-                <span className="mt-1 text-[9px] font-extrabold tracking-widest">VIDEO</span>
+                <span className="mt-1 text-[9px] font-semibold tracking-widest">VIDEO</span>
               </span>
             </>
           ) : (
@@ -1764,7 +1764,7 @@ function PhotoTile({ slot, url, uploading, invalid, fieldRef, onUpload, onRemove
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
-          <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-0.5 rounded-full bg-[#035C6C] px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-white">
+          <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-0.5 rounded-full bg-pt-primary px-1.5 py-0.5 text-[9px] font-semibold uppercase text-white">
             <CheckCircle2 className="h-2.5 w-2.5" aria-hidden="true" /> Added
           </span>
         </div>
@@ -1775,29 +1775,29 @@ function PhotoTile({ slot, url, uploading, invalid, fieldRef, onUpload, onRemove
           disabled={uploading}
           aria-label={`Add ${slot.label}${slot.video ? ' video' : ' photo'}`}
           className={cx(
-            'flex h-28 w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed transition disabled:cursor-not-allowed',
+            'flex h-28 w-full flex-col items-center justify-center rounded-xl border-2 border-dashed transition disabled:cursor-not-allowed',
             FOCUS_RING,
             invalid ? 'border-red-300 bg-red-50/40' : 'border-[#D0D5DD] bg-[#F8F8F8] hover:border-[#035C6C]/60',
           )}
         >
           {uploading ? (
             <>
-              <Loader2 className="h-5 w-5 animate-spin text-[#035C6C]" aria-hidden="true" />
+              <Loader2 className="h-5 w-5 animate-spin text-pt-primary" aria-hidden="true" />
               <span className="mt-2 text-xs font-semibold text-[#98A2B3]">Uploading…</span>
             </>
           ) : (
             <>
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#035C6C] shadow-sm">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-pt-primary shadow-sm">
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
-              <span className="mt-2 inline-flex items-center gap-0.5 text-xs font-extrabold text-[#035C6C]">
+              <span className="mt-2 inline-flex items-center gap-0.5 text-xs font-semibold text-pt-primary">
                 <Plus className="h-3 w-3" aria-hidden="true" /> Add
               </span>
             </>
           )}
         </button>
       )}
-      <p className="mt-1.5 text-center text-[13px] font-bold text-[#111111]">
+      <p className="mt-1.5 text-center text-[13px] font-bold text-pt-ink">
         {slot.label}
         {slot.required ? <span className="text-red-500"> *</span> : null}
       </p>
@@ -1829,7 +1829,7 @@ function IssueCategoryRow({
   const name = category.displayName || category.name || 'Repair Category';
 
   return (
-    <div className="self-start overflow-hidden rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] transition">
+    <div className="self-start overflow-hidden rounded-xl border border-pt-line bg-[#F8F8F8] transition">
       <button
         type="button"
         onClick={onToggleExpand}
@@ -1839,19 +1839,19 @@ function IssueCategoryRow({
         <span
           className={cx(
             'flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition',
-            selectedCount > 0 ? 'bg-[#035C6C] text-white' : 'bg-[#F8F8F8] text-[#035C6C]',
+            selectedCount > 0 ? 'bg-pt-primary text-white' : 'bg-[#F8F8F8] text-pt-primary',
           )}
         >
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-sm font-bold text-[#111111]">{name}</span>
+            <span className="truncate text-sm font-bold text-pt-ink">{name}</span>
           </span>
-          <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#666666]">
+          <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-pt-muted">
             {services.length} option{services.length === 1 ? '' : 's'}
             {selectedCount > 0 ? (
-              <span className="inline-flex items-center rounded-full bg-[#F8F8F8] px-2 py-0.5 text-[0.68rem] font-bold text-[#035C6C]">
+              <span className="inline-flex items-center rounded-full bg-[#F8F8F8] px-2 py-0.5 text-[0.68rem] font-bold text-pt-primary">
                 {selectedCount} selected
               </span>
             ) : null}
@@ -1862,7 +1862,7 @@ function IssueCategoryRow({
 
       <div className={cx('grid transition-all duration-200 ease-out', expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
         <div className="overflow-hidden">
-          <div className="space-y-2 border-t border-dashed border-[#ECECEC] px-3 py-3">
+          <div className="space-y-2 border-t border-dashed border-pt-line px-3 py-3">
             {services.length === 0 ? (
               <p className="text-xs text-[#98A2B3]">No services listed under this category yet.</p>
             ) : (
@@ -1875,15 +1875,15 @@ function IssueCategoryRow({
                       key={s.id}
                       className={cx(
                         'overflow-hidden rounded-xl border transition',
-                        checked ? 'border-[#035C6C] bg-[#F8F8F8]' : 'border-[#ECECEC] bg-white hover:border-[#ECECEC]',
+                        checked ? 'border-pt-primary bg-[#F8F8F8]' : 'border-pt-line bg-white hover:border-pt-line',
                       )}
                     >
                       <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                        <span className={cx('flex min-w-0 items-center gap-2.5 text-sm font-semibold', checked ? 'text-[#035C6C]' : 'text-[#344054]')}>
+                        <span className={cx('flex min-w-0 items-center gap-2.5 text-sm font-semibold', checked ? 'text-pt-primary' : 'text-[#344054]')}>
                           <span
                             className={cx(
                               'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition',
-                              checked ? 'bg-[#035C6C] text-white' : 'bg-[#F3F3F3] text-[#035C6C]',
+                              checked ? 'bg-pt-primary text-white' : 'bg-[#F3F3F3] text-pt-primary',
                             )}
                           >
                             <ServiceIcon className="h-4 w-4" aria-hidden="true" />
@@ -1898,8 +1898,8 @@ function IssueCategoryRow({
                           className={cx(
                             'inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition',
                             checked
-                              ? 'border border-[#D0D5DD] bg-white text-[#666666] hover:border-red-300 hover:bg-red-50 hover:text-red-600'
-                              : 'bg-[#035C6C] text-white hover:bg-[#035C6C]',
+                              ? 'border border-[#D0D5DD] bg-white text-pt-muted hover:border-red-300 hover:bg-red-50 hover:text-red-600'
+                              : 'bg-pt-primary text-white hover:bg-pt-primary',
                             FOCUS_RING,
                           )}
                         >
@@ -1916,7 +1916,7 @@ function IssueCategoryRow({
                       </div>
 
                       {checked ? (
-                        <div className="space-y-3 border-t border-dashed border-[#ECECEC] bg-white px-3.5 py-3.5">
+                        <div className="space-y-3 border-t border-dashed border-pt-line bg-white px-3.5 py-3.5">
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,180px)_1fr] sm:items-end">
                             <div>
                               <label className="mb-1.5 block text-xs font-semibold text-[#344054]" htmlFor={`svc-price-${s.id}`}>
@@ -1932,7 +1932,7 @@ function IssueCategoryRow({
                                   value={draftPrices[s.id] || ''}
                                   onChange={(e) => onDraftPriceChange(s.id, e.target.value)}
                                   placeholder="0"
-                                  className={cx(COMPACT_INPUT_CLS, 'h-10 pl-7 text-sm font-semibold text-[#111111]')}
+                                  className={cx(COMPACT_INPUT_CLS, 'h-10 pl-7 text-sm font-semibold text-pt-ink')}
                                 />
                               </div>
                             </div>
@@ -1949,7 +1949,7 @@ function IssueCategoryRow({
                                       aria-pressed={active}
                                       className={cx(
                                         'h-10 rounded-full border px-3.5 text-xs font-bold transition',
-                                        active ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#D0D5DD] bg-white text-[#344054] hover:border-[#ECECEC]',
+                                        active ? 'border-pt-primary bg-pt-primary text-white' : 'border-[#D0D5DD] bg-white text-[#344054] hover:border-pt-line',
                                       )}
                                     >
                                       {months} Months
@@ -3524,7 +3524,7 @@ export default function BookServicePage() {
           {existingCustomer && existingCustomer === form.customerMobile ? (
             <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#609138]/15 px-2 py-0.5 text-[11px] font-bold text-[#4B7A2B]"><Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />Existing Customer</span>
           ) : form.customerMobile.length === 10 ? (
-            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#E5F3F5] px-2 py-0.5 text-[11px] font-bold text-[#035C6C]"><UserPlus className="h-3 w-3" aria-hidden="true" />New Customer</span>
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-pt-tint px-2 py-0.5 text-[11px] font-bold text-pt-primary"><UserPlus className="h-3 w-3" aria-hidden="true" />New Customer</span>
           ) : null}
         </FormField>
         <FormField label="Alternative Mobile Number" error={fieldErrors.customerAltMobile} fieldRef={registerField(fieldRefs, 'customerAltMobile')}>
@@ -3544,20 +3544,20 @@ export default function BookServicePage() {
         </FormField>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-[14px] border border-[#E5E7EB]">
+      <div className="mt-4 overflow-hidden rounded-[14px] border border-pt-line">
         <button
           type="button"
           onClick={() => setMoreDetailsOpen((v) => !v)}
           aria-expanded={moreDetailsShown}
           className={cx('flex min-h-[48px] w-full items-center gap-2 bg-[#F9FAFB] px-3.5 text-left', FOCUS_RING)}
         >
-          <span className="flex-1 text-[13.5px] font-bold text-[#111111]">
-            More Details <span className="font-normal text-[#6B7280]">(Optional)</span>
+          <span className="flex-1 text-[13.5px] font-bold text-pt-ink">
+            More Details <span className="font-normal text-pt-muted">(Optional)</span>
           </span>
           {moreDetailsFilled ? (
-            <span className="rounded-full bg-[#E5F3F5] px-2 py-0.5 text-[10.5px] font-extrabold text-[#035C6C]">{moreDetailsFilled} added</span>
+            <span className="rounded-full bg-pt-tint px-2 py-0.5 text-[10.5px] font-semibold text-pt-primary">{moreDetailsFilled} added</span>
           ) : null}
-          <ChevronDown className={cx('h-[18px] w-[18px] text-[#111111] transition', moreDetailsShown && 'rotate-180')} aria-hidden="true" />
+          <ChevronDown className={cx('h-[18px] w-[18px] text-pt-ink transition', moreDetailsShown && 'rotate-180')} aria-hidden="true" />
         </button>
         {moreDetailsShown ? (
           <div className="bg-white p-3.5">
@@ -3611,7 +3611,7 @@ export default function BookServicePage() {
           ) : categoriesLoading ? (
             <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
                 {[0,1,2,3,4,5].map((i) => (
-                  <div key={i} className="h-[96px] animate-pulse rounded-[14px] border border-[#E5E7EB] bg-white" />
+                  <div key={i} className="h-[96px] animate-pulse rounded-[14px] border border-pt-line bg-white" />
                 ))}
               </div>
           ) : categoriesError ? (
@@ -3649,7 +3649,7 @@ export default function BookServicePage() {
             ) : brandsLoading ? (
               <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
                 {[0,1,2,3,4,5,6,7,8,9,10,11].map((i) => (
-                  <div key={i} className="h-[96px] animate-pulse rounded-[14px] border border-[#E5E7EB] bg-white" />
+                  <div key={i} className="h-[96px] animate-pulse rounded-[14px] border border-pt-line bg-white" />
                 ))}
               </div>
             ) : brandsError ? (
@@ -3662,9 +3662,9 @@ export default function BookServicePage() {
               </p>
             ) : (
               <>
-                <label className="mb-3 flex h-10 w-full items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3.5 focus-within:border-[#035C6C] sm:w-72">
+                <label className="mb-3 flex h-10 w-full items-center gap-2 rounded-xl border border-pt-line bg-white px-3.5 focus-within:border-pt-primary sm:w-72">
                   <Search className="h-4 w-4 shrink-0 text-[#98A2B3]" aria-hidden="true" />
-                  <input value={brandQuery} onChange={(e) => setBrandQuery(e.target.value)} placeholder="Search brand" aria-label="Search brand" className="min-w-0 flex-1 bg-transparent text-base text-[#111111] outline-none placeholder:text-[#98A2B3] sm:text-sm" />
+                  <input value={brandQuery} onChange={(e) => setBrandQuery(e.target.value)} placeholder="Search brand" aria-label="Search brand" className="min-w-0 flex-1 bg-transparent text-base text-pt-ink outline-none placeholder:text-[#98A2B3] sm:text-sm" />
                 </label>
                 <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
                   {visibleBrands.map((brand) => (
@@ -3688,7 +3688,7 @@ export default function BookServicePage() {
                   </OptionCard>
                 </div>
                 {brandQuery.trim() && !visibleBrands.length ? (
-                  <p className="mt-2 text-xs text-[#6B7280]">No brand matches “{brandQuery.trim()}” — tap Other to type it.</p>
+                  <p className="mt-2 text-xs text-pt-muted">No brand matches “{brandQuery.trim()}” — tap Other to type it.</p>
                 ) : null}
               </>
             )}
@@ -3708,7 +3708,7 @@ export default function BookServicePage() {
             ) : modelsLoading ? (
               <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
                 {[0,1,2,3,4,5,6,7,8,9].map((i) => (
-                  <div key={i} className="h-[150px] animate-pulse rounded-[14px] border border-[#E5E7EB] bg-white" />
+                  <div key={i} className="h-[150px] animate-pulse rounded-[14px] border border-pt-line bg-white" />
                 ))}
               </div>
             ) : modelsError ? (
@@ -3722,7 +3722,7 @@ export default function BookServicePage() {
             ) : (
               <>
                 {categoryModels.length ? (
-                  <label className="mb-3 flex h-10 w-full items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3.5 focus-within:border-[#035C6C] sm:w-72">
+                  <label className="mb-3 flex h-10 w-full items-center gap-2 rounded-xl border border-pt-line bg-white px-3.5 focus-within:border-pt-primary sm:w-72">
                     <Search className="h-4 w-4 shrink-0 text-[#98A2B3]" aria-hidden="true" />
                     <input
                       value={modelQuery}
@@ -3732,7 +3732,7 @@ export default function BookServicePage() {
                       }}
                       placeholder="Search model"
                       aria-label="Search model"
-                      className="min-w-0 flex-1 bg-transparent text-base text-[#111111] outline-none placeholder:text-[#98A2B3] sm:text-sm"
+                      className="min-w-0 flex-1 bg-transparent text-base text-pt-ink outline-none placeholder:text-[#98A2B3] sm:text-sm"
                     />
                   </label>
                 ) : null}
@@ -3753,7 +3753,7 @@ export default function BookServicePage() {
                           className={cx(
                             'rounded-xl border px-3.5 py-1.5 text-[13px] font-semibold transition',
                             FOCUS_RING,
-                            on ? 'border-[#035C6C] bg-[#E5F3F5] text-[#024A57]' : 'border-[#E5E7EB] bg-white text-[#344054] hover:border-[#035C6C]/50',
+                            on ? 'border-pt-primary bg-pt-tint text-[#024A57]' : 'border-pt-line bg-white text-[#344054] hover:border-[#035C6C]/50',
                           )}
                         >
                           {sr.name}
@@ -3771,7 +3771,7 @@ export default function BookServicePage() {
                         key={model.id}
                         className={cx(
                           'relative flex min-w-0 flex-col items-center gap-2 rounded-[14px] border p-3 text-center transition',
-                          on ? 'border-[1.5px] border-[#035C6C] bg-[#E5F3F5]' : 'border-[#E5E7EB] bg-white hover:border-[#035C6C]/50',
+                          on ? 'border-[1.5px] border-pt-primary bg-pt-tint' : 'border-pt-line bg-white hover:border-[#035C6C]/50',
                         )}
                       >
                         {/* Whole card selects (stretched button); the image sits above it and opens the full-screen preview. */}
@@ -3791,7 +3791,7 @@ export default function BookServicePage() {
                         >
                           <PickImage url={model.imageUrl} name={model.name} className="h-20 w-full sm:h-24" />
                         </button>
-                        <span className={cx('pointer-events-none relative line-clamp-2 break-words text-[13px] leading-tight', on ? 'font-bold text-[#024A57]' : 'font-semibold text-[#111111]')}>{model.name}</span>
+                        <span className={cx('pointer-events-none relative line-clamp-2 break-words text-[13px] leading-tight', on ? 'font-bold text-[#024A57]' : 'font-semibold text-pt-ink')}>{model.name}</span>
                       </div>
                     );
                   })}
@@ -3817,16 +3817,16 @@ export default function BookServicePage() {
                     <button
                       type="button"
                       onClick={() => setModelLimit((n) => n + 24)}
-                      className={cx('rounded-xl border border-[#E5E7EB] bg-white px-5 py-2 text-[13px] font-bold text-[#035C6C] transition hover:border-[#035C6C]', FOCUS_RING)}
+                      className={cx('rounded-xl border border-pt-line bg-white px-5 py-2 text-[13px] font-bold text-pt-primary transition hover:border-pt-primary', FOCUS_RING)}
                     >
                       Show more models ({visibleModels.length - modelLimit})
                     </button>
                   </div>
                 ) : null}
                 {!categoryModels.length ? (
-                  <p className="mt-2 text-xs text-[#6B7280]">No models listed for this brand — tap Other to type it.</p>
+                  <p className="mt-2 text-xs text-pt-muted">No models listed for this brand — tap Other to type it.</p>
                 ) : modelQuery.trim() && !visibleModels.length ? (
-                  <p className="mt-2 text-xs text-[#6B7280]">No model matches “{modelQuery.trim()}” — tap Other to type it.</p>
+                  <p className="mt-2 text-xs text-pt-muted">No model matches “{modelQuery.trim()}” — tap Other to type it.</p>
                 ) : null}
               </>
             )}
@@ -3860,12 +3860,12 @@ export default function BookServicePage() {
                       })
                     }
                   >
-                    <Plus className="h-4 w-4 shrink-0 text-[#035C6C]" aria-hidden="true" />
+                    <Plus className="h-4 w-4 shrink-0 text-pt-primary" aria-hidden="true" />
                     <span className="truncate">{form.color && !modelColors.includes(form.color) ? form.color : 'Other'}</span>
                   </ChipTile>
                 </div>
               ) : (
-                <input value={form.color} onChange={(e) => set('color', e.target.value)} placeholder="Enter colour, e.g. Sea Green" aria-label="Color" maxLength={40} className="h-11 w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 text-base text-[#111111] outline-none placeholder:text-[#9CA3AF] focus:border-[#035C6C] sm:text-sm" />
+                <input value={form.color} onChange={(e) => set('color', e.target.value)} placeholder="Enter colour, e.g. Sea Green" aria-label="Color" maxLength={40} className="h-11 w-full rounded-xl border border-pt-line bg-white px-3.5 text-base text-pt-ink outline-none placeholder:text-[#9CA3AF] focus:border-pt-primary sm:text-sm" />
               )}
             </DeviceField>
 
@@ -3891,12 +3891,12 @@ export default function BookServicePage() {
                       })
                     }
                   >
-                    <Plus className="h-4 w-4 shrink-0 text-[#035C6C]" aria-hidden="true" />
+                    <Plus className="h-4 w-4 shrink-0 text-pt-primary" aria-hidden="true" />
                     <span className="truncate">{form.variant && !modelVariants.includes(form.variant) ? form.variant : 'Other'}</span>
                   </ChipTile>
                 </div>
               ) : (
-                <input value={form.variant} onChange={(e) => set('variant', e.target.value)} placeholder="Enter storage & RAM, e.g. 8 GB + 128 GB" aria-label="Storage and RAM" maxLength={40} className="h-11 w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 text-base text-[#111111] outline-none placeholder:text-[#9CA3AF] focus:border-[#035C6C] sm:text-sm" />
+                <input value={form.variant} onChange={(e) => set('variant', e.target.value)} placeholder="Enter storage & RAM, e.g. 8 GB + 128 GB" aria-label="Storage and RAM" maxLength={40} className="h-11 w-full rounded-xl border border-pt-line bg-white px-3.5 text-base text-pt-ink outline-none placeholder:text-[#9CA3AF] focus:border-pt-primary sm:text-sm" />
               )}
             </DeviceField>
           </>
@@ -3963,7 +3963,7 @@ export default function BookServicePage() {
                   className={cx(
                     // Square card that fits whatever space the header/footer
                     // leave — portrait phone, landscape phone, tablet, desktop.
-                    'relative aspect-square h-full max-h-[640px] max-w-full overflow-hidden rounded-2xl bg-white transition-transform duration-200',
+                    'relative aspect-square h-full max-h-[640px] max-w-full overflow-hidden rounded-xl bg-white transition-transform duration-200',
                     devicePreviewVisible ? 'scale-100' : 'scale-95',
                   )}
                 >
@@ -3992,7 +3992,7 @@ export default function BookServicePage() {
                         }}
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-3xl font-bold text-[#035C6C]">{initials(previewModel.name)}</div>
+                      <div className="flex h-full w-full items-center justify-center text-3xl font-bold text-pt-primary">{initials(previewModel.name)}</div>
                     )}
                   </div>
 
@@ -4044,7 +4044,7 @@ export default function BookServicePage() {
               </div>
 
               <footer onClick={(e) => e.stopPropagation()} className="shrink-0 px-4 pb-4 pt-3 sm:px-7 sm:pb-7 sm:pt-4 [@media(max-height:480px)]:pb-2 [@media(max-height:480px)]:pt-1">
-                <p className="line-clamp-2 text-center text-base font-extrabold text-white sm:text-lg">{deviceTitle(form.brandName, previewModel.name)}</p>
+                <p className="line-clamp-2 text-center text-base font-semibold text-white sm:text-lg">{deviceTitle(form.brandName, previewModel.name)}</p>
                 {previewIndex >= 0 ? (
                   <>
                     {visibleModels.length > 1 ? (
@@ -4058,7 +4058,7 @@ export default function BookServicePage() {
                         selectModel(previewModel);
                         closeDevicePreview();
                       }}
-                      className="mx-auto mt-3 flex w-full max-w-xl items-center justify-center rounded-full bg-[#035C6C] px-5 py-3.5 text-base font-semibold text-white transition hover:bg-[#035C6C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:mt-4 sm:py-4 [@media(max-height:480px)]:mt-2 [@media(max-height:480px)]:py-2.5"
+                      className="mx-auto mt-3 flex w-full max-w-xl items-center justify-center rounded-full bg-pt-primary px-5 py-3.5 text-base font-semibold text-white transition hover:bg-pt-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:mt-4 sm:py-4 [@media(max-height:480px)]:mt-2 [@media(max-height:480px)]:py-2.5"
                     >
                       Select this product
                     </button>
@@ -4096,19 +4096,19 @@ export default function BookServicePage() {
           only as fallback, device icon last) in a fixed 56px box. Never a
           hardcoded sample. */}
       {form.brandName || form.modelName ? (
-        <div className="rounded-xl border border-[#ECECEC] bg-white p-4">
-          <div className="flex items-center gap-3 border-b border-dashed border-[#ECECEC] pb-4">
+        <div className="rounded-xl border border-pt-line bg-white p-4">
+          <div className="flex items-center gap-3 border-b border-dashed border-pt-line pb-4">
             <Thumb url={selectedDeviceImage} name={[form.brandName, form.modelName].filter(Boolean).join(' ')} size="h-14 w-14" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-[#666666]">{[deviceCategoryName, form.brandName].filter(Boolean).join(' · ') || 'Device'}</p>
-              <p className="truncate text-sm font-bold text-[#111111]">{form.modelName || 'Model not selected'}</p>
+              <p className="truncate text-xs font-semibold text-pt-muted">{[deviceCategoryName, form.brandName].filter(Boolean).join(' · ') || 'Device'}</p>
+              <p className="truncate text-sm font-bold text-pt-ink">{form.modelName || 'Model not selected'}</p>
             </div>
           </div>
           <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
             {deviceInfoDetails.map((row) => (
               <div key={row.label} className="min-w-0">
-                <dt className="text-[0.7rem] font-semibold uppercase tracking-wide text-[#666666]">{row.label}</dt>
-                <dd className={cx('mt-1 flex items-center gap-1.5 text-sm font-bold', row.value ? 'text-[#111111]' : 'text-[#98A2B3]')}>
+                <dt className="text-[0.7rem] font-semibold uppercase tracking-wide text-pt-muted">{row.label}</dt>
+                <dd className={cx('mt-1 flex items-center gap-1.5 text-sm font-bold', row.value ? 'text-pt-ink' : 'text-[#98A2B3]')}>
                   {row.swatch ? (
                     <span className="h-3 w-3 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: row.swatch }} aria-hidden="true" />
                   ) : null}
@@ -4163,17 +4163,17 @@ export default function BookServicePage() {
                 <span
                   className={cx(
                     'flex h-5 w-5 shrink-0 items-center justify-center rounded-full',
-                    on ? 'bg-[#035C6C] text-white' : 'border-[1.5px] border-[#B8B8B8] bg-white',
+                    on ? 'bg-pt-primary text-white' : 'border-[1.5px] border-[#B8B8B8] bg-white',
                   )}
                 >
                   {on ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" /> : null}
                 </span>
-                <span className="truncate text-[14px] text-[#111111]">{opt.key === 'NONE' ? 'None' : opt.title}</span>
+                <span className="truncate text-[14px] text-pt-ink">{opt.key === 'NONE' ? 'None' : opt.title}</span>
               </button>
               {on && opt.key !== 'NONE' ? (
-                <button type="button" onClick={() => setLockModalOpen(true)} className={cx('max-w-[50%] shrink-0 truncate rounded-md text-[12.5px] text-[#6B7280]', FOCUS_RING)}>
+                <button type="button" onClick={() => setLockModalOpen(true)} className={cx('max-w-[50%] shrink-0 truncate rounded-md text-[12.5px] text-pt-muted', FOCUS_RING)}>
                   {lockValueValid ? '•'.repeat(Math.min(String(form.devicePin || '').length, 8)) : 'Not entered'}{' '}
-                  <span className="font-bold text-[#035C6C]">Edit</span>
+                  <span className="font-bold text-pt-primary">Edit</span>
                 </button>
               ) : null}
             </div>
@@ -4190,11 +4190,11 @@ export default function BookServicePage() {
                   aria-modal="true"
                   aria-label={`Enter ${lockLabel}`}
                   onMouseDown={(e) => e.stopPropagation()}
-                  className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[22px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_24px_60px_rgba(30,30,30,0.25)] sm:rounded-[22px]"
+                  className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[22px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_24px_60px_rgba(30,30,30,0.25)] sm:rounded-xl"
                 >
                   <div className="mb-3 flex items-center justify-between">
-                    <p className="text-[17px] font-extrabold text-[#111111]">{`Enter ${lockLabel}`}</p>
-                    <button type="button" onClick={() => setLockModalOpen(false)} aria-label="Close" className="rounded-full p-2 text-[#98A2B3] hover:bg-[#F3F3F3] hover:text-[#111111] sm:p-1.5">
+                    <p className="text-[17px] font-semibold text-pt-ink">{`Enter ${lockLabel}`}</p>
+                    <button type="button" onClick={() => setLockModalOpen(false)} aria-label="Close" className="rounded-full p-2 text-[#98A2B3] hover:bg-[#F3F3F3] hover:text-pt-ink sm:p-1.5">
                       <X className="h-5 w-5" aria-hidden="true" />
                     </button>
                   </div>
@@ -4218,7 +4218,7 @@ export default function BookServicePage() {
                         type="button"
                         onClick={() => setShowSecret((v) => !v)}
                         aria-label={showSecret ? 'Hide PIN' : 'Show PIN'}
-                        className="shrink-0 rounded-lg border border-[#D0D5DD] p-2.5 text-[#666666] transition hover:bg-[#F3F3F3]"
+                        className="shrink-0 rounded-lg border border-[#D0D5DD] p-2.5 text-pt-muted transition hover:bg-[#F3F3F3]"
                       >
                         {showSecret ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                       </button>
@@ -4248,7 +4248,7 @@ export default function BookServicePage() {
                         type="button"
                         onClick={() => setShowSecret((v) => !v)}
                         aria-label={showSecret ? 'Hide password' : 'Show password'}
-                        className="shrink-0 rounded-lg border border-[#D0D5DD] p-2.5 text-[#666666] transition hover:bg-[#F3F3F3]"
+                        className="shrink-0 rounded-lg border border-[#D0D5DD] p-2.5 text-pt-muted transition hover:bg-[#F3F3F3]"
                       >
                         {showSecret ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                       </button>
@@ -4263,8 +4263,8 @@ export default function BookServicePage() {
               ) : form.deviceSecurityType === 'Pattern' ? (
                 <div>
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <p className="text-[0.7rem] font-semibold uppercase tracking-wide text-[#666666]">Draw Pattern</p>
-                    <button type="button" onClick={clearPattern} className="text-xs font-bold text-[#035C6C]">
+                    <p className="text-[0.7rem] font-semibold uppercase tracking-wide text-pt-muted">Draw Pattern</p>
+                    <button type="button" onClick={clearPattern} className="text-xs font-bold text-pt-primary">
                       Clear pattern
                     </button>
                   </div>
@@ -4281,7 +4281,7 @@ export default function BookServicePage() {
                       SVG under the dots (viewBox 3×3: dot n sits at its column/
                       row centre), plus a live line to the pointer while dragging. */}
                   <div
-                    className="relative mx-auto aspect-square w-full max-w-[300px] touch-none select-none rounded-2xl bg-[#F9FAFB]"
+                    className="relative mx-auto aspect-square w-full max-w-[300px] touch-none select-none rounded-xl bg-[#F9FAFB]"
                     onPointerDown={(e) => {
                       const dotEl = e.target.closest('[data-pattern-dot]');
                       if (!dotEl) return;
@@ -4348,12 +4348,12 @@ export default function BookServicePage() {
                               aria-label={`Pattern dot ${dot}`}
                               className={cx(
                                 'flex h-14 w-14 items-center justify-center rounded-full border-2 transition',
-                                active ? 'border-[#035C6C] bg-[#035C6C]' : 'border-[#D0D5DD] bg-white hover:border-[#035C6C]/50',
+                                active ? 'border-pt-primary bg-pt-primary' : 'border-[#D0D5DD] bg-white hover:border-[#035C6C]/50',
                                 order === 0 && 'ring-4 ring-[#035C6C]/20',
                               )}
                             >
                               {active ? (
-                                <span className="text-[13px] font-extrabold text-white">{order + 1}</span>
+                                <span className="text-[13px] font-semibold text-white">{order + 1}</span>
                               ) : (
                                 <span className="h-3 w-3 rounded-full bg-[#D0D5DD]" />
                               )}
@@ -4363,7 +4363,7 @@ export default function BookServicePage() {
                       })}
                     </div>
                   </div>
-                  <p className="text-center text-xs text-[#666666]">
+                  <p className="text-center text-xs text-pt-muted">
                     {patternDots.length ? `Pattern: ${patternDots.join(' → ')}` : 'Drag or tap at least 4 dots in sequence.'}
                   </p>
                   {patternDots.length > 0 && patternDots.length < 4 ? (
@@ -4388,7 +4388,7 @@ export default function BookServicePage() {
                         setLockModalOpen(false);
                         if (fieldErrors.devicePin) setFieldErrors((prev) => ({ ...prev, devicePin: undefined }));
                       }}
-                      className="h-11 flex-1 rounded-xl bg-[#F3BF23] text-sm font-bold text-[#111111] transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="h-11 flex-1 rounded-xl bg-[#F3BF23] text-sm font-bold text-pt-ink transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Save
                     </button>
@@ -4410,15 +4410,15 @@ export default function BookServicePage() {
    */
   const missingPartsSection = (
     <Section title="Device Missing Parts" icon={ListChecks}>
-      <p className="-mt-1 mb-4 text-xs text-[#666666]">Inspect and flag the device condition.</p>
+      <p className="-mt-1 mb-4 text-xs text-pt-muted">Inspect and flag the device condition.</p>
 
       <div className="mb-4 grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-[#ECECEC] bg-white p-3 text-center">
-          <p className="text-lg font-extrabold text-[#111111]">{flaggedPartsCount}</p>
-          <p className="text-xs text-[#666666]">Parts Flagged</p>
+        <div className="rounded-xl border border-pt-line bg-white p-3 text-center">
+          <p className="text-lg font-semibold text-pt-ink">{flaggedPartsCount}</p>
+          <p className="text-xs text-pt-muted">Parts Flagged</p>
         </div>
-        <div className="flex flex-col items-center justify-center rounded-xl border border-[#ECECEC] bg-[#F8F8F8] p-3 text-center">
-          <p className="text-xs font-bold text-[#035C6C]">Inspection in progress</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-pt-line bg-[#F8F8F8] p-3 text-center">
+          <p className="text-xs font-bold text-pt-primary">Inspection in progress</p>
         </div>
       </div>
 
@@ -4432,22 +4432,22 @@ export default function BookServicePage() {
           return (
             <div
               key={item.key}
-              className={cx('flex flex-col rounded-xl border p-3.5 transition', flagged ? 'border-[#035C6C] bg-[#F8F8F8]' : 'border-[#ECECEC] bg-white')}
+              className={cx('flex flex-col rounded-xl border p-3.5 transition', flagged ? 'border-pt-primary bg-[#F8F8F8]' : 'border-pt-line bg-white')}
             >
               <div className="flex items-center gap-3">
                 <span
                   className={cx(
                     'flex h-10 w-10 shrink-0 items-center justify-center rounded-full',
-                    flagged ? 'bg-[#035C6C] text-white' : 'bg-[#F8F8F8] text-[#035C6C]',
+                    flagged ? 'bg-pt-primary text-white' : 'bg-[#F8F8F8] text-pt-primary',
                   )}
                 >
                   <item.icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-[#111111]">{item.title}</p>
-                  <p className="text-xs text-[#666666]">{item.subtitle}</p>
+                  <p className="text-sm font-bold text-pt-ink">{item.title}</p>
+                  <p className="text-xs text-pt-muted">{item.subtitle}</p>
                 </div>
-                <span className={cx('h-2.5 w-2.5 shrink-0 rounded-full', flagged ? 'bg-[#035C6C]' : 'bg-[#D0D5DD]')} aria-hidden="true" />
+                <span className={cx('h-2.5 w-2.5 shrink-0 rounded-full', flagged ? 'bg-pt-primary' : 'bg-[#D0D5DD]')} aria-hidden="true" />
               </div>
               <div className="mt-auto grid grid-cols-2 gap-2 pt-3">
                 <button
@@ -4456,7 +4456,7 @@ export default function BookServicePage() {
                   aria-pressed={status === 'missing'}
                   className={cx(
                     'rounded-full border px-3 py-1.5 text-xs font-bold transition',
-                    status === 'missing' ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#D0D5DD] bg-white text-[#344054] hover:border-[#ECECEC]',
+                    status === 'missing' ? 'border-pt-primary bg-pt-primary text-white' : 'border-[#D0D5DD] bg-white text-[#344054] hover:border-pt-line',
                   )}
                 >
                   Missing
@@ -4467,7 +4467,7 @@ export default function BookServicePage() {
                   aria-pressed={status === 'damaged'}
                   className={cx(
                     'rounded-full border px-3 py-1.5 text-xs font-bold transition',
-                    status === 'damaged' ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#D0D5DD] bg-white text-[#344054] hover:border-[#ECECEC]',
+                    status === 'damaged' ? 'border-pt-primary bg-pt-primary text-white' : 'border-[#D0D5DD] bg-white text-[#344054] hover:border-pt-line',
                   )}
                 >
                   Damaged
@@ -4485,7 +4485,7 @@ export default function BookServicePage() {
   const othersOpen = expandedIssueCategories.includes(OTHERS_KEY);
   const customIssueName = customIssueDraft.name.trim();
   const customIssuesCard = (
-    <div className="overflow-hidden rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] transition">
+    <div className="overflow-hidden rounded-xl border border-pt-line bg-[#F8F8F8] transition">
       <button
         type="button"
         onClick={() => toggleIssueCategory(OTHERS_KEY)}
@@ -4495,17 +4495,17 @@ export default function BookServicePage() {
         <span
           className={cx(
             'flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition',
-            form.customIssues.length ? 'bg-[#035C6C] text-white' : 'bg-[#F8F8F8] text-[#035C6C]',
+            form.customIssues.length ? 'bg-pt-primary text-white' : 'bg-[#F8F8F8] text-pt-primary',
           )}
         >
           <Sparkles className="h-5 w-5" aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-bold text-[#111111]">Others</span>
-          <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#666666]">
+          <span className="block truncate text-sm font-bold text-pt-ink">Others</span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-pt-muted">
             Add a custom issue
             {form.customIssues.length ? (
-              <span className="inline-flex items-center rounded-full bg-[#F8F8F8] px-2 py-0.5 text-[0.68rem] font-bold text-[#035C6C]">
+              <span className="inline-flex items-center rounded-full bg-[#F8F8F8] px-2 py-0.5 text-[0.68rem] font-bold text-pt-primary">
                 {form.customIssues.length} added
               </span>
             ) : null}
@@ -4516,15 +4516,15 @@ export default function BookServicePage() {
 
       <div className={cx('grid transition-all duration-200 ease-out', othersOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
         <div className="overflow-hidden">
-          <div className="space-y-2 border-t border-dashed border-[#ECECEC] px-3 py-3">
+          <div className="space-y-2 border-t border-dashed border-pt-line px-3 py-3">
             {form.customIssues.map((c) => (
-              <div key={c.id} className="flex items-center gap-3 rounded-xl border border-[#035C6C] bg-white px-3.5 py-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#035C6C] text-white">
+              <div key={c.id} className="flex items-center gap-3 rounded-xl border border-pt-primary bg-white px-3.5 py-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-pt-primary text-white">
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-[#111111]">{c.name}</p>
-                  <p className="truncate text-xs text-[#666666]">
+                  <p className="truncate text-sm font-semibold text-pt-ink">{c.name}</p>
+                  <p className="truncate text-xs text-pt-muted">
                     {repairCategoryNames.get(c.categoryId) || 'Others'} ·{' '}
                     {Number(draftServicePrices[c.id]) > 0 ? money(draftServicePrices[c.id]) : 'Price TBD'}
                   </p>
@@ -4533,7 +4533,7 @@ export default function BookServicePage() {
                   type="button"
                   onClick={() => removeCustomIssue(c.id)}
                   className={cx(
-                    'inline-flex shrink-0 items-center gap-1 rounded-full border border-[#D0D5DD] bg-white px-3 py-1.5 text-xs font-bold text-[#666666] transition hover:border-red-300 hover:bg-red-50 hover:text-red-600',
+                    'inline-flex shrink-0 items-center gap-1 rounded-full border border-[#D0D5DD] bg-white px-3 py-1.5 text-xs font-bold text-pt-muted transition hover:border-red-300 hover:bg-red-50 hover:text-red-600',
                     FOCUS_RING,
                   )}
                 >
@@ -4542,9 +4542,9 @@ export default function BookServicePage() {
               </div>
             ))}
 
-            <div className="space-y-3 rounded-xl border border-[#ECECEC] bg-white p-3.5">
+            <div className="space-y-3 rounded-xl border border-pt-line bg-white p-3.5">
               <div>
-                <label className="mb-1.5 block text-[0.7rem] font-bold uppercase tracking-wide text-[#666666]" htmlFor="custom-issue-name">
+                <label className="mb-1.5 block text-[0.7rem] font-bold uppercase tracking-wide text-pt-muted" htmlFor="custom-issue-name">
                   Issue
                 </label>
                 <input
@@ -4565,7 +4565,7 @@ export default function BookServicePage() {
 
               {relevantRepairCategories.length ? (
                 <div>
-                  <p className="mb-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-[#666666]">Condition Category</p>
+                  <p className="mb-1.5 text-[0.7rem] font-bold uppercase tracking-wide text-pt-muted">Condition Category</p>
                   <div className="flex flex-wrap gap-1.5">
                     {relevantRepairCategories.map((c) => {
                       const active = customIssueDraft.categoryId === c.id;
@@ -4577,7 +4577,7 @@ export default function BookServicePage() {
                           aria-pressed={active}
                           className={cx(
                             'rounded-full border px-3 py-1.5 text-xs font-bold transition',
-                            active ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#D0D5DD] bg-white text-[#344054] hover:border-[#035C6C]',
+                            active ? 'border-pt-primary bg-pt-primary text-white' : 'border-[#D0D5DD] bg-white text-[#344054] hover:border-pt-primary',
                           )}
                         >
                           {c.displayName || c.name}
@@ -4589,7 +4589,7 @@ export default function BookServicePage() {
               ) : null}
 
               <div>
-                <label className="mb-1.5 block text-[0.7rem] font-bold uppercase tracking-wide text-[#666666]" htmlFor="custom-issue-price">
+                <label className="mb-1.5 block text-[0.7rem] font-bold uppercase tracking-wide text-pt-muted" htmlFor="custom-issue-price">
                   Price (₹)
                 </label>
                 <div className="relative sm:max-w-xs">
@@ -4602,7 +4602,7 @@ export default function BookServicePage() {
                     value={customIssueDraft.price}
                     onChange={(e) => setCustomIssueField('price', e.target.value)}
                     placeholder="0 (leave blank if price is not decided yet)"
-                    className={cx(COMPACT_INPUT_CLS, 'h-10 pl-7 text-sm font-semibold text-[#111111]')}
+                    className={cx(COMPACT_INPUT_CLS, 'h-10 pl-7 text-sm font-semibold text-pt-ink')}
                   />
                 </div>
               </div>
@@ -4612,7 +4612,7 @@ export default function BookServicePage() {
                 onClick={addCustomIssue}
                 disabled={!customIssueName}
                 className={cx(
-                  'flex w-full items-center justify-center gap-1.5 rounded-full bg-[#035C6C] py-2.5 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-[#035C6C] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#035C6C]',
+                  'flex w-full items-center justify-center gap-1.5 rounded-full bg-pt-primary py-2.5 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-pt-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-pt-primary',
                   FOCUS_RING,
                 )}
               >
@@ -4654,7 +4654,7 @@ export default function BookServicePage() {
   const problemSection = (
     <Section title="Repair Issues" icon={Wrench}>
       <div className="space-y-3">
-        <p className="-mt-1 text-xs text-[#666666]">Search or pick the repair issues for this device — each gets its own price, service charge and warranty.</p>
+        <p className="-mt-1 text-xs text-pt-muted">Search or pick the repair issues for this device — each gets its own price, service charge and warranty.</p>
 
         {!form.categoryId ? (
           <p className="rounded-lg border border-dashed border-[#D0D5DD] bg-[#F3F3F3] px-3 py-4 text-center text-xs text-[#98A2B3]">
@@ -4662,17 +4662,17 @@ export default function BookServicePage() {
           </p>
         ) : (
           <>
-            <label className="flex h-11 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 focus-within:border-[#035C6C]">
-              <Search className="h-[17px] w-[17px] shrink-0 text-[#6B7280]" aria-hidden="true" />
+            <label className="flex h-11 items-center gap-2 rounded-xl border border-pt-line bg-[#F9FAFB] px-3 focus-within:border-pt-primary">
+              <Search className="h-[17px] w-[17px] shrink-0 text-pt-muted" aria-hidden="true" />
               <input
                 value={issueQuery}
                 onChange={(e) => setIssueQuery(e.target.value)}
                 placeholder="Search issue (e.g. display, battery)"
                 aria-label="Search repair issue"
-                className="min-w-0 flex-1 bg-transparent text-base text-[#111111] outline-none placeholder:text-[#9CA3AF] sm:text-[13.5px]"
+                className="min-w-0 flex-1 bg-transparent text-base text-pt-ink outline-none placeholder:text-[#9CA3AF] sm:text-[13.5px]"
               />
               {issueQuery ? (
-                <button type="button" onClick={() => setIssueQuery('')} aria-label="Clear issue search" className={cx('rounded-full p-0.5 text-[#6B7280]', FOCUS_RING)}>
+                <button type="button" onClick={() => setIssueQuery('')} aria-label="Clear issue search" className={cx('rounded-full p-0.5 text-pt-muted', FOCUS_RING)}>
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               ) : null}
@@ -4697,11 +4697,11 @@ export default function BookServicePage() {
                       addOtherIssue(issueQuery.trim());
                       setIssueQuery('');
                     }}
-                    className={cx('flex min-h-[46px] w-full items-center gap-2.5 rounded-xl border border-dashed border-[#035C6C] bg-[#E5F3F5] px-3 text-left text-[13px] text-[#111111]', FOCUS_RING)}
+                    className={cx('flex min-h-[46px] w-full items-center gap-2.5 rounded-xl border border-dashed border-pt-primary bg-pt-tint px-3 text-left text-[13px] text-pt-ink', FOCUS_RING)}
                   >
-                    <MessageSquarePlus className="h-[18px] w-[18px] shrink-0 text-[#035C6C]" strokeWidth={1.75} aria-hidden="true" />
+                    <MessageSquarePlus className="h-[18px] w-[18px] shrink-0 text-pt-primary" strokeWidth={1.75} aria-hidden="true" />
                     <span className="min-w-0 flex-1">
-                      No matching issue — add <span className="font-extrabold">“{issueQuery.trim()}”</span> as Other Issue
+                      No matching issue — add <span className="font-semibold">“{issueQuery.trim()}”</span> as Other Issue
                     </span>
                   </button>
                 ) : null}
@@ -4731,7 +4731,7 @@ export default function BookServicePage() {
                   <button
                     type="button"
                     onClick={() => setShowAllIssueGroups((v) => !v)}
-                    className={cx('mx-auto flex items-center gap-0.5 rounded-md py-1 text-[12.5px] font-bold text-[#035C6C]', FOCUS_RING)}
+                    className={cx('mx-auto flex items-center gap-0.5 rounded-md py-1 text-[12.5px] font-bold text-pt-primary', FOCUS_RING)}
                   >
                     {showAllIssueGroups ? 'Show less' : `View All (${issueGroups.length})`}
                     <ChevronDown className={cx('h-3.5 w-3.5 transition', showAllIssueGroups && 'rotate-180')} aria-hidden="true" />
@@ -4748,8 +4748,8 @@ export default function BookServicePage() {
         {chosenServices.length > 0 ? (
           <div className="pt-1">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <p className="text-[13px] font-extrabold text-[#111111]">Selected Services ({chosenServices.length})</p>
-              <p className={cx('text-[13px] font-extrabold', draftServicesSubtotal > 0 ? 'text-[#035C6C]' : 'text-[#6B7280]')}>
+              <p className="text-[13px] font-semibold text-pt-ink">Selected Services ({chosenServices.length})</p>
+              <p className={cx('text-[13px] font-semibold', draftServicesSubtotal > 0 ? 'text-pt-primary' : 'text-pt-muted')}>
                 {draftServicesSubtotal > 0 ? money(draftServicesSubtotal) : 'Not Estimated'}
               </p>
             </div>
@@ -4775,26 +4775,26 @@ export default function BookServicePage() {
                 );
               })}
             </div>
-            <p className="mt-2 text-[11px] text-[#6B7280]">Price and Service Charge add to the estimate. Notes are saved with the booking; warranty is a note only.</p>
+            <p className="mt-2 text-[11px] text-pt-muted">Price and Service Charge add to the estimate. Notes are saved with the booking; warranty is a note only.</p>
           </div>
         ) : null}
 
         {/* Voice note — the app's collapsible "Record Voice Note (optional)" card, right under the issues. */}
-        <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-3">
+        <div className="rounded-[14px] border border-pt-line bg-white p-3">
           <button
             type="button"
             onClick={() => setVoiceOpen((v) => !v)}
             aria-expanded={voiceExpanded}
             className={cx('flex w-full items-center gap-2.5 rounded-lg text-left', FOCUS_RING)}
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E5F3F5]">
-              <Mic className={cx('h-[18px] w-[18px]', voiceNote.status === 'recording' ? 'text-[#DC2626]' : 'text-[#035C6C]')} aria-hidden="true" />
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pt-tint">
+              <Mic className={cx('h-[18px] w-[18px]', voiceNote.status === 'recording' ? 'text-pt-error' : 'text-pt-primary')} aria-hidden="true" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-bold text-[#111111]">
-                Record Voice Note <span className="text-[12px] font-normal text-[#6B7280]">(optional)</span>
+              <span className="block text-[13px] font-bold text-pt-ink">
+                Record Voice Note <span className="text-[12px] font-normal text-pt-muted">(optional)</span>
               </span>
-              {voiceHint ? <span className="block truncate text-[12px] text-[#6B7280]">{voiceHint}</span> : null}
+              {voiceHint ? <span className="block truncate text-[12px] text-pt-muted">{voiceHint}</span> : null}
             </span>
             {voiceExpanded ? <ChevronDown className="h-[18px] w-[18px] text-[#9CA3AF]" aria-hidden="true" /> : <ChevronRight className="h-[18px] w-[18px] text-[#9CA3AF]" aria-hidden="true" />}
           </button>
@@ -4853,9 +4853,9 @@ export default function BookServicePage() {
   // Still read by the display-only summary (pickupSummarySection).
   const deviceFilesAdded = DEVICE_FILE_SLOTS.filter((slot) => form[slot.field]).length;
   const devicePhotosCard = (
-    <div className="min-w-0 rounded-xl border border-[#ECECEC] bg-white p-4">
-      <p className="mb-2 text-sm font-bold text-[#111111]">
-        Device Photo or Video <span className="font-normal text-[#6B7280]">(Optional)</span>
+    <div className="min-w-0 rounded-xl border border-pt-line bg-white p-4">
+      <p className="mb-2 text-sm font-bold text-pt-ink">
+        Device Photo or Video <span className="font-normal text-pt-muted">(Optional)</span>
       </p>
       <div className="grid grid-cols-3 gap-2">
         {[
@@ -4868,8 +4868,8 @@ export default function BookServicePage() {
             <label
               key={b.key}
               className={cx(
-                'flex h-11 items-center justify-center gap-1.5 rounded-xl border text-[13px] font-bold transition focus-within:ring-2 focus-within:ring-[#035C6C]',
-                off ? 'cursor-not-allowed border-[#E5E7EB] bg-[#F3F4F6] text-[#6B7280] opacity-60' : 'cursor-pointer border-[#035C6C]/30 bg-[#E5F3F5] text-[#035C6C] hover:border-[#035C6C]',
+                'flex h-11 items-center justify-center gap-1.5 rounded-xl border text-[13px] font-bold transition focus-within:ring-2 focus-within:ring-pt-primary',
+                off ? 'cursor-not-allowed border-pt-line bg-[#F3F4F6] text-pt-muted opacity-60' : 'cursor-pointer border-[#035C6C]/30 bg-pt-tint text-pt-primary hover:border-pt-primary',
               )}
             >
               <input type="file" accept={b.accept} capture={b.capture} disabled={off} className="sr-only" aria-label={`Add ${b.label.toLowerCase()}`} onChange={(e) => addDeviceMedia(b.slot, e)} />
@@ -4883,13 +4883,13 @@ export default function BookServicePage() {
         <div className="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
           {deviceMediaShown.map((slot) => (
             <div key={slot.key} className="min-w-0">
-              <div className="relative aspect-square overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F3F4F6]">
+              <div className="relative aspect-square overflow-hidden rounded-xl border border-pt-line bg-[#F3F4F6]">
                 {photoUploading[slot.key] ? (
                   <span className="flex h-full items-center justify-center">
-                    <Loader2 className="h-6 w-6 animate-spin text-[#035C6C]" aria-hidden="true" />
+                    <Loader2 className="h-6 w-6 animate-spin text-pt-primary" aria-hidden="true" />
                   </span>
                 ) : slot.video ? (
-                  <a href={form[slot.field]} target="_blank" rel="noreferrer" className="flex h-full items-center justify-center bg-[#111111]" aria-label={`Open ${slot.label}`}>
+                  <a href={form[slot.field]} target="_blank" rel="noreferrer" className="flex h-full items-center justify-center bg-pt-ink" aria-label={`Open ${slot.label}`}>
                     <Video className="h-8 w-8 text-white" aria-hidden="true" />
                   </a>
                 ) : (
@@ -4907,7 +4907,7 @@ export default function BookServicePage() {
                   </button>
                 ) : null}
               </div>
-              <p className="mt-1 truncate text-center text-[11.5px] font-semibold text-[#6B7280]">{slot.label}</p>
+              <p className="mt-1 truncate text-center text-[11.5px] font-semibold text-pt-muted">{slot.label}</p>
             </div>
           ))}
         </div>
@@ -4926,37 +4926,37 @@ export default function BookServicePage() {
     return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
   };
   const bookingDeliveryCard = (
-    <div className="min-w-0 rounded-xl border border-[#ECECEC] bg-white p-4">
-      <p className="mb-2 text-sm font-bold text-[#111111]">Booking Time</p>
-      <div className="flex min-h-[44px] items-center gap-2 rounded-xl border border-[#E5E7EB] px-3">
-        <Calendar className="h-[18px] w-[18px] shrink-0 text-[#111111]" aria-hidden="true" />
-        <span className="flex-1 text-[13px] text-[#6B7280]">Booking Time</span>
-        <span className="truncate text-[13.5px] font-bold text-[#111111]">
+    <div className="min-w-0 rounded-xl border border-pt-line bg-white p-4">
+      <p className="mb-2 text-sm font-bold text-pt-ink">Booking Time</p>
+      <div className="flex min-h-[44px] items-center gap-2 rounded-xl border border-pt-line px-3">
+        <Calendar className="h-[18px] w-[18px] shrink-0 text-pt-ink" aria-hidden="true" />
+        <span className="flex-1 text-[13px] text-pt-muted">Booking Time</span>
+        <span className="truncate text-[13.5px] font-bold text-pt-ink">
           {deliveryDayLabel(draftReceivedAt).split(',')[0]}, {fmtChipTime(draftReceivedAt)}
         </span>
       </div>
-      <p className="mb-1.5 mt-3 text-[12.5px] font-bold text-[#111111]">Estimated &amp; Delivery Time</p>
+      <p className="mb-1.5 mt-3 text-[12.5px] font-bold text-pt-ink">Estimated &amp; Delivery Time</p>
       <div className="flex gap-2">
         <button
           type="button"
           onClick={() => setReadyByPickerOpen(true)}
           aria-label={`Delivery date ${deliveryDayLabel(draftReadyBy)}. Change.`}
-          className={cx('flex h-11 min-w-0 flex-[1.2] items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-2.5 text-left transition hover:border-[#035C6C]', FOCUS_RING)}
+          className={cx('flex h-11 min-w-0 flex-[1.2] items-center gap-2 rounded-xl border border-pt-line bg-white px-2.5 text-left transition hover:border-pt-primary', FOCUS_RING)}
         >
-          <Calendar className="h-[18px] w-[18px] shrink-0 text-[#035C6C]" aria-hidden="true" />
-          <span className="truncate text-[13.5px] font-bold text-[#111111]">{deliveryDayLabel(draftReadyBy)}</span>
+          <Calendar className="h-[18px] w-[18px] shrink-0 text-pt-primary" aria-hidden="true" />
+          <span className="truncate text-[13.5px] font-bold text-pt-ink">{deliveryDayLabel(draftReadyBy)}</span>
         </button>
         <button
           type="button"
           onClick={() => setReadyByPickerOpen(true)}
           aria-label={`Delivery time ${fmtChipTime(draftReadyBy)}. Change.`}
-          className={cx('flex h-11 min-w-0 flex-[0.8] items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-2.5 text-left transition hover:border-[#035C6C]', FOCUS_RING)}
+          className={cx('flex h-11 min-w-0 flex-[0.8] items-center gap-2 rounded-xl border border-pt-line bg-white px-2.5 text-left transition hover:border-pt-primary', FOCUS_RING)}
         >
-          <Timer className="h-[18px] w-[18px] shrink-0 text-[#035C6C]" aria-hidden="true" />
-          <span className="truncate text-[13.5px] font-bold text-[#111111]">{fmtChipTime(draftReadyBy)}</span>
+          <Timer className="h-[18px] w-[18px] shrink-0 text-pt-primary" aria-hidden="true" />
+          <span className="truncate text-[13.5px] font-bold text-pt-ink">{fmtChipTime(draftReadyBy)}</span>
         </button>
       </div>
-      <p className="mt-1.5 text-[11.5px] text-[#6B7280]">Ready in {durationLabel(draftDurationMinutes)} from booking · estimate only, not saved with this booking.</p>
+      <p className="mt-1.5 text-[11.5px] text-pt-muted">Ready in {durationLabel(draftDurationMinutes)} from booking · estimate only, not saved with this booking.</p>
     </div>
   );
 
@@ -4980,10 +4980,10 @@ export default function BookServicePage() {
             )}
           >
             <div className="flex items-center gap-2">
-              <span className={cx('flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]', status ? 'bg-white' : 'bg-[#E5F3F5]')}>
-                <item.icon className={cx('h-4 w-4', status === 'damaged' ? 'text-[#F84141]' : status === 'missing' ? 'text-[#C99A00]' : 'text-[#035C6C]')} aria-hidden="true" />
+              <span className={cx('flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]', status ? 'bg-white' : 'bg-pt-tint')}>
+                <item.icon className={cx('h-4 w-4', status === 'damaged' ? 'text-[#F84141]' : status === 'missing' ? 'text-[#C99A00]' : 'text-pt-primary')} aria-hidden="true" />
               </span>
-              <p className="line-clamp-2 text-[13px] font-extrabold text-[#111111]">{item.title}</p>
+              <p className="line-clamp-2 text-[13px] font-semibold text-pt-ink">{item.title}</p>
             </div>
             <div className="mt-2.5 flex gap-1.5">
               {[
@@ -5002,7 +5002,7 @@ export default function BookServicePage() {
                     className={cx(
                       'flex min-h-[30px] min-w-0 flex-1 items-center justify-center gap-0.5 rounded-[9px] px-1 text-[11px] font-bold transition',
                       FOCUS_RING,
-                      on ? onCls : 'border border-[#E5E7EB] bg-white text-[#6B7280] hover:border-[#D1D5DB]',
+                      on ? onCls : 'border border-pt-line bg-white text-pt-muted hover:border-[#D1D5DB]',
                     )}
                   >
                     {on ? <X className="h-2.5 w-2.5 shrink-0" strokeWidth={2.75} aria-hidden="true" /> : null}
@@ -5017,7 +5017,7 @@ export default function BookServicePage() {
                 onChange={(e) => setMissingPartDetails((d) => ({ ...d, [item.key]: e.target.value.slice(0, 120) }))}
                 placeholder="Add details…"
                 aria-label={`${item.title} details`}
-                className="mt-2 h-9 w-full rounded-[10px] border border-[#E5E7EB] bg-white px-2.5 text-base text-[#111111] outline-none placeholder:text-[#9CA3AF] focus:border-[#035C6C] sm:text-[12px]"
+                className="mt-2 h-9 w-full rounded-[10px] border border-pt-line bg-white px-2.5 text-base text-pt-ink outline-none placeholder:text-[#9CA3AF] focus:border-pt-primary sm:text-[12px]"
               />
             ) : null}
           </div>
@@ -5027,8 +5027,8 @@ export default function BookServicePage() {
   );
   const moreDeviceDetails = (
     <div className="min-w-0">
-      <p className="mb-2 text-sm font-bold text-[#111111]">More Device Details</p>
-      <div className="overflow-hidden rounded-[14px] border border-[#E5E7EB] bg-white">
+      <p className="mb-2 text-sm font-bold text-pt-ink">More Device Details</p>
+      <div className="overflow-hidden rounded-[14px] border border-pt-line bg-white">
         <div id="bs-part-missingParts" className="scroll-mt-28">
           <button
             type="button"
@@ -5036,19 +5036,19 @@ export default function BookServicePage() {
             aria-expanded={Boolean(openFolds.missingParts)}
             className={cx('flex min-h-[48px] w-full items-center gap-2 px-3 text-left', FOCUS_RING)}
           >
-            <span className="min-w-0 flex-1 truncate text-[13.5px] font-bold text-[#111111]">
-              Missing / Damaged Parts <span className="font-normal text-[#6B7280]">(Optional)</span>
+            <span className="min-w-0 flex-1 truncate text-[13.5px] font-bold text-pt-ink">
+              Missing / Damaged Parts <span className="font-normal text-pt-muted">(Optional)</span>
             </span>
             {flaggedPartsCount ? (
-              <span className="shrink-0 text-[11.5px] font-extrabold text-[#D63232]">
+              <span className="shrink-0 text-[11.5px] font-semibold text-[#D63232]">
                 {flaggedPartsCount} Part{flaggedPartsCount === 1 ? '' : 's'} Flagged
               </span>
             ) : null}
-            <ChevronDown className={cx('h-[18px] w-[18px] shrink-0 text-[#111111] transition', openFolds.missingParts && 'rotate-180')} aria-hidden="true" />
+            <ChevronDown className={cx('h-[18px] w-[18px] shrink-0 text-pt-ink transition', openFolds.missingParts && 'rotate-180')} aria-hidden="true" />
           </button>
           {openFolds.missingParts ? <div className="px-3 pb-3">{missingPartsChecklist}</div> : null}
         </div>
-        <div className="h-px bg-[#E5E7EB]" />
+        <div className="h-px bg-pt-line" />
         <div id="bs-part-deviceSecurity" className="scroll-mt-28">
           <button
             type="button"
@@ -5056,13 +5056,13 @@ export default function BookServicePage() {
             aria-expanded={Boolean(openFolds.deviceSecurity)}
             className={cx('flex min-h-[48px] w-full items-center gap-2 px-3 text-left', FOCUS_RING)}
           >
-            <span className="min-w-0 flex-1 truncate text-[13.5px] font-bold text-[#111111]">
-              Device Security <span className="font-normal text-[#6B7280]">(Optional)</span>
+            <span className="min-w-0 flex-1 truncate text-[13.5px] font-bold text-pt-ink">
+              Device Security <span className="font-normal text-pt-muted">(Optional)</span>
             </span>
-            <span className={cx('max-w-[45%] shrink-0 truncate text-[12px] font-bold', fieldErrors.devicePin ? 'text-[#F84141]' : lockIsSet ? 'text-[#035C6C]' : 'text-[#6B7280]')}>
+            <span className={cx('max-w-[45%] shrink-0 truncate text-[12px] font-bold', fieldErrors.devicePin ? 'text-[#F84141]' : lockIsSet ? 'text-pt-primary' : 'text-pt-muted')}>
               {lockSummaryText}
             </span>
-            <ChevronDown className={cx('h-[18px] w-[18px] shrink-0 text-[#111111] transition', openFolds.deviceSecurity && 'rotate-180')} aria-hidden="true" />
+            <ChevronDown className={cx('h-[18px] w-[18px] shrink-0 text-pt-ink transition', openFolds.deviceSecurity && 'rotate-180')} aria-hidden="true" />
           </button>
           {openFolds.deviceSecurity ? <div className="px-3 pb-2">{deviceSecuritySection}</div> : null}
         </div>
@@ -5085,15 +5085,15 @@ export default function BookServicePage() {
               real, submitted form.serviceCharge (see the sync effect near
               draftServicesSubtotal); the Estimated Total banner below is that
               same real, submitted totals.total from estimateTotal(). */}
-          <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-[#ECECEC] bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECECEC] bg-[#F3F3F3] px-4 py-3">
+          <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-pt-line bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-pt-line bg-[#F3F3F3] px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-[#035C6C]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-pt-primary">
                   <ClipboardList className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-sm font-bold text-[#111111]">Bill Details</p>
-                  <p className="text-xs text-[#666666]">Services selected for this device</p>
+                  <p className="text-sm font-bold text-pt-ink">Bill Details</p>
+                  <p className="text-xs text-pt-muted">Services selected for this device</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -5103,7 +5103,7 @@ export default function BookServicePage() {
                 <button
                   type="button"
                   onClick={() => setActiveSection('problem')}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#F3BF23] px-3 py-1.5 text-xs font-bold text-[#111111] transition hover:bg-[#E5B11A]"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#F3BF23] px-3 py-1.5 text-xs font-bold text-pt-ink transition hover:bg-[#E5B11A]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Service
                 </button>
@@ -5113,13 +5113,13 @@ export default function BookServicePage() {
             {chosenServices.length === 0 ? (
               <p className="flex-1 px-4 py-6 text-center text-sm text-[#98A2B3]">No services selected yet — add one from Add Issue / Service above.</p>
             ) : (
-              <div className="flex-1 divide-y divide-dashed divide-[#ECECEC]">
+              <div className="flex-1 divide-y divide-dashed divide-pt-line">
                 {chosenServices.map((s, idx) => (
                   <div key={s.id} className="flex items-center gap-3 px-4 py-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-xs font-bold text-[#035C6C]">{idx + 1}</span>
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-xs font-bold text-pt-primary">{idx + 1}</span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-[#111111]">{s.name}</p>
-                      {draftServiceWarranty[s.id] ? <p className="text-xs text-[#666666]">{draftServiceWarranty[s.id]} months warranty (draft)</p> : null}
+                      <p className="truncate text-sm font-bold text-pt-ink">{s.name}</p>
+                      {draftServiceWarranty[s.id] ? <p className="text-xs text-pt-muted">{draftServiceWarranty[s.id]} months warranty (draft)</p> : null}
                     </div>
                     <span className="shrink-0 text-sm font-semibold text-[#344054]">{money(lineAmount(s.id))}</span>
                     <button
@@ -5137,13 +5137,13 @@ export default function BookServicePage() {
 
             <div className="flex items-center justify-between gap-3 bg-[#F8F8F8] px-4 py-3.5">
               <div className="flex items-center gap-2">
-                <Tag className="h-4 w-4 shrink-0 text-[#035C6C]" aria-hidden="true" />
+                <Tag className="h-4 w-4 shrink-0 text-pt-primary" aria-hidden="true" />
                 <div>
-                  <p className="text-sm font-bold text-[#111111]">Estimated Total</p>
-                  <p className="text-[0.7rem] text-[#666666]">Final amount may vary based on parts availability.</p>
+                  <p className="text-sm font-bold text-pt-ink">Estimated Total</p>
+                  <p className="text-[0.7rem] text-pt-muted">Final amount may vary based on parts availability.</p>
                 </div>
               </div>
-              <span className="shrink-0 text-lg font-extrabold text-[#111111]">{money(totals.total)}</span>
+              <span className="shrink-0 text-lg font-semibold text-pt-ink">{money(totals.total)}</span>
             </div>
           </div>
 
@@ -5155,7 +5155,7 @@ export default function BookServicePage() {
               for layout parity with the reference design, not as a working
               feature (same treatment as Assign/Receipt/Barcode elsewhere in the
               shop dashboard before those got real pages). */}
-          <div className="rounded-xl border border-[#ECECEC] bg-white p-4">
+          <div className="rounded-xl border border-pt-line bg-white p-4">
             <div className="flex items-end gap-2">
               <div className="min-w-0 flex-1">
                 <FormField label="Device IMEI / Serial Number">
@@ -5177,7 +5177,7 @@ export default function BookServicePage() {
                 Scan
               </button>
             </div>
-            <p className="mt-2.5 flex items-start gap-1.5 rounded-lg bg-[#F8F8F8] px-3 py-2 text-xs text-[#035C6C]">
+            <p className="mt-2.5 flex items-start gap-1.5 rounded-lg bg-[#F8F8F8] px-3 py-2 text-xs text-pt-primary">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               Tip: dial *#06# on the device to display the IMEI as a barcode.
             </p>
@@ -5213,7 +5213,7 @@ export default function BookServicePage() {
         ref={registerField(fieldRefs, 'customerApproved')}
         className={cx(
           'mt-4 flex cursor-pointer items-start gap-3 rounded-xl border bg-white p-4',
-          fieldErrors.customerApproved ? 'border-red-300 bg-red-50/40' : customerApproved ? 'border-[#035C6C] bg-[#F8F8F8]' : 'border-[#ECECEC]',
+          fieldErrors.customerApproved ? 'border-red-300 bg-red-50/40' : customerApproved ? 'border-pt-primary bg-[#F8F8F8]' : 'border-pt-line',
         )}
       >
         <input
@@ -5223,13 +5223,13 @@ export default function BookServicePage() {
             setCustomerApproved(e.target.checked);
             if (fieldErrors.customerApproved) setFieldErrors((prev) => ({ ...prev, customerApproved: undefined }));
           }}
-          className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#D0D5DD] text-[#035C6C] focus:ring-[#035C6C]"
+          className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#D0D5DD] text-pt-primary focus:ring-pt-primary"
         />
         <span>
-          <span className="block text-sm font-bold text-[#111111]">
+          <span className="block text-sm font-bold text-pt-ink">
             Customer Booking approval <span className="text-red-500">*</span>
           </span>
-          <span className="block text-xs text-[#666666]">Customer agreed to proceed with the service booking</span>
+          <span className="block text-xs text-pt-muted">Customer agreed to proceed with the service booking</span>
           {fieldErrors.customerApproved ? <span className="mt-1 block text-xs font-semibold text-red-600">{fieldErrors.customerApproved}</span> : null}
         </span>
       </label>
@@ -5249,15 +5249,15 @@ export default function BookServicePage() {
     <Section title="Service Price & Issue Estimate" subtitle="View only — make changes on the Price & Estimate tab." icon={Receipt}>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-4">
-          <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-[#ECECEC] bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECECEC] bg-[#F3F3F3] px-4 py-3">
+          <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-pt-line bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-pt-line bg-[#F3F3F3] px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-[#035C6C]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-pt-primary">
                   <ClipboardList className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-sm font-bold text-[#111111]">Bill Details</p>
-                  <p className="text-xs text-[#666666]">Services selected for this device</p>
+                  <p className="text-sm font-bold text-pt-ink">Bill Details</p>
+                  <p className="text-xs text-pt-muted">Services selected for this device</p>
                 </div>
               </div>
               <span className="rounded-full border border-[#D0D5DD] bg-white px-2.5 py-1 text-xs font-semibold text-[#344054]">
@@ -5268,13 +5268,13 @@ export default function BookServicePage() {
             {chosenServices.length === 0 ? (
               <p className="flex-1 px-4 py-6 text-center text-sm text-[#98A2B3]">No services selected.</p>
             ) : (
-              <div className="flex-1 divide-y divide-dashed divide-[#ECECEC]">
+              <div className="flex-1 divide-y divide-dashed divide-pt-line">
                 {chosenServices.map((s, idx) => (
                   <div key={s.id} className="flex items-center gap-3 px-4 py-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-xs font-bold text-[#035C6C]">{idx + 1}</span>
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-xs font-bold text-pt-primary">{idx + 1}</span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-[#111111]">{s.name}</p>
-                      {draftServiceWarranty[s.id] ? <p className="text-xs text-[#666666]">{draftServiceWarranty[s.id]} months warranty (draft)</p> : null}
+                      <p className="truncate text-sm font-bold text-pt-ink">{s.name}</p>
+                      {draftServiceWarranty[s.id] ? <p className="text-xs text-pt-muted">{draftServiceWarranty[s.id]} months warranty (draft)</p> : null}
                     </div>
                     <span className="shrink-0 text-sm font-semibold text-[#344054]">{money(lineAmount(s.id))}</span>
                   </div>
@@ -5284,50 +5284,50 @@ export default function BookServicePage() {
 
             <div className="flex items-center justify-between gap-3 bg-[#F8F8F8] px-4 py-3.5">
               <div className="flex items-center gap-2">
-                <Tag className="h-4 w-4 shrink-0 text-[#035C6C]" aria-hidden="true" />
+                <Tag className="h-4 w-4 shrink-0 text-pt-primary" aria-hidden="true" />
                 <div>
-                  <p className="text-sm font-bold text-[#111111]">Estimated Total</p>
-                  <p className="text-[0.7rem] text-[#666666]">Final amount may vary based on parts availability.</p>
+                  <p className="text-sm font-bold text-pt-ink">Estimated Total</p>
+                  <p className="text-[0.7rem] text-pt-muted">Final amount may vary based on parts availability.</p>
                 </div>
               </div>
-              <span className="shrink-0 text-lg font-extrabold text-[#111111]">{money(totals.total)}</span>
+              <span className="shrink-0 text-lg font-semibold text-pt-ink">{money(totals.total)}</span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#ECECEC] bg-white p-4">
-            <p className="mb-1.5 text-[0.7rem] font-semibold uppercase tracking-wide text-[#666666]">Device IMEI / Serial Number</p>
-            <p className={cx('break-all rounded-lg bg-[#F8F8F8] px-3 py-2.5 text-sm font-semibold', form.imei.trim() ? 'text-[#111111]' : 'text-[#98A2B3]')}>
+          <div className="rounded-xl border border-pt-line bg-white p-4">
+            <p className="mb-1.5 text-[0.7rem] font-semibold uppercase tracking-wide text-pt-muted">Device IMEI / Serial Number</p>
+            <p className={cx('break-all rounded-lg bg-[#F8F8F8] px-3 py-2.5 text-sm font-semibold', form.imei.trim() ? 'text-pt-ink' : 'text-[#98A2B3]')}>
               {form.imei.trim() || 'Not provided'}
             </p>
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-col rounded-xl border border-[#ECECEC] bg-white p-4">
-          <p className="mb-3 flex items-center gap-2 text-sm font-bold text-[#111111]">
-            <Wrench className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />
+        <div className="flex min-w-0 flex-col rounded-xl border border-pt-line bg-white p-4">
+          <p className="mb-3 flex items-center gap-2 text-sm font-bold text-pt-ink">
+            <Wrench className="h-4 w-4 text-pt-primary" aria-hidden="true" />
             Issue Description &amp; Voice Note
           </p>
-          <p className="mb-1.5 text-[0.7rem] font-semibold uppercase tracking-wide text-[#666666]">Issue Description</p>
+          <p className="mb-1.5 text-[0.7rem] font-semibold uppercase tracking-wide text-pt-muted">Issue Description</p>
           <p
             className={cx(
               'min-h-[110px] grow whitespace-pre-wrap break-words rounded-lg bg-[#F8F8F8] px-3 py-2.5 text-sm',
-              issueDescriptionText ? 'text-[#111111]' : 'text-[#98A2B3]',
+              issueDescriptionText ? 'text-pt-ink' : 'text-[#98A2B3]',
             )}
           >
             {issueDescriptionText || 'Not provided'}
           </p>
 
-          <div className="mt-4 border-t border-dashed border-[#ECECEC] pt-3">
-            <p className="mb-2 text-[0.7rem] font-semibold uppercase tracking-wide text-[#666666]">Voice Note</p>
+          <div className="mt-4 border-t border-dashed border-pt-line pt-3">
+            <p className="mb-2 text-[0.7rem] font-semibold uppercase tracking-wide text-pt-muted">Voice Note</p>
             <VoiceNoteCard voice={voiceNote} readOnly />
           </div>
         </div>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="min-w-0 rounded-xl border border-[#ECECEC] bg-white p-4">
-          <p className="mb-3 flex items-center gap-2 text-sm font-bold text-[#111111]">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-[#035C6C]">
+        <div className="min-w-0 rounded-xl border border-pt-line bg-white p-4">
+          <p className="mb-3 flex items-center gap-2 text-sm font-bold text-pt-ink">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-pt-primary">
               <Truck className="h-4 w-4" aria-hidden="true" />
             </span>
             Estimated Delivery
@@ -5335,20 +5335,20 @@ export default function BookServicePage() {
 
           <div className="flex items-stretch gap-1.5 overflow-x-auto pb-1">
             <div className="min-w-[108px] shrink-0 rounded-xl bg-[#F8F8F8] px-3 py-2.5">
-              <p className="flex items-center gap-1 text-[0.6rem] font-bold uppercase tracking-wide text-[#666666]">
+              <p className="flex items-center gap-1 text-[0.6rem] font-bold uppercase tracking-wide text-pt-muted">
                 <Calendar className="h-3 w-3" aria-hidden="true" /> Received
               </p>
-              <p className="mt-1 text-sm font-bold text-[#111111]">{fmtChipDate(draftReceivedAt)}</p>
-              <p className="text-xs text-[#666666]">{fmtChipTime(draftReceivedAt)}</p>
+              <p className="mt-1 text-sm font-bold text-pt-ink">{fmtChipDate(draftReceivedAt)}</p>
+              <p className="text-xs text-pt-muted">{fmtChipTime(draftReceivedAt)}</p>
             </div>
 
             <ChevronRight className="my-auto h-4 w-4 shrink-0 text-[#98A2B3]" aria-hidden="true" />
 
             <div className="min-w-[108px] shrink-0 rounded-xl bg-[#F8F8F8] px-3 py-2.5">
-              <p className="flex items-center gap-1 text-[0.6rem] font-bold uppercase tracking-wide text-[#666666]">
+              <p className="flex items-center gap-1 text-[0.6rem] font-bold uppercase tracking-wide text-pt-muted">
                 <Timer className="h-3 w-3" aria-hidden="true" /> Duration
               </p>
-              <p className="mt-1 text-sm font-bold text-[#111111]">{durationLabel(draftDurationMinutes)}</p>
+              <p className="mt-1 text-sm font-bold text-pt-ink">{durationLabel(draftDurationMinutes)}</p>
             </div>
 
             <ChevronRight className="my-auto h-4 w-4 shrink-0 text-[#98A2B3]" aria-hidden="true" />
@@ -5367,14 +5367,14 @@ export default function BookServicePage() {
           </p>
         </div>
 
-        <div className="min-w-0 rounded-xl border border-[#ECECEC] bg-white p-4">
+        <div className="min-w-0 rounded-xl border border-pt-line bg-white p-4">
           <div className="mb-3 flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-[#035C6C]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-pt-primary">
               <Camera className="h-4 w-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-bold text-[#111111]">Device Files</p>
-              <p className="text-xs text-[#666666]">
+              <p className="text-sm font-bold text-pt-ink">Device Files</p>
+              <p className="text-xs text-pt-muted">
                 {deviceFilesAdded}/{DEVICE_FILE_SLOTS.length} added
               </p>
             </div>
@@ -5392,7 +5392,7 @@ export default function BookServicePage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`View ${slot.label}`}
-                      className={cx('relative block h-28 w-full overflow-hidden rounded-2xl border-2 border-[#035C6C] bg-[#E5F3F5]', FOCUS_RING)}
+                      className={cx('relative block h-28 w-full overflow-hidden rounded-xl border-2 border-pt-primary bg-pt-tint', FOCUS_RING)}
                     >
                       {slot.video ? (
                         <>
@@ -5407,12 +5407,12 @@ export default function BookServicePage() {
                       )}
                     </a>
                   ) : (
-                    <div className="flex h-28 w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D0D5DD] bg-[#F8F8F8] text-[#98A2B3]">
+                    <div className="flex h-28 w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#D0D5DD] bg-[#F8F8F8] text-[#98A2B3]">
                       <SlotIcon className="h-5 w-5" aria-hidden="true" />
                       <span className="mt-2 text-xs font-semibold">Not added</span>
                     </div>
                   )}
-                  <p className="mt-1.5 text-center text-[13px] font-bold text-[#111111]">{slot.label}</p>
+                  <p className="mt-1.5 text-center text-[13px] font-bold text-pt-ink">{slot.label}</p>
                 </div>
               );
             })}
@@ -5423,20 +5423,20 @@ export default function BookServicePage() {
       <div
         className={cx(
           'mt-4 flex items-start gap-3 rounded-xl border p-4',
-          customerApproved ? 'border-[#035C6C] bg-[#F8F8F8]' : 'border-[#ECECEC] bg-white',
+          customerApproved ? 'border-pt-primary bg-[#F8F8F8]' : 'border-pt-line bg-white',
         )}
       >
         <span
           className={cx(
             'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full',
-            customerApproved ? 'bg-[#035C6C] text-white' : 'bg-[#F3F3F3] text-[#98A2B3]',
+            customerApproved ? 'bg-pt-primary text-white' : 'bg-[#F3F3F3] text-[#98A2B3]',
           )}
         >
           {customerApproved ? <Check className="h-3 w-3" aria-hidden="true" /> : <X className="h-3 w-3" aria-hidden="true" />}
         </span>
         <span>
-          <span className="block text-sm font-bold text-[#111111]">Customer Booking approval</span>
-          <span className="block text-xs text-[#666666]">
+          <span className="block text-sm font-bold text-pt-ink">Customer Booking approval</span>
+          <span className="block text-xs text-pt-muted">
             {customerApproved ? 'Customer agreed to proceed with the service booking' : 'Not approved yet'}
           </span>
         </span>
@@ -5467,29 +5467,29 @@ export default function BookServicePage() {
         <button
           type="button"
           onClick={addAnotherDevice}
-          className="flex items-center gap-2.5 rounded-xl border-2 border-dashed border-[#ECECEC] bg-white px-3 py-2 text-left transition hover:border-[#035C6C] hover:bg-[#F8F8F8]"
+          className="flex items-center gap-2.5 rounded-xl border-2 border-dashed border-pt-line bg-white px-3 py-2 text-left transition hover:border-pt-primary hover:bg-[#F8F8F8]"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-[#035C6C]">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-pt-primary">
             <Plus className="h-4 w-4" aria-hidden="true" />
           </span>
           <span className="min-w-0">
-            <span className="block text-sm font-bold text-[#035C6C]">Add another device</span>
+            <span className="block text-sm font-bold text-pt-primary">Add another device</span>
           </span>
         </button>
         )
       }
     >
-      <p className="-mt-1 mb-4 text-xs text-[#666666]">Review customer devices and services.</p>
+      <p className="-mt-1 mb-4 text-xs text-pt-muted">Review customer devices and services.</p>
 
       {/* Reference layout: left Customer Details + Device Details, right Bill Summary + Payment. */}
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.35fr_1fr]">
         <div className="min-w-0 space-y-4">
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
-            <p className="mb-3 flex items-center gap-2 text-[17px] font-extrabold text-[#111111]"><User className="h-5 w-5 text-[#035C6C]" aria-hidden="true" />Customer Details</p>
+          <div className="rounded-xl border border-pt-line bg-white p-4">
+            <p className="mb-3 flex items-center gap-2 text-[17px] font-semibold text-pt-ink"><User className="h-5 w-5 text-pt-primary" aria-hidden="true" />Customer Details</p>
             <div className="flex items-center gap-3 rounded-xl bg-[#EEF7F8] p-3.5">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-[22px] font-extrabold text-white">{String(form.customerName || '?').trim().charAt(0).toUpperCase()}</span>
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-pt-primary text-pt-title font-semibold text-white">{String(form.customerName || '?').trim().charAt(0).toUpperCase()}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[16px] font-extrabold text-[#111111]">{form.customerName || 'Not provided'}</p>
+                <p className="truncate text-[16px] font-semibold text-pt-ink">{form.customerName || 'Not provided'}</p>
                 <p className="flex items-center gap-1.5 text-[13.5px] text-[#344054]"><Phone className="h-3.5 w-3.5" aria-hidden="true" />{[form.customerMobile || 'Not provided', form.customerAltMobile].filter(Boolean).join(' · ')}</p>
                 {[form.addressLine, form.landmark, form.city, form.district, form.state, form.pincode].some((x) => String(x || '').trim()) ? (
                   <p className="flex items-start gap-1.5 text-[13.5px] text-[#344054]"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />{[form.addressLine, form.landmark, form.city, form.district, form.state, form.pincode].map((x) => String(x || '').trim()).filter(Boolean).join(', ')}</p>
@@ -5498,16 +5498,16 @@ export default function BookServicePage() {
               {existingCustomer && existingCustomer === form.customerMobile ? (
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-[#15803D]"><CheckCircle2 className="h-4 w-4" aria-hidden="true" />Verified</span>
               ) : (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-[#035C6C]"><UserPlus className="h-4 w-4" aria-hidden="true" />New Customer</span>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-pt-primary"><UserPlus className="h-4 w-4" aria-hidden="true" />New Customer</span>
               )}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
+          <div className="rounded-xl border border-pt-line bg-white p-4">
             <div className="mb-3 flex items-center gap-2">
-              <Smartphone className="h-5 w-5 text-[#035C6C]" aria-hidden="true" />
-              <p className="flex-1 text-[17px] font-extrabold text-[#111111]">Device Details</p>
-              <span className="rounded-full bg-[#E5F3F5] px-3 py-1 text-[13px] font-bold text-[#035C6C]">{bookingDevices.length} Device{bookingDevices.length === 1 ? '' : 's'}</span>
+              <Smartphone className="h-5 w-5 text-pt-primary" aria-hidden="true" />
+              <p className="flex-1 text-[17px] font-semibold text-pt-ink">Device Details</p>
+              <span className="rounded-full bg-pt-tint px-3 py-1 text-[13px] font-bold text-pt-primary">{bookingDevices.length} Device{bookingDevices.length === 1 ? '' : 's'}</span>
             </div>
             {bookingDevices.length === 0 ? (
               <p className="rounded-xl border border-dashed border-[#D0D5DD] bg-[#F3F3F3] px-3 py-6 text-center text-xs text-[#98A2B3]">No device selected yet — pick a brand and model on the Device Details tab.</p>
@@ -5516,8 +5516,8 @@ export default function BookServicePage() {
                 {bookingDevices.map((d, idx) => {
                   const row = (Icon, label, value, extra) => (
                     <div className="flex items-start gap-3 border-t border-[#F1F2F4] py-2.5 text-[14px]">
-                      <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#035C6C]" aria-hidden="true" />
-                      <span className="w-44 shrink-0 font-bold text-[#111111]">{label}</span>
+                      <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-pt-primary" aria-hidden="true" />
+                      <span className="w-44 shrink-0 font-bold text-pt-ink">{label}</span>
                       <span className="min-w-0 flex-1 text-right text-[#344054]">{value}</span>
                       {extra}
                     </div>
@@ -5525,50 +5525,50 @@ export default function BookServicePage() {
                   const security = d.deviceSecurityLock && d.deviceSecurityLock !== 'NONE' ? String(d.deviceSecurityLock).charAt(0) + String(d.deviceSecurityLock).slice(1).toLowerCase() : 'None';
                   return (
                     <div key={idx}>
-                      <div className="mb-1 flex items-center gap-3 rounded-xl border border-[#E5E7EB] p-3">
+                      <div className="mb-1 flex items-center gap-3 rounded-xl border border-pt-line p-3">
                         <Thumb url={d.image} name={d.model || d.brand} size="h-14 w-14" />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[16px] font-extrabold text-[#111111]">{[d.brand, d.model].filter(Boolean).join(' · ') || 'Device not specified'}</p>
+                          <p className="truncate text-[16px] font-semibold text-pt-ink">{[d.brand, d.model].filter(Boolean).join(' · ') || 'Device not specified'}</p>
                           <p className="truncate text-[13.5px] text-[#344054]">{[d.ramStorage, d.color, d.modelCode, d.imei ? `IMEI ${d.imei}` : ''].filter(Boolean).join(' · ') || '—'}</p>
                         </div>
                         {d.queuedIndex !== undefined ? (
-                          <button type="button" onClick={() => removeQueuedDevice(d.queuedIndex)} className="shrink-0 rounded-lg border border-[#ECECEC] px-2.5 py-1 text-xs font-bold text-[#666666] transition hover:border-red-300 hover:text-red-600">Remove</button>
+                          <button type="button" onClick={() => removeQueuedDevice(d.queuedIndex)} className="shrink-0 rounded-lg border border-pt-line px-2.5 py-1 text-xs font-bold text-pt-muted transition hover:border-red-300 hover:text-red-600">Remove</button>
                         ) : null}
                       </div>
                       <div className="flex items-start gap-3 py-2.5 text-[14px]">
-                        <Wrench className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#035C6C]" aria-hidden="true" />
-                        <span className="w-44 shrink-0 font-bold text-[#111111]">Service Details</span>
+                        <Wrench className="mt-0.5 h-[18px] w-[18px] shrink-0 text-pt-primary" aria-hidden="true" />
+                        <span className="w-44 shrink-0 font-bold text-pt-ink">Service Details</span>
                         <ul className="min-w-0 flex-1 space-y-1">
                           {d.selectedServices.length ? d.selectedServices.map((s, i) => (
                             <li key={s.id || i} className="flex items-center gap-2 text-[#344054]">
-                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#E5F3F5] text-[11px] font-bold text-[#035C6C]">{i + 1}</span>
+                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-pt-tint text-[11px] font-bold text-pt-primary">{i + 1}</span>
                               <span className="min-w-0 flex-1">{s.name}</span>
-                              <span className="font-bold text-[#111111]">{money(d.lines?.[i] ? Number(d.lines[i].price || 0) + Number(d.lines[i].charge || 0) : 0)}</span>
+                              <span className="font-bold text-pt-ink">{money(d.lines?.[i] ? Number(d.lines[i].price || 0) + Number(d.lines[i].charge || 0) : 0)}</span>
                             </li>
                           )) : <li className="text-[#98A2B3]">No services selected yet.</li>}
                         </ul>
                       </div>
-                      {row(Tag, 'Estimated Cost', <b className="text-[#035C6C]">{money(d.estimatedAmount)}</b>)}
+                      {row(Tag, 'Estimated Cost', <b className="text-pt-primary">{money(d.estimatedAmount)}</b>)}
                       {row(Lock, 'Device Security', security)}
                       {row(Camera, 'Device Photos', d.photos?.length || d.video ? (
                         <span className="inline-flex flex-wrap justify-end gap-1.5">
                           {d.photos.map((u) => (
-                            <a key={u} href={u} target="_blank" rel="noopener noreferrer" aria-label="Preview photo" className="block h-10 w-10 overflow-hidden rounded-lg border border-[#ECECEC]">
+                            <a key={u} href={u} target="_blank" rel="noopener noreferrer" aria-label="Preview photo" className="block h-10 w-10 overflow-hidden rounded-lg border border-pt-line">
                               {/* eslint-disable-next-line @next/next/no-img-element -- device photo */}
                               <img src={u} alt="" className="h-full w-full object-cover" />
                             </a>
                           ))}
-                          {d.video ? <a href={d.video} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center rounded-lg border border-[#ECECEC] px-2 text-xs font-bold text-[#035C6C]">Video</a> : null}
+                          {d.video ? <a href={d.video} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center rounded-lg border border-pt-line px-2 text-xs font-bold text-pt-primary">Video</a> : null}
                         </span>
                       ) : 'None')}
                       {row(Package, 'Accessories', d.accessories || 'None')}
                       {row(AlertTriangle, 'Missing / Damaged Parts', d.deviceMissingParts || 'None Reported')}
                       <div className="flex items-start gap-3 border-t border-[#F1F2F4] py-2.5 text-[14px]">
-                        <CalendarClock className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#035C6C]" aria-hidden="true" />
-                        <span className="w-44 shrink-0 font-bold text-[#111111]">Delivery Details</span>
+                        <CalendarClock className="mt-0.5 h-[18px] w-[18px] shrink-0 text-pt-primary" aria-hidden="true" />
+                        <span className="w-44 shrink-0 font-bold text-pt-ink">Delivery Details</span>
                         <dl className="min-w-0 flex-1 space-y-1 text-[13.5px]">
-                          <div className="flex gap-2"><dt className="w-32 text-[#666666]">Booking Time</dt><dd className="font-bold text-[#111111]">: {new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit' })}</dd></div>
-                          <div className="flex gap-2"><dt className="w-32 text-[#666666]">Estimated Delivery</dt><dd className="font-bold text-[#111111]">: {d.estimatedDelivery || 'After inspection'}</dd></div>
+                          <div className="flex gap-2"><dt className="w-32 text-pt-muted">Booking Time</dt><dd className="font-bold text-pt-ink">: {new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit' })}</dd></div>
+                          <div className="flex gap-2"><dt className="w-32 text-pt-muted">Estimated Delivery</dt><dd className="font-bold text-pt-ink">: {d.estimatedDelivery || 'After inspection'}</dd></div>
                         </dl>
                       </div>
                     </div>
@@ -5580,12 +5580,12 @@ export default function BookServicePage() {
         </div>
 
         <div className="min-w-0 space-y-4 lg:sticky lg:top-4">
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
-            <p className="mb-3 flex items-center gap-2 text-[17px] font-extrabold text-[#111111]"><FileText className="h-5 w-5 text-[#035C6C]" aria-hidden="true" />Bill Summary</p>
+          <div className="rounded-xl border border-pt-line bg-white p-4">
+            <p className="mb-3 flex items-center gap-2 text-[17px] font-semibold text-pt-ink"><FileText className="h-5 w-5 text-pt-primary" aria-hidden="true" />Bill Summary</p>
             <div className="rounded-xl border border-[#F1F2F4] p-3.5">
               {bookingDevices.map((d, idx) => (
-                <div key={idx} className={cx(idx && 'mt-3 border-t border-dashed border-[#E5E7EB] pt-3')}>
-                  <div className="flex items-start justify-between gap-3"><span className="min-w-0 break-words text-[15.5px] font-extrabold text-[#111111]">{deviceTitle(d.brand, d.model) || 'Device'}</span><span className="shrink-0 text-[15.5px] font-extrabold text-[#111111]">{money(d.estimatedAmount)}</span></div>
+                <div key={idx} className={cx(idx && 'mt-3 border-t border-dashed border-pt-line pt-3')}>
+                  <div className="flex items-start justify-between gap-3"><span className="min-w-0 break-words text-[15.5px] font-semibold text-pt-ink">{deviceTitle(d.brand, d.model) || 'Device'}</span><span className="shrink-0 text-[15.5px] font-semibold text-pt-ink">{money(d.estimatedAmount)}</span></div>
                   <ul className="mt-1 space-y-0.5">
                     {d.selectedServices.map((s, i) => (
                       <li key={s.id || i} className="flex justify-between gap-3 text-[13.5px] text-[#475467]"><span>• {s.name}</span><span>{money(d.lines?.[i] ? Number(d.lines[i].price || 0) + Number(d.lines[i].charge || 0) : 0)}</span></li>
@@ -5595,17 +5595,17 @@ export default function BookServicePage() {
               ))}
             </div>
             <div className="mt-3 flex items-center justify-between rounded-xl bg-[#EEF7F8] px-4 py-3">
-              <span className="text-[17px] font-extrabold text-[#111111]">Grand Total</span>
-              <span className="text-[22px] font-extrabold text-[#035C6C]">{money(grandTotal)}</span>
+              <span className="text-[17px] font-semibold text-pt-ink">Grand Total</span>
+              <span className="text-pt-title font-semibold text-pt-primary">{money(grandTotal)}</span>
             </div>
-            <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#666666]"><Info className="h-3.5 w-3.5" aria-hidden="true" />Final amount may vary slightly based on parts availability.</p>
+            <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-pt-muted"><Info className="h-3.5 w-3.5" aria-hidden="true" />Final amount may vary slightly based on parts availability.</p>
           </div>
 
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
+          <div className="rounded-xl border border-pt-line bg-white p-4">
             <div className="mb-3 flex items-center gap-2">
-              <CreditCard className="h-5 w-5 text-[#035C6C]" aria-hidden="true" />
-              <p className="flex-1 text-[17px] font-extrabold text-[#111111]">Payment</p>
-              <span className="rounded-full bg-[#E5F3F5] px-3 py-1 text-[13px] font-bold text-[#035C6C]">Optional</span>
+              <CreditCard className="h-5 w-5 text-pt-primary" aria-hidden="true" />
+              <p className="flex-1 text-[17px] font-semibold text-pt-ink">Payment</p>
+              <span className="rounded-full bg-pt-tint px-3 py-1 text-[13px] font-bold text-pt-primary">Optional</span>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <select aria-label="Payment mode" className={COMPACT_INPUT_CLS} value={paymentMode} disabled={grandTotal <= 0} onChange={(e) => setPaymentMode(e.target.value)}>
@@ -5618,7 +5618,7 @@ export default function BookServicePage() {
               </label>
             </div>
             {Number(paymentAmount) > grandTotal && grandTotal > 0 ? <p className="mt-1 text-xs font-semibold text-red-600">Amount can&apos;t be more than the Grand Total.</p> : null}
-            <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#666666]"><Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />{grandTotal <= 0 ? 'Grand Total is ₹0 — enter the service prices to take a payment.' : 'Leave blank if the customer pays on delivery.'}</p>
+            <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-pt-muted"><Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />{grandTotal <= 0 ? 'Grand Total is ₹0 — enter the service prices to take a payment.' : 'Leave blank if the customer pays on delivery.'}</p>
           </div>
         </div>
       </div>
@@ -5650,7 +5650,7 @@ export default function BookServicePage() {
           </p>
         </div>
       ) : (
-        <div className="mx-auto max-w-4xl space-y-4 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
+        <div className="mx-auto max-w-4xl space-y-4 rounded-xl border border-pt-line bg-white p-4 sm:p-5">
           {/* Shop header — logo, shop name, booking date & time (the app's receipt header). */}
           <div className="flex items-center gap-3">
             <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#C7E6EA] bg-white">
@@ -5658,26 +5658,26 @@ export default function BookServicePage() {
               <img src={shopLocation?.logoUrl || '/logo.png'} alt="" className="h-full w-full object-cover" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[20px] font-extrabold text-[#111111]">{shopLocation?.name || 'Your Shop'}</p>
+              <p className="truncate text-pt-section font-semibold text-pt-ink">{shopLocation?.name || 'Your Shop'}</p>
               <p className="text-[15px] text-[#475467]">Booking Receipt</p>
             </div>
             <div className="shrink-0 text-right">
-              <p className="flex items-center justify-end gap-1.5 text-[16px] font-bold text-[#111111]"><Calendar className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />{fmtChipDate(draftReceivedAt)}</p>
-              <p className="mt-0.5 flex items-center justify-end gap-1.5 text-[15px] text-[#475467]"><Timer className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />{fmtChipTime(draftReceivedAt)}</p>
+              <p className="flex items-center justify-end gap-1.5 text-[16px] font-bold text-pt-ink"><Calendar className="h-4 w-4 text-pt-primary" aria-hidden="true" />{fmtChipDate(draftReceivedAt)}</p>
+              <p className="mt-0.5 flex items-center justify-end gap-1.5 text-[15px] text-[#475467]"><Timer className="h-4 w-4 text-pt-primary" aria-hidden="true" />{fmtChipTime(draftReceivedAt)}</p>
             </div>
           </div>
 
           {/* Top success area — visual only, same data/handler as before */}
           <div className="relative px-4 pb-2 text-center">
-            <span className="absolute left-[38%] top-1 text-[18px] text-[#FAA700]" aria-hidden="true">✦</span>
-            <span className="absolute right-[38%] top-0 text-[14px] text-[#035C6C]" aria-hidden="true">✦</span>
+            <span className="absolute left-[38%] top-1 text-pt-section text-[#FAA700]" aria-hidden="true">✦</span>
+            <span className="absolute right-[38%] top-0 text-[14px] text-pt-primary" aria-hidden="true">✦</span>
             <span className="absolute right-[37%] top-14 text-[12px] text-[#0EA5B7]" aria-hidden="true">✧</span>
-            <span className="relative mx-auto mb-3 flex h-24 w-24 items-center justify-center rounded-full bg-[#E5F3F5] ring-8 ring-[#F3FAFB]">
-              <span className="flex h-[74px] w-[74px] items-center justify-center rounded-full bg-[#035C6C] text-white"><Check className="h-10 w-10" strokeWidth={3} aria-hidden="true" /></span>
+            <span className="relative mx-auto mb-3 flex h-24 w-24 items-center justify-center rounded-full bg-pt-tint ring-8 ring-[#F3FAFB]">
+              <span className="flex h-[74px] w-[74px] items-center justify-center rounded-full bg-pt-primary text-white"><Check className="h-10 w-10" strokeWidth={3} aria-hidden="true" /></span>
             </span>
-            <h3 className="text-[32px] font-extrabold text-[#035C6C]">Thank You!</h3>
+            <h3 className="text-[32px] font-semibold text-pt-primary">Thank You!</h3>
             <p className="mt-0.5 text-[16px] text-[#475467]">Your booking has been placed.</p>
-            <button type="button" onClick={copyTrackingId} aria-label="Copy tracking ID" className="mx-auto mt-3 inline-flex items-center gap-3 rounded-full border-[1.5px] border-[#035C6C] bg-white px-6 py-2 text-[18px] font-extrabold text-[#035C6C]">
+            <button type="button" onClick={copyTrackingId} aria-label="Copy tracking ID" className="mx-auto mt-3 inline-flex items-center gap-3 rounded-full border-[1.5px] border-pt-primary bg-white px-6 py-2 text-pt-section font-semibold text-pt-primary">
               <Tag className="h-5 w-5" aria-hidden="true" />#{String(confirmed.bookingNumber).replace(/^#/, '')}
               <span className="h-5 w-px bg-[#C7E6EA]" aria-hidden="true" /><Copy className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -5711,8 +5711,8 @@ export default function BookServicePage() {
 
                 <ReceiptSection label="Device & Repair Details" icon={Smartphone}>
                   {(devices.length ? devices : [{ brand: confirmed.brandName, model: confirmed.modelName, image: confirmed.deviceImage }]).map((d, i, all) => (
-                    <div key={i} className={cx(i > 0 && 'border-t-2 border-[#E5E7EB]')}>
-                      {all.length > 1 ? <p className="pt-2 text-[12px] font-bold text-[#6B7280]">Device {i + 1}{created[i] && bookingRef(created[i]) ? ` · #${String(bookingRef(created[i])).replace(/^#/, '')}` : ''}</p> : null}
+                    <div key={i} className={cx(i > 0 && 'border-t-2 border-pt-line')}>
+                      {all.length > 1 ? <p className="pt-2 text-[12px] font-bold text-pt-muted">Device {i + 1}{created[i] && bookingRef(created[i]) ? ` · #${String(bookingRef(created[i])).replace(/^#/, '')}` : ''}</p> : null}
                       <ReceiptRow icon={Smartphone} label="Device" value={[d.brand, d.model].filter(Boolean).join(' - ') || 'Device'} />
                       {d.modelCode ? <ReceiptRow icon={Hash} label="Model No." value={d.modelCode} /> : null}
                       {d.variant ? <ReceiptRow icon={Package} label="Variant" value={d.variant} /> : null}
@@ -5741,10 +5741,10 @@ export default function BookServicePage() {
                   <ReceiptRow icon={Hash} label="Tracking ID" value={`#${confirmed.bookingNumber}`} bold />
                   <div className="flex items-center justify-between gap-3 py-2">
                     <span className="flex items-center gap-2.5 text-[14px] text-[#344054]">
-                      <Timer className="h-[18px] w-[18px] text-[#035C6C]" aria-hidden="true" />
+                      <Timer className="h-[18px] w-[18px] text-pt-primary" aria-hidden="true" />
                       Status
                     </span>
-                    <span className="rounded-full border border-[#C7E6EA] bg-[#E5F3F5] px-3 py-1 text-[14px] font-extrabold text-[#035C6C]">
+                    <span className="rounded-full border border-[#C7E6EA] bg-pt-tint px-3 py-1 text-[14px] font-semibold text-pt-primary">
                       {{ CREATED: 'Order Placed' }[confirmed.status] || confirmed.status || 'Order Placed'}
                     </span>
                   </div>
@@ -5758,12 +5758,12 @@ export default function BookServicePage() {
           })()}
 
           {/* Booking confirmed status banner */}
-          <div className="flex items-center gap-4 rounded-2xl border border-[#C7E6EA] bg-[#E8F6F7] p-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-white">
+          <div className="flex items-center gap-4 rounded-xl border border-[#C7E6EA] bg-[#E8F6F7] p-4">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-pt-primary text-white">
               <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-[20px] font-extrabold text-[#035C6C]">Booking confirmed!</p>
+              <p className="text-pt-section font-semibold text-pt-primary">Booking confirmed!</p>
               <p className="text-[14.5px] text-[#475467]">Assign a technician to finish this booking.</p>
             </div>
           </div>
@@ -5778,36 +5778,36 @@ export default function BookServicePage() {
                 if (confirmedBookings.length > 1) setAssignPickerOpen((v) => !v);
                 else setAssignTarget(confirmedBookings[0]);
               }}
-              className="flex flex-col items-center gap-2 rounded-2xl border border-[#E5E7EB] bg-white py-4 transition hover:border-[#035C6C] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex flex-col items-center gap-2 rounded-xl border border-pt-line bg-white py-4 transition hover:border-pt-primary disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E6F4F1]"><UserCog className="h-6 w-6 text-[#035C6C]" aria-hidden="true" /></span>
-              <span className="text-[16px] font-extrabold text-[#111111]">{confirmedBookings.length === 1 && assignedTechs[confirmedBookings[0].ticketId] ? 'Reassign' : 'Assign'}</span>
-              {confirmedBookings.length === 1 && assignedTechs[confirmedBookings[0].ticketId] ? <span className="-mt-1.5 text-[12px] text-[#6B7280]">{assignedTechs[confirmedBookings[0].ticketId]}</span> : null}
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E6F4F1]"><UserCog className="h-6 w-6 text-pt-primary" aria-hidden="true" /></span>
+              <span className="text-[16px] font-semibold text-pt-ink">{confirmedBookings.length === 1 && assignedTechs[confirmedBookings[0].ticketId] ? 'Reassign' : 'Assign'}</span>
+              {confirmedBookings.length === 1 && assignedTechs[confirmedBookings[0].ticketId] ? <span className="-mt-1.5 text-[12px] text-pt-muted">{assignedTechs[confirmedBookings[0].ticketId]}</span> : null}
             </button>
             <a
               href={`sms:${confirmed.customerMobile || ''}?body=${encodeURIComponent(`Your booking #${String(confirmed.bookingNumber).replace(/^#/, '')} at ${shopLocation?.name || 'our shop'} is placed. Track it with this ID.`)}`}
-              className="flex flex-col items-center gap-2 rounded-2xl border border-[#E5E7EB] bg-white py-4 transition hover:border-[#035C6C]"
+              className="flex flex-col items-center gap-2 rounded-xl border border-pt-line bg-white py-4 transition hover:border-pt-primary"
             >
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E5F0FB]"><MessageSquareText className="h-6 w-6 text-[#0788C9]" aria-hidden="true" /></span>
-              <span className="text-[16px] font-extrabold text-[#111111]">SMS</span>
+              <span className="text-[16px] font-semibold text-pt-ink">SMS</span>
             </a>
             <Link
               href={`/shop-home/services/bookings/view/qr/?id=${encodeURIComponent(confirmed.id)}`}
-              className="flex flex-col items-center gap-2 rounded-2xl border border-[#E5E7EB] bg-white py-4 transition hover:border-[#035C6C]"
+              className="flex flex-col items-center gap-2 rounded-xl border border-pt-line bg-white py-4 transition hover:border-pt-primary"
             >
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF1E6]"><QrCode className="h-6 w-6 text-[#F97316]" aria-hidden="true" /></span>
-              <span className="text-[16px] font-extrabold text-[#111111]">QR Print</span>
+              <span className="text-[16px] font-semibold text-pt-ink">QR Print</span>
             </Link>
           </div>
 
           {/* Several devices booked: pick which one to assign */}
           {assignPickerOpen && confirmedBookings.length > 1 ? (
-            <div className="overflow-hidden rounded-2xl border border-[#ECECEC] bg-[#F8F8F8]">
+            <div className="overflow-hidden rounded-xl border border-pt-line bg-[#F8F8F8]">
               {confirmedBookings.map((b) => (
-                <div key={b.ticketId || b.bookingNumber} className="flex items-center justify-between gap-3 border-b border-[#ECECEC] px-4 py-3 last:border-b-0">
+                <div key={b.ticketId || b.bookingNumber} className="flex items-center justify-between gap-3 border-b border-pt-line px-4 py-3 last:border-b-0">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-[#111111]">{deviceTitle(b.brandName, b.modelName) || 'Device'}</p>
-                    <p className="text-xs text-[#666666]">
+                    <p className="truncate text-sm font-bold text-pt-ink">{deviceTitle(b.brandName, b.modelName) || 'Device'}</p>
+                    <p className="text-xs text-pt-muted">
                       #{b.bookingNumber}
                       {assignedTechs[b.ticketId] ? ` · Assigned to ${assignedTechs[b.ticketId]}` : ''}
                     </p>
@@ -5816,7 +5816,7 @@ export default function BookServicePage() {
                     type="button"
                     disabled={!b.ticketId}
                     onClick={() => setAssignTarget(b)}
-                    className="shrink-0 rounded-lg bg-[#F3BF23] px-3 py-1.5 text-xs font-bold text-[#111111] transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="shrink-0 rounded-lg bg-[#F3BF23] px-3 py-1.5 text-xs font-bold text-pt-ink transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {assignedTechs[b.ticketId] ? 'Reassign' : 'Assign'}
                   </button>
@@ -5842,7 +5842,7 @@ export default function BookServicePage() {
             }}
           />
 
-          <button type="button" onClick={resetForm} className={cx('h-12 w-full rounded-2xl border-[1.5px] border-[#035C6C] bg-white text-[18px] font-extrabold text-[#035C6C] transition hover:bg-[#F3FAFB]', FOCUS_RING)}>
+          <button type="button" onClick={resetForm} className={cx('h-12 w-full rounded-xl border-[1.5px] border-pt-primary bg-white text-pt-section font-semibold text-pt-primary transition hover:bg-[#F3FAFB]', FOCUS_RING)}>
             Done
           </button>
         </div>
@@ -5859,8 +5859,8 @@ export default function BookServicePage() {
     repair: (
       <>
         {queuedDevices.length && !isEditing ? (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-[#C7E6EA] bg-[#E5F3F5] px-3.5 py-2.5 text-[13px] text-[#024A57]">
-            <span className="font-extrabold">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-[#C7E6EA] bg-pt-tint px-3.5 py-2.5 text-[13px] text-[#024A57]">
+            <span className="font-semibold">
               {queuedDevices.length} device{queuedDevices.length === 1 ? '' : 's'} already in this booking
             </span>
             <span className="min-w-0 truncate">
@@ -5879,28 +5879,28 @@ export default function BookServicePage() {
 
   if (isEditing && !editTicket) {
     return (
-      <div className="flex min-h-[320px] w-full flex-col items-center justify-center gap-3 rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8] p-8 text-center">
+      <div className="flex min-h-[320px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-pt-line bg-[#F8F8F8] p-8 text-center">
         {editError ? (
           <>
             <AlertTriangle className="h-8 w-8 text-red-500" aria-hidden="true" />
-            <p className="text-sm font-semibold text-[#111111]">{editError}</p>
+            <p className="text-sm font-semibold text-pt-ink">{editError}</p>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setEditRetry((k) => k + 1)}
-                className={cx('rounded-xl bg-[#035C6C] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#035C6C]', FOCUS_RING)}
+                className={cx('rounded-xl bg-pt-primary px-4 py-2 text-sm font-bold text-white transition hover:bg-pt-primary', FOCUS_RING)}
               >
                 Retry
               </button>
-              <Link href="/shop-home/services/bookings/" className={cx('rounded-xl border border-[#ECECEC] bg-white px-4 py-2 text-sm font-bold text-[#111111]', FOCUS_RING)}>
+              <Link href="/shop-home/services/bookings/" className={cx('rounded-xl border border-pt-line bg-white px-4 py-2 text-sm font-bold text-pt-ink', FOCUS_RING)}>
                 Back to Bookings
               </Link>
             </div>
           </>
         ) : (
           <>
-            <Loader2 className="h-8 w-8 animate-spin text-[#035C6C]" aria-hidden="true" />
-            <p className="text-sm font-semibold text-[#666666]">Loading booking for re-estimate…</p>
+            <Loader2 className="h-8 w-8 animate-spin text-pt-primary" aria-hidden="true" />
+            <p className="text-sm font-semibold text-pt-muted">Loading booking for re-estimate…</p>
           </>
         )}
       </div>
@@ -5911,41 +5911,41 @@ export default function BookServicePage() {
     <div className="w-full space-y-5">
       {dupeCustomer ? (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0B1739]/40 p-4" onMouseDown={keepDupeCustomer}>
-          <div role="dialog" aria-modal="true" aria-labelledby="dupe-title" onMouseDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === 'Escape' && keepDupeCustomer()} className="w-full max-w-[440px] rounded-[22px] bg-white p-5 shadow-xl">
+          <div role="dialog" aria-modal="true" aria-labelledby="dupe-title" onMouseDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === 'Escape' && keepDupeCustomer()} className="w-full max-w-[440px] rounded-xl bg-white p-5 shadow-pt-pop">
             <div className="flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]"><User className="h-5 w-5" aria-hidden="true" /></span>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-primary"><User className="h-5 w-5" aria-hidden="true" /></span>
               <div className="min-w-0 flex-1">
-                <h2 id="dupe-title" className="text-[18px] font-extrabold text-[#111111]">Customer Already Exists</h2>
-                <p className="text-[13px] text-[#6B7280]">This mobile number is already registered.</p>
+                <h2 id="dupe-title" className="text-pt-section font-semibold text-pt-ink">Customer Already Exists</h2>
+                <p className="text-[13px] text-pt-muted">This mobile number is already registered.</p>
               </div>
               <button type="button" onClick={keepDupeCustomer} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3F4F6]"><X className="h-4 w-4" aria-hidden="true" /></button>
             </div>
-            <div className="mt-4 rounded-2xl border border-[#E5E7EB] p-3.5">
-              <p className="text-[16px] font-extrabold text-[#111111]">{dupeCustomer.name || 'Customer'}</p>
+            <div className="mt-4 rounded-xl border border-pt-line p-3.5">
+              <p className="text-[16px] font-semibold text-pt-ink">{dupeCustomer.name || 'Customer'}</p>
               <p className="mt-0.5 flex items-center gap-1.5 text-[13.5px] text-[#475467]"><PhoneIcon className="h-3.5 w-3.5" aria-hidden="true" />{dupeCustomer.phone}</p>
               {dupeCustomer.address?.addressLine || dupeCustomer.address?.city ? (
                 <p className="mt-0.5 flex items-start gap-1.5 text-[13px] text-[#475467]"><MapPinIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />{[dupeCustomer.address.addressLine, dupeCustomer.address.city, dupeCustomer.address.state, dupeCustomer.address.pincode].filter(Boolean).join(', ')}</p>
               ) : null}
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {dupeCustomer.totalBookings > 0 ? <span className="rounded-full bg-[#E5F3F5] px-2.5 py-0.5 text-[11.5px] font-bold text-[#035C6C]">Existing Customer · {dupeCustomer.totalBookings} booking{dupeCustomer.totalBookings === 1 ? '' : 's'}</span> : null}
+                {dupeCustomer.totalBookings > 0 ? <span className="rounded-full bg-pt-tint px-2.5 py-0.5 text-[11.5px] font-bold text-pt-primary">Existing Customer · {dupeCustomer.totalBookings} booking{dupeCustomer.totalBookings === 1 ? '' : 's'}</span> : null}
                 {dupeCustomer.appUser ? <span className="rounded-full bg-[#EEF6E8] px-2.5 py-0.5 text-[11.5px] font-bold text-[#4D7A2A]">App User</span> : null}
               </div>
               {dupeCustomer.appUser && !dupeCustomer.totalBookings ? <p className="mt-2 text-[12.5px] text-[#475467]">Not your customer yet — they&apos;ll be linked to your shop when you save this booking.</p> : null}
             </div>
             <div className="mt-4 flex gap-2">
-              <button type="button" onClick={() => { setDupeCustomer(null); setForm((f) => ({ ...f, customerMobile: '' })); setExistingCustomer(null); }} className="flex-1 rounded-xl border border-[#E5E7EB] py-2.5 text-[14px] font-bold text-[#111111] hover:bg-[#F3F4F6]">Change Number</button>
-              <button type="button" autoFocus onClick={() => { const c = dupeCustomer; setDupeCustomer(null); pickExistingCustomer(c); }} className="flex-1 rounded-xl bg-[#035C6C] py-2.5 text-[14px] font-bold text-white hover:bg-[#024A57]">Use This Customer</button>
+              <button type="button" onClick={() => { setDupeCustomer(null); setForm((f) => ({ ...f, customerMobile: '' })); setExistingCustomer(null); }} className="flex-1 rounded-xl border border-pt-line py-2.5 text-[14px] font-bold text-pt-ink hover:bg-[#F3F4F6]">Change Number</button>
+              <button type="button" autoFocus onClick={() => { const c = dupeCustomer; setDupeCustomer(null); pickExistingCustomer(c); }} className="flex-1 rounded-xl bg-pt-primary py-2.5 text-[14px] font-bold text-white hover:bg-pt-primary-hover">Use This Customer</button>
             </div>
           </div>
         </div>
       ) : null}
       {isEditing ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#035C6C]/30 bg-[#E5F3F5] px-4 py-3.5 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#035C6C]/30 bg-pt-tint px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
             <Icon3D flat icon={Pencil} tone="green" size="md" />
             <div className="min-w-0">
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#024A57]">Re-Estimate</p>
-              <p className="break-words text-base font-extrabold text-[#111111]">
+              <p className="break-words text-base font-semibold text-pt-ink">
                 Editing {editTicket.trackingId ? `#${editTicket.trackingId}` : 'booking'}
                 {form.customerName ? ` · ${form.customerName}` : ''}
               </p>
@@ -5954,11 +5954,11 @@ export default function BookServicePage() {
           <Link
             href="/shop-home/services/bookings/"
             className={cx(
-              'inline-flex items-center gap-1.5 rounded-full border border-[#ECECEC] bg-white px-4 py-2.5 text-sm font-semibold text-[#111111] transition hover:border-[#035C6C] hover:text-[#035C6C]',
+              'inline-flex items-center gap-1.5 rounded-full border border-pt-line bg-white px-4 py-2.5 text-sm font-semibold text-pt-ink transition hover:border-pt-primary hover:text-pt-primary',
               FOCUS_RING,
             )}
           >
-            <X className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />
+            <X className="h-4 w-4 text-pt-primary" aria-hidden="true" />
             Cancel
           </Link>
         </div>
@@ -5968,22 +5968,22 @@ export default function BookServicePage() {
         <Link
           href="/shop-home/services/customers"
           className={cx(
-            'inline-flex items-center gap-1.5 rounded-full border border-[#ECECEC] bg-white px-4 py-2.5 text-sm font-semibold text-[#111111] transition hover:border-[#035C6C] hover:text-[#035C6C]',
+            'inline-flex items-center gap-1.5 rounded-full border border-pt-line bg-white px-4 py-2.5 text-sm font-semibold text-pt-ink transition hover:border-pt-primary hover:text-pt-primary',
             FOCUS_RING,
           )}
         >
-          <History className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />
+          <History className="h-4 w-4 text-pt-primary" aria-hidden="true" />
           Customer History
         </Link>
         <button
           type="button"
           onClick={resetForm}
           className={cx(
-            'inline-flex items-center gap-1.5 rounded-full border border-[#ECECEC] bg-white px-4 py-2.5 text-sm font-semibold text-[#111111] transition hover:border-[#035C6C] hover:text-[#035C6C]',
+            'inline-flex items-center gap-1.5 rounded-full border border-pt-line bg-white px-4 py-2.5 text-sm font-semibold text-pt-ink transition hover:border-pt-primary hover:text-pt-primary',
             FOCUS_RING,
           )}
         >
-          <RotateCcw className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />
+          <RotateCcw className="h-4 w-4 text-pt-primary" aria-hidden="true" />
           Reset
         </button>
       </div>
@@ -6001,7 +6001,7 @@ export default function BookServicePage() {
           steps here (not 4 — every existing tab is kept, none removed), so
           the row scrolls horizontally with a hidden scrollbar past the
           viewport width, same technique as before this redesign. */}
-      <div className="overflow-hidden rounded-[22px] border border-[#ECECEC] bg-[#F3F3F3] px-1.5 sm:px-3">
+      <div className="overflow-hidden rounded-xl border border-pt-line bg-[#F3F3F3] px-1.5 sm:px-3">
         <div
           className="flex flex-nowrap items-stretch justify-between gap-0 overflow-x-auto overflow-y-hidden whitespace-nowrap scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           onWheel={(e) => {
@@ -6038,19 +6038,19 @@ export default function BookServicePage() {
                     // Shorter/narrower tiles on phones so more steps fit before the row scrolls.
                     'relative flex h-[76px] min-w-[92px] flex-1 shrink-0 flex-col items-center justify-center gap-1.5 px-2 text-center transition sm:h-[92px] sm:min-w-[112px] sm:gap-2 sm:px-3',
                     FOCUS_RING,
-                    active ? 'text-[#035C6C]' : locked ? 'cursor-not-allowed text-[#111111]/35' : 'text-[#111111]/70 hover:text-[#111111]',
+                    active ? 'text-pt-primary' : locked ? 'cursor-not-allowed text-[#111111]/35' : 'text-[#111111]/70 hover:text-pt-ink',
                   )}
                 >
                   <span
                     className={cx(
                       'flex h-9 w-9 items-center justify-center rounded-full transition sm:h-10 sm:w-10',
-                      active ? 'bg-[#035C6C] text-white' : locked ? 'text-[#111111]/35' : 'text-[#111111]',
+                      active ? 'bg-pt-primary text-white' : locked ? 'text-[#111111]/35' : 'text-pt-ink',
                     )}
                   >
                     <MaterialIcon name={s.ms} filled className="h-[22px] w-[22px]" />
                   </span>
                   <span className={cx('whitespace-nowrap text-[13px] sm:text-[14px]', active ? 'font-semibold' : 'font-medium')}>{s.short}</span>
-                  {active ? <span className="absolute inset-x-0 bottom-0 h-[3px] bg-[#035C6C]" aria-hidden="true" /> : null}
+                  {active ? <span className="absolute inset-x-0 bottom-0 h-[3px] bg-pt-primary" aria-hidden="true" /> : null}
                 </button>
               </div>
             );
@@ -6072,7 +6072,7 @@ export default function BookServicePage() {
       <div
         className={cx(
           // Clears the iOS home indicator; on phones the buttons drop to a full-width row under the total.
-          'sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 overflow-hidden rounded-[20px] border border-[#ECECEC] bg-[#F3F3F3]/95 p-3 backdrop-blur sm:p-4',
+          'sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 overflow-hidden rounded-xl border border-pt-line bg-[#F3F3F3]/95 p-3 backdrop-blur sm:p-4',
           activeSection === 'confirmation' && confirmed && 'hidden',
         )}
       >
@@ -6082,8 +6082,8 @@ export default function BookServicePage() {
             <div className="flex items-center gap-3">
               <Icon3D flat icon={Receipt} tone="green" size="md" />
               <div>
-                <p className="text-xs font-semibold text-[#666666]">Estimated Total</p>
-                <p className="text-lg font-extrabold text-[#111111]">{money(totals.total)}</p>
+                <p className="text-xs font-semibold text-pt-muted">Estimated Total</p>
+                <p className="text-lg font-semibold text-pt-ink">{money(totals.total)}</p>
               </div>
             </div>
           ) : (
@@ -6095,7 +6095,7 @@ export default function BookServicePage() {
                 type="button"
                 onClick={goPrev}
                 className={cx(
-                  'flex-1 rounded-xl border border-[#ECECEC] bg-white px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:bg-[#F3F3F3] sm:flex-none',
+                  'flex-1 rounded-xl border border-pt-line bg-white px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:bg-[#F3F3F3] sm:flex-none',
                   FOCUS_RING,
                 )}
               >
@@ -6109,7 +6109,7 @@ export default function BookServicePage() {
                 type="button"
                 onClick={addAnotherDevice}
                 className={cx(
-                  'inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-[#035C6C] bg-white px-4 py-2.5 text-sm font-bold text-[#035C6C] transition hover:bg-[#E5F3F5] sm:flex-none',
+                  'inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-pt-primary bg-white px-4 py-2.5 text-sm font-bold text-pt-primary transition hover:bg-pt-tint sm:flex-none',
                   FOCUS_RING,
                 )}
               >
@@ -6129,7 +6129,7 @@ export default function BookServicePage() {
                 onClick={submit}
                 disabled={submitting}
                 className={cx(
-                  'inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#F3BF23] px-5 py-2.5 text-sm font-bold text-[#111111] transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none',
+                  'inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#F3BF23] px-5 py-2.5 text-sm font-bold text-pt-ink transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none',
                   FOCUS_RING,
                 )}
               >
@@ -6141,7 +6141,7 @@ export default function BookServicePage() {
                 type="button"
                 onClick={goNext}
                 className={cx(
-                  'inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[#F3BF23] px-5 py-2.5 text-sm font-bold text-[#111111] transition hover:bg-[#E5B11A] sm:flex-none',
+                  'inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#F3BF23] px-5 py-2.5 text-sm font-bold text-pt-ink transition hover:bg-[#E5B11A] sm:flex-none',
                   FOCUS_RING,
                 )}
               >

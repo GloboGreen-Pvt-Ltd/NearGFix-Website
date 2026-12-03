@@ -62,7 +62,7 @@ import { notifyError, notifySuccess } from '@/lib/toast';
 
 const STEPS = ['Upload', 'Review', 'Photos', 'Publish'];
 const TYPE_ICON = { DEVICE: Smartphone, SPARE_PART: Wrench, ACCESSORY: Headphones };
-const INPUT = 'w-full min-w-0 rounded-lg border border-[#ECECEC] bg-white px-2 py-1.5 text-[13px] text-[#111111] outline-none focus:border-[#035C6C] focus:ring-2 focus:ring-[#035C6C]/10';
+const INPUT = 'w-full min-w-0 rounded-lg border border-pt-line bg-white px-2 py-1.5 text-[13px] text-pt-ink outline-none focus:border-pt-primary focus:ring-2 focus:ring-pt-primary/10';
 
 /* ---------------------------------------------------------------- storage */
 
@@ -106,11 +106,11 @@ function Stepper({ step }) {
     <ol className="flex flex-wrap items-center gap-2 text-[12.5px] font-semibold">
       {STEPS.map((s, i) => (
         <li key={s} className="flex items-center gap-2">
-          <span className={cx('flex h-6 w-6 items-center justify-center rounded-full text-[11px]', i < step ? 'bg-[#035C6C] text-white' : i === step ? 'bg-[#E5F3F5] text-[#035C6C] ring-2 ring-[#035C6C]' : 'bg-[#F3F3F3] text-[#98A2B3]')}>
+          <span className={cx('flex h-6 w-6 items-center justify-center rounded-full text-[11px]', i < step ? 'bg-pt-primary text-white' : i === step ? 'bg-pt-tint text-pt-primary ring-2 ring-pt-primary' : 'bg-[#F3F3F3] text-[#98A2B3]')}>
             {i < step ? '✓' : i + 1}
           </span>
-          <span className={i === step ? 'text-[#111111]' : 'text-[#98A2B3]'}>{s}</span>
-          {i < STEPS.length - 1 ? <span className="h-px w-5 bg-[#ECECEC]" aria-hidden="true" /> : null}
+          <span className={i === step ? 'text-pt-ink' : 'text-[#98A2B3]'}>{s}</span>
+          {i < STEPS.length - 1 ? <span className="h-px w-5 bg-pt-line" aria-hidden="true" /> : null}
         </li>
       ))}
     </ol>
@@ -119,9 +119,9 @@ function Stepper({ step }) {
 
 function Footer({ step, children, caption }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 border-t border-[#ECECEC] bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+    <div className="sticky bottom-0 z-10 -mx-4 border-t border-pt-line bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[13px] font-semibold text-[#666666]">
+        <p className="text-[13px] font-semibold text-pt-muted">
           Step {step + 1} of {STEPS.length}
           {caption ? <span className="ml-2 font-normal">· {caption}</span> : null}
         </p>
@@ -132,7 +132,7 @@ function Footer({ step, children, caption }) {
 }
 
 function Chip({ tone, children }) {
-  return <span className={cx('inline-block rounded-full px-2 py-0.5 text-[11.5px] font-semibold', tone === 'bad' ? 'bg-red-50 text-[#B91C1C]' : tone === 'warn' ? 'bg-amber-50 text-amber-800' : 'bg-[#E5F3F5] text-[#024A57]')}>{children}</span>;
+  return <span className={cx('inline-block rounded-full px-2 py-0.5 text-[11.5px] font-semibold', tone === 'bad' ? 'bg-red-50 text-pt-error' : tone === 'warn' ? 'bg-amber-50 text-amber-800' : 'bg-pt-tint text-pt-primary-hover')}>{children}</span>;
 }
 
 /* ------------------------------------------------------------------ page */
@@ -193,7 +193,7 @@ export default function BulkListingPage() {
   const invalid = checked.filter((c) => c.errors.length);
   const counts = useMemo(() => resultCounts(s?.rows || []), [s]);
 
-  if (!s) return <div className="h-64 animate-pulse rounded-3xl bg-[#F8F8F8]" />;
+  if (!s) return <div className="h-64 animate-pulse rounded-xl bg-pt-page" />;
 
   /* ------------------------------------------------------------- step 1 */
 
@@ -302,8 +302,8 @@ export default function BulkListingPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-extrabold text-[#111111] sm:text-[30px]">Bulk Listing</h1>
-          <p className="mt-0.5 text-[14px] text-[#475467]">Add multiple products at once</p>
+          <h1 className="text-pt-title text-pt-ink">Bulk Listing</h1>
+          <p className="mt-0.5 text-[14px] text-pt-muted">Add multiple products at once</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/shop-home/sell/my-listings" className={BTN_OUTLINE}>My Listings</Link>
@@ -314,7 +314,7 @@ export default function BulkListingPage() {
       <Stepper step={s.step} />
 
       {unsupported ? (
-        <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           Bulk listing needs the latest NearGFix marketplace server. Your server is on an older version, so bulk upload is unavailable — add products one at a time from Add Listing until it is updated.
         </p>
       ) : null}
@@ -323,8 +323,8 @@ export default function BulkListingPage() {
       {/* ---------------- STEP 1 ---------------- */}
       {s.step === 0 ? (
         <>
-          <section className="rounded-3xl border border-[#ECECEC] bg-white p-4 sm:p-5">
-            <h2 className="text-[16px] font-extrabold text-[#111111]">Select Listing Type</h2>
+          <section className="rounded-xl border border-pt-line bg-white p-4 sm:p-5">
+            <h2 className="text-[16px] font-semibold text-pt-ink">Select Listing Type</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Listing type">
               {Object.entries(BULK_TYPES).map(([key, t]) => {
                 const Icon = TYPE_ICON[key];
@@ -337,25 +337,25 @@ export default function BulkListingPage() {
                     aria-checked={on}
                     disabled={locked && !on}
                     onClick={() => patch((cur) => (cur.type === key ? {} : { type: key, rows: [], shared: [] }))}
-                    className={cx('flex items-center gap-3 rounded-2xl border-[1.5px] p-4 text-left transition disabled:opacity-50', on ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#ECECEC] hover:bg-[#F8F8F8]')}
+                    className={cx('flex items-center gap-3 rounded-xl border-[1.5px] p-4 text-left transition disabled:opacity-50', on ? 'border-pt-primary bg-pt-tint' : 'border-pt-line hover:bg-pt-page')}
                   >
-                    <span className={cx('flex h-11 w-11 items-center justify-center rounded-full', on ? 'bg-[#035C6C] text-white' : 'bg-[#F3F3F3] text-[#035C6C]')}>
+                    <span className={cx('flex h-11 w-11 items-center justify-center rounded-full', on ? 'bg-pt-primary text-white' : 'bg-[#F3F3F3] text-pt-primary')}>
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <span className="font-bold text-[#111111]">{t.label}</span>
+                    <span className="font-bold text-pt-ink">{t.label}</span>
                   </button>
                 );
               })}
             </div>
           </section>
 
-          <section className="flex flex-col gap-3 rounded-3xl border border-[#ECECEC] bg-white p-4 sm:flex-row sm:items-center sm:p-5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E3F6EA] text-[#15803D]">
+          <section className="flex flex-col gap-3 rounded-xl border border-pt-line bg-white p-4 sm:flex-row sm:items-center sm:p-5">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-pt-success-bg text-pt-success">
               <FileSpreadsheet className="h-6 w-6" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="text-[16px] font-extrabold text-[#111111]">Excel Template</h2>
-              <p className="text-[13.5px] text-[#475467]">
+              <h2 className="text-[16px] font-semibold text-pt-ink">Excel Template</h2>
+              <p className="text-[13.5px] text-pt-muted">
                 Download the product listing template · columns: {BULK_TYPES[type].columns.join(', ')}. Up to {MAX_ROWS} rows.
               </p>
             </div>
@@ -371,11 +371,11 @@ export default function BulkListingPage() {
             onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
             onDragLeave={() => setDragOver(false)}
             onDrop={(e) => { e.preventDefault(); setDragOver(false); if (!unsupported) readFile(e.dataTransfer.files?.[0]); }}
-            className={cx('flex flex-col items-center rounded-3xl border-2 border-dashed px-4 py-10 text-center transition', dragOver ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#035C6C]/30 bg-[#F8F8F8]')}
+            className={cx('flex flex-col items-center rounded-xl border-2 border-dashed px-4 py-10 text-center transition', dragOver ? 'border-pt-primary bg-pt-tint' : 'border-pt-primary/30 bg-pt-page')}
           >
-            {parsing ? <Loader2 className="h-10 w-10 animate-spin text-[#035C6C]" /> : <UploadCloud className="h-10 w-10 text-[#035C6C]" aria-hidden="true" />}
-            <p className="mt-3 text-[16px] font-extrabold text-[#111111]">Drag and drop your file here</p>
-            <p className="mt-1 text-[13px] text-[#666666]">Supported formats: XLSX, CSV · max 10 MB</p>
+            {parsing ? <Loader2 className="h-10 w-10 animate-spin text-pt-primary" /> : <UploadCloud className="h-10 w-10 text-pt-primary" aria-hidden="true" />}
+            <p className="mt-3 text-[16px] font-semibold text-pt-ink">Drag and drop your file here</p>
+            <p className="mt-1 text-[13px] text-pt-muted">Supported formats: XLSX, CSV · max 10 MB</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <button type="button" className={BTN_PRIMARY} disabled={parsing || unsupported} onClick={() => fileRef.current?.click()}>Browse Files</button>
               <button
@@ -388,7 +388,7 @@ export default function BulkListingPage() {
               </button>
             </div>
             <input ref={fileRef} type="file" accept=".xlsx,.csv" className="sr-only" onChange={(e) => { readFile(e.target.files?.[0]); e.target.value = ''; }} />
-            {fileErr ? <p role="alert" className="mt-3 text-sm font-semibold text-[#B91C1C]">{fileErr}</p> : null}
+            {fileErr ? <p role="alert" className="mt-3 text-sm font-semibold text-pt-error">{fileErr}</p> : null}
           </section>
 
           <Footer step={0} caption={s.rows.length ? `${s.rows.length} rows in this bulk` : null}>
@@ -400,11 +400,11 @@ export default function BulkListingPage() {
       {/* ---------------- STEP 2: review ---------------- */}
       {s.step === 1 ? (
         <>
-          {fileWarn.length ? <p className="rounded-2xl bg-amber-50 px-4 py-2.5 text-sm text-amber-800">{fileWarn.join(' ')}</p> : null}
+          {fileWarn.length ? <p className="rounded-xl bg-amber-50 px-4 py-2.5 text-sm text-amber-800">{fileWarn.join(' ')}</p> : null}
           <div className="flex flex-wrap items-center gap-2">
             <Chip>{checked.length - invalid.length} valid</Chip>
             <Chip tone={invalid.length ? 'bad' : undefined}>{invalid.length} invalid</Chip>
-            {resolving ? <span className="inline-flex items-center gap-1 text-xs text-[#666666]"><Loader2 className="h-3.5 w-3.5 animate-spin" />Checking brands &amp; models…</span> : null}
+            {resolving ? <span className="inline-flex items-center gap-1 text-xs text-pt-muted"><Loader2 className="h-3.5 w-3.5 animate-spin" />Checking brands &amp; models…</span> : null}
             <div className="ml-auto flex gap-2">
               <button type="button" className={BTN_OUTLINE} disabled={s.rows.length >= MAX_ROWS} onClick={() => setRows((rows) => [...rows, newRow()])}>
                 <Plus className="h-4 w-4" aria-hidden="true" />Add Row
@@ -425,12 +425,12 @@ export default function BulkListingPage() {
                 </label>
               );
               return (
-                <div key={r.key} className={cx('rounded-2xl border bg-white p-3', errors.length && !done ? 'border-red-200' : 'border-[#ECECEC]')}>
-                  <div className="mb-2 flex items-center gap-2 text-[12.5px] font-semibold text-[#475467]">
+                <div key={r.key} className={cx('rounded-xl border bg-white p-3', errors.length && !done ? 'border-red-200' : 'border-pt-line')}>
+                  <div className="mb-2 flex items-center gap-2 text-[12.5px] font-semibold text-pt-muted">
                     <span>#{i + 1}{r.line ? ` · sheet line ${r.line}` : ''}</span>
                     {done ? <Chip>Created</Chip> : errors.length ? <Chip tone="bad">Invalid</Chip> : <Chip>Valid</Chip>}
                     {!done ? (
-                      <button type="button" aria-label={`Remove row ${i + 1}`} onClick={() => setRows((rows) => rows.filter((x) => x.key !== r.key))} className="ml-auto rounded-full p-1 text-[#98A2B3] hover:bg-red-50 hover:text-[#B91C1C]">
+                      <button type="button" aria-label={`Remove row ${i + 1}`} onClick={() => setRows((rows) => rows.filter((x) => x.key !== r.key))} className="ml-auto rounded-full p-1 text-[#98A2B3] hover:bg-red-50 hover:text-pt-error">
                         <X className="h-4 w-4" />
                       </button>
                     ) : null}
@@ -469,11 +469,11 @@ export default function BulkListingPage() {
                   {!done && errors.length ? (
                     <ul className="mt-2 flex flex-wrap gap-1.5">{errors.map((e) => <li key={e}><Chip tone="bad">{e}</Chip></li>)}</ul>
                   ) : null}
-                  {r.master?.modelName && !errors.length ? <p className="mt-1.5 text-[12px] text-[#024A57]">✓ {r.master.brandName} {r.master.modelName}{r.master.storageLabel ? ` · ${r.master.storageLabel}` : ''}</p> : null}
+                  {r.master?.modelName && !errors.length ? <p className="mt-1.5 text-[12px] text-pt-primary-hover">✓ {r.master.brandName} {r.master.modelName}{r.master.storageLabel ? ` · ${r.master.storageLabel}` : ''}</p> : null}
                 </div>
               );
             })}
-            {!s.rows.length ? <p className="rounded-2xl bg-[#F8F8F8] px-4 py-8 text-center text-sm text-[#666666]">No rows yet. Add a row or go back and import a file.</p> : null}
+            {!s.rows.length ? <p className="rounded-xl bg-pt-page px-4 py-8 text-center text-sm text-pt-muted">No rows yet. Add a row or go back and import a file.</p> : null}
           </div>
 
           <Footer step={1} caption={invalid.length ? 'Fix or remove invalid rows to continue' : null}>
@@ -486,9 +486,9 @@ export default function BulkListingPage() {
       {/* ---------------- STEP 3: photos ---------------- */}
       {s.step === 2 ? (
         <>
-          <section className="rounded-3xl border border-[#ECECEC] bg-white p-4 sm:p-5">
-            <h2 className="text-[16px] font-extrabold text-[#111111]">Shared photos (optional)</h2>
-            <p className="text-[13px] text-[#666666]">Upload once and add them to every row. Each {BULK_TYPES[type].noun} needs {minPhotos(type)}+ photos to go live (max {MAX_PHOTOS}); with fewer it is saved as a draft.</p>
+          <section className="rounded-xl border border-pt-line bg-white p-4 sm:p-5">
+            <h2 className="text-[16px] font-semibold text-pt-ink">Shared photos (optional)</h2>
+            <p className="text-[13px] text-pt-muted">Upload once and add them to every row. Each {BULK_TYPES[type].noun} needs {minPhotos(type)}+ photos to go live (max {MAX_PHOTOS}); with fewer it is saved as a draft.</p>
             <PhotoStrip photos={s.shared} busy={uploading === 'shared'} onAdd={(f) => addPhotos('shared', f)} onRemove={(u) => patch((cur) => ({ shared: cur.shared.filter((x) => x !== u) }))} />
             {s.shared.length ? <button type="button" className={cx(BTN_OUTLINE, 'mt-3')} onClick={applyShared}>Add to all rows</button> : null}
           </section>
@@ -496,12 +496,12 @@ export default function BulkListingPage() {
             {editable.map((r) => {
               const enough = r.photos.length >= minPhotos(type);
               return (
-                <section key={r.key} className="rounded-2xl border border-[#ECECEC] bg-white p-3.5">
+                <section key={r.key} className="rounded-xl border border-pt-line bg-white p-3.5">
                   <div className="flex items-center gap-2">
-                    <p className="min-w-0 flex-1 truncate text-[14px] font-bold text-[#111111]">{buildItem(r, type, s.batchId).title}</p>
+                    <p className="min-w-0 flex-1 truncate text-[14px] font-bold text-pt-ink">{buildItem(r, type, s.batchId).title}</p>
                     <Chip tone={enough ? undefined : 'warn'}>{r.photos.length}/{minPhotos(type)}+ photos</Chip>
                   </div>
-                  <p className="text-[12.5px] text-[#666666]">{rupees(r.price)} · Qty {r.quantity}{r.imei ? ` · ${r.imei}` : ''}</p>
+                  <p className="text-[12.5px] text-pt-muted">{rupees(r.price)} · Qty {r.quantity}{r.imei ? ` · ${r.imei}` : ''}</p>
                   <PhotoStrip photos={r.photos} busy={uploading === r.key} onAdd={(f) => addPhotos(r.key, f)} onRemove={(u) => updateRow(r.key, { photos: r.photos.filter((x) => x !== u) })} />
                 </section>
               );
@@ -520,29 +520,29 @@ export default function BulkListingPage() {
           {s.submitted ? (
             <section className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               {[
-                ['Created', counts.created, 'text-[#024A57]'],
-                ['Already existed', counts.existing, 'text-[#035C6C]'],
-                ['Published', counts.published, 'text-[#15803D]'],
-                ['Drafts', counts.drafts, 'text-[#475467]'],
-                ['Failed', counts.failed, 'text-[#B91C1C]'],
+                ['Created', counts.created, 'text-pt-primary-hover'],
+                ['Already existed', counts.existing, 'text-pt-primary'],
+                ['Published', counts.published, 'text-pt-success'],
+                ['Drafts', counts.drafts, 'text-pt-muted'],
+                ['Failed', counts.failed, 'text-pt-error'],
               ].map(([label, n, cls]) => (
-                <div key={label} className="rounded-2xl border border-[#ECECEC] bg-white p-4">
-                  <p className={cx('text-[24px] font-extrabold', cls)}>{n}</p>
-                  <p className="text-[13px] text-[#475467]">{label}</p>
+                <div key={label} className="rounded-xl border border-pt-line bg-white p-4">
+                  <p className={cx('text-[24px] font-semibold', cls)}>{n}</p>
+                  <p className="text-[13px] text-pt-muted">{label}</p>
                 </div>
               ))}
             </section>
           ) : (
-            <section className="rounded-3xl border border-[#ECECEC] bg-white p-4 sm:p-5">
-              <h2 className="text-[16px] font-extrabold text-[#111111]">Ready to list {s.rows.length} {BULK_TYPES[type].label.toLowerCase()}</h2>
-              <p className="mt-1 text-[13.5px] text-[#475467]">
+            <section className="rounded-xl border border-pt-line bg-white p-4 sm:p-5">
+              <h2 className="text-[16px] font-semibold text-pt-ink">Ready to list {s.rows.length} {BULK_TYPES[type].label.toLowerCase()}</h2>
+              <p className="mt-1 text-[13.5px] text-pt-muted">
                 <b>Publish All</b> makes every complete row live; rows without enough photos are saved as drafts. <b>Save as Draft</b> keeps everything hidden until you publish from My Listings.
               </p>
             </section>
           )}
 
-          <div className="overflow-hidden rounded-2xl border border-[#ECECEC] bg-white">
-            <ul className="divide-y divide-[#ECECEC]">
+          <div className="overflow-hidden rounded-xl border border-pt-line bg-white">
+            <ul className="divide-y divide-pt-line">
               {s.rows.map((r) => {
                 const o = r.result?.outcome;
                 const failed = r.result && (o === 'FAILED' || !r.result.productId);
@@ -550,12 +550,12 @@ export default function BulkListingPage() {
                 return (
                   <li key={r.key} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:gap-3">
                     <span className="flex min-w-0 flex-1 items-center gap-2">
-                      {failed ? <XCircle className="h-4 w-4 shrink-0 text-[#B91C1C]" /> : r.result ? <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803D]" /> : <span className="h-4 w-4 shrink-0 rounded-full border border-[#ECECEC]" />}
-                      <span className="truncate text-[14px] font-semibold text-[#111111]">{buildItem(r, type, s.batchId).title}</span>
+                      {failed ? <XCircle className="h-4 w-4 shrink-0 text-pt-error" /> : r.result ? <CheckCircle2 className="h-4 w-4 shrink-0 text-pt-success" /> : <span className="h-4 w-4 shrink-0 rounded-full border border-pt-line" />}
+                      <span className="truncate text-[14px] font-semibold text-pt-ink">{buildItem(r, type, s.batchId).title}</span>
                     </span>
-                    <span className="text-[13px] text-[#475467]">{rupees(r.price)} · Qty {r.quantity}</span>
+                    <span className="text-[13px] text-pt-muted">{rupees(r.price)} · Qty {r.quantity}</span>
                     {r.result ? <Chip tone={failed ? 'bad' : undefined}>{failed ? 'Failed' : `${o === 'EXISTING' ? 'Existing' : 'Created'} · ${String(r.result.status || '').toLowerCase()}`}</Chip> : null}
-                    {notes.length ? <span className="w-full text-[12px] text-[#B45309] sm:order-last">{notes.join(' · ')}</span> : null}
+                    {notes.length ? <span className="w-full text-[12px] text-pt-warning sm:order-last">{notes.join(' · ')}</span> : null}
                   </li>
                 );
               })}
@@ -602,15 +602,15 @@ function PhotoStrip({ photos, busy, onAdd, onRemove }) {
       {photos.map((src, i) => (
         <div key={src} className="relative">
           {/* eslint-disable-next-line @next/next/no-img-element -- uploaded listing photo */}
-          <img src={src} alt="" className="h-16 w-16 rounded-xl border border-[#ECECEC] bg-[#F8F8F8] object-contain" />
-          {i === 0 ? <span className="absolute bottom-0.5 left-0.5 rounded bg-[#035C6C] px-1 text-[9px] font-bold text-white">Cover</span> : null}
-          <button type="button" aria-label="Remove photo" onClick={() => onRemove(src)} className="absolute -right-1.5 -top-1.5 rounded-full bg-white p-0.5 shadow ring-1 ring-[#ECECEC]">
-            <X className="h-3 w-3 text-[#B91C1C]" />
+          <img src={src} alt="" className="h-16 w-16 rounded-xl border border-pt-line bg-pt-page object-contain" />
+          {i === 0 ? <span className="absolute bottom-0.5 left-0.5 rounded bg-pt-primary px-1 text-[9px] font-bold text-white">Cover</span> : null}
+          <button type="button" aria-label="Remove photo" onClick={() => onRemove(src)} className="absolute -right-1.5 -top-1.5 rounded-full bg-white p-0.5 shadow ring-1 ring-pt-line">
+            <X className="h-3 w-3 text-pt-error" />
           </button>
         </div>
       ))}
       {photos.length < MAX_PHOTOS ? (
-        <label className={cx('flex h-16 w-16 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#035C6C]/40 text-[#035C6C]', busy && 'pointer-events-none opacity-60')}>
+        <label className={cx('flex h-16 w-16 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-pt-primary/40 text-pt-primary', busy && 'pointer-events-none opacity-60')}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
           <span className="text-[10px] font-semibold">Add</span>
           <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { onAdd(e.target.files); e.target.value = ''; }} />

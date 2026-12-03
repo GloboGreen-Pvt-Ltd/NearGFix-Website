@@ -84,8 +84,8 @@ import { fetchShopBookings, recentBookings } from '@/lib/shopDashboard';
 import { updateShopLocation } from '@/lib/shopLocations';
 import { notifyError, notifySuccess } from '@/lib/toast';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#024A57] focus-visible:ring-offset-2';
-const INPUT_CLS = 'w-full rounded-xl border border-[#D0D5DD] bg-white px-3.5 py-2.5 text-sm text-[#111111] transition focus:border-[#024A57] focus:outline-none focus:ring-[3px] focus:ring-[#ECECEC]';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary-hover focus-visible:ring-offset-2';
+const INPUT_CLS = 'w-full rounded-xl border border-[#D0D5DD] bg-white px-3.5 py-2.5 text-sm text-pt-ink transition focus:border-pt-primary-hover focus:outline-none focus:ring-[3px] focus:ring-[#ECECEC]';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const TABS = [
@@ -98,13 +98,13 @@ const TABS = [
 ];
 
 const KYC_STATUS_BADGE = {
-  APPROVED: { tone: 'bg-[#F3F3F3] text-[#024A57]', label: 'Verified' },
+  APPROVED: { tone: 'bg-[#F3F3F3] text-pt-primary-hover', label: 'Verified' },
   REJECTED: { tone: 'bg-red-100 text-red-700', label: 'Rejected' },
   PENDING_REVIEW: { tone: 'bg-sky-100 text-sky-700', label: 'Under Review' },
 };
 
 const STATUS_BADGE = {
-  Created: 'bg-[#F3F3F3] text-[#024A57]',
+  Created: 'bg-[#F3F3F3] text-pt-primary-hover',
   'In Progress': 'bg-sky-100 text-sky-700',
   Pickup: 'bg-orange-100 text-orange-700',
   Completed: 'bg-violet-100 text-violet-700',
@@ -128,11 +128,11 @@ function formatDate(iso) {
 
 function SectionCard({ title, subtitle, action, children }) {
   return (
-    <section className="min-w-0 rounded-3xl border border-[#ECECEC] bg-[#F8F8F8] p-5 sm:p-6">
+    <section className="min-w-0 rounded-xl border border-pt-line bg-white p-5 sm:p-6">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-base font-bold text-[#111111]">{title}</h2>
-          {subtitle ? <p className="mt-0.5 text-sm text-[#666666]">{subtitle}</p> : null}
+          <h2 className="text-base font-bold text-pt-ink">{title}</h2>
+          {subtitle ? <p className="mt-0.5 text-sm text-pt-muted">{subtitle}</p> : null}
         </div>
         {action}
       </div>
@@ -145,8 +145,8 @@ function ReadOnlyField({ label, icon: Icon, value }) {
   return (
     <div className="min-w-0">
       <label className="mb-1.5 block text-sm font-semibold text-[#344054]">{label}</label>
-      <div className="flex items-center gap-2.5 rounded-xl border border-[#ECECEC] bg-[#F8F8F8] px-3.5 py-2.5 text-sm font-medium text-[#111111]">
-        {Icon ? <Icon className="h-4 w-4 shrink-0 text-[#666666]" aria-hidden="true" /> : null}
+      <div className="flex items-center gap-2.5 rounded-xl border border-pt-line bg-white px-3.5 py-2.5 text-sm font-medium text-pt-ink">
+        {Icon ? <Icon className="h-4 w-4 shrink-0 text-pt-muted" aria-hidden="true" /> : null}
         <span className="truncate">{value || '—'}</span>
       </div>
     </div>
@@ -165,7 +165,7 @@ function AvatarWithUpload({ avatarUrl, name, uploading, onPick }) {
 
   return (
     <span className="relative inline-flex shrink-0">
-      <span className="inline-flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-[#024A57] text-xl font-bold text-white ring-4 ring-white">
+      <span className="inline-flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-pt-primary-hover text-xl font-bold text-white ring-4 ring-white">
         {validImage ? (
           <img src={avatarUrl} alt={`${name || 'Owner'} avatar`} className="h-full w-full object-cover" onError={() => setFailed(true)} />
         ) : (
@@ -178,7 +178,7 @@ function AvatarWithUpload({ avatarUrl, name, uploading, onPick }) {
         disabled={uploading}
         aria-label={avatarUrl ? 'Change profile photo' : 'Upload profile photo'}
         className={cx(
-          'absolute -bottom-0.5 -right-0.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#024A57] shadow-[0_1px_4px_rgba(16,24,40,0.2)] ring-2 ring-white transition hover:bg-[#F8F8F8]',
+          'absolute -bottom-0.5 -right-0.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-pt-primary-hover shadow-[0_1px_4px_rgba(16,24,40,0.2)] ring-2 ring-white transition hover:bg-pt-page',
           FOCUS_RING,
         )}
       >
@@ -198,7 +198,7 @@ function FieldShell({ label, editing, onEdit, children }) {
             type="button"
             onClick={onEdit}
             aria-label={`Edit ${label}`}
-            className={cx('inline-flex items-center gap-1 text-xs font-semibold text-[#024A57] hover:underline', FOCUS_RING)}
+            className={cx('inline-flex items-center gap-1 text-xs font-semibold text-pt-primary-hover hover:underline', FOCUS_RING)}
           >
             <Pencil className="h-3 w-3" aria-hidden="true" />
             Edit
@@ -240,8 +240,8 @@ function EditableNameField({ profile, onSaved }) {
   if (!editing) {
     return (
       <FieldShell label="Full Name" onEdit={startEdit}>
-        <div className="flex items-center gap-2.5 rounded-xl border border-[#ECECEC] bg-[#F8F8F8] px-3.5 py-2.5 text-sm font-medium text-[#111111]">
-          <User className="h-4 w-4 shrink-0 text-[#666666]" aria-hidden="true" />
+        <div className="flex items-center gap-2.5 rounded-xl border border-pt-line bg-white px-3.5 py-2.5 text-sm font-medium text-pt-ink">
+          <User className="h-4 w-4 shrink-0 text-pt-muted" aria-hidden="true" />
           <span className="truncate">{name || '—'}</span>
         </div>
       </FieldShell>
@@ -257,7 +257,7 @@ function EditableNameField({ profile, onSaved }) {
           type="button"
           onClick={save}
           disabled={saving}
-          className={cx('inline-flex items-center gap-1.5 rounded-lg bg-[#F3BF23] px-3 py-1.5 text-xs font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A] disabled:opacity-60', FOCUS_RING)}
+          className={cx('inline-flex items-center gap-1.5 rounded-lg bg-[#F3BF23] px-3 py-1.5 text-xs font-semibold text-pt-ink transition hover:bg-[#E5B11A] disabled:opacity-60', FOCUS_RING)}
         >
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
           {saving ? 'Saving…' : 'Save'}
@@ -265,7 +265,7 @@ function EditableNameField({ profile, onSaved }) {
         <button
           type="button"
           onClick={cancel}
-          className={cx('inline-flex items-center gap-1 rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#344054] transition hover:bg-[#F8F8F8]', FOCUS_RING)}
+          className={cx('inline-flex items-center gap-1 rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#344054] transition hover:bg-pt-page', FOCUS_RING)}
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
           Cancel
@@ -337,8 +337,8 @@ function EditableContactField({ type, label, icon: Icon, currentValue, onSaved }
   if (!editing) {
     return (
       <FieldShell label={label} onEdit={startEdit}>
-        <div className="flex items-center gap-2.5 rounded-xl border border-[#ECECEC] bg-[#F8F8F8] px-3.5 py-2.5 text-sm font-medium text-[#111111]">
-          {Icon ? <Icon className="h-4 w-4 shrink-0 text-[#666666]" aria-hidden="true" /> : null}
+        <div className="flex items-center gap-2.5 rounded-xl border border-pt-line bg-white px-3.5 py-2.5 text-sm font-medium text-pt-ink">
+          {Icon ? <Icon className="h-4 w-4 shrink-0 text-pt-muted" aria-hidden="true" /> : null}
           <span className="truncate">{currentValue || '—'}</span>
         </div>
       </FieldShell>
@@ -364,7 +364,7 @@ function EditableContactField({ type, label, icon: Icon, currentValue, onSaved }
               type="button"
               onClick={sendOtp}
               disabled={sending}
-              className={cx('inline-flex items-center gap-1.5 rounded-lg bg-[#F3BF23] px-3 py-1.5 text-xs font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A] disabled:opacity-60', FOCUS_RING)}
+              className={cx('inline-flex items-center gap-1.5 rounded-lg bg-[#F3BF23] px-3 py-1.5 text-xs font-semibold text-pt-ink transition hover:bg-[#E5B11A] disabled:opacity-60', FOCUS_RING)}
             >
               {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
               {sending ? 'Sending…' : 'Send OTP'}
@@ -372,7 +372,7 @@ function EditableContactField({ type, label, icon: Icon, currentValue, onSaved }
             <button
               type="button"
               onClick={cancel}
-              className={cx('inline-flex items-center gap-1 rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#344054] transition hover:bg-[#F8F8F8]', FOCUS_RING)}
+              className={cx('inline-flex items-center gap-1 rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#344054] transition hover:bg-pt-page', FOCUS_RING)}
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               Cancel
@@ -381,7 +381,7 @@ function EditableContactField({ type, label, icon: Icon, currentValue, onSaved }
         </>
       ) : (
         <>
-          <p className="mb-1.5 text-xs text-[#666666]">Enter the 6-digit code sent to {value.trim()}.</p>
+          <p className="mb-1.5 text-xs text-pt-muted">Enter the 6-digit code sent to {value.trim()}.</p>
           <input
             value={otp}
             onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
@@ -392,14 +392,14 @@ function EditableContactField({ type, label, icon: Icon, currentValue, onSaved }
             className={cx(INPUT_CLS, 'tracking-widest')}
             autoFocus
           />
-          {hint ? <p className="mt-1.5 text-xs text-[#666666]">{hint}</p> : null}
+          {hint ? <p className="mt-1.5 text-xs text-pt-muted">{hint}</p> : null}
           {error ? <p role="alert" className="mt-1.5 text-xs font-semibold text-red-600">{error}</p> : null}
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"
               onClick={verify}
               disabled={verifying}
-              className={cx('inline-flex items-center gap-1.5 rounded-lg bg-[#F3BF23] px-3 py-1.5 text-xs font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A] disabled:opacity-60', FOCUS_RING)}
+              className={cx('inline-flex items-center gap-1.5 rounded-lg bg-[#F3BF23] px-3 py-1.5 text-xs font-semibold text-pt-ink transition hover:bg-[#E5B11A] disabled:opacity-60', FOCUS_RING)}
             >
               {verifying ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
               {verifying ? 'Verifying…' : 'Verify & Save'}
@@ -407,14 +407,14 @@ function EditableContactField({ type, label, icon: Icon, currentValue, onSaved }
             <button
               type="button"
               onClick={() => { setStep('input'); setError(''); }}
-              className={cx('inline-flex items-center rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#344054] transition hover:bg-[#F8F8F8]', FOCUS_RING)}
+              className={cx('inline-flex items-center rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#344054] transition hover:bg-pt-page', FOCUS_RING)}
             >
               Back
             </button>
             <button
               type="button"
               onClick={cancel}
-              className={cx('inline-flex items-center gap-1 rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#344054] transition hover:bg-[#F8F8F8]', FOCUS_RING)}
+              className={cx('inline-flex items-center gap-1 rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#344054] transition hover:bg-pt-page', FOCUS_RING)}
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               Cancel
@@ -475,8 +475,8 @@ function PersonalInformationTab({ profile, onProfileUpdated }) {
         <div className="mb-6 flex items-center gap-4">
           <AvatarWithUpload avatarUrl={profile?.avatarUrl} name={name} uploading={uploading} onPick={pickAvatar} />
           <div>
-            <p className="text-sm font-bold text-[#111111]">Profile photo</p>
-            <p className="text-xs text-[#666666]">PNG or JPG, up to 1 MB.</p>
+            <p className="text-sm font-bold text-pt-ink">Profile photo</p>
+            <p className="text-xs text-pt-muted">PNG or JPG, up to 1 MB.</p>
             {error ? <p className="mt-1 text-xs font-semibold text-red-600">{error}</p> : null}
           </div>
         </div>
@@ -571,7 +571,7 @@ function AddressSection({ profile, onSaved }) {
           <button
             type="button"
             onClick={startEdit}
-            className={cx('inline-flex items-center gap-1 text-xs font-semibold text-[#024A57] hover:underline', FOCUS_RING)}
+            className={cx('inline-flex items-center gap-1 text-xs font-semibold text-pt-primary-hover hover:underline', FOCUS_RING)}
           >
             <Pencil className="h-3 w-3" aria-hidden="true" />
             Edit
@@ -581,8 +581,8 @@ function AddressSection({ profile, onSaved }) {
     >
       {!editing ? (
         summary ? (
-          <div className="flex items-start gap-2.5 rounded-xl border border-[#ECECEC] bg-[#F8F8F8] px-3.5 py-3 text-sm font-medium text-[#111111]">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#666666]" aria-hidden="true" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-pt-line bg-white px-3.5 py-3 text-sm font-medium text-pt-ink">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-pt-muted" aria-hidden="true" />
             <span className="min-w-0 break-words">{summary}</span>
           </div>
         ) : (
@@ -631,7 +631,7 @@ function AddressSection({ profile, onSaved }) {
               type="button"
               onClick={save}
               disabled={saving}
-              className={cx('inline-flex items-center gap-1.5 rounded-lg bg-[#F3BF23] px-3.5 py-2 text-xs font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A] disabled:opacity-60', FOCUS_RING)}
+              className={cx('inline-flex items-center gap-1.5 rounded-lg bg-[#F3BF23] px-3.5 py-2 text-xs font-semibold text-pt-ink transition hover:bg-[#E5B11A] disabled:opacity-60', FOCUS_RING)}
             >
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
               {saving ? 'Saving…' : 'Save'}
@@ -639,7 +639,7 @@ function AddressSection({ profile, onSaved }) {
             <button
               type="button"
               onClick={cancel}
-              className={cx('inline-flex items-center gap-1 rounded-lg border border-[#D0D5DD] bg-white px-3.5 py-2 text-xs font-semibold text-[#344054] transition hover:bg-[#F8F8F8]', FOCUS_RING)}
+              className={cx('inline-flex items-center gap-1 rounded-lg border border-[#D0D5DD] bg-white px-3.5 py-2 text-xs font-semibold text-[#344054] transition hover:bg-pt-page', FOCUS_RING)}
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               Cancel
@@ -657,12 +657,12 @@ function AddressSection({ profile, onSaved }) {
 
 function KycUploadCard({ label, hint, url, uploading, onFile }) {
   return (
-    <div className="flex min-h-[150px] flex-col items-center rounded-xl border border-dashed border-[#D0D5DD] bg-[#F8F8F8] p-3">
+    <div className="flex min-h-[150px] flex-col items-center rounded-xl border border-dashed border-[#D0D5DD] bg-pt-page p-3">
       <div className="mb-1 flex w-full items-center justify-between">
-        <span className="text-xs font-semibold text-[#111111]">{label}</span>
-        {url && <a href={url} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-[#024A57] hover:underline">Open</a>}
+        <span className="text-xs font-semibold text-pt-ink">{label}</span>
+        {url && <a href={url} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-pt-primary-hover hover:underline">Open</a>}
       </div>
-      <span className="mb-2 w-full text-[11px] text-[#666666]">{hint}</span>
+      <span className="mb-2 w-full text-[11px] text-pt-muted">{hint}</span>
       <div className="flex flex-1 w-full items-center justify-center">
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -671,7 +671,7 @@ function KycUploadCard({ label, hint, url, uploading, onFile }) {
           <span className="text-xs text-[#98A2B3]">{uploading ? 'Uploading…' : 'No file'}</span>
         )}
       </div>
-      <label className={cx('mt-2 w-full cursor-pointer rounded-lg bg-[#F3BF23] text-[#1E1E1E] hover:bg-[#E5B11A] py-1.5 text-center text-xs font-semibold transition', uploading && 'opacity-60')}>
+      <label className={cx('mt-2 w-full cursor-pointer rounded-lg bg-[#F3BF23] text-pt-ink hover:bg-[#E5B11A] py-1.5 text-center text-xs font-semibold transition', uploading && 'opacity-60')}>
         {url ? `Replace ${label}` : `Upload ${label}`}
         <input type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" className="hidden" onChange={(e) => onFile(e.target.files?.[0] || null)} disabled={uploading} />
       </label>
@@ -738,7 +738,7 @@ function KycDocumentTab() {
   if (loading) {
     return (
       <SectionCard title="KYC Document" subtitle="Aadhar and PAN verification for your account">
-        <div className="flex items-center gap-2 text-sm text-[#666666]"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading…</div>
+        <div className="flex items-center gap-2 text-sm text-pt-muted"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading…</div>
       </SectionCard>
     );
   }
@@ -797,7 +797,7 @@ function KycDocumentTab() {
         type="button"
         onClick={submit}
         disabled={saving || !hasAnyUpload}
-        className={cx('mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60', FOCUS_RING)}
+        className={cx('mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-pt-ink transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60', FOCUS_RING)}
       >
         {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
         {saving ? 'Submitting…' : 'Submit for Review'}
@@ -849,7 +849,7 @@ function SubscriptionTab({ ownerId }) {
   if (loading) {
     return (
       <SectionCard title="Subscription" subtitle="View your plan & upgrade">
-        <div className="flex items-center gap-2 text-sm text-[#666666]"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading…</div>
+        <div className="flex items-center gap-2 text-sm text-pt-muted"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading…</div>
       </SectionCard>
     );
   }
@@ -863,23 +863,23 @@ function SubscriptionTab({ ownerId }) {
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-4 rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-xl border border-pt-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-wide text-[#024A57]">Current plan</p>
-          <p className="mt-1 text-xl font-bold text-[#111111]">{planLabel}</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-pt-primary-hover">Current plan</p>
+          <p className="mt-1 text-xl font-bold text-pt-ink">{planLabel}</p>
           {sub ? (
-            <p className="mt-1 text-sm text-[#666666]">
+            <p className="mt-1 text-sm text-pt-muted">
               {daysRemaining > 0 ? `${daysRemaining} day${daysRemaining === 1 ? '' : 's'} remaining` : 'No active window'}
               {sub.status ? ` · ${String(sub.status).replace(/_/g, ' ')}` : ''}
               {sub.endsAt ? ` · renews/expires ${formatDate(sub.endsAt)}` : ''}
             </p>
           ) : (
-            <p className="mt-1 text-sm text-[#666666]">No subscription record found for this account yet.</p>
+            <p className="mt-1 text-sm text-pt-muted">No subscription record found for this account yet.</p>
           )}
         </div>
         <Link
           href="/shop-home/settings/subscription"
-          className={cx('inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A]', FOCUS_RING)}
+          className={cx('inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-pt-ink transition hover:bg-[#E5B11A]', FOCUS_RING)}
         >
           View Plans &amp; Pricing
         </Link>
@@ -924,7 +924,7 @@ function QrCodeTab({ mainLocation }) {
   return (
     <SectionCard title="My QR Code" subtitle="Share your shop instantly">
       <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
-        <div className="flex h-64 w-64 max-w-full shrink-0 items-center justify-center rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] p-4">
+        <div className="flex h-64 w-64 max-w-full shrink-0 items-center justify-center rounded-xl border border-pt-line bg-white p-4">
           {dataUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={dataUrl} alt={`QR code linking to ${mainLocation?.name || 'your shop'} on Google Maps`} className="h-full w-full" />
@@ -933,8 +933,8 @@ function QrCodeTab({ mainLocation }) {
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="break-words text-sm font-bold text-[#111111]">{mainLocation?.name || 'Your shop'}</p>
-          <p className="mt-1 flex items-start gap-1.5 text-sm text-[#666666]">
+          <p className="break-words text-sm font-bold text-pt-ink">{mainLocation?.name || 'Your shop'}</p>
+          <p className="mt-1 flex items-start gap-1.5 text-sm text-pt-muted">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             Scanning this code opens your shop&apos;s location on Google Maps — print it at the counter or share it
             with customers so they can find you or drop a pickup pin.
@@ -944,7 +944,7 @@ function QrCodeTab({ mainLocation }) {
               <a
                 href={dataUrl}
                 download={`ggfix-shop-qr-${(mainLocation?.name || 'shop').toLowerCase().replace(/\s+/g, '-')}.png`}
-                className={cx('inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A]', FOCUS_RING)}
+                className={cx('inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-pt-ink transition hover:bg-[#E5B11A]', FOCUS_RING)}
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 Download QR
@@ -953,9 +953,9 @@ function QrCodeTab({ mainLocation }) {
             <button
               type="button"
               onClick={copyLink}
-              className={cx('inline-flex items-center gap-1.5 rounded-xl border border-[#D0D5DD] bg-white px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:bg-[#F8F8F8]', FOCUS_RING)}
+              className={cx('inline-flex items-center gap-1.5 rounded-xl border border-[#D0D5DD] bg-white px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:bg-pt-page', FOCUS_RING)}
             >
-              {copied ? <CheckCircle2 className="h-4 w-4 text-[#024A57]" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+              {copied ? <CheckCircle2 className="h-4 w-4 text-pt-primary-hover" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
               {copied ? 'Link copied' : 'Copy link'}
             </button>
           </div>
@@ -1013,7 +1013,7 @@ function PickupServiceTab({ ownerId, locations, onSaved }) {
   if (locations.length === 0) {
     return (
       <SectionCard title="Pickup Service" subtitle="Turn pickup on/off, slot timings & zones">
-        <p className="text-sm text-[#666666]">Add a business location first — pickup settings live on each location.</p>
+        <p className="text-sm text-pt-muted">Add a business location first — pickup settings live on each location.</p>
       </SectionCard>
     );
   }
@@ -1027,7 +1027,7 @@ function PickupServiceTab({ ownerId, locations, onSaved }) {
           type="button"
           onClick={save}
           disabled={saving}
-          className={cx('inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60', FOCUS_RING)}
+          className={cx('inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-pt-ink transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60', FOCUS_RING)}
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
           {saving ? 'Saving…' : 'Save Changes'}
@@ -1045,17 +1045,17 @@ function PickupServiceTab({ ownerId, locations, onSaved }) {
         </div>
       ) : null}
 
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] px-4 py-3.5">
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-pt-line bg-white px-4 py-3.5">
         <div className="min-w-0">
-          <p className="text-sm font-bold text-[#111111]">Pickup Service</p>
-          <p className="text-xs text-[#666666]">Let nearby customers request a device pickup from this location.</p>
+          <p className="text-sm font-bold text-pt-ink">Pickup Service</p>
+          <p className="text-xs text-pt-muted">Let nearby customers request a device pickup from this location.</p>
         </div>
         <button
           type="button"
           role="switch"
           aria-checked={form.pickupEnabled}
           onClick={() => setField('pickupEnabled', !form.pickupEnabled)}
-          className={cx('relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition', form.pickupEnabled ? 'bg-[#024A57]' : 'bg-[#D0D5DD]', FOCUS_RING)}
+          className={cx('relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition', form.pickupEnabled ? 'bg-pt-primary-hover' : 'bg-[#D0D5DD]', FOCUS_RING)}
         >
           <span className={cx('inline-block h-5 w-5 transform rounded-full bg-white transition', form.pickupEnabled ? 'translate-x-6' : 'translate-x-1')} />
         </button>
@@ -1109,13 +1109,13 @@ function MyOrdersTab() {
       title="My Orders"
       subtitle="View your orders & history"
       action={
-        <Link href="/shop-home/services/bookings" className="text-sm font-semibold text-[#024A57] hover:underline">
+        <Link href="/shop-home/services/bookings" className="text-sm font-semibold text-pt-primary-hover hover:underline">
           View all
         </Link>
       }
     >
       {loading ? (
-        <div className="flex items-center gap-2 py-6 text-sm text-[#666666]"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading…</div>
+        <div className="flex items-center gap-2 py-6 text-sm text-pt-muted"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading…</div>
       ) : error ? (
         <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -1124,23 +1124,23 @@ function MyOrdersTab() {
       ) : orders.length === 0 ? (
         <div className="flex flex-col items-center py-10 text-center">
           <ClipboardList className="h-6 w-6 text-[#98A2B3]" aria-hidden="true" />
-          <p className="mt-2 text-sm text-[#666666]">No orders yet.</p>
+          <p className="mt-2 text-sm text-pt-muted">No orders yet.</p>
         </div>
       ) : (
         <div className="divide-y divide-[#ECECEC]">
           {orders.map((order) => (
             <div key={order.id} className="flex items-center gap-3 py-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8]">
-                <Smartphone className="h-5 w-5 text-[#024A57]" aria-hidden="true" />
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pt-page">
+                <Smartphone className="h-5 w-5 text-pt-primary-hover" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-[#111111]">{order.issueSummary || 'Service booking'}</p>
-                <p className="truncate text-xs text-[#666666]">{order.customerName || 'Customer'} · #{order.bookingNumber}</p>
+                <p className="truncate text-sm font-bold text-pt-ink">{order.issueSummary || 'Service booking'}</p>
+                <p className="truncate text-xs text-pt-muted">{order.customerName || 'Customer'} · #{order.bookingNumber}</p>
               </div>
-              <div className="hidden shrink-0 text-right text-xs text-[#666666] sm:block">
+              <div className="hidden shrink-0 text-right text-xs text-pt-muted sm:block">
                 {order.createdAt ? new Date(order.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' }) : ''}
               </div>
-              <span className={cx('shrink-0 rounded-full px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wide', STATUS_BADGE[order.statusLabel] || 'bg-[#F8F8F8] text-[#666666]')}>
+              <span className={cx('shrink-0 rounded-full px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wide', STATUS_BADGE[order.statusLabel] || 'bg-pt-page text-pt-muted')}>
                 {order.statusLabel}
               </span>
             </div>
@@ -1252,7 +1252,7 @@ export default function AccountSettingsPage() {
     <div className="space-y-6">
       <PageHeader title="Account Settings" subtitle="Manage your personal, subscription and shop preferences" />
 
-      <div className="flex gap-1 overflow-x-auto border-b border-[#ECECEC]">
+      <div className="flex gap-1 overflow-x-auto border-b border-pt-line">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.key;
@@ -1263,7 +1263,7 @@ export default function AccountSettingsPage() {
               onClick={() => setActiveTab(tab.key)}
               className={cx(
                 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm font-semibold transition',
-                active ? 'border-[#024A57] text-[#024A57]' : 'border-transparent text-[#666666] hover:text-[#111111]',
+                active ? 'border-pt-primary-hover text-pt-primary-hover' : 'border-transparent text-pt-muted hover:text-pt-ink',
               )}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
@@ -1274,14 +1274,14 @@ export default function AccountSettingsPage() {
       </div>
 
       {loadError ? (
-        <div role="alert" className="flex items-start gap-2 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{loadError}</span>
         </div>
       ) : null}
 
       {loading || session === undefined ? (
-        <div className="h-64 animate-pulse rounded-3xl border border-[#ECECEC] bg-[#F8F8F8]" />
+        <div className="h-64 animate-pulse rounded-xl border border-pt-line bg-white" />
       ) : (
         <>
           {owner ? (

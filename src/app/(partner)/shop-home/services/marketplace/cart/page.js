@@ -113,7 +113,7 @@ export default function CartPage() {
             title="Your cart is empty"
             description="Add products and spare parts from the Buy screen to see them here."
             action={
-              <Link href={BUY_HREF.list} className="inline-flex h-11 items-center rounded-xl bg-[#035C6C] px-5 text-[14px] font-bold text-white transition hover:bg-[#024A57]">
+              <Link href={BUY_HREF.list} className="inline-flex h-11 items-center rounded-xl bg-pt-primary px-5 text-pt-body font-bold text-white transition hover:bg-pt-primary-hover">
                 Browse Buy
               </Link>
             }
@@ -123,13 +123,13 @@ export default function CartPage() {
         {rows.length ? (
           <>
             <div className="flex items-center justify-between">
-              <p className="text-[13px] font-semibold text-[#666666]">
+              <p className="text-pt-label font-semibold text-pt-muted">
                 {rows.length} product{rows.length === 1 ? '' : 's'}
               </p>
               <button
                 type="button"
                 onClick={() => setConfirmClear(true)}
-                className="rounded-lg px-2.5 py-1.5 text-[13px] font-bold text-[#D92D20] transition hover:bg-[#FEF3F2]"
+                className="rounded-lg px-2.5 py-1.5 text-pt-label font-bold text-pt-error transition hover:bg-pt-error-bg"
               >
                 Clear
               </button>
@@ -140,43 +140,43 @@ export default function CartPage() {
                 const qty = Number(r.quantity) || 1;
                 const busy = busyId === r.id;
                 return (
-                  <li key={r.id} className="flex gap-3 rounded-[18px] border border-[#ECECEC] bg-white p-3">
+                  <li key={r.id} className="flex gap-3 rounded-xl border border-pt-line bg-white p-3">
                     <SellThumb
                       src={resolveMediaUrl(p.imageUrl)}
                       fallbackIcon={isSpare(p) ? Wrench : undefined}
-                      className="h-20 w-20 rounded-xl bg-[#F8F8F8] p-1.5"
+                      className="h-20 w-20 rounded-xl bg-pt-page p-1.5"
                       iconClassName="h-7 w-7"
                     />
                     <div className="flex min-w-0 flex-1 flex-col">
                       <div className="flex items-start gap-2">
-                        <p className="line-clamp-2 min-w-0 flex-1 text-[14px] font-bold leading-snug text-[#111111]">{p.title || 'Product'}</p>
+                        <p className="line-clamp-2 min-w-0 flex-1 text-pt-body font-bold leading-snug text-pt-ink">{p.title || 'Product'}</p>
                         <button
                           type="button"
                           onClick={() => remove(r)}
                           disabled={Boolean(busyId)}
                           aria-label={`Remove ${p.title || 'product'}`}
-                          className="-mr-1 -mt-1 shrink-0 rounded-lg p-2 text-[#98A2B3] transition hover:bg-[#FEF3F2] hover:text-[#D92D20] disabled:opacity-50"
+                          className="-mr-1 -mt-1 shrink-0 rounded-lg p-2 text-[#98A2B3] transition hover:bg-pt-error-bg hover:text-pt-error disabled:opacity-50"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
                       <div className="mt-1 flex flex-wrap gap-1.5">
-                        {isSpare(p) ? <span className="rounded-md bg-[#FFF5E8] px-1.5 py-0.5 text-[10.5px] font-extrabold uppercase text-[#B54708]">Spare</span> : null}
-                        {p.conditionLabel ? <span className="rounded-md bg-[#F3F3F3] px-1.5 py-0.5 text-[11px] font-semibold text-[#475467]">{p.conditionLabel}</span> : null}
+                        {isSpare(p) ? <span className="rounded-md bg-pt-warning-bg px-1.5 py-0.5 text-pt-meta font-semibold uppercase text-pt-warning">Spare</span> : null}
+                        {p.conditionLabel ? <span className="rounded-md bg-pt-page px-1.5 py-0.5 text-pt-meta font-semibold text-pt-muted">{p.conditionLabel}</span> : null}
                       </div>
                       <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-2">
-                        <p className="text-[16px] font-extrabold text-[#024A57]">{formatRupees(p.price)}</p>
-                        <div className="flex items-center rounded-xl border border-[#ECECEC]" aria-label={`Quantity for ${p.title || 'product'}`}>
+                        <p className="text-pt-sub font-semibold text-pt-primary-hover">{formatRupees(p.price)}</p>
+                        <div className="flex items-center rounded-xl border border-pt-line" aria-label={`Quantity for ${p.title || 'product'}`}>
                           <button
                             type="button"
                             onClick={() => setQuantity(r, qty - 1)}
                             disabled={qty <= 1 || Boolean(busyId)}
                             aria-label="Decrease quantity"
-                            className="flex h-9 w-9 items-center justify-center text-[#111111] transition hover:text-[#035C6C] disabled:text-[#D0D5DD]"
+                            className="flex h-9 w-9 items-center justify-center text-pt-ink transition hover:text-pt-primary disabled:text-[#D0D5DD]"
                           >
                             <Minus className="h-4 w-4" aria-hidden="true" />
                           </button>
-                          <span className="w-8 text-center text-[14px] font-extrabold text-[#111111]" aria-live="polite">
+                          <span className="w-8 text-center text-pt-body font-semibold text-pt-ink" aria-live="polite">
                             {busy ? '…' : qty}
                           </span>
                           <button
@@ -184,7 +184,7 @@ export default function CartPage() {
                             onClick={() => setQuantity(r, qty + 1)}
                             disabled={Boolean(busyId)}
                             aria-label="Increase quantity"
-                            className="flex h-9 w-9 items-center justify-center text-[#111111] transition hover:text-[#035C6C] disabled:text-[#D0D5DD]"
+                            className="flex h-9 w-9 items-center justify-center text-pt-ink transition hover:text-pt-primary disabled:text-[#D0D5DD]"
                           >
                             <Plus className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -207,12 +207,12 @@ export default function CartPage() {
             aria-labelledby="clear-cart-title"
             aria-describedby="clear-cart-text"
             onMouseDown={(e) => e.stopPropagation()}
-            className="w-full max-w-[380px] rounded-3xl bg-white p-5"
+            className="w-full max-w-[380px] rounded-xl bg-white p-5"
           >
-            <h2 id="clear-cart-title" className="text-[18px] font-extrabold text-[#111111]">
+            <h2 id="clear-cart-title" className="text-pt-section font-semibold text-pt-ink">
               Clear cart?
             </h2>
-            <p id="clear-cart-text" className="mt-1 text-[13.5px] text-[#666666]">
+            <p id="clear-cart-text" className="mt-1 text-pt-body text-pt-muted">
               Remove all items from your cart?
             </p>
             <div className="mt-5 flex gap-2.5">

@@ -101,7 +101,7 @@ const PAY_MODES = [
   { value: 'FULL', label: 'Full Payment', hint: 'Whole bill settled up front' },
 ];
 
-const INPUT = 'w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 text-sm text-[#111111] outline-none placeholder:text-[#9CA3AF] focus:border-[#035C6C]';
+const INPUT = 'w-full rounded-xl border border-pt-line bg-white px-3 py-2.5 text-sm text-pt-ink outline-none placeholder:text-[#9CA3AF] focus:border-pt-primary';
 
 const fmtDateTime = (iso) => {
   const d = iso ? new Date(iso) : null;
@@ -111,15 +111,15 @@ const fmtDateTime = (iso) => {
 
 // Partner app EditBookingScreen pieces: Card, SectionTitle, Field, FoldRow, InfoRow.
 function Card({ children }) {
-  return <section className="rounded-[14px] border border-[#E5E7EB] bg-white p-3">{children}</section>;
+  return <section className="rounded-[14px] border border-pt-line bg-white p-3">{children}</section>;
 }
 
 function SectionTitle({ title, hint, action, onAction }) {
   return (
     <div className="mb-2 mt-4 flex items-center">
-      <h2 className="flex-1 text-[13.5px] font-extrabold text-[#111111]">{title}{hint ? <span className="ml-1 text-xs font-medium text-[#9CA3AF]">{hint}</span> : null}</h2>
+      <h2 className="flex-1 text-[13.5px] font-semibold text-pt-ink">{title}{hint ? <span className="ml-1 text-xs font-medium text-[#9CA3AF]">{hint}</span> : null}</h2>
       {action ? (
-        <button type="button" onClick={onAction} className="flex items-center text-[12.5px] font-extrabold text-[#035C6C] hover:opacity-70">
+        <button type="button" onClick={onAction} className="flex items-center text-[12.5px] font-semibold text-pt-primary hover:opacity-70">
           <Pencil className="mr-1 h-3.5 w-3.5" aria-hidden="true" />{action}
         </button>
       ) : null}
@@ -131,20 +131,20 @@ function Field({ icon: Icon, value, onChange, error, tall, ...props }) {
   const Tag = tall ? 'textarea' : 'input';
   return (
     <div>
-      <div className={cx('flex rounded-xl border bg-white px-3', tall ? 'min-h-[76px] items-start py-3' : 'h-[46px] items-center', error ? 'border-[#FECACA]' : 'border-[#E5E7EB] focus-within:border-[#035C6C]')}>
-        <Icon className="h-[18px] w-[18px] shrink-0 text-[#111111]" strokeWidth={1.75} aria-hidden="true" />
-        <Tag {...props} rows={tall ? 2 : undefined} value={value} onChange={(e) => onChange(e.target.value)} className="ml-2.5 w-full resize-none bg-transparent text-sm text-[#111111] outline-none placeholder:text-[#9CA3AF]" />
+      <div className={cx('flex rounded-xl border bg-white px-3', tall ? 'min-h-[76px] items-start py-3' : 'h-[46px] items-center', error ? 'border-[#FECACA]' : 'border-pt-line focus-within:border-pt-primary')}>
+        <Icon className="h-[18px] w-[18px] shrink-0 text-pt-ink" strokeWidth={1.75} aria-hidden="true" />
+        <Tag {...props} rows={tall ? 2 : undefined} value={value} onChange={(e) => onChange(e.target.value)} className="ml-2.5 w-full resize-none bg-transparent text-sm text-pt-ink outline-none placeholder:text-[#9CA3AF]" />
       </div>
-      {error ? <p className="mt-1 text-[11.5px] text-[#DC2626]">{error}</p> : null}
+      {error ? <p className="mt-1 text-[11.5px] text-pt-error">{error}</p> : null}
     </div>
   );
 }
 
 function CustomerLine({ icon: Icon, value, empty }) {
   return (
-    <p className="mt-2 flex items-start pl-[42px] text-xs text-[#6B7280]">
+    <p className="mt-2 flex items-start pl-[42px] text-xs text-pt-muted">
       <Icon className="mr-1.5 mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span className={value ? 'text-[#111111]' : 'text-[#9CA3AF]'}>{value || empty}</span>
+      <span className={value ? 'text-pt-ink' : 'text-[#9CA3AF]'}>{value || empty}</span>
     </p>
   );
 }
@@ -152,10 +152,10 @@ function CustomerLine({ icon: Icon, value, empty }) {
 function FoldRow({ title, right, rightColor, open, onClick, icon: Icon }) {
   return (
     <button type="button" onClick={onClick} className="flex w-full items-center px-3 py-3.5 text-left hover:bg-[#F9FAFB]">
-      {Icon ? <Icon className="mr-2 h-[15px] w-[15px] text-[#111111]" aria-hidden="true" /> : null}
-      <span className="flex-1 truncate text-[13.5px] font-bold text-[#111111]">{title}</span>
+      {Icon ? <Icon className="mr-2 h-[15px] w-[15px] text-pt-ink" aria-hidden="true" /> : null}
+      <span className="flex-1 truncate text-[13.5px] font-bold text-pt-ink">{title}</span>
       <span className="mr-1.5 text-xs font-bold" style={{ color: rightColor }}>{right}</span>
-      <ChevronDown className={cx('h-4 w-4 text-[#6B7280] transition', open && 'rotate-180')} aria-hidden="true" />
+      <ChevronDown className={cx('h-4 w-4 text-pt-muted transition', open && 'rotate-180')} aria-hidden="true" />
     </button>
   );
 }
@@ -163,8 +163,8 @@ function FoldRow({ title, right, rightColor, open, onClick, icon: Icon }) {
 function InfoRow({ label, value, last }) {
   return (
     <div className={cx('flex items-center py-2', !last && 'border-b border-[#F3F4F6]')}>
-      <span className="w-[104px] truncate text-xs text-[#6B7280]">{label}</span>
-      <span className="flex-1 truncate text-[13px] font-bold text-[#111111]">{value}</span>
+      <span className="w-[104px] truncate text-xs text-pt-muted">{label}</span>
+      <span className="flex-1 truncate text-[13px] font-bold text-pt-ink">{value}</span>
     </div>
   );
 }
@@ -478,14 +478,14 @@ export default function EditBookingPage() {
 
   return (
     <div className="min-h-full bg-[#F3F4F6] pb-28">
-      <div className="border-b border-[#E5E7EB] bg-white px-4 py-2.5">
+      <div className="border-b border-pt-line bg-white px-4 py-2.5">
         <div className="mx-auto flex max-w-[1440px] items-center">
-          <button type="button" onClick={cancel} aria-label="Go back" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB]">
-            <ArrowLeft className="h-[18px] w-[18px] text-[#111111]" aria-hidden="true" />
+          <button type="button" onClick={cancel} aria-label="Go back" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3F4F6] hover:bg-pt-line">
+            <ArrowLeft className="h-[18px] w-[18px] text-pt-ink" aria-hidden="true" />
           </button>
           <div className="flex-1 px-2 text-center">
-            <h1 className="text-[17px] font-extrabold text-[#111111]">Edit Booking</h1>
-            <p className="truncate text-[11px] text-[#6B7280]">Update booking details{ticket ? ` · #${bookingRef(ticket)}` : ''}</p>
+            <h1 className="text-[17px] font-semibold text-pt-ink">Edit Booking</h1>
+            <p className="truncate text-[11px] text-pt-muted">Update booking details{ticket ? ` · #${bookingRef(ticket)}` : ''}</p>
           </div>
           <span className="w-9" />
         </div>
@@ -493,7 +493,7 @@ export default function EditBookingPage() {
 
       <div className="mx-auto w-full max-w-[1440px] px-4 pt-3">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-16 text-sm text-[#6B7280]"><Loader2 className="h-4 w-4 animate-spin" /> Loading booking…</div>
+          <div className="flex items-center justify-center gap-2 py-16 text-sm text-pt-muted"><Loader2 className="h-4 w-4 animate-spin" /> Loading booking…</div>
         ) : loadError ? (
           <ErrorBanner message={loadError} onRetry={ticketId ? load : undefined} />
         ) : form ? (
@@ -504,13 +504,13 @@ export default function EditBookingPage() {
                 <Card>
                   <div className="flex items-center">
                     <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl bg-[#F3F4F6]">
-                      {deviceImg ? <img src={deviceImg} alt="" className="h-[88%] w-[88%] object-contain" /> : <Smartphone className="h-6 w-6 text-[#6B7280]" />}
+                      {deviceImg ? <img src={deviceImg} alt="" className="h-[88%] w-[88%] object-contain" /> : <Smartphone className="h-6 w-6 text-pt-muted" />}
                     </span>
                     <div className="ml-2.5 min-w-0 flex-1">
-                      <p className="line-clamp-2 text-[14.5px] font-extrabold text-[#111111]">{deviceName}</p>
-                      {deviceSpec ? <p className="truncate text-xs text-[#6B7280]">{deviceSpec}</p> : null}
+                      <p className="line-clamp-2 text-[14.5px] font-semibold text-pt-ink">{deviceName}</p>
+                      {deviceSpec ? <p className="truncate text-xs text-pt-muted">{deviceSpec}</p> : null}
                     </div>
-                    <button type="button" onClick={openPicker} className="ml-2 shrink-0 rounded-[10px] border border-[#035C6C] px-3 py-1.5 text-[12.5px] font-extrabold text-[#035C6C] hover:bg-[#E5F3F5]">Change</button>
+                    <button type="button" onClick={openPicker} className="ml-2 shrink-0 rounded-[10px] border border-pt-primary px-3 py-1.5 text-[12.5px] font-semibold text-pt-primary hover:bg-pt-tint">Change</button>
                   </div>
                   {picker ? (
                     <div className="mt-3 grid gap-2 border-t border-[#F3F4F6] pt-3 sm:grid-cols-2">
@@ -528,7 +528,7 @@ export default function EditBookingPage() {
                         <option value="">{picker.loading ? 'Loading…' : 'Select model'}</option>
                         {picker.models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                       </select>
-                      <button type="button" onClick={() => setPicker(null)} className="text-left text-xs font-bold text-[#6B7280] sm:col-span-2">Cancel</button>
+                      <button type="button" onClick={() => setPicker(null)} className="text-left text-xs font-bold text-pt-muted sm:col-span-2">Cancel</button>
                     </div>
                   ) : null}
                 </Card>
@@ -546,10 +546,10 @@ export default function EditBookingPage() {
                   ) : (
                     <>
                       <div className="flex items-center">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E5F3F5]"><User className="h-4 w-4 text-[#035C6C]" /></span>
-                        <p className="ml-2.5 flex-1 truncate text-sm font-extrabold text-[#111111]">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-pt-tint"><User className="h-4 w-4 text-pt-primary" /></span>
+                        <p className="ml-2.5 flex-1 truncate text-sm font-semibold text-pt-ink">
                           {form.customerName || '—'}
-                          <span className="font-medium text-[#6B7280]">{form.customerPhone ? `  ·  ${form.customerPhone}` : ''}{form.customerAltPhone ? `  ·  Alt ${form.customerAltPhone}` : ''}</span>
+                          <span className="font-medium text-pt-muted">{form.customerPhone ? `  ·  ${form.customerPhone}` : ''}{form.customerAltPhone ? `  ·  Alt ${form.customerAltPhone}` : ''}</span>
                         </p>
                       </div>
                       <CustomerLine icon={Mail} value={form.customerEmail} empty="No email" />
@@ -561,49 +561,49 @@ export default function EditBookingPage() {
 
                 <SectionTitle title="IMEI Number" hint="(Optional)" />
                 <Card>
-                  <label className={cx('flex h-11 items-center gap-2.5 rounded-xl border px-3', errors.imei ? 'border-[#FECACA]' : 'border-[#E5E7EB] focus-within:border-[#035C6C]')}>
-                    <IdCard className="h-4 w-4 shrink-0 text-[#6B7280]" aria-hidden="true" />
+                  <label className={cx('flex h-11 items-center gap-2.5 rounded-xl border px-3', errors.imei ? 'border-[#FECACA]' : 'border-pt-line focus-within:border-pt-primary')}>
+                    <IdCard className="h-4 w-4 shrink-0 text-pt-muted" aria-hidden="true" />
                     <input value={form.imei} onChange={(e) => set('imei', e.target.value.replace(/\D/g, '').slice(0, 17))} inputMode="numeric" placeholder="Enter 15-digit IMEI" aria-label="IMEI number" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#9CA3AF]" />
-                    <ScanLine className="h-4 w-4 shrink-0 text-[#6B7280]" aria-hidden="true" />
+                    <ScanLine className="h-4 w-4 shrink-0 text-pt-muted" aria-hidden="true" />
                   </label>
-                  {errors.imei ? <p className="mt-1 text-[11.5px] text-[#DC2626]">{errors.imei}</p> : null}
+                  {errors.imei ? <p className="mt-1 text-[11.5px] text-pt-error">{errors.imei}</p> : null}
                 </Card>
 
                 <SectionTitle title="Issues" hint={`(${revRows.length})`} action={revOpen || !lineItems.length || locked ? null : 'Edit Issue'} onAction={() => setRevOpen(true)} />
                 <Card>
-                  {!revRows.length ? <p className="text-[13px] text-[#6B7280]">No issues added.</p> : null}
+                  {!revRows.length ? <p className="text-[13px] text-pt-muted">No issues added.</p> : null}
                   {revRows.map((x) => (
                     <div key={x.i} className="flex items-center gap-2 border-b border-[#F3F4F6] py-2 last:border-0">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[10px] font-extrabold text-[#035C6C]">{x.i + 1}</span>
-                      <span className={cx('flex-1 truncate text-[13px] font-bold', x.isCancelled ? 'text-[#9CA3AF] line-through' : 'text-[#111111]')}>{itemLabel(x.m) || 'Service'}</span>
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-pt-tint text-[10px] font-semibold text-pt-primary">{x.i + 1}</span>
+                      <span className={cx('flex-1 truncate text-[13px] font-bold', x.isCancelled ? 'text-[#9CA3AF] line-through' : 'text-pt-ink')}>{itemLabel(x.m) || 'Service'}</span>
                       {revOpen ? (
                         <>
                           <span className="text-xs text-[#9CA3AF]">{inr(x.old)}</span>
                           <input disabled={x.isCancelled || revSaving} inputMode="numeric" placeholder="New ₹" value={x.raw} onChange={(e) => setPrices((m) => ({ ...m, [x.i]: e.target.value.replace(/[^\d.]/g, '') }))}
-                            className={cx('h-8 w-24 rounded-lg border px-2 text-right text-[13px] outline-none', x.valid ? 'border-[#E5E7EB] focus:border-[#035C6C]' : 'border-[#FECACA]')} />
+                            className={cx('h-8 w-24 rounded-lg border px-2 text-right text-[13px] outline-none', x.valid ? 'border-pt-line focus:border-pt-primary' : 'border-[#FECACA]')} />
                           <button type="button" disabled={revSaving} onClick={() => toggleCancel(x.i, itemLabel(x.m))}
-                            className={cx('rounded-full border px-2.5 py-1 text-[11px] font-bold', x.isCancelled ? 'border-[#FECACA] bg-[#FEF2F2] text-[#DC2626]' : 'border-[#E5E7EB] text-[#6B7280]')}>
+                            className={cx('rounded-full border px-2.5 py-1 text-[11px] font-bold', x.isCancelled ? 'border-[#FECACA] bg-[#FEF2F2] text-pt-error' : 'border-pt-line text-pt-muted')}>
                             {x.isCancelled ? 'Undo' : 'Cancel'}
                           </button>
                         </>
-                      ) : <span className="text-[13px] font-extrabold text-[#111111]">{inr(x.old)}</span>}
+                      ) : <span className="text-[13px] font-semibold text-pt-ink">{inr(x.old)}</span>}
                     </div>
                   ))}
                   {revOpen ? (
-                  <div className="mt-1 flex items-center justify-between border-t border-[#E5E7EB] pt-2.5">
-                    <span className="text-[13px] font-bold text-[#6B7280]">Estimated Total</span>
-                    <span className="text-[15px] font-extrabold text-[#035C6C]">
+                  <div className="mt-1 flex items-center justify-between border-t border-pt-line pt-2.5">
+                    <span className="text-[13px] font-bold text-pt-muted">Estimated Total</span>
+                    <span className="text-[15px] font-semibold text-pt-primary">
                       {revOpen && revChanges.length ? <><span className="mr-1.5 text-xs text-[#9CA3AF] line-through">{inr(currentTotal)}</span>{inr(proposed)}</> : inr(currentTotal)}
                     </span>
                   </div>
                   ) : null}
-                  {revOpen && issueItems.length ? <div className="mt-3 border-t border-[#E5E7EB] pt-3">
+                  {revOpen && issueItems.length ? <div className="mt-3 border-t border-pt-line pt-3">
                       {issueItems.map((x, idx) => {
                         const l = itemLabel(x);
                         return (
                           <div key={`${l}-${idx}`} className={idx ? 'mt-3' : ''}>
                             <div className="mb-1.5 flex items-center">
-                              <p className="flex-1 text-[13.5px] font-bold text-[#111111]">{idx + 1}. {l}</p>
+                              <p className="flex-1 text-[13.5px] font-bold text-pt-ink">{idx + 1}. {l}</p>
                             </div>
                             <input className={cx(INPUT, 'h-[42px] rounded-[10px]')} maxLength={200} placeholder="Additional notes (optional)" value={form.issueNotes?.[l] || ''} onChange={(e) => set('issueNotes', (n) => ({ ...n, [l]: e.target.value }))} />
                           </div>
@@ -611,23 +611,23 @@ export default function EditBookingPage() {
                       })}
                     </div> : null}
                   {revOpen ? (
-                    <div className="mt-3 space-y-2.5 border-t border-[#E5E7EB] pt-3">
-                      <p className="text-xs font-bold text-[#6B7280]">Reason for revision <span className="text-[#DC2626]">*</span></p>
+                    <div className="mt-3 space-y-2.5 border-t border-pt-line pt-3">
+                      <p className="text-xs font-bold text-pt-muted">Reason for revision <span className="text-pt-error">*</span></p>
                       <div className="flex flex-wrap gap-1.5">
                         {REASONS.map((x) => (
-                          <button key={x} type="button" onClick={() => setReason(x)} className={cx('rounded-full border px-3 py-1.5 text-xs font-bold', reason === x ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#E5E7EB] text-[#6B7280]')}>{x}</button>
+                          <button key={x} type="button" onClick={() => setReason(x)} className={cx('rounded-full border px-3 py-1.5 text-xs font-bold', reason === x ? 'border-pt-primary bg-pt-tint text-pt-primary' : 'border-pt-line text-pt-muted')}>{x}</button>
                         ))}
                       </div>
                       <input className={INPUT} maxLength={200} placeholder={reason === 'Other' ? 'Note (required)' : 'Note (optional)'} value={revNotes} onChange={(e) => setRevNotes(e.target.value)} />
                       {needsApproval ? (
-                        <label className="flex items-start gap-2 rounded-xl border border-[#E5E7EB] p-2.5 text-xs text-[#111111]">
+                        <label className="flex items-start gap-2 rounded-xl border border-pt-line p-2.5 text-xs text-pt-ink">
                           <input type="checkbox" className="mt-0.5 accent-[#035C6C]" checked={approvedNow} onChange={(e) => setApprovedNow(e.target.checked)} />
                           {approvedNow ? `Customer approved ${inr(currentTotal)} → ${inr(proposed)}.` : 'A higher price or cancelled service needs fresh approval — leave unticked to wait for the customer.'}
                         </label>
                       ) : null}
-                      {revHint ? <p className="text-xs text-[#6B7280]">{revHint}</p> : null}
+                      {revHint ? <p className="text-xs text-pt-muted">{revHint}</p> : null}
                       <div className="flex justify-end gap-2">
-                        <button type="button" disabled={revSaving} onClick={resetRevision} className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-bold text-[#111111] hover:bg-[#F3F4F6]">Discard</button>
+                        <button type="button" disabled={revSaving} onClick={resetRevision} className="rounded-xl border border-pt-line px-4 py-2 text-xs font-bold text-pt-ink hover:bg-[#F3F4F6]">Discard</button>
                         <button type="button" disabled={!canRevise} onClick={submitRevision} className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white disabled:opacity-50" style={{ backgroundColor: TEAL }}>
                           {revSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Save Price Revision
                         </button>
@@ -645,36 +645,36 @@ export default function EditBookingPage() {
                     return urls.length || p.video ? (
                       <div className="flex flex-wrap gap-2">
                         {urls.map((u) => (
-                          <a key={u} href={u} target="_blank" rel="noopener noreferrer" className="block h-16 w-16 overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F3F4F6]">
+                          <a key={u} href={u} target="_blank" rel="noopener noreferrer" className="block h-16 w-16 overflow-hidden rounded-xl border border-pt-line bg-[#F3F4F6]">
                             {/* eslint-disable-next-line @next/next/no-img-element -- booking photo */}
                             <img src={u} alt="" className="h-full w-full object-cover" />
                           </a>
                         ))}
-                        {p.video ? <a href={resolveMediaUrl(p.video)} target="_blank" rel="noopener noreferrer" className="flex h-16 items-center rounded-xl border border-[#E5E7EB] px-3 text-xs font-bold text-[#035C6C]">Video</a> : null}
+                        {p.video ? <a href={resolveMediaUrl(p.video)} target="_blank" rel="noopener noreferrer" className="flex h-16 items-center rounded-xl border border-pt-line px-3 text-xs font-bold text-pt-primary">Video</a> : null}
                       </div>
-                    ) : <p className="text-[13px] text-[#6B7280]">No photos yet.</p>;
+                    ) : <p className="text-[13px] text-pt-muted">No photos yet.</p>;
                   })()}
                 </Card>
 
                 <SectionTitle title="More Details" />
-                <div className="divide-y divide-[#F3F4F6] overflow-hidden rounded-[14px] border border-[#E5E7EB] bg-white">
+                <div className="divide-y divide-[#F3F4F6] overflow-hidden rounded-[14px] border border-pt-line bg-white">
                   <div>
                     <div className="flex items-center px-3 py-3">
-                      <span className="flex-1 text-[14px] font-extrabold text-[#111111]">Missing / Damaged Parts</span>
-                      <span className="mr-2.5 text-[13px] font-bold text-[#6B7280]">{flaggedCount ? `${flaggedCount} part${flaggedCount > 1 ? 's' : ''}` : 'None'}</span>
-                      <button type="button" onClick={() => setPartsOpen((x) => !x)} className="inline-flex items-center gap-1 rounded-full bg-[#E5F3F5] px-3 py-1 text-[12.5px] font-extrabold text-[#035C6C]"><Pencil className="h-3.5 w-3.5" aria-hidden="true" />{partsOpen ? 'Done' : 'Edit'}</button>
+                      <span className="flex-1 text-[14px] font-semibold text-pt-ink">Missing / Damaged Parts</span>
+                      <span className="mr-2.5 text-[13px] font-bold text-pt-muted">{flaggedCount ? `${flaggedCount} part${flaggedCount > 1 ? 's' : ''}` : 'None'}</span>
+                      <button type="button" onClick={() => setPartsOpen((x) => !x)} className="inline-flex items-center gap-1 rounded-full bg-pt-tint px-3 py-1 text-[12.5px] font-semibold text-pt-primary"><Pencil className="h-3.5 w-3.5" aria-hidden="true" />{partsOpen ? 'Done' : 'Edit'}</button>
                     </div>
                     {partsOpen ? (
                       <div className="space-y-2 px-3 pb-3">
                         {PARTS.map((p) => {
                           const s = form.missingParts?.[p.id] || {};
                           return (
-                            <div key={p.id} className="rounded-xl border border-[#E5E7EB] p-2.5">
+                            <div key={p.id} className="rounded-xl border border-pt-line p-2.5">
                               <div className="flex items-center gap-2">
-                                <span className="flex-1 text-[13px] font-bold text-[#111111]">{p.name}</span>
+                                <span className="flex-1 text-[13px] font-bold text-pt-ink">{p.name}</span>
                                 {[['missing', 'Missing'], ['damage', 'Damaged']].map(([k, l]) => (
                                   <button key={k} type="button" onClick={() => setPart(p.id, k === 'missing' ? { missing: !s.missing, damage: false } : { damage: !s.damage, missing: false })}
-                                    className={cx('rounded-full border px-2.5 py-1 text-[11.5px] font-bold', s[k] ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#E5E7EB] text-[#6B7280]')}>{l}</button>
+                                    className={cx('rounded-full border px-2.5 py-1 text-[11.5px] font-bold', s[k] ? 'border-pt-primary bg-pt-tint text-pt-primary' : 'border-pt-line text-pt-muted')}>{l}</button>
                                 ))}
                               </div>
                               {s.missing || s.damage ? <input className={cx(INPUT, 'mt-2 h-9 py-1.5 text-[13px]')} maxLength={120} placeholder="Details (optional)" value={s.detail || ''} onChange={(e) => setPart(p.id, { detail: e.target.value })} /> : null}
@@ -686,9 +686,9 @@ export default function EditBookingPage() {
                   </div>
                   <div>
                   <div className="flex items-center px-3 py-3">
-                    <span className="flex-1 text-[14px] font-extrabold text-[#111111]">Advance Payment</span>
+                    <span className="flex-1 text-[14px] font-semibold text-pt-ink">Advance Payment</span>
                     <span className="mr-2.5 text-[13px] font-bold" style={{ color: payment ? '#047857' : '#6B7280' }}>{payment ? `${payment.label} · ${inr(payment.paid)}` : 'Not Paid'}</span>
-                    <button type="button" onClick={() => setPayOpen((x) => !x)} className="inline-flex items-center gap-1 rounded-full bg-[#E5F3F5] px-3 py-1 text-[12.5px] font-extrabold text-[#035C6C]">
+                    <button type="button" onClick={() => setPayOpen((x) => !x)} className="inline-flex items-center gap-1 rounded-full bg-pt-tint px-3 py-1 text-[12.5px] font-semibold text-pt-primary">
                       <Pencil className="h-3.5 w-3.5" aria-hidden="true" />{payOpen ? 'Done' : 'Edit'}
                     </button>
                   </div>
@@ -696,14 +696,14 @@ export default function EditBookingPage() {
                     <div className="px-3 pb-3">
                       {payment ? (
                         <div className="mb-2.5 space-y-1.5 rounded-xl bg-[#F9FAFB] p-2.5 text-[12.5px]">
-                          <div className="flex justify-between"><span className="text-[#6B7280]">Payment</span><span className="font-bold text-[#111111]">{payment.label} · {payment.mode}</span></div>
-                          <div className="flex justify-between"><span className="text-[#6B7280]">Paid</span><span className="font-bold text-[#047857]">{inr(payment.paid)}</span></div>
-                          <div className="flex justify-between"><span className="text-[#6B7280]">Balance</span><span className={cx('font-extrabold', payment.balance > 0 ? 'text-[#DC2626]' : 'text-[#047857]')}>{inr(payment.balance)}</span></div>
+                          <div className="flex justify-between"><span className="text-pt-muted">Payment</span><span className="font-bold text-pt-ink">{payment.label} · {payment.mode}</span></div>
+                          <div className="flex justify-between"><span className="text-pt-muted">Paid</span><span className="font-bold text-[#047857]">{inr(payment.paid)}</span></div>
+                          <div className="flex justify-between"><span className="text-pt-muted">Balance</span><span className={cx('font-semibold', payment.balance > 0 ? 'text-pt-error' : 'text-[#047857]')}>{inr(payment.balance)}</span></div>
                         </div>
                       ) : null}
 
                   <div>
-                    <p className="text-[13px] font-extrabold text-[#111111]">Payment Mode</p>
+                    <p className="text-[13px] font-semibold text-pt-ink">Payment Mode</p>
                     <select className={cx(INPUT, 'mt-1.5')} value={form.paymentType} onChange={(e) => {
                       const v = e.target.value;
                       setForm((f) => ({ ...f, paymentType: v, paymentAmount: !v ? '' : v === 'FULL' ? String(currentTotal) : f.paymentAmount }));
@@ -711,13 +711,13 @@ export default function EditBookingPage() {
                       <option value="">Not Paid</option>
                       {PAY_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                     </select>
-                    <p className="mt-1 text-[11.5px] text-[#6B7280]">Pick a mode to record money collected now. Leave it blank if the customer pays on delivery.</p>
+                    <p className="mt-1 text-[11.5px] text-pt-muted">Pick a mode to record money collected now. Leave it blank if the customer pays on delivery.</p>
                     {form.paymentType ? (
                       <div className="mt-2">
                         <input className={cx(INPUT, errors.pay && 'border-[#FECACA]')} inputMode="numeric" placeholder="Amount collected (₹)" value={form.paymentAmount}
                           onChange={(e) => set('paymentAmount', e.target.value.replace(/[^\d.]/g, ''))} />
-                        {errors.pay ? <p className="mt-1 text-[11.5px] text-[#DC2626]">{errors.pay}</p>
-                          : <p className="mt-1 text-[11.5px] text-[#6B7280]">Balance due: {inr(Math.max(0, currentTotal - (Number(form.paymentAmount) || 0)))}</p>}
+                        {errors.pay ? <p className="mt-1 text-[11.5px] text-pt-error">{errors.pay}</p>
+                          : <p className="mt-1 text-[11.5px] text-pt-muted">Balance due: {inr(Math.max(0, currentTotal - (Number(form.paymentAmount) || 0)))}</p>}
                       </div>
                     ) : null}
                   </div>
@@ -727,17 +727,17 @@ export default function EditBookingPage() {
                   </div>
                   <div>
                     <div className="flex items-center px-3 py-3">
-                      <Lock className="mr-1.5 h-4 w-4 text-[#111111]" aria-hidden="true" />
-                      <span className="flex-1 text-[14px] font-extrabold text-[#111111]">Device Security</span>
-                      <span className="mr-2.5 text-[13px] font-bold text-[#6B7280]">{form.lockType === 'NONE' ? 'None' : `${lockLabel(form.lockType)}${lockSaved ? ' · saved' : ''}`}</span>
-                      <button type="button" onClick={() => setLockOpen((x) => !x)} className="inline-flex items-center gap-1 rounded-full bg-[#E5F3F5] px-3 py-1 text-[12.5px] font-extrabold text-[#035C6C]"><Pencil className="h-3.5 w-3.5" aria-hidden="true" />{lockOpen ? 'Done' : 'Edit'}</button>
+                      <Lock className="mr-1.5 h-4 w-4 text-pt-ink" aria-hidden="true" />
+                      <span className="flex-1 text-[14px] font-semibold text-pt-ink">Device Security</span>
+                      <span className="mr-2.5 text-[13px] font-bold text-pt-muted">{form.lockType === 'NONE' ? 'None' : `${lockLabel(form.lockType)}${lockSaved ? ' · saved' : ''}`}</span>
+                      <button type="button" onClick={() => setLockOpen((x) => !x)} className="inline-flex items-center gap-1 rounded-full bg-pt-tint px-3 py-1 text-[12.5px] font-semibold text-pt-primary"><Pencil className="h-3.5 w-3.5" aria-hidden="true" />{lockOpen ? 'Done' : 'Edit'}</button>
                     </div>
                     {lockOpen ? (
                       <div className="space-y-2 px-3 pb-3">
                         <div className="flex flex-wrap gap-1.5">
                           {LOCKS.map(([k, l]) => (
                             <button key={k} type="button" onClick={() => setForm((f) => ({ ...f, lockType: k, lockValue: k === 'NONE' ? '' : f.lockValue }))}
-                              className={cx('rounded-full border px-3 py-1.5 text-xs font-bold', form.lockType === k ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#E5E7EB] text-[#6B7280]')}>{l}</button>
+                              className={cx('rounded-full border px-3 py-1.5 text-xs font-bold', form.lockType === k ? 'border-pt-primary bg-pt-tint text-pt-primary' : 'border-pt-line text-pt-muted')}>{l}</button>
                           ))}
                         </div>
                         {form.lockType !== 'NONE' ? <input className={INPUT} maxLength={100} placeholder={form.lockType === 'PATTERN' ? 'Pattern (e.g. 1-2-3-6-9)' : form.lockType === 'ACCOUNT' ? 'Account / email' : `${lockLabel(form.lockType)}`} value={form.lockValue} onChange={(e) => set('lockValue', e.target.value)} /> : null}
@@ -758,9 +758,9 @@ export default function EditBookingPage() {
               </div>
             </fieldset>
 
-            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E7EB] bg-white px-4 py-3 lg:sticky lg:mx-auto lg:mt-4 lg:max-w-[760px] lg:rounded-[14px] lg:border">
+            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-pt-line bg-white px-4 py-3 lg:sticky lg:mx-auto lg:mt-4 lg:max-w-[760px] lg:rounded-[14px] lg:border">
               <div className="mx-auto flex items-center justify-end gap-2">
-                                <button type="button" onClick={cancel} className="flex-1 rounded-xl border border-[#E5E7EB] px-5 py-2.5 text-sm font-bold text-[#111111] hover:bg-[#F3F4F6]">Cancel</button>
+                                <button type="button" onClick={cancel} className="flex-1 rounded-xl border border-pt-line px-5 py-2.5 text-sm font-bold text-pt-ink hover:bg-[#F3F4F6]">Cancel</button>
                 <button type="button" onClick={save} disabled={!canSave}
                   className="flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50" style={{ backgroundColor: TEAL }}>
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Save Changes

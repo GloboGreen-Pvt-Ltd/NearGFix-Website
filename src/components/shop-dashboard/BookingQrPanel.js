@@ -304,19 +304,19 @@ export function BookingQrPanel({ id, onClose }) {
     <div className={onClose ? 'flex flex-col bg-[#F3F4F6]' : '-mx-4 -my-5 flex min-h-[calc(100vh-4rem)] flex-col bg-[#F3F4F6] sm:-mx-6 sm:-my-6'}>
       <style dangerouslySetInnerHTML={{ __html: LABEL_CSS + PREVIEW_CSS }} />
       {/* Header: back · QR E-Print / subtitle */}
-      <div className="border-b border-[#E5E7EB] bg-white px-3.5 pb-3 pt-2.5">
+      <div className="border-b border-pt-line bg-white px-3.5 pb-3 pt-2.5">
         <div className="mx-auto flex max-w-[640px] lg:max-w-[1200px] items-center">
           <button
             type="button"
             onClick={() => (onClose ? onClose() : router.back())}
             aria-label="Back"
-            className="mr-2.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-[#F3F4F6] text-[#111111] transition hover:bg-[#E5E7EB]"
+            className="mr-2.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-pt-line bg-[#F3F4F6] text-pt-ink transition hover:bg-pt-line"
           >
             <ChevronLeft className="h-[19px] w-[19px]" aria-hidden="true" />
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[17px] font-extrabold text-[#111111]">QR E-Print</h1>
-            <p className="mt-0.5 text-[11px] text-[#6B7280]">Generate and print a QR slip for easy tracking</p>
+            <h1 className="truncate text-[17px] font-semibold text-pt-ink">QR E-Print</h1>
+            <p className="mt-0.5 text-[11px] text-pt-muted">Generate and print a QR slip for easy tracking</p>
           </div>
         </div>
       </div>
@@ -324,8 +324,8 @@ export function BookingQrPanel({ id, onClose }) {
       <div className="mx-auto w-full max-w-[640px] lg:max-w-[1200px] flex-1 px-3.5 pb-6 pt-3">
         {loading ? (
           <div className="space-y-2.5">
-            <div className="h-56 animate-pulse rounded-[18px] bg-white" />
-            <div className="h-48 animate-pulse rounded-[18px] bg-white" />
+            <div className="h-56 animate-pulse rounded-xl bg-white" />
+            <div className="h-48 animate-pulse rounded-xl bg-white" />
           </div>
         ) : error ? (
           <ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} />
@@ -338,11 +338,11 @@ export function BookingQrPanel({ id, onClose }) {
               <div className="flex items-center">
                 <DeviceThumb url={deviceImage} sizeClass="mr-3 h-16 w-[60px] rounded-[14px] border border-[#F3F4F6] bg-white p-1" onPreview={() => setPreviewing(true)} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">Booking</p>
-                  <p className="mt-px break-words text-[15px] font-extrabold leading-[19px] text-[#111111]">{brandModel}</p>
-                  {variant ? <p className="mt-0.5 text-[11px] text-[#6B7280]">{variant}</p> : null}
+                  <p className="text-[10px] font-bold uppercase tracking-[0.07em] text-pt-muted">Booking</p>
+                  <p className="mt-px break-words text-[15px] font-semibold leading-[19px] text-pt-ink">{brandModel}</p>
+                  {variant ? <p className="mt-0.5 text-[11px] text-pt-muted">{variant}</p> : null}
                   {serviceCountLabel ? (
-                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#E5F3F5] px-2 py-[3px] text-[10px] font-extrabold text-[#035C6C]">
+                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-pt-tint px-2 py-[3px] text-[10px] font-semibold text-pt-primary">
                       <Wrench className="h-2.5 w-2.5" aria-hidden="true" />
                       {serviceCountLabel}
                     </span>
@@ -352,14 +352,14 @@ export function BookingQrPanel({ id, onClose }) {
               <div className="mt-2.5 border-t border-[#F3F4F6]">
                 <DetailRow label="Tracking ID">
                   <span className="flex items-center justify-end">
-                    <span className="text-[13px] font-extrabold tracking-[0.2px]">
-                      <span className="text-[#111111]">#{tidPrefix}</span>
-                      <span className="text-[#035C6C]">{tidDigits}</span>
+                    <span className="text-[13px] font-semibold tracking-[0.2px]">
+                      <span className="text-pt-ink">#{tidPrefix}</span>
+                      <span className="text-pt-primary">{tidDigits}</span>
                     </span>
                     <button
                       type="button"
                       onClick={copyTrackingId}
-                      className="ml-2 inline-flex items-center gap-1 rounded-full bg-[#E5F3F5] px-2 py-1 text-[10px] font-extrabold text-[#035C6C] transition hover:bg-[#C7E6EA]"
+                      className="ml-2 inline-flex items-center gap-1 rounded-full bg-pt-tint px-2 py-1 text-[10px] font-semibold text-pt-primary transition hover:bg-[#C7E6EA]"
                     >
                       <Copy className="h-[11px] w-[11px]" aria-hidden="true" />
                       {copied ? 'Copied' : 'Copy'}
@@ -382,12 +382,12 @@ export function BookingQrPanel({ id, onClose }) {
             <section className={cx(CARD, 'mt-2.5 p-4')}>
               <div className="flex items-start">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[20px] font-extrabold text-[#111111]">Print QR Label</p>
-                  <p className="mt-0.5 text-[14px] text-[#6B7280]">{preset.name} · {presetSizeText(preset)}</p>
+                  <p className="text-pt-section font-semibold text-pt-ink">Print QR Label</p>
+                  <p className="mt-0.5 text-[14px] text-pt-muted">{preset.name} · {presetSizeText(preset)}</p>
                 </div>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]"><QrCode className="h-5 w-5" aria-hidden="true" /></span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-primary"><QrCode className="h-5 w-5" aria-hidden="true" /></span>
               </div>
-              <p className="mb-2 mt-4 text-[16px] font-extrabold text-[#111111]">Page Setup</p>
+              <p className="mb-2 mt-4 text-[16px] font-semibold text-pt-ink">Page Setup</p>
               <div role="radiogroup" aria-label="Page setup — label size" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {LABEL_PRESETS.map((p) => {
                   const selected = p.id === preset.id;
@@ -398,15 +398,15 @@ export function BookingQrPanel({ id, onClose }) {
                       role="radio"
                       aria-checked={selected}
                       onClick={() => choosePreset(p.id)}
-                      className={cx('flex min-w-0 flex-col rounded-2xl border-2 p-3 text-left transition', selected ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#C7E6EA]')}
+                      className={cx('flex min-w-0 flex-col rounded-xl border-2 p-3 text-left transition', selected ? 'border-pt-primary bg-pt-tint' : 'border-pt-line bg-[#F9FAFB] hover:border-[#C7E6EA]')}
                     >
                       <span className="flex items-start">
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[17px] font-extrabold text-[#111111]">{p.name}</span>
-                          <span className="block truncate text-[13.5px] text-[#6B7280]">{presetSizeText(p)}</span>
+                          <span className="block truncate text-[17px] font-semibold text-pt-ink">{p.name}</span>
+                          <span className="block truncate text-[13.5px] text-pt-muted">{presetSizeText(p)}</span>
                         </span>
                         {selected ? (
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-white"><Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" /></span>
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pt-primary text-white"><Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" /></span>
                         ) : <span className="h-7 w-7 shrink-0 rounded-full border-2 border-[#D1D5DB] bg-white" aria-hidden="true" />}
                       </span>
                       <span className="mt-3 flex justify-center">
@@ -416,7 +416,7 @@ export function BookingQrPanel({ id, onClose }) {
                   );
                 })}
               </div>
-              <p className="mt-3 flex items-center gap-1.5 text-[12.5px] text-[#6B7280]"><Printer className="h-3.5 w-3.5" aria-hidden="true" />Prints through this computer&apos;s printer dialog — pick your label printer there.</p>
+              <p className="mt-3 flex items-center gap-1.5 text-[12.5px] text-pt-muted"><Printer className="h-3.5 w-3.5" aria-hidden="true" />Prints through this computer&apos;s printer dialog — pick your label printer there.</p>
             </section>
           </div>
         )}
@@ -424,13 +424,13 @@ export function BookingQrPanel({ id, onClose }) {
 
       {/* Sticky action bar: Print QR Slip */}
       {booking ? (
-        <div className="sticky bottom-0 z-20 border-t border-[#E5E7EB] bg-white/95 px-3.5 py-2.5">
+        <div className="sticky bottom-0 z-20 border-t border-pt-line bg-white/95 px-3.5 py-2.5">
           <div className="mx-auto max-w-[640px]">
             <button
               type="button"
               onClick={printSlip}
               disabled={!printQrDataUrl}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#035C6C] to-[#035C6C] py-[13px] text-[13px] font-extrabold text-white transition hover:brightness-110 disabled:opacity-70"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-pt-primary py-[13px] text-[13px] font-semibold text-white transition hover:brightness-110 disabled:opacity-70"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
               Print Label
@@ -463,11 +463,11 @@ function LabelPreview({ preset, markup, trackingNo }) {
       role="img"
       aria-label={`${preset.name} label preview for ${trackingNo}`}
       style={size}
-      className="ggl-preview block shrink-0 rounded-md bg-white ring-[1.5px] ring-[#111111]"
+      className="ggl-preview block shrink-0 rounded-md bg-white ring-[1.5px] ring-pt-ink"
       dangerouslySetInnerHTML={{ __html: markup }}
     />
   ) : (
-    <span style={size} className="ggl-preview flex shrink-0 items-center justify-center rounded-md bg-white text-xs text-[#9CA3AF] ring-[1.5px] ring-[#E5E7EB]">
+    <span style={size} className="ggl-preview flex shrink-0 items-center justify-center rounded-md bg-white text-xs text-[#9CA3AF] ring-[1.5px] ring-pt-line">
       Generating…
     </span>
   );
@@ -477,8 +477,8 @@ function LabelPreview({ preset, markup, trackingNo }) {
 function DetailRow({ label, children, last }) {
   return (
     <div className={cx('flex items-center py-[7px]', !last && 'border-b border-[#F3F4F6]')}>
-      <span className="w-[78px] shrink-0 text-[11px] font-semibold text-[#6B7280]">{label}</span>
-      <div className="min-w-0 flex-1 break-words text-right text-[12px] font-bold text-[#111111]">{children}</div>
+      <span className="w-[78px] shrink-0 text-[11px] font-semibold text-pt-muted">{label}</span>
+      <div className="min-w-0 flex-1 break-words text-right text-[12px] font-bold text-pt-ink">{children}</div>
     </div>
   );
 }

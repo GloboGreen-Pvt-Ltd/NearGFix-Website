@@ -29,7 +29,7 @@ import { SERVICE_STEPS } from '@/lib/serviceTimeline';
 import { ticketStageLabel } from '@/lib/ticketStatus';
 
 const GREEN = '#035C6C';
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2';
 const STEP_LABEL = new Map(SERVICE_STEPS);
 const FILTERS = ['All', 'Completed', 'In Process', 'Pending'];
 
@@ -57,43 +57,43 @@ const fmtStamp = (v) => {
 const withHash = (v) => (v ? `#${String(v).replace(/^#+/, '')}` : '');
 
 function Tile({ icon: Icon, label, value, sub, tone }) {
-  const t = tone === 'yellow' ? 'bg-[#FFF8E1]' : 'bg-[#E5F3F5]';
-  const ic = tone === 'yellow' ? 'text-[#E8A800]' : 'text-[#035C6C]';
+  const t = tone === 'yellow' ? 'bg-[#FFF8E1]' : 'bg-pt-tint';
+  const ic = tone === 'yellow' ? 'text-[#E8A800]' : 'text-pt-primary';
   return (
-    <div className={cx('rounded-2xl p-3.5', t)}>
+    <div className={cx('rounded-xl p-3.5', t)}>
       <p className={cx('flex items-center gap-1.5 text-[13px] font-bold', ic)}>
         <Icon className="h-4 w-4" aria-hidden="true" />
         {label}
       </p>
-      <p className="mt-1.5 text-[24px] font-extrabold leading-none text-[#111111]">{value}</p>
-      <p className="mt-1 text-[12.5px] text-[#667085]">{sub}</p>
+      <p className="mt-1.5 text-pt-title font-semibold leading-none text-pt-ink">{value}</p>
+      <p className="mt-1 text-[12.5px] text-pt-muted">{sub}</p>
     </div>
   );
 }
 
 function TaskCard({ t }) {
   return (
-    <li className="relative overflow-hidden rounded-2xl border border-[#ECECEC] bg-white py-3.5 pl-5 pr-4 shadow-[0_2px_10px_rgba(16,24,40,0.05)]">
+    <li className="relative overflow-hidden rounded-xl border border-pt-line bg-white py-3.5 pl-5 pr-4 shadow-[0_2px_10px_rgba(16,24,40,0.05)]">
       <span className="absolute inset-y-0 left-0 w-1.5" style={{ backgroundColor: GREEN }} aria-hidden="true" />
       <div className="flex items-start justify-between gap-3">
-        <p className="flex items-center gap-1.5 text-[15px] font-extrabold text-[#111111]">
-          <CalendarDays className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />
+        <p className="flex items-center gap-1.5 text-[15px] font-semibold text-pt-ink">
+          <CalendarDays className="h-4 w-4 text-pt-primary" aria-hidden="true" />
           {fmtDay(t.createdAt)}
         </p>
-        <span className="max-w-[45%] shrink-0 truncate text-[13px] font-bold text-[#98A2B3]">{withHash(t.trackingId)}</span>
+        <span className="max-w-[45%] shrink-0 truncate text-[13px] font-bold text-pt-muted">{withHash(t.trackingId)}</span>
       </div>
-      <p className="mt-1 truncate text-[14.5px] text-[#344054]">
+      <p className="mt-1 truncate text-[14.5px] text-pt-ink">
         {t.repairServicesSummary || t.issueDescription || 'Service'}
-        {t.deviceDisplayName ? <span className="text-[#98A2B3]"> · {t.deviceDisplayName}</span> : null}
+        {t.deviceDisplayName ? <span className="text-pt-muted"> · {t.deviceDisplayName}</span> : null}
       </p>
       <div className="mt-1.5 flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[15px] font-extrabold" style={{ color: t.bucket === 'Pending' ? '#B45309' : GREEN }}>
+          <p className="text-[15px] font-semibold" style={{ color: t.bucket === 'Pending' ? '#B45309' : GREEN }}>
             {stepLabel(t)}
           </p>
-          <p className="text-[12.5px] text-[#667085]">In Service Process On {fmtStamp(t.updatedAt || t.createdAt)}</p>
+          <p className="text-[12.5px] text-pt-muted">In Service Process On {fmtStamp(t.updatedAt || t.createdAt)}</p>
         </div>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]" aria-hidden="true">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-primary" aria-hidden="true">
           <RefreshCw className="h-4 w-4" />
         </span>
       </div>
@@ -103,10 +103,10 @@ function TaskCard({ t }) {
 
 function Empty({ title, text }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-[#C7E6EA] bg-[#E5F3F5] px-4 py-7 text-center">
-      <Inbox className="h-7 w-7 text-[#035C6C]" aria-hidden="true" />
-      <p className="mt-2 text-[16px] font-extrabold text-[#111111]">{title}</p>
-      <p className="text-[13.5px] text-[#667085]">{text}</p>
+    <div className="flex flex-col items-center rounded-xl border border-[#C7E6EA] bg-pt-tint px-4 py-7 text-center">
+      <Inbox className="h-7 w-7 text-pt-primary" aria-hidden="true" />
+      <p className="mt-2 text-pt-sub font-semibold text-pt-ink">{title}</p>
+      <p className="text-[13.5px] text-pt-muted">{text}</p>
     </div>
   );
 }
@@ -114,9 +114,9 @@ function Empty({ title, text }) {
 function SectionHead({ title, onViewAll }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="text-[17px] font-extrabold text-[#111111]">{title}</h2>
+      <h2 className="text-pt-sub font-semibold text-pt-ink">{title}</h2>
       {onViewAll ? (
-        <button type="button" onClick={onViewAll} className={cx('text-[15px] font-extrabold text-[#035C6C] hover:underline', FOCUS_RING)}>
+        <button type="button" onClick={onViewAll} className={cx('text-[15px] font-semibold text-pt-primary hover:underline', FOCUS_RING)}>
           View all
         </button>
       ) : null}
@@ -194,32 +194,32 @@ export default function WorkingRecordPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[900px] flex-col gap-5">
-      <div className="relative flex items-center justify-center border-b border-[#ECECEC] pb-4">
+      <div className="relative flex items-center justify-center border-b border-pt-line pb-4">
         <button
           type="button"
           onClick={() => router.back()}
           aria-label="Back"
-          className={cx('absolute left-0 flex h-11 w-11 items-center justify-center rounded-full bg-[#E5F3F5] text-[#111111] transition hover:bg-[#E5F3F5]', FOCUS_RING)}
+          className={cx('absolute left-0 flex h-11 w-11 items-center justify-center rounded-full bg-pt-tint text-pt-ink transition hover:bg-pt-tint', FOCUS_RING)}
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
         <div className="min-w-0 px-12 text-center">
-          <h1 className="text-[20px] font-extrabold text-[#111111]">Working Record</h1>
-          {name ? <p className="break-words text-[12.5px] font-semibold text-[#666666]">{name}</p> : null}
+          <h1 className="text-pt-section font-semibold text-pt-ink">Working Record</h1>
+          {name ? <p className="break-words text-[12.5px] font-semibold text-pt-muted">{name}</p> : null}
         </div>
         <button
           type="button"
           onClick={() => setReloadKey((k) => k + 1)}
           aria-label="Refresh"
-          className={cx('absolute right-0 flex h-10 w-10 items-center justify-center rounded-full border border-[#ECECEC] bg-white text-[#035C6C] transition hover:border-[#035C6C]', FOCUS_RING)}
+          className={cx('absolute right-0 flex h-10 w-10 items-center justify-center rounded-full border border-pt-line bg-white text-pt-primary transition hover:border-pt-primary', FOCUS_RING)}
         >
           <RefreshCw className={cx('h-4 w-4', loading && 'animate-spin')} aria-hidden="true" />
         </button>
       </div>
 
-      <section className="rounded-[22px] border border-[#ECECEC] bg-white p-5 shadow-[0_4px_14px_rgba(16,24,40,0.06)]">
+      <section className="rounded-[22px] border border-pt-line bg-white p-5 shadow-[0_4px_14px_rgba(16,24,40,0.06)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-[17px] font-extrabold text-[#111111]">This Month</h2>
+          <h2 className="text-pt-sub font-semibold text-pt-ink">This Month</h2>
           <div className="flex items-center gap-1 rounded-full px-4 py-1.5 text-white" style={{ backgroundColor: GREEN }}>
             <span className="pr-2 text-[14.5px] font-bold">
               {MONTHS[viewDate.getMonth()]} {viewDate.getFullYear()}
@@ -241,12 +241,12 @@ export default function WorkingRecordPage() {
         </div>
       </section>
 
-      {error ? <p className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13.5px] font-semibold text-[#B42318]">{error}</p> : null}
+      {error ? <p className="rounded-xl border border-[#FECACA] bg-pt-error-bg px-4 py-3 text-[13.5px] font-semibold text-pt-error">{error}</p> : null}
 
       <section>
         <SectionHead title="Recent Pending" onViewAll={pending.length ? () => showAll('Pending') : null} />
         {loading ? (
-          <div className="h-24 animate-pulse rounded-2xl bg-[#F3F3F3]" />
+          <div className="h-24 animate-pulse rounded-xl bg-pt-page" />
         ) : pending.length ? (
           <ul className="space-y-2.5">
             {pending.slice(0, 2).map((t) => (
@@ -261,7 +261,7 @@ export default function WorkingRecordPage() {
       <section>
         <SectionHead title="In Process" onViewAll={inProcess.length ? () => showAll('In Process') : null} />
         {loading ? (
-          <div className="h-24 animate-pulse rounded-2xl bg-[#F3F3F3]" />
+          <div className="h-24 animate-pulse rounded-xl bg-pt-page" />
         ) : inProcess.length ? (
           <ul className="space-y-2.5">
             {inProcess.slice(0, 2).map((t) => (
@@ -285,7 +285,7 @@ export default function WorkingRecordPage() {
               className={cx(
                 'rounded-full border px-5 py-2 text-[14px] font-bold transition',
                 FOCUS_RING,
-                filter === f ? 'border-transparent bg-[#035C6C] text-white' : 'border-[#ECECEC] bg-white text-[#475467] hover:border-[#035C6C]',
+                filter === f ? 'border-transparent bg-pt-primary text-white' : 'border-pt-line bg-white text-pt-muted hover:border-pt-primary',
               )}
             >
               {f}
@@ -293,7 +293,7 @@ export default function WorkingRecordPage() {
           ))}
         </div>
         {loading ? (
-          <div className="h-24 animate-pulse rounded-2xl bg-[#F3F3F3]" />
+          <div className="h-24 animate-pulse rounded-xl bg-pt-page" />
         ) : previous.length ? (
           <ul className="space-y-2.5">
             {previous.map((t) => (

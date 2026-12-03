@@ -31,8 +31,8 @@ const identityOf = (m) => {
   return '';
 };
 const parseJson = (v, fb) => { try { return v ? JSON.parse(v) : fb; } catch { return fb; } };
-const CARD = 'rounded-2xl border border-[#E5E7EB] bg-white p-4';
-const H = ({ children }) => <h2 className="mb-2 mt-5 text-[15px] font-extrabold text-[#111111]">{children}</h2>;
+const CARD = 'rounded-xl border border-pt-line bg-white p-4';
+const H = ({ children }) => <h2 className="mb-2 mt-5 text-[15px] font-semibold text-pt-ink">{children}</h2>;
 
 export default function PriceRevisedPage() {
   const q = useSearchParams();
@@ -111,31 +111,31 @@ export default function PriceRevisedPage() {
 
   return (
     <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-[#F3F4F6] pb-28 sm:-mx-6 sm:-my-6">
-      <div className="flex items-center border-b border-[#E5E7EB] bg-white px-4 py-2.5">
+      <div className="flex items-center border-b border-pt-line bg-white px-4 py-2.5">
         <button type="button" onClick={() => router.push(back)} aria-label="Back" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3F4F6]"><ArrowLeft className="h-[18px] w-[18px]" /></button>
         <div className="flex-1 text-center">
-          <h1 className="text-[17px] font-extrabold text-[#111111]">Price Revised</h1>
-          <p className="text-[11.5px] text-[#6B7280]">Modify existing repair charges{ticket ? ` · #${bookingRef(ticket)}` : ''}</p>
+          <h1 className="text-[17px] font-semibold text-pt-ink">Price Revised</h1>
+          <p className="text-[11.5px] text-pt-muted">Modify existing repair charges{ticket ? ` · #${bookingRef(ticket)}` : ''}</p>
         </div>
         <span className="w-9" />
       </div>
 
       <div className="mx-auto max-w-[720px] px-4 pt-3">
         {error ? <ErrorBanner message={error} onRetry={ticketId ? load : undefined} /> : !ticket ? (
-          <div className="flex items-center justify-center gap-2 py-16 text-sm text-[#6B7280]"><Loader2 className="h-4 w-4 animate-spin" />Loading…</div>
+          <div className="flex items-center justify-center gap-2 py-16 text-sm text-pt-muted"><Loader2 className="h-4 w-4 animate-spin" />Loading…</div>
         ) : (
           <>
             {locked ? <div className="mb-3"><ErrorBanner message={`This booking is ${status.toLowerCase()} and its price can no longer be revised.`} /></div> : null}
             <div className={cx(CARD, 'flex items-center gap-3')}>
               <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl bg-[#F3F4F6]">
                 {/* eslint-disable-next-line @next/next/no-img-element -- device image */}
-                {img ? <img src={img} alt="" className="h-[88%] w-[88%] object-contain" /> : <Smartphone className="h-6 w-6 text-[#6B7280]" />}
+                {img ? <img src={img} alt="" className="h-[88%] w-[88%] object-contain" /> : <Smartphone className="h-6 w-6 text-pt-muted" />}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-extrabold text-[#111111]">{device}</p>
-                <p className="text-[12px] text-[#6B7280]">Status: {status || '—'} (unchanged)</p>
+                <p className="truncate text-[15px] font-semibold text-pt-ink">{device}</p>
+                <p className="text-[12px] text-pt-muted">Status: {status || '—'} (unchanged)</p>
               </div>
-              <div className="text-right"><p className="text-[11px] text-[#6B7280]">Current estimate</p><p className="text-[18px] font-extrabold text-[#035C6C]">{inr(current)}</p></div>
+              <div className="text-right"><p className="text-[11px] text-pt-muted">Current estimate</p><p className="text-pt-section font-semibold text-pt-primary">{inr(current)}</p></div>
             </div>
 
             <H>Existing Services</H>
@@ -143,59 +143,59 @@ export default function PriceRevisedPage() {
               {rows.map((r) => (
                 <div key={r.i} className={CARD}>
                   <div className="flex items-center justify-between gap-2">
-                    <p className={cx('text-[15px] font-extrabold', r.isCancelled ? 'text-[#9CA3AF] line-through' : 'text-[#111111]')}>{itemLabel(r.m) || 'Service'}</p>
-                    <button type="button" disabled={locked} onClick={() => toggleCancel(r.i)} className={cx('inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[12px] font-bold', r.isCancelled ? 'border-[#D1D5DB] text-[#475467]' : 'border-[#FECACA] text-[#DC2626]')}>
+                    <p className={cx('text-[15px] font-semibold', r.isCancelled ? 'text-[#9CA3AF] line-through' : 'text-pt-ink')}>{itemLabel(r.m) || 'Service'}</p>
+                    <button type="button" disabled={locked} onClick={() => toggleCancel(r.i)} className={cx('inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[12px] font-bold', r.isCancelled ? 'border-[#D1D5DB] text-[#475467]' : 'border-[#FECACA] text-pt-error')}>
                       <XCircle className="h-3.5 w-3.5" aria-hidden="true" />{r.isCancelled ? 'Undo' : 'Cancel Service'}
                     </button>
                   </div>
                   <div className="mt-2 grid grid-cols-3 items-end gap-3 text-[12.5px]">
-                    <div><p className="text-[#6B7280]">Old Price</p><p className="font-extrabold text-[#111111]">{inr(r.old)}</p></div>
-                    <label className="block"><span className="text-[#6B7280]">New Price</span>
-                      <span className="relative mt-0.5 block"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]">₹</span>
-                        <input inputMode="numeric" disabled={r.isCancelled || locked} placeholder="New price" value={r.raw} onChange={(e) => setPrices((p) => ({ ...p, [r.i]: e.target.value.replace(/[^\d.]/g, '') }))} className={cx('h-10 w-full rounded-xl border bg-white pl-7 pr-2 text-[13px] outline-none focus:border-[#035C6C]', r.valid ? 'border-[#E5E7EB]' : 'border-[#FECACA]')} />
+                    <div><p className="text-pt-muted">Old Price</p><p className="font-semibold text-pt-ink">{inr(r.old)}</p></div>
+                    <label className="block"><span className="text-pt-muted">New Price</span>
+                      <span className="relative mt-0.5 block"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-pt-muted">₹</span>
+                        <input inputMode="numeric" disabled={r.isCancelled || locked} placeholder="New price" value={r.raw} onChange={(e) => setPrices((p) => ({ ...p, [r.i]: e.target.value.replace(/[^\d.]/g, '') }))} className={cx('h-10 w-full rounded-xl border bg-white pl-7 pr-2 text-[13px] outline-none focus:border-pt-primary', r.valid ? 'border-pt-line' : 'border-[#FECACA]')} />
                       </span>
                     </label>
-                    <div className="text-right"><p className="text-[#6B7280]">Difference</p><p className={cx('font-extrabold', r.diff > 0 ? 'text-[#B45309]' : r.diff < 0 ? 'text-[#047857]' : 'text-[#111111]')}>{r.diff > 0 ? '+' : r.diff < 0 ? '−' : ''}{inr(Math.abs(r.diff))}</p></div>
+                    <div className="text-right"><p className="text-pt-muted">Difference</p><p className={cx('font-semibold', r.diff > 0 ? 'text-[#B45309]' : r.diff < 0 ? 'text-[#047857]' : 'text-pt-ink')}>{r.diff > 0 ? '+' : r.diff < 0 ? '−' : ''}{inr(Math.abs(r.diff))}</p></div>
                   </div>
                 </div>
               ))}
             </div>
 
-            <H>Reason for Revision <span className="text-[#DC2626]">*</span></H>
+            <H>Reason for Revision <span className="text-pt-error">*</span></H>
             <div className={CARD}>
               <div className="flex flex-wrap gap-2">
                 {REASONS.map((x) => (
-                  <button key={x} type="button" disabled={locked} onClick={() => setReason(x)} className={cx('rounded-full border px-4 py-2 text-[13px] font-bold', reason === x ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#E5E7EB] text-[#111111]')}>{x}</button>
+                  <button key={x} type="button" disabled={locked} onClick={() => setReason(x)} className={cx('rounded-full border px-4 py-2 text-[13px] font-bold', reason === x ? 'border-pt-primary bg-pt-tint text-pt-primary' : 'border-pt-line text-pt-ink')}>{x}</button>
                 ))}
               </div>
-              {reason === 'Other' ? <input className="mt-3 h-11 w-full rounded-xl border border-[#E5E7EB] px-3 text-sm outline-none focus:border-[#035C6C]" maxLength={200} placeholder="Note (required)" value={notes} onChange={(e) => setNotes(e.target.value)} /> : null}
+              {reason === 'Other' ? <input className="mt-3 h-11 w-full rounded-xl border border-pt-line px-3 text-sm outline-none focus:border-pt-primary" maxLength={200} placeholder="Note (required)" value={notes} onChange={(e) => setNotes(e.target.value)} /> : null}
             </div>
 
             <H>Price Summary</H>
             <div className={cx(CARD, 'space-y-1.5 text-[14px]')}>
-              <p className="flex justify-between"><span className="text-[#6B7280]">Previous Total</span><b>{inr(current)}</b></p>
-              <p className="flex justify-between"><span className="text-[#6B7280]">Adjustment</span><b>{adjustment > 0 ? '+' : adjustment < 0 ? '−' : ''}{inr(Math.abs(adjustment))}</b></p>
-              <p className="flex justify-between border-t border-[#E5E7EB] pt-2"><b className="text-[15px]">Proposed Revised Total</b><b className="text-[18px] text-[#035C6C]">{inr(proposed)}</b></p>
+              <p className="flex justify-between"><span className="text-pt-muted">Previous Total</span><b>{inr(current)}</b></p>
+              <p className="flex justify-between"><span className="text-pt-muted">Adjustment</span><b>{adjustment > 0 ? '+' : adjustment < 0 ? '−' : ''}{inr(Math.abs(adjustment))}</b></p>
+              <p className="flex justify-between border-t border-pt-line pt-2"><b className="text-[15px]">Proposed Revised Total</b><b className="text-pt-section text-pt-primary">{inr(proposed)}</b></p>
             </div>
 
-            <H>Customer Approval <span className="text-[#DC2626]">*</span></H>
-            <button type="button" disabled={locked} onClick={() => setApproved((x) => !x)} className={cx(CARD, 'flex w-full items-start gap-3 text-left', approved && 'border-[#C7E6EA] bg-[#E5F3F5]')}>
-              {approved ? <CircleCheck className="h-5 w-5 shrink-0 text-[#035C6C]" /> : <Circle className="h-5 w-5 shrink-0 text-[#D1D5DB]" />}
-              <span><span className="block text-[14px] font-bold text-[#111111]">Customer approved at the counter</span><span className="block text-[12.5px] text-[#6B7280]">Required — confirm the customer approved the revised price.</span></span>
+            <H>Customer Approval <span className="text-pt-error">*</span></H>
+            <button type="button" disabled={locked} onClick={() => setApproved((x) => !x)} className={cx(CARD, 'flex w-full items-start gap-3 text-left', approved && 'border-[#C7E6EA] bg-pt-tint')}>
+              {approved ? <CircleCheck className="h-5 w-5 shrink-0 text-pt-primary" /> : <Circle className="h-5 w-5 shrink-0 text-[#D1D5DB]" />}
+              <span><span className="block text-[14px] font-bold text-pt-ink">Customer approved at the counter</span><span className="block text-[12.5px] text-pt-muted">Required — confirm the customer approved the revised price.</span></span>
             </button>
           </>
         )}
       </div>
 
       {ticket ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E7EB] bg-white px-4 py-3 lg:sticky lg:mx-auto lg:mt-4 lg:max-w-[720px] lg:rounded-2xl lg:border">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-pt-line bg-white px-4 py-3 lg:sticky lg:mx-auto lg:mt-4 lg:max-w-[720px] lg:rounded-xl lg:border">
           <div className="mx-auto flex max-w-[720px] gap-3">
-            <button type="button" onClick={() => router.push(back)} className="h-12 flex-1 rounded-2xl border border-[#E5E7EB] text-[15px] font-extrabold text-[#111111]">Cancel</button>
-            <button type="button" onClick={submit} disabled={!canSubmit} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#035C6C] text-[15px] font-extrabold text-white disabled:opacity-50">
+            <button type="button" onClick={() => router.push(back)} className="h-12 flex-1 rounded-xl border border-pt-line text-[15px] font-semibold text-pt-ink">Cancel</button>
+            <button type="button" onClick={submit} disabled={!canSubmit} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-pt-primary text-[15px] font-semibold text-white disabled:opacity-50">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Submit Revision
             </button>
           </div>
-          <p className="mt-1.5 text-center text-[12px] text-[#6B7280]">{hint || 'Change a price or cancel a service.'}</p>
+          <p className="mt-1.5 text-center text-[12px] text-pt-muted">{hint || 'Change a price or cancel a service.'}</p>
         </div>
       ) : null}
     </div>

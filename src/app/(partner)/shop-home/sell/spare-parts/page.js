@@ -19,8 +19,8 @@ import { SELL_STEP_HREF } from '@/lib/sellFlow';
 import { saveSellDraft, uploadSellPhoto, useSellDraft } from '@/lib/sellListing';
 import { notifyError } from '@/lib/toast';
 
-const GREEN = { icon: 'bg-[#E5F3F5] text-[#035C6C]', empty: 'border-[#C7E6EA] bg-[#E5F3F5]', on: 'border-[#035C6C] bg-[#E5F3F5] text-[#024A57]', text: 'text-[#035C6C]' };
-const AMBER = { icon: 'bg-[#FFFBEB] text-[#D97706]', empty: 'border-[#FDE68A] bg-[#FFFBEB]', on: 'border-[#D97706] bg-[#FFFBEB] text-[#B45309]', text: 'text-[#D97706]' };
+const GREEN = { icon: 'bg-pt-tint text-pt-primary', empty: 'border-[#C7E6EA] bg-pt-tint', on: 'border-pt-primary bg-pt-tint text-pt-primary-hover', text: 'text-pt-primary' };
+const AMBER = { icon: 'bg-pt-warning-bg text-pt-warning', empty: 'border-[#FDE68A] bg-pt-warning-bg', on: 'border-pt-warning bg-pt-warning-bg text-pt-warning', text: 'text-pt-warning' };
 
 // The app's PRESET_GROUPS.
 const GROUPS = [
@@ -145,7 +145,7 @@ export default function SparePartsPage() {
     );
     const Icon = g.icon;
     return (
-      <div className={cx('relative h-28 overflow-hidden rounded-[14px] border-[1.5px]', url ? 'border-solid border-[#035C6C] bg-white' : cx('border-dashed', g.tone.empty))}>
+      <div className={cx('relative h-28 overflow-hidden rounded-[14px] border-[1.5px]', url ? 'border-solid border-pt-primary bg-white' : cx('border-dashed', g.tone.empty))}>
         {url ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- uploaded photo URL. */}
@@ -165,10 +165,10 @@ export default function SparePartsPage() {
             </label>
           </>
         ) : (
-          <label className={cx('flex h-full flex-col items-center justify-center gap-2 focus-within:ring-4 focus-within:ring-[#035C6C]/20', uploading ? 'cursor-wait' : 'cursor-pointer')}>
+          <label className={cx('flex h-full flex-col items-center justify-center gap-2 focus-within:ring-4 focus-within:ring-pt-primary/20', uploading ? 'cursor-wait' : 'cursor-pointer')}>
             {input}
-            <Icon className="h-7 w-7 text-[#8E8E8E]" aria-hidden="true" />
-            <span className="flex items-center gap-1 text-[11.5px] font-semibold text-[#666666]">
+            <Icon className="h-7 w-7 text-pt-muted" aria-hidden="true" />
+            <span className="flex items-center gap-1 text-[11.5px] font-semibold text-pt-muted">
               <CloudUpload className={cx('h-3.5 w-3.5', g.tone.text)} aria-hidden="true" />
               Upload image
             </span>
@@ -197,20 +197,20 @@ export default function SparePartsPage() {
         const Icon = g.icon;
         const picked = items.filter((it) => it.groupKey === g.key).length;
         return (
-          <section key={g.key} className="rounded-[18px] border border-[#ECECEC] bg-white p-3.5 sm:p-4">
+          <section key={g.key} className="rounded-xl border border-pt-line bg-white p-3.5 sm:p-4">
             <div className="mb-3 flex items-center gap-2.5">
               <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]', g.tone.icon)}>
                 <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
-                <h3 className="text-[14.5px] font-extrabold text-[#111111]">{g.label}</h3>
-                <p className="text-[12px] text-[#8E8E8E]">{g.sub}</p>
+                <h3 className="text-[14.5px] font-semibold text-pt-ink">{g.label}</h3>
+                <p className="text-[12px] text-pt-muted">{g.sub}</p>
               </div>
               <button
                 type="button"
                 onClick={() => addCustom(g.key)}
                 aria-label={`Add a ${g.label} part`}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#035C6C] px-3.5 py-2 text-[12.5px] font-extrabold text-white transition hover:bg-[#024A57]"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-pt-primary px-3.5 py-2 text-[12.5px] font-semibold text-white transition hover:bg-pt-primary-hover"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 Add
@@ -229,7 +229,7 @@ export default function SparePartsPage() {
                       onClick={() => togglePreset(g.key, name)}
                       className={cx(
                         'mt-1.5 w-full rounded-xl border px-2.5 py-2 text-center text-[12.5px] leading-snug transition',
-                        active ? cx(g.tone.on, 'font-extrabold') : 'border-[#ECECEC] bg-white font-bold text-[#111111] hover:border-[#D0D5DD]',
+                        active ? cx(g.tone.on, 'font-semibold') : 'border-pt-line bg-white font-bold text-pt-ink hover:border-[#D0D5DD]',
                       )}
                     >
                       {name}
@@ -241,19 +241,19 @@ export default function SparePartsPage() {
               {(added[g.key] || []).map((c) => (
                 <div key={c.id}>
                   {photoSlot(g, c.id, false, c.name || 'custom part')}
-                  <div className="mt-1.5 flex items-center rounded-xl border border-[#ECECEC] bg-white pl-2.5 pr-1 focus-within:border-[#035C6C]">
+                  <div className="mt-1.5 flex items-center rounded-xl border border-pt-line bg-white pl-2.5 pr-1 focus-within:border-pt-primary">
                     <input
                       value={c.name}
                       onChange={(e) => renameCustom(g.key, c.id, e.target.value)}
                       placeholder="Enter part name"
                       aria-label={`${g.label} part name`}
-                      className="min-w-0 flex-1 bg-transparent py-2 text-[12.5px] font-bold text-[#111111] outline-none placeholder:font-semibold placeholder:text-[#8E8E8E]"
+                      className="min-w-0 flex-1 bg-transparent py-2 text-[12.5px] font-bold text-pt-ink outline-none placeholder:font-semibold placeholder:text-pt-muted"
                     />
                     <button
                       type="button"
                       onClick={() => removeCustom(g.key, c.id)}
                       aria-label="Remove this part"
-                      className="rounded-full p-1 text-[#8E8E8E] transition hover:text-[#D92D20]"
+                      className="rounded-full p-1 text-pt-muted transition hover:text-pt-error"
                     >
                       <CircleX className="h-4 w-4" aria-hidden="true" />
                     </button>

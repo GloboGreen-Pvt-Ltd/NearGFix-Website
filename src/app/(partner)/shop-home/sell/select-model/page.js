@@ -90,7 +90,7 @@ export default function SelectModelPage() {
         ) : loading ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {Array.from({ length: 12 }, (_, i) => (
-              <div key={i} className="h-[196px] animate-pulse rounded-[18px] border border-[#ECECEC] bg-[#F8F8F8]" />
+              <div key={i} className="h-[196px] animate-pulse rounded-xl border border-pt-line bg-pt-page" />
             ))}
           </div>
         ) : filtered.length === 0 ? (
@@ -102,7 +102,7 @@ export default function SelectModelPage() {
           />
         ) : (
           <>
-            <p className="text-[12.5px] font-semibold text-[#666666]">
+            <p className="text-[12.5px] font-semibold text-pt-muted">
               {filtered.length} model{filtered.length === 1 ? '' : 's'}
             </p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">

@@ -85,7 +85,7 @@ export default function SelectBrandPage() {
         ) : loading ? (
           <div className={GRID}>
             {Array.from({ length: 16 }, (_, i) => (
-              <div key={i} className="h-[112px] animate-pulse rounded-[18px] border border-[#ECECEC] bg-[#F8F8F8]" />
+              <div key={i} className="h-[112px] animate-pulse rounded-xl border border-pt-line bg-pt-page" />
             ))}
           </div>
         ) : filtered.length === 0 ? (

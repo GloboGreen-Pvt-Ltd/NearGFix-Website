@@ -22,15 +22,15 @@ import { SELL_ORDER_STATUS } from '@/lib/buySellStatus';
 import { fmtDateTime, fulfilmentLabel, handoverErrors, isHome, isVisit, orderActions, orderTimeline, pinVisible, receiptEligible } from '@/lib/sellOrders';
 import { notifyError, notifySuccess } from '@/lib/toast';
 
-const CARD = 'rounded-3xl border border-[#ECECEC] bg-white p-4 sm:p-5';
-const INPUT = 'w-full rounded-xl border border-[#ECECEC] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#035C6C] focus:ring-4 focus:ring-[#035C6C]/10';
+const CARD = 'rounded-xl border border-pt-line bg-white p-4 sm:p-5';
+const INPUT = 'w-full rounded-xl border border-pt-line bg-white px-3 py-2.5 text-sm outline-none focus:border-pt-primary focus:ring-4 focus:ring-pt-primary/10';
 
 function Row({ label, children }) {
   if (children == null || children === '') return null;
   return (
     <div className="flex justify-between gap-4 py-2 text-[14px]">
-      <span className="text-[#666666]">{label}</span>
-      <span className="text-right font-semibold text-[#111111]">{children}</span>
+      <span className="text-pt-muted">{label}</span>
+      <span className="text-right font-semibold text-pt-ink">{children}</span>
     </div>
   );
 }
@@ -103,7 +103,7 @@ export default function OrderDetailPage() {
   }
 
   if (error && !order) return <ErrorBanner message={error} onRetry={id ? load : undefined} />;
-  if (!order) return <div className="h-64 animate-pulse rounded-3xl bg-[#F8F8F8]" />;
+  if (!order) return <div className="h-64 animate-pulse rounded-xl bg-pt-page" />;
 
   const a = orderActions(order);
   const tl = orderTimeline(order);
@@ -114,7 +114,7 @@ export default function OrderDetailPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/shop-home/sell/orders" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#035C6C]"><ArrowLeft className="h-4 w-4" />Buyer Orders</Link>
+        <Link href="/shop-home/sell/orders" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-pt-primary"><ArrowLeft className="h-4 w-4" />Buyer Orders</Link>
         {receiptEligible(order) ? (
           <Link href={`/shop-home/sell/orders/receipt?id=${encodeURIComponent(order.id)}`} className={BTN_OUTLINE}><Receipt className="h-4 w-4" />Receipt</Link>
         ) : null}
@@ -122,19 +122,19 @@ export default function OrderDetailPage() {
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
       <section className={cx(CARD, 'flex flex-col gap-4 sm:flex-row sm:items-center')}>
-        <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#ECECEC] bg-[#F8F8F8]">
+        <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-pt-line bg-pt-page">
           {order.productImage ? (
             // eslint-disable-next-line @next/next/no-img-element -- hosted listing photo
             <img src={order.productImage} alt="" className="h-full w-full object-contain p-1" />
-          ) : <Package className="h-8 w-8 text-[#035C6C]/50" />}
+          ) : <Package className="h-8 w-8 text-pt-primary/50" />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-extrabold text-[#035C6C]">#{String(order.orderNumber || String(order.id).slice(0, 8)).replace(/^#+/, '')}</p>
-          <h1 className="text-[20px] font-extrabold text-[#111111]">{order.productTitle || 'Product'}</h1>
-          <p className="text-[13.5px] text-[#475467]">Fixed price · {fmtDateTime(order.createdAt)}</p>
+          <p className="text-[14px] font-semibold text-pt-primary">#{String(order.orderNumber || String(order.id).slice(0, 8)).replace(/^#+/, '')}</p>
+          <h1 className="text-[20px] font-semibold text-pt-ink">{order.productTitle || 'Product'}</h1>
+          <p className="text-[13.5px] text-pt-muted">Fixed price · {fmtDateTime(order.createdAt)}</p>
         </div>
         <div className="text-left sm:text-right">
-          <p className="text-[24px] font-extrabold text-[#111111]">{rupees(order.totalAmount)}</p>
+          <p className="text-[24px] font-semibold text-pt-ink">{rupees(order.totalAmount)}</p>
           <StatusBadge map={SELL_ORDER_STATUS} status={order.status} />
         </div>
       </section>
@@ -142,10 +142,10 @@ export default function OrderDetailPage() {
       <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
         <div className="space-y-4">
           <section className={CARD}>
-            <h2 className="mb-1 text-[16px] font-extrabold text-[#111111]">Order &amp; Payment</h2>
-            <div className="divide-y divide-[#ECECEC]">
+            <h2 className="mb-1 text-[16px] font-semibold text-pt-ink">Order &amp; Payment</h2>
+            <div className="divide-y divide-pt-line">
               <Row label="Customer">{order.customerName || '—'}</Row>
-              <Row label="Phone">{order.customerPhone ? <a href={`tel:${order.customerPhone}`} className="inline-flex items-center gap-1 text-[#035C6C]"><Phone className="h-3.5 w-3.5" />{order.customerPhone}</a> : null}</Row>
+              <Row label="Phone">{order.customerPhone ? <a href={`tel:${order.customerPhone}`} className="inline-flex items-center gap-1 text-pt-primary"><Phone className="h-3.5 w-3.5" />{order.customerPhone}</a> : null}</Row>
               <Row label="Quantity">{order.quantity}</Row>
               <Row label="Unit price">{rupees(order.unitPrice)}</Row>
               <Row label="Total">{rupees(order.totalAmount)}</Row>
@@ -158,39 +158,39 @@ export default function OrderDetailPage() {
 
           {pinVisible(order) ? (
             <section className={CARD}>
-              <h2 className="text-[16px] font-extrabold text-[#111111]">Shop Pickup PIN</h2>
+              <h2 className="text-[16px] font-semibold text-pt-ink">Shop Pickup PIN</h2>
               <div className="mt-2 flex items-center gap-3">
-                <span className="font-mono text-[28px] font-extrabold tracking-[0.4em] text-[#035C6C]">{showPin ? order.pickupPin : '••••'}</span>
+                <span className="font-mono text-[28px] font-semibold tracking-[0.4em] text-pt-primary">{showPin ? order.pickupPin : '••••'}</span>
                 <button type="button" onClick={() => setShowPin((v) => !v)} aria-label={showPin ? 'Hide PIN' : 'Show PIN'} className="rounded-full p-2 hover:bg-[#F3F3F3]">{showPin ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}</button>
                 <button type="button" onClick={() => navigator.clipboard?.writeText(String(order.pickupPin)).then(() => notifySuccess('PIN copied.'), () => {})} aria-label="Copy PIN" className="rounded-full p-2 hover:bg-[#F3F3F3]"><Copy className="h-5 w-5" /></button>
               </div>
-              <p className="mt-1 text-[12.5px] text-[#666666]">Give this PIN only to the assigned employee at pickup. It changes if you reassign.{order.pickupPinExpiresAt ? ` Valid until ${fmtDateTime(order.pickupPinExpiresAt)}.` : ''}</p>
+              <p className="mt-1 text-[12.5px] text-pt-muted">Give this PIN only to the assigned employee at pickup. It changes if you reassign.{order.pickupPinExpiresAt ? ` Valid until ${fmtDateTime(order.pickupPinExpiresAt)}.` : ''}</p>
             </section>
           ) : home && ['PICKED_UP', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(status) ? (
-            <section className={cx(CARD, 'flex items-center gap-2 text-[14px] font-semibold text-[#15803D]')}><CheckCircle2 className="h-5 w-5" />Pickup Confirmed — shop PIN verified</section>
+            <section className={cx(CARD, 'flex items-center gap-2 text-[14px] font-semibold text-pt-success')}><CheckCircle2 className="h-5 w-5" />Pickup Confirmed — shop PIN verified</section>
           ) : null}
 
           {/* ----------------------------- actions */}
           {a.confirm || a.reject || a.assign || a.handover || a.returnReceived ? (
             <section className={cx(CARD, 'space-y-3')}>
-              <h2 className="text-[16px] font-extrabold text-[#111111]">Actions</h2>
+              <h2 className="text-[16px] font-semibold text-pt-ink">Actions</h2>
               {a.handover ? (
-                <div className="space-y-3 rounded-2xl bg-[#F8F8F8] p-3.5">
-                  <p className="text-[14px] font-bold text-[#111111]">Shop Handover · Cash</p>
-                  <p className="text-[12.5px] text-[#666666]">Collect {rupees(order.totalAmount)} in cash, then enter the customer’s 4-digit OTP from their app. UPI/card can’t be verified in the shop yet.</p>
+                <div className="space-y-3 rounded-xl bg-pt-page p-3.5">
+                  <p className="text-[14px] font-bold text-pt-ink">Shop Handover · Cash</p>
+                  <p className="text-[12.5px] text-pt-muted">Collect {rupees(order.totalAmount)} in cash, then enter the customer’s 4-digit OTP from their app. UPI/card can’t be verified in the shop yet.</p>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <label>
-                      <span className="mb-1 block text-xs font-semibold text-[#475467]">Amount collected (₹)</span>
+                      <span className="mb-1 block text-xs font-semibold text-pt-muted">Amount collected (₹)</span>
                       <input className={INPUT} inputMode="decimal" value={hand.amount} onChange={(e) => setHand((h) => ({ ...h, amount: e.target.value }))} onBlur={() => setHandTouched(true)} />
-                      {handTouched && herr.amount ? <span role="alert" className="mt-1 block text-xs font-semibold text-[#B91C1C]">{herr.amount}</span> : null}
+                      {handTouched && herr.amount ? <span role="alert" className="mt-1 block text-xs font-semibold text-pt-error">{herr.amount}</span> : null}
                     </label>
                     <label>
-                      <span className="mb-1 block text-xs font-semibold text-[#475467]">Customer OTP</span>
+                      <span className="mb-1 block text-xs font-semibold text-pt-muted">Customer OTP</span>
                       <input className={cx(INPUT, 'font-mono tracking-[0.5em]')} inputMode="numeric" maxLength={4} value={hand.otp} onChange={(e) => setHand((h) => ({ ...h, otp: e.target.value.replace(/\D/g, '') }))} onBlur={() => setHandTouched(true)} />
-                      {handTouched && herr.otp ? <span role="alert" className="mt-1 block text-xs font-semibold text-[#B91C1C]">{herr.otp}</span> : null}
+                      {handTouched && herr.otp ? <span role="alert" className="mt-1 block text-xs font-semibold text-pt-error">{herr.otp}</span> : null}
                     </label>
                     <label className="sm:col-span-2">
-                      <span className="mb-1 block text-xs font-semibold text-[#475467]">Receipt / note (optional)</span>
+                      <span className="mb-1 block text-xs font-semibold text-pt-muted">Receipt / note (optional)</span>
                       <input className={INPUT} maxLength={100} value={hand.note} onChange={(e) => setHand((h) => ({ ...h, note: e.target.value }))} />
                     </label>
                   </div>
@@ -215,16 +215,16 @@ export default function OrderDetailPage() {
         </div>
 
         <section className={CARD}>
-          <h2 className="mb-3 text-[16px] font-extrabold text-[#111111]">Order Status Timeline</h2>
+          <h2 className="mb-3 text-[16px] font-semibold text-pt-ink">Order Status Timeline</h2>
           <ol className="space-y-0">
             {tl.steps.map((s, i) => (
               <li key={s.status} className="relative flex gap-3 pb-4">
-                {i < tl.steps.length - 1 ? <span className={cx('absolute left-[11px] top-6 h-full w-0.5', s.state === 'done' ? 'bg-[#035C6C]' : 'bg-[#ECECEC]')} aria-hidden="true" /> : null}
-                {s.state === 'done' ? <CheckCircle2 className="relative h-6 w-6 shrink-0 text-[#035C6C]" /> : s.state === 'current' ? <Loader2 className="relative h-6 w-6 shrink-0 text-[#0EA5E9]" /> : <Circle className="relative h-6 w-6 shrink-0 text-[#D0D5DD]" />}
+                {i < tl.steps.length - 1 ? <span className={cx('absolute left-[11px] top-6 h-full w-0.5', s.state === 'done' ? 'bg-pt-primary' : 'bg-pt-line')} aria-hidden="true" /> : null}
+                {s.state === 'done' ? <CheckCircle2 className="relative h-6 w-6 shrink-0 text-pt-primary" /> : s.state === 'current' ? <Loader2 className="relative h-6 w-6 shrink-0 text-[#0EA5E9]" /> : <Circle className="relative h-6 w-6 shrink-0 text-[#D0D5DD]" />}
                 <span className="min-w-0">
-                  <span className={cx('block text-[14px] font-bold', s.state === 'pending' ? 'text-[#98A2B3]' : 'text-[#111111]')}>{s.label}</span>
-                  {s.at ? <span className="block text-[12px] text-[#666666]">{fmtDateTime(s.at)}{s.role ? ` · ${s.role.toLowerCase()}` : ''}</span> : null}
-                  {s.note ? <span className="block text-[12px] text-[#475467]">{s.note}</span> : null}
+                  <span className={cx('block text-[14px] font-bold', s.state === 'pending' ? 'text-[#98A2B3]' : 'text-pt-ink')}>{s.label}</span>
+                  {s.at ? <span className="block text-[12px] text-pt-muted">{fmtDateTime(s.at)}{s.role ? ` · ${s.role.toLowerCase()}` : ''}</span> : null}
+                  {s.note ? <span className="block text-[12px] text-pt-muted">{s.note}</span> : null}
                 </span>
               </li>
             ))}
@@ -232,14 +232,14 @@ export default function OrderDetailPage() {
           {tl.exits.length ? (
             <ul className="mt-1 space-y-2">
               {tl.exits.map((e, i) => (
-                <li key={`${e.status}-${i}`} className="flex gap-2 rounded-2xl bg-red-50 p-3 text-[13px] text-[#B91C1C]">
+                <li key={`${e.status}-${i}`} className="flex gap-2 rounded-xl bg-red-50 p-3 text-[13px] text-pt-error">
                   <XCircle className="h-5 w-5 shrink-0" />
                   <span><b>{e.label}</b>{e.at ? ` · ${fmtDateTime(e.at)}` : ''}{e.note ? <span className="block text-[#7F1D1D]">Reason: {e.note}</span> : null}</span>
                 </li>
               ))}
             </ul>
           ) : null}
-          {isVisit(order) ? null : status === 'DELIVERY_FAILED' ? <p className="mt-2 text-[12.5px] text-[#666666]">Reassign to try delivery again, or mark the product as returned to the shop.</p> : null}
+          {isVisit(order) ? null : status === 'DELIVERY_FAILED' ? <p className="mt-2 text-[12.5px] text-pt-muted">Reassign to try delivery again, or mark the product as returned to the shop.</p> : null}
         </section>
       </div>
 
@@ -261,9 +261,9 @@ export default function OrderDetailPage() {
             </>
           }
         >
-          <p className="text-sm text-[#111111]">The customer is informed and the stock is released.</p>
+          <p className="text-sm text-pt-ink">The customer is informed and the stock is released.</p>
           <label className="mt-3 block">
-            <span className="mb-1 block text-xs font-semibold text-[#475467]">Reject reason (optional)</span>
+            <span className="mb-1 block text-xs font-semibold text-pt-muted">Reject reason (optional)</span>
             <textarea rows={3} maxLength={500} className={INPUT} value={reason} onChange={(e) => setReason(e.target.value)} />
           </label>
         </Modal>

@@ -23,11 +23,11 @@ import {
 import { uploadSellPhoto } from '@/lib/sellListing';
 
 const BTN = 'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60';
-export const BTN_PRIMARY = cx(BTN, 'bg-[#035C6C] text-white hover:bg-[#024A57]');
-export const BTN_OUTLINE = cx(BTN, 'border border-[#ECECEC] bg-white text-[#111111] hover:bg-[#F3F3F3]');
-export const BTN_DANGER = cx(BTN, 'bg-[#B91C1C] text-white hover:bg-[#991B1B]');
-const INPUT = 'w-full rounded-xl border border-[#ECECEC] bg-white px-3 py-2.5 text-sm text-[#111111] outline-none focus:border-[#035C6C] focus:ring-4 focus:ring-[#035C6C]/10';
-const LABEL = 'mb-1 block text-xs font-semibold text-[#475467]';
+export const BTN_PRIMARY = cx(BTN, 'bg-pt-primary text-white hover:bg-pt-primary-hover');
+export const BTN_OUTLINE = cx(BTN, 'border border-pt-line bg-white text-pt-ink hover:bg-[#F3F3F3]');
+export const BTN_DANGER = cx(BTN, 'bg-pt-error text-white hover:bg-[#991B1B]');
+const INPUT = 'w-full rounded-xl border border-pt-line bg-white px-3 py-2.5 text-sm text-pt-ink outline-none focus:border-pt-primary focus:ring-4 focus:ring-pt-primary/10';
+const LABEL = 'mb-1 block text-xs font-semibold text-pt-muted';
 
 export const rupees = (n) => (n != null && n !== '' && Number.isFinite(Number(n)) ? `₹${Number(n).toLocaleString('en-IN')}` : '—');
 export const shortDate = (iso) => {
@@ -58,16 +58,16 @@ export function Modal({ title, onClose, busy = false, width = 'max-w-md', childr
         aria-modal="true"
         aria-label={title}
         onMouseDown={(e) => e.stopPropagation()}
-        className={cx('flex max-h-[92vh] w-full flex-col rounded-t-3xl bg-white outline-none sm:rounded-3xl', width)}
+        className={cx('flex max-h-[92vh] w-full flex-col rounded-t-3xl bg-white outline-none sm:rounded-xl', width)}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-[#ECECEC] px-5 py-4">
-          <h2 className="text-[16px] font-extrabold text-[#111111]">{title}</h2>
-          <button type="button" onClick={onClose} disabled={busy} aria-label="Close" className="rounded-full p-1.5 text-[#666666] hover:bg-[#F3F3F3] disabled:opacity-50">
+        <div className="flex items-center justify-between gap-3 border-b border-pt-line px-5 py-4">
+          <h2 className="text-[16px] font-semibold text-pt-ink">{title}</h2>
+          <button type="button" onClick={onClose} disabled={busy} aria-label="Close" className="rounded-full p-1.5 text-pt-muted hover:bg-[#F3F3F3] disabled:opacity-50">
             <X className="h-4 w-4" />
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer ? <div className="flex flex-wrap justify-end gap-2 border-t border-[#ECECEC] px-5 py-3">{footer}</div> : null}
+        {footer ? <div className="flex flex-wrap justify-end gap-2 border-t border-pt-line px-5 py-3">{footer}</div> : null}
       </div>
     </div>
   );
@@ -90,15 +90,15 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Confirm', danger
       }
     >
       <div className="flex gap-3">
-        {danger ? <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#B91C1C]" aria-hidden="true" /> : null}
-        <p className="text-sm leading-relaxed text-[#111111]">{message}</p>
+        {danger ? <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-pt-error" aria-hidden="true" /> : null}
+        <p className="text-sm leading-relaxed text-pt-ink">{message}</p>
       </div>
     </Modal>
   );
 }
 
 function FieldError({ children }) {
-  return children ? <p role="alert" className="mt-1 text-xs font-semibold text-[#B91C1C]">{children}</p> : null;
+  return children ? <p role="alert" className="mt-1 text-xs font-semibold text-pt-error">{children}</p> : null;
 }
 
 export function PriceDialog({ listing, busy, onSave, onClose }) {
@@ -120,7 +120,7 @@ export function PriceDialog({ listing, busy, onSave, onClose }) {
         </>
       }
     >
-      <p className="mb-3 text-sm text-[#666666]">{listing?.title}</p>
+      <p className="mb-3 text-sm text-pt-muted">{listing?.title}</p>
       <label htmlFor="quick-price" className={LABEL}>New price (₹)</label>
       <input id="quick-price" inputMode="decimal" className={INPUT} value={value} onChange={(e) => setValue(e.target.value)} onBlur={() => setTouched(true)} autoFocus />
       <FieldError>{touched || value ? err : null}</FieldError>
@@ -148,18 +148,18 @@ export function SoldDialog({ listing, allowPartial, busy, onSave, onClose }) {
         </>
       }
     >
-      <p className="text-sm text-[#111111]">{listing?.title}</p>
+      <p className="text-sm text-pt-ink">{listing?.title}</p>
       {partial ? (
         <div className="mt-3">
           <label htmlFor="sold-qty" className={LABEL}>Units sold (of {qty} in stock)</label>
           <input id="sold-qty" type="number" min={1} max={qty} className={INPUT} value={value} onChange={(e) => setValue(e.target.value)} />
           <FieldError>{err}</FieldError>
-          <p className="mt-2 text-xs text-[#666666]">
+          <p className="mt-2 text-xs text-pt-muted">
             {!err && n < qty ? `${qty - n} will stay listed.` : 'The whole listing will be marked sold. This can’t be undone.'}
           </p>
         </div>
       ) : (
-        <p className="mt-2 text-sm text-[#666666]">
+        <p className="mt-2 text-sm text-pt-muted">
           {qty > 1 && !allowPartial ? 'Partial sales need the latest server update, so all ' + qty + ' units will be marked sold. ' : ''}
           A sold listing can’t be edited or relisted.
         </p>
@@ -172,8 +172,8 @@ function Row({ label, value }) {
   if (value == null || value === '') return null;
   return (
     <div className="flex justify-between gap-4 py-1.5 text-sm">
-      <span className="text-[#666666]">{label}</span>
-      <span className="text-right font-semibold text-[#111111]">{value}</span>
+      <span className="text-pt-muted">{label}</span>
+      <span className="text-right font-semibold text-pt-ink">{value}</span>
     </div>
   );
 }
@@ -189,19 +189,19 @@ export function DetailsDialog({ listing, order, onClose }) {
     <Modal title="Listing Details" onClose={onClose} width="max-w-2xl">
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge map={LISTING_STATUS} status={normalizeStatus(l.status)} />
-        {order ? <span className="rounded-full bg-[#E5F3F5] px-2.5 py-0.5 text-xs font-semibold text-[#035C6C]">Order #{order.orderNumber || String(order.id).slice(0, 8)}</span> : null}
+        {order ? <span className="rounded-full bg-pt-tint px-2.5 py-0.5 text-xs font-semibold text-pt-primary">Order #{order.orderNumber || String(order.id).slice(0, 8)}</span> : null}
       </div>
-      <h3 className="mt-2 text-lg font-extrabold text-[#111111]">{l.title}</h3>
-      {l.description ? <p className="mt-1 text-sm text-[#666666]">{l.description}</p> : null}
+      <h3 className="mt-2 text-lg font-semibold text-pt-ink">{l.title}</h3>
+      {l.description ? <p className="mt-1 text-sm text-pt-muted">{l.description}</p> : null}
       {l.images?.length ? (
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
           {l.images.map((src) => (
             // eslint-disable-next-line @next/next/no-img-element -- hosted listing photo
-            <img key={src} src={src} alt="" className="h-24 w-24 shrink-0 rounded-xl border border-[#ECECEC] bg-[#F8F8F8] object-contain" />
+            <img key={src} src={src} alt="" className="h-24 w-24 shrink-0 rounded-xl border border-pt-line bg-pt-page object-contain" />
           ))}
         </div>
       ) : null}
-      <div className="mt-3 divide-y divide-[#ECECEC]">
+      <div className="mt-3 divide-y divide-pt-line">
         <Row label="Listing ID" value={<span className="break-all font-mono text-xs">{l.id}</span>} />
         <Row label="Type" value={titleCase(l.listingType)} />
         <Row label="Brand" value={l.brandName} />
@@ -218,7 +218,7 @@ export function DetailsDialog({ listing, order, onClose }) {
         <Row label="Last updated" value={shortDate(l.updatedAt)} />
       </div>
       {answers.length || conditions.length ? (
-        <div className="mt-4 rounded-2xl bg-[#F8F8F8] p-3">
+        <div className="mt-4 rounded-xl bg-pt-page p-3">
           <p className="mb-1 text-xs font-bold uppercase tracking-wider text-[#98A2B3]">Quick Device Check</p>
           {answers.map((q, i) => <Row key={`q${i}`} label={q.question || q.questionId} value={String(q.answer ?? '')} />)}
           {conditions.map((c, i) => <Row key={`c${i}`} label={c.groupName || c.groupCode} value={c.optionLabel} />)}
@@ -364,15 +364,15 @@ export function EditDialog({ listing, busy, onSave, onClose }) {
             {images.map((src, i) => (
               <div key={src} className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element -- hosted listing photo */}
-                <img src={src} alt="" className="h-20 w-20 rounded-xl border border-[#ECECEC] bg-[#F8F8F8] object-contain" />
-                {i === 0 ? <span className="absolute bottom-1 left-1 rounded bg-[#035C6C] px-1 text-[10px] font-bold text-white">Cover</span> : null}
-                <button type="button" aria-label="Remove photo" onClick={() => setImages((cur) => cur.filter((u) => u !== src))} className="absolute -right-1.5 -top-1.5 rounded-full bg-white p-0.5 shadow ring-1 ring-[#ECECEC]">
-                  <X className="h-3.5 w-3.5 text-[#B91C1C]" />
+                <img src={src} alt="" className="h-20 w-20 rounded-xl border border-pt-line bg-pt-page object-contain" />
+                {i === 0 ? <span className="absolute bottom-1 left-1 rounded bg-pt-primary px-1 text-[10px] font-bold text-white">Cover</span> : null}
+                <button type="button" aria-label="Remove photo" onClick={() => setImages((cur) => cur.filter((u) => u !== src))} className="absolute -right-1.5 -top-1.5 rounded-full bg-white p-0.5 shadow ring-1 ring-pt-line">
+                  <X className="h-3.5 w-3.5 text-pt-error" />
                 </button>
               </div>
             ))}
             {images.length < MAX_PHOTOS ? (
-              <label className={cx('flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#035C6C]/40 text-[#035C6C]', uploading && 'pointer-events-none opacity-60')}>
+              <label className={cx('flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-pt-primary/40 text-pt-primary', uploading && 'pointer-events-none opacity-60')}>
                 {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
                 <span className="mt-1 text-[11px] font-semibold">Add</span>
                 <input type="file" accept="image/*" multiple className="sr-only" onChange={addPhotos} />

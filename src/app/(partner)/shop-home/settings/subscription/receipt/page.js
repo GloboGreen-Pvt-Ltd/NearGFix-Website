@@ -96,7 +96,7 @@ export default function ReceiptPage() {
         </Notice>
       ) : null}
       {receipt && invoice?.id ? (
-        <div className="rounded-2xl border border-[#ECECEC] bg-white px-4 py-3 print:hidden">
+        <div className="rounded-xl border border-pt-line bg-white px-4 py-3 print:hidden">
           <InvoiceActions invoice={invoice} onUpdated={setInvoice} showReason />
         </div>
       ) : null}

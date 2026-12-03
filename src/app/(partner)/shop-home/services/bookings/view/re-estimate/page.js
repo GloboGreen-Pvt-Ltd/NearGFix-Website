@@ -31,7 +31,7 @@ const RE_ESTIMABLE = ['CREATED', 'ASSIGNED', 'IN_DIAGNOSIS', 'QUOTED', 'APPROVED
 const SERVICE_CHARGE_CODE = 'SERVICE_CHARGE';
 // Extra repair time on top of the current estimate (0 = keep the delivery time).
 const EXTRA_HOURS = [0, 1, 2, 3, 4, 6, 12, 24, 48];
-const INPUT = 'w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 text-sm text-[#111111] outline-none placeholder:text-[#9CA3AF] focus:border-[#035C6C]';
+const INPUT = 'w-full rounded-xl border border-pt-line bg-white px-3 py-2.5 text-sm text-pt-ink outline-none placeholder:text-[#9CA3AF] focus:border-pt-primary';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const unwrap = (list) => (Array.isArray(list) ? list : list?.content ?? list?.data ?? []);
@@ -50,10 +50,10 @@ const issueTileRank = (name) => {
 };
 
 function Card({ children }) {
-  return <section className="rounded-[14px] border border-[#E5E7EB] bg-white p-3">{children}</section>;
+  return <section className="rounded-[14px] border border-pt-line bg-white p-3">{children}</section>;
 }
 function SectionTitle({ title, hint }) {
-  return <h2 className="mb-2 mt-4 text-[13.5px] font-extrabold text-[#111111]">{title}{hint ? <span className="ml-1 text-xs font-medium text-[#9CA3AF]">{hint}</span> : null}</h2>;
+  return <h2 className="mb-2 mt-4 text-[13.5px] font-semibold text-pt-ink">{title}{hint ? <span className="ml-1 text-xs font-medium text-[#9CA3AF]">{hint}</span> : null}</h2>;
 }
 
 export default function ReEstimatePage() {
@@ -226,14 +226,14 @@ export default function ReEstimatePage() {
 
   return (
     <div className="min-h-full bg-[#F3F4F6] pb-28">
-      <div className="border-b border-[#E5E7EB] bg-white px-4 py-2.5">
+      <div className="border-b border-pt-line bg-white px-4 py-2.5">
         <div className="mx-auto flex max-w-[1440px] items-center">
-          <button type="button" onClick={cancel} aria-label="Go back" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB]">
-            <ArrowLeft className="h-[18px] w-[18px] text-[#111111]" aria-hidden="true" />
+          <button type="button" onClick={cancel} aria-label="Go back" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3F4F6] hover:bg-pt-line">
+            <ArrowLeft className="h-[18px] w-[18px] text-pt-ink" aria-hidden="true" />
           </button>
           <div className="flex-1 px-2 text-center">
-            <h1 className="text-[17px] font-extrabold text-[#111111]">Re-Estimate</h1>
-            <p className="truncate text-[11px] text-[#6B7280]">{ticket ? `#${bookingRef(ticket)} · ${deviceName}` : ''}</p>
+            <h1 className="text-[17px] font-semibold text-pt-ink">Re-Estimate</h1>
+            <p className="truncate text-[11px] text-pt-muted">{ticket ? `#${bookingRef(ticket)} · ${deviceName}` : ''}</p>
           </div>
           <span className="w-9" />
         </div>
@@ -241,7 +241,7 @@ export default function ReEstimatePage() {
 
       <div className="mx-auto w-full max-w-[1440px] px-4 pt-3 lg:px-8">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-16 text-sm text-[#6B7280]"><Loader2 className="h-4 w-4 animate-spin" /> Loading booking…</div>
+          <div className="flex items-center justify-center gap-2 py-16 text-sm text-pt-muted"><Loader2 className="h-4 w-4 animate-spin" /> Loading booking…</div>
         ) : loadError ? (
           <ErrorBanner message={loadError} onRetry={ticketId ? load : undefined} />
         ) : ticket ? (
@@ -253,24 +253,24 @@ export default function ReEstimatePage() {
                 <Card>
                   {original.map((i, idx) => (
                     <div key={idx} className="flex items-center justify-between border-b border-[#F3F4F6] py-2 text-[13px] last:border-0">
-                      <span className="font-bold text-[#111111]">{idx + 1}. {i.label || i.serviceName || 'Service'}</span>
-                      <span className="font-extrabold text-[#111111]">{inr(i.amount)}</span>
+                      <span className="font-bold text-pt-ink">{idx + 1}. {i.label || i.serviceName || 'Service'}</span>
+                      <span className="font-semibold text-pt-ink">{inr(i.amount)}</span>
                     </div>
                   ))}
-                  <div className="mt-1 flex justify-between border-t border-[#E5E7EB] pt-2.5 text-[13px]">
-                    <span className="font-bold text-[#6B7280]">Original Estimated Cost</span>
-                    <span className="font-extrabold text-[#035C6C]">{inr(originalTotal)}</span>
+                  <div className="mt-1 flex justify-between border-t border-pt-line pt-2.5 text-[13px]">
+                    <span className="font-bold text-pt-muted">Original Estimated Cost</span>
+                    <span className="font-semibold text-pt-primary">{inr(originalTotal)}</span>
                   </div>
                 </Card>
 
-                <h2 className="mb-2 mt-4 text-[13.5px] font-extrabold text-[#111111]">Repair Issue <span className="text-[#DC2626]">*</span></h2>
+                <h2 className="mb-2 mt-4 text-[13.5px] font-semibold text-pt-ink">Repair Issue <span className="text-pt-error">*</span></h2>
                 <Card>
-                  <label className="flex h-11 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 focus-within:border-[#035C6C]">
-                    <Search className="h-[17px] w-[17px] shrink-0 text-[#6B7280]" aria-hidden="true" />
+                  <label className="flex h-11 items-center gap-2 rounded-xl border border-pt-line bg-[#F9FAFB] px-3 focus-within:border-pt-primary">
+                    <Search className="h-[17px] w-[17px] shrink-0 text-pt-muted" aria-hidden="true" />
                     <input value={query} onChange={(e) => setQuery(e.target.value)} disabled={closed} placeholder="Search issue (e.g. display, battery)" aria-label="Search repair issue"
-                      className="min-w-0 flex-1 bg-transparent text-base text-[#111111] outline-none placeholder:text-[#9CA3AF] sm:text-[13.5px]" />
+                      className="min-w-0 flex-1 bg-transparent text-base text-pt-ink outline-none placeholder:text-[#9CA3AF] sm:text-[13.5px]" />
                     {query ? (
-                      <button type="button" onClick={() => setQuery('')} aria-label="Clear issue search" className="rounded-full p-0.5 text-[#6B7280]"><X className="h-4 w-4" aria-hidden="true" /></button>
+                      <button type="button" onClick={() => setQuery('')} aria-label="Clear issue search" className="rounded-full p-0.5 text-pt-muted"><X className="h-4 w-4" aria-hidden="true" /></button>
                     ) : null}
                   </label>
 
@@ -281,9 +281,9 @@ export default function ReEstimatePage() {
                       ))}
                       {!matches.length ? (
                         <button type="button" disabled={closed} onClick={() => { addOther(query); setQuery(''); }}
-                          className="flex min-h-[46px] w-full items-center gap-2.5 rounded-xl border border-dashed border-[#035C6C] bg-[#E5F3F5] px-3 text-left text-[13px] text-[#111111]">
-                          <MessageSquarePlus className="h-[18px] w-[18px] shrink-0 text-[#035C6C]" strokeWidth={1.75} aria-hidden="true" />
-                          <span className="min-w-0 flex-1">No matching issue — add <span className="font-extrabold">“{query.trim()}”</span> as Other Issue</span>
+                          className="flex min-h-[46px] w-full items-center gap-2.5 rounded-xl border border-dashed border-pt-primary bg-pt-tint px-3 text-left text-[13px] text-pt-ink">
+                          <MessageSquarePlus className="h-[18px] w-[18px] shrink-0 text-pt-primary" strokeWidth={1.75} aria-hidden="true" />
+                          <span className="min-w-0 flex-1">No matching issue — add <span className="font-semibold">“{query.trim()}”</span> as Other Issue</span>
                         </button>
                       ) : null}
                     </div>
@@ -296,7 +296,7 @@ export default function ReEstimatePage() {
                         <IssueTile name="Other Issue" Icon={MessageSquarePlus} picked={added.filter((x) => !x.serviceId).length} onClick={() => !closed && setSheetId('__other__')} />
                       </div>
                       {groups.length > ISSUE_FIRST_TILES ? (
-                        <button type="button" onClick={() => setShowAll((v) => !v)} className="mx-auto mt-1 flex items-center gap-0.5 rounded-md py-1 text-[12.5px] font-bold text-[#035C6C]">
+                        <button type="button" onClick={() => setShowAll((v) => !v)} className="mx-auto mt-1 flex items-center gap-0.5 rounded-md py-1 text-[12.5px] font-bold text-pt-primary">
                           {showAll ? 'Show less' : `View All (${groups.length})`}
                           <ChevronDown className={cx('h-3.5 w-3.5 transition', showAll && 'rotate-180')} aria-hidden="true" />
                         </button>
@@ -308,8 +308,8 @@ export default function ReEstimatePage() {
                   {added.length ? (
                     <div className="pt-3">
                       <div className="mb-2 flex items-center justify-between gap-2">
-                        <p className="text-[13px] font-extrabold text-[#111111]">Selected Services ({added.length})</p>
-                        <p className={cx('text-[13px] font-extrabold', extra > 0 ? 'text-[#035C6C]' : 'text-[#6B7280]')}>{extra > 0 ? inr(extra) : 'Not Estimated'}</p>
+                        <p className="text-[13px] font-semibold text-pt-ink">Selected Services ({added.length})</p>
+                        <p className={cx('text-[13px] font-semibold', extra > 0 ? 'text-pt-primary' : 'text-pt-muted')}>{extra > 0 ? inr(extra) : 'Not Estimated'}</p>
                       </div>
                       <div className="space-y-2">
                         {added.map((x) => (
@@ -346,7 +346,7 @@ export default function ReEstimatePage() {
                   <IssueSheet title="Other Issue" Icon={MessageSquarePlus} onClose={() => setSheetId(null)}>
                     <form onSubmit={(e) => { e.preventDefault(); addOther(otherName); setOtherName(''); setSheetId(null); }} className="flex gap-2 p-0.5">
                       <input autoFocus className={INPUT} placeholder="Describe the issue (e.g. Face ID not working)" value={otherName} onChange={(e) => setOtherName(e.target.value)} />
-                      <button type="submit" disabled={!otherName.trim()} className="shrink-0 rounded-xl bg-[#035C6C] px-4 text-xs font-bold text-white disabled:opacity-50">Add</button>
+                      <button type="submit" disabled={!otherName.trim()} className="shrink-0 rounded-xl bg-pt-primary px-4 text-xs font-bold text-white disabled:opacity-50">Add</button>
                     </form>
                   </IssueSheet>
                 ) : null}
@@ -354,27 +354,27 @@ export default function ReEstimatePage() {
                 <SectionTitle title="Supporting Photos" hint="(Optional)" />
                 <Card>
                   <div className="grid grid-cols-2 gap-2">
-                    <label className={cx('flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#C7E6EA] bg-[#E5F3F5] text-[13px] font-extrabold text-[#035C6C]', (closed || uploading) && 'pointer-events-none opacity-50')}>
+                    <label className={cx('flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#C7E6EA] bg-pt-tint text-[13px] font-semibold text-pt-primary', (closed || uploading) && 'pointer-events-none opacity-50')}>
                       <Camera className="h-4 w-4" aria-hidden="true" />Camera
                       <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }} />
                     </label>
-                    <label className={cx('flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#C7E6EA] bg-[#E5F3F5] text-[13px] font-extrabold text-[#035C6C]', (closed || uploading) && 'pointer-events-none opacity-50')}>
+                    <label className={cx('flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#C7E6EA] bg-pt-tint text-[13px] font-semibold text-pt-primary', (closed || uploading) && 'pointer-events-none opacity-50')}>
                       <ImageIcon className="h-4 w-4" aria-hidden="true" />Gallery
                       <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }} />
                     </label>
                   </div>
-                  <p className="mt-2.5 text-[12.5px] font-bold text-[#111111]">Technician Uploaded Photos ({photos.length}){uploading ? <Loader2 className="ml-1.5 inline h-3.5 w-3.5 animate-spin" /> : null}</p>
+                  <p className="mt-2.5 text-[12.5px] font-bold text-pt-ink">Technician Uploaded Photos ({photos.length}){uploading ? <Loader2 className="ml-1.5 inline h-3.5 w-3.5 animate-spin" /> : null}</p>
                   {photos.length ? (
                     <div className="mt-2 flex flex-wrap gap-2">
                       {photos.map((u) => (
-                        <span key={u} className="relative block h-16 w-16 overflow-hidden rounded-xl border border-[#E5E7EB]">
+                        <span key={u} className="relative block h-16 w-16 overflow-hidden rounded-xl border border-pt-line">
                           {/* eslint-disable-next-line @next/next/no-img-element -- uploaded photo */}
                           <img src={u} alt="" className="h-full w-full object-cover" />
                           <button type="button" aria-label="Remove photo" onClick={() => setPhotos((p) => p.filter((x) => x !== u))} className="absolute right-0.5 top-0.5 rounded-full bg-white/90 p-0.5"><X className="h-3 w-3" /></button>
                         </span>
                       ))}
                     </div>
-                  ) : <p className="mt-1 text-[12px] text-[#6B7280]">No photos uploaded by the technician.</p>}
+                  ) : <p className="mt-1 text-[12px] text-pt-muted">No photos uploaded by the technician.</p>}
                 </Card>
               </div>
 
@@ -384,13 +384,13 @@ export default function ReEstimatePage() {
                   <div className="flex flex-wrap gap-1.5">
                     {EXTRA_HOURS.map((h) => (
                       <button key={h} type="button" onClick={() => setExtraHours(h)} disabled={closed}
-                        className={cx('rounded-full border px-3 py-1.5 text-xs font-bold', extraHours === h ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#E5E7EB] text-[#6B7280]')}>
+                        className={cx('rounded-full border px-3 py-1.5 text-xs font-bold', extraHours === h ? 'border-pt-primary bg-pt-tint text-pt-primary' : 'border-pt-line text-pt-muted')}>
                         {h === 0 ? 'No change' : `+${h} hr`}
                       </button>
                     ))}
                   </div>
                   <div className="mt-3 space-y-1.5 text-[12.5px]">
-                    <div className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-[#6B7280]"><Clock className="h-3.5 w-3.5" />Current delivery</span><span className="font-bold text-[#111111]">{fmtDateTime(currentDelivery)}</span></div>
+                    <div className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-pt-muted"><Clock className="h-3.5 w-3.5" />Current delivery</span><span className="font-bold text-pt-ink">{fmtDateTime(currentDelivery)}</span></div>
                     {proposedDelivery ? <div className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-[#B45309]"><Clock className="h-3.5 w-3.5" />Proposed delivery</span><span className="font-bold text-[#B45309]">{fmtDateTime(proposedDelivery)}</span></div> : null}
                   </div>
                 </Card>
@@ -398,30 +398,30 @@ export default function ReEstimatePage() {
                 <SectionTitle title="Revised Summary" />
                 <Card>
                   <div className="space-y-1.5 text-[13px]">
-                    <div className="flex justify-between"><span className="text-[#6B7280]">Original Estimated Cost</span><span className="font-bold">{inr(originalTotal)}</span></div>
-                    <div className="flex justify-between"><span className="text-[#6B7280]">Additional Amount</span><span className="font-bold text-[#B45309]">+ {inr(extra)}</span></div>
-                    <div className="flex justify-between border-t border-[#E5E7EB] pt-2"><span className="font-bold text-[#111111]">Revised Total</span><span className="text-[15px] font-extrabold text-[#035C6C]">{inr(revisedTotal)}</span></div>
+                    <div className="flex justify-between"><span className="text-pt-muted">Original Estimated Cost</span><span className="font-bold">{inr(originalTotal)}</span></div>
+                    <div className="flex justify-between"><span className="text-pt-muted">Additional Amount</span><span className="font-bold text-[#B45309]">+ {inr(extra)}</span></div>
+                    <div className="flex justify-between border-t border-pt-line pt-2"><span className="font-bold text-pt-ink">Revised Total</span><span className="text-[15px] font-semibold text-pt-primary">{inr(revisedTotal)}</span></div>
                   </div>
                 </Card>
 
-                <h2 className="mb-2 mt-4 text-[13.5px] font-extrabold text-[#111111]">Customer Re-Estimate Approval <span className="text-[#DC2626]">*</span></h2>
+                <h2 className="mb-2 mt-4 text-[13.5px] font-semibold text-pt-ink">Customer Re-Estimate Approval <span className="text-pt-error">*</span></h2>
                 <Card>
                   <button type="button" onClick={() => setApprovedNow((v) => !v)} disabled={closed}
-                    className={cx('flex w-full items-start gap-2 rounded-xl border p-2.5 text-left', approvedNow ? 'border-[#C7E6EA] bg-[#E5F3F5]' : 'border-[#E5E7EB]')}>
-                    {approvedNow ? <CircleCheck className="h-5 w-5 shrink-0 text-[#035C6C]" /> : <Circle className="h-5 w-5 shrink-0 text-[#D1D5DB]" />}
+                    className={cx('flex w-full items-start gap-2 rounded-xl border p-2.5 text-left', approvedNow ? 'border-[#C7E6EA] bg-pt-tint' : 'border-pt-line')}>
+                    {approvedNow ? <CircleCheck className="h-5 w-5 shrink-0 text-pt-primary" /> : <Circle className="h-5 w-5 shrink-0 text-[#D1D5DB]" />}
                     <span>
-                      <span className="block text-[13px] font-bold text-[#111111]">Customer approved at the counter</span>
-                      <span className="block text-xs text-[#6B7280]">{approvedNow ? `Approved ${inr(originalTotal)} → ${inr(revisedTotal)}.` : 'Required — confirm the customer approved the re-estimate.'}</span>
+                      <span className="block text-[13px] font-bold text-pt-ink">Customer approved at the counter</span>
+                      <span className="block text-xs text-pt-muted">{approvedNow ? `Approved ${inr(originalTotal)} → ${inr(revisedTotal)}.` : 'Required — confirm the customer approved the re-estimate.'}</span>
                     </span>
                   </button>
                 </Card>
               </div>
             </div>
 
-            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E7EB] bg-white px-4 py-3 lg:sticky lg:mt-4 lg:rounded-[14px] lg:border">
+            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-pt-line bg-white px-4 py-3 lg:sticky lg:mt-4 lg:rounded-[14px] lg:border">
               <div className="mx-auto flex max-w-[1440px] items-center justify-end gap-2">
-                {tried && hint ? <span className="mr-auto text-xs font-semibold text-[#DC2626]">{hint}</span> : null}
-                <button type="button" onClick={cancel} className="flex-1 rounded-xl border border-[#E5E7EB] px-5 py-2.5 text-sm font-bold text-[#111111] hover:bg-[#F3F4F6] lg:flex-none">Cancel</button>
+                {tried && hint ? <span className="mr-auto text-xs font-semibold text-pt-error">{hint}</span> : null}
+                <button type="button" onClick={cancel} className="flex-1 rounded-xl border border-pt-line px-5 py-2.5 text-sm font-bold text-pt-ink hover:bg-[#F3F4F6] lg:flex-none">Cancel</button>
                 <button type="button" onClick={submit} disabled={saving || closed}
                   className="flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50 lg:flex-none" style={{ backgroundColor: TEAL }}>
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Submit Re-Estimate

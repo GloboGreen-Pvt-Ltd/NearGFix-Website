@@ -24,13 +24,13 @@ const settle = (p) => p.then((v) => v, () => null);
 function Card({ card, value }) {
   const Icon = ICONS[card.key];
   return (
-    <Link href={card.href} className="group flex items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-3.5 transition hover:-translate-y-0.5 hover:border-[#035C6C]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C]">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E5F3F5] text-[#035C6C]"><Icon className="h-5 w-5" aria-hidden="true" /></span>
+    <Link href={card.href} className="group flex items-center gap-3 rounded-xl border border-pt-line bg-white p-3.5 transition hover:-translate-y-0.5 hover:border-pt-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pt-tint text-pt-primary"><Icon className="h-5 w-5" aria-hidden="true" /></span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[22px] font-extrabold leading-tight text-[#111111]">{value === undefined ? <span className="inline-block h-6 w-8 animate-pulse rounded bg-[#F3F4F6]" /> : value ?? '—'}</span>
-        <span className="block truncate text-[12.5px] font-semibold text-[#6B7280]">{card.label}</span>
+        <span className="block text-pt-title font-semibold leading-tight text-pt-ink">{value === undefined ? <span className="inline-block h-6 w-8 animate-pulse rounded bg-[#F3F4F6]" /> : value ?? '—'}</span>
+        <span className="block truncate text-pt-meta font-semibold text-pt-muted">{card.label}</span>
       </span>
-      <ArrowRight className="h-4 w-4 shrink-0 text-[#9CA3AF] transition group-hover:text-[#035C6C]" aria-hidden="true" />
+      <ArrowRight className="h-4 w-4 shrink-0 text-[#9CA3AF] transition group-hover:text-pt-primary" aria-hidden="true" />
     </Link>
   );
 }
@@ -65,18 +65,18 @@ export default function BuySellOverview() {
   const sections = useMemo(() => [['Buying', 'Devices you buy from customers.', DASHBOARD_CARDS.buy], ['Selling', 'Your listings, buyers and deliveries.', DASHBOARD_CARDS.sell]], []);
 
   return (
-    <section aria-label="Buy and Sell" className="rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:p-5">
+    <section aria-label="Buy and Sell" className="rounded-xl border border-pt-line bg-white p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-[17px] font-extrabold text-[#111111]">Buy &amp; Sell</h2>
-          <p className="text-[13px] text-[#6B7280]">Live counts — tap a card to open it.</p>
+          <h2 className="text-pt-sub font-semibold text-pt-ink">Buy &amp; Sell</h2>
+          <p className="text-pt-label text-pt-muted">Live counts — tap a card to open it.</p>
         </div>
-        <Link href="/shop-home/reports/sales-report" className="inline-flex h-9 items-center gap-2 rounded-xl border border-[#E5E7EB] px-3 text-[13px] font-bold text-[#035C6C] hover:bg-[#E5F3F5]">Sales Report<ArrowRight className="h-4 w-4" /></Link>
+        <Link href="/shop-home/reports/sales-report" className="inline-flex h-9 items-center gap-2 rounded-xl border border-pt-line px-3 text-pt-label font-bold text-pt-primary hover:bg-pt-tint">Sales Report<ArrowRight className="h-4 w-4" /></Link>
       </div>
       <div className="space-y-4">
         {sections.map(([title, sub, cards]) => (
           <div key={title}>
-            <p className="mb-2 text-[13px] font-bold text-[#111111]">{title} <span className="font-normal text-[#6B7280]">· {sub}</span></p>
+            <p className="mb-2 text-pt-label font-bold text-pt-ink">{title} <span className="font-normal text-pt-muted">· {sub}</span></p>
             <div className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
               {cards.map((c) => <Card key={c.key} card={c} value={stats === undefined ? undefined : stats[c.key]} />)}
             </div>

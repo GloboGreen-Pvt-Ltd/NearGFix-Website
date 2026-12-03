@@ -39,8 +39,8 @@ function Section({ icon: Icon, title, tone = '#035C6C', children }) {
     <section className="mt-5">
       <div className="mb-2 flex items-center gap-2">
         <span className="flex h-7 w-7 items-center justify-center rounded-full text-white" style={{ background: tone }}><Icon className="h-4 w-4" aria-hidden="true" /></span>
-        <h2 className="text-[13px] font-extrabold tracking-[0.08em] text-[#111111]">{title}</h2>
-        <span className="h-px flex-1 bg-[#E5E7EB]" />
+        <h2 className="text-[13px] font-semibold tracking-[0.08em] text-pt-ink">{title}</h2>
+        <span className="h-px flex-1 bg-pt-line" />
       </div>
       {children}
     </section>
@@ -50,8 +50,8 @@ function Row({ icon: Icon, tone, label, children }) {
   return (
     <div className="flex items-start gap-3 border-b border-[#F1F2F4] py-2.5 last:border-b-0">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white" style={{ background: tone }}><Icon className="h-4 w-4" aria-hidden="true" /></span>
-      <span className="w-36 shrink-0 pt-1 text-[13px] text-[#6B7280]">{label}</span>
-      <span className="min-w-0 flex-1 pt-1 text-[13.5px] font-bold text-[#111111]">{children}</span>
+      <span className="w-36 shrink-0 pt-1 text-[13px] text-pt-muted">{label}</span>
+      <span className="min-w-0 flex-1 pt-1 text-[13.5px] font-bold text-pt-ink">{children}</span>
     </div>
   );
 }
@@ -113,50 +113,50 @@ export default function PickupDetailsPage() {
 
   return (
     <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-[#F3F4F6] pb-10 sm:-mx-6 sm:-my-6">
-      <div className="flex items-center border-b border-[#E5E7EB] bg-white px-4 py-2.5">
+      <div className="flex items-center border-b border-pt-line bg-white px-4 py-2.5">
         <button type="button" onClick={() => router.back()} aria-label="Back" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3F4F6]"><ArrowLeft className="h-[18px] w-[18px]" /></button>
         <div className="flex-1 text-center">
-          <h1 className="text-[17px] font-extrabold text-[#111111]">Pickup Details</h1>
-          {ref ? <span className="mt-0.5 inline-block rounded-full bg-[#E5F3F5] px-2.5 py-0.5 text-[11.5px] font-extrabold text-[#035C6C]">{ref}</span> : null}
+          <h1 className="text-[17px] font-semibold text-pt-ink">Pickup Details</h1>
+          {ref ? <span className="mt-0.5 inline-block rounded-full bg-pt-tint px-2.5 py-0.5 text-[11.5px] font-semibold text-pt-primary">{ref}</span> : null}
         </div>
         <span className="w-9" />
       </div>
 
       <div className="mx-auto max-w-[760px] px-4 pt-3">
-        {error ? <ErrorBanner message={error} onRetry={load} /> : !booking ? <div className="h-96 animate-pulse rounded-2xl bg-white" /> : (
-          <div className="rounded-2xl bg-white p-4">
+        {error ? <ErrorBanner message={error} onRetry={load} /> : !booking ? <div className="h-96 animate-pulse rounded-xl bg-white" /> : (
+          <div className="rounded-xl bg-white p-4">
             <div className="flex items-start gap-3">
               <span className="flex h-16 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F3F4F6]">
                 {/* eslint-disable-next-line @next/next/no-img-element -- device image */}
-                {image ? <img src={image} alt="" className="h-full w-full object-contain" /> : <Smartphone className="h-6 w-6 text-[#6B7280]" />}
+                {image ? <img src={image} alt="" className="h-full w-full object-contain" /> : <Smartphone className="h-6 w-6 text-pt-muted" />}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[16px] font-extrabold text-[#111111]">{booking.deviceDisplayName || booking.modelName || 'Device'}</p>
+                <p className="text-[16px] font-semibold text-pt-ink">{booking.deviceDisplayName || booking.modelName || 'Device'}</p>
                 <p className="text-[12.5px] text-[#475467]">{[booking.brandName, booking.ramLabel, booking.storageLabel].filter(Boolean).join(' · ')}</p>
                 {booking.color ? <p className="text-[12.5px] text-[#475467]">Color: {booking.color}</p> : null}
               </div>
-              <div className="text-right"><p className="text-[11px] text-[#6B7280]">Pickup Date</p><p className="text-[13px] font-extrabold text-[#111111]">{fmtD(booking.pickupDate || booking.createdAt)}</p></div>
+              <div className="text-right"><p className="text-[11px] text-pt-muted">Pickup Date</p><p className="text-[13px] font-semibold text-pt-ink">{fmtD(booking.pickupDate || booking.createdAt)}</p></div>
             </div>
-            <span className="mt-2 inline-block rounded-md bg-[#F3F4F6] px-2 py-1 text-[11px] font-extrabold uppercase text-[#111111]">{status.replace(/_/g, ' ') || '—'}</span>
+            <span className="mt-2 inline-block rounded-md bg-[#F3F4F6] px-2 py-1 text-[11px] font-semibold uppercase text-pt-ink">{status.replace(/_/g, ' ') || '—'}</span>
 
             {/* Pickup Status */}
-            <div className="mt-3 rounded-2xl border border-[#E5E7EB] p-3">
+            <div className="mt-3 rounded-xl border border-pt-line p-3">
               <div className="flex items-center justify-between">
-                <div><p className="text-[15px] font-extrabold text-[#111111]">Pickup Status</p><p className="text-[11.5px] text-[#6B7280]">Pickup {ref}</p></div>
-                <span className="rounded-full bg-[#E6F7F0] px-3 py-1 text-[11px] font-extrabold uppercase text-[#047857]">{status.replace(/_/g, ' ') || '—'}</span>
+                <div><p className="text-[15px] font-semibold text-pt-ink">Pickup Status</p><p className="text-[11.5px] text-pt-muted">Pickup {ref}</p></div>
+                <span className="rounded-full bg-[#E6F7F0] px-3 py-1 text-[11px] font-semibold uppercase text-[#047857]">{status.replace(/_/g, ' ') || '—'}</span>
               </div>
               {first ? (
                 <div className="mt-3 flex items-start">
                   {[first, ...(last && last !== first ? [last] : [])].map((s, i, arr) => (
                     <div key={s.key} className="relative flex flex-1 flex-col items-center text-center">
-                      {i < arr.length - 1 ? <span className="absolute left-1/2 top-3.5 h-0.5 w-full bg-[#035C6C]" /> : null}
-                      <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-[#035C6C] text-white"><Check className="h-4 w-4" strokeWidth={3} /></span>
-                      <span className="mt-1 text-[12px] font-extrabold text-[#111111]">{s.label}</span>
-                      <span className="text-[10.5px] text-[#6B7280]">{fmtShort(s.event?.createdAt)}</span>
+                      {i < arr.length - 1 ? <span className="absolute left-1/2 top-3.5 h-0.5 w-full bg-pt-primary" /> : null}
+                      <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-pt-primary text-white"><Check className="h-4 w-4" strokeWidth={3} /></span>
+                      <span className="mt-1 text-[12px] font-semibold text-pt-ink">{s.label}</span>
+                      <span className="text-[10.5px] text-pt-muted">{fmtShort(s.event?.createdAt)}</span>
                     </div>
                   ))}
                 </div>
-              ) : <p className="mt-2 text-[12.5px] text-[#6B7280]">No updates yet.</p>}
+              ) : <p className="mt-2 text-[12.5px] text-pt-muted">No updates yet.</p>}
               {allUpdates ? (
                 <ol className="mt-3 border-t border-[#F1F2F4] pt-3">
                   {steps.map((s, i) => {
@@ -167,12 +167,12 @@ export default function PickupDetailsPage() {
                       <li key={s.key} className="relative flex gap-3 pb-4 last:pb-1">
                         {i < steps.length - 1 ? <span className="absolute left-[13px] top-7 h-[calc(100%-1.75rem)] w-0.5 bg-[#609138]" aria-hidden="true" /> : null}
                         {current
-                          ? <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[3px] border-[#035C6C] bg-[#E5F3F5]"><span className="h-2.5 w-2.5 rounded-full bg-[#035C6C]" /></span>
+                          ? <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[3px] border-pt-primary bg-pt-tint"><span className="h-2.5 w-2.5 rounded-full bg-pt-primary" /></span>
                           : <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#609138] text-white"><Check className="h-4 w-4" strokeWidth={3} /></span>}
                         <span className="min-w-0 flex-1">
-                          <span className={cx('block text-[15px] font-extrabold', current ? 'text-[#035C6C]' : 'text-[#111111]')}>{s.label}</span>
-                          {at ? <span className="block text-[13px] text-[#6B7280]">{at}</span> : null}
-                          {note ? <span className="mt-0.5 block text-[13.5px] text-[#111111]">{note}</span> : null}
+                          <span className={cx('block text-[15px] font-semibold', current ? 'text-pt-primary' : 'text-pt-ink')}>{s.label}</span>
+                          {at ? <span className="block text-[13px] text-pt-muted">{at}</span> : null}
+                          {note ? <span className="mt-0.5 block text-[13.5px] text-pt-ink">{note}</span> : null}
                         </span>
                       </li>
                     );
@@ -180,7 +180,7 @@ export default function PickupDetailsPage() {
                 </ol>
               ) : null}
               <button type="button" onClick={() => setAllUpdates((x) => !x)} className="mt-3 flex w-full items-center border-t border-[#F1F2F4] pt-2 text-left">
-                <span className="flex-1">{allUpdates ? <span className="block text-[14px] font-extrabold text-[#111111]">Show Less</span> : <><span className="block text-[13px] font-extrabold text-[#111111]">See All Updates</span><span className="block text-[11px] text-[#6B7280]">View full pickup tracking</span></>}</span>
+                <span className="flex-1">{allUpdates ? <span className="block text-[14px] font-semibold text-pt-ink">Show Less</span> : <><span className="block text-[13px] font-semibold text-pt-ink">See All Updates</span><span className="block text-[11px] text-pt-muted">View full pickup tracking</span></>}</span>
                 <ChevronDown className={cx('h-5 w-5 transition', allUpdates && 'rotate-180')} />
               </button>
             </div>
@@ -188,11 +188,11 @@ export default function PickupDetailsPage() {
             <Section icon={IndianRupee} title="PRICE SUMMARY" tone="#FAA700">
               {items.length ? items.map((it, i) => (
                 <div key={`${it.label}-${i}`} className="flex items-center gap-2 py-1 text-[13.5px]">
-                  <span className="flex h-6 w-6 items-center justify-center rounded bg-[#E5F3F5] text-[11px] font-extrabold text-[#035C6C]">{i + 1}</span>
+                  <span className="flex h-6 w-6 items-center justify-center rounded bg-pt-tint text-[11px] font-semibold text-pt-primary">{i + 1}</span>
                   <span className="flex-1">{it.label}</span><span className="font-bold">{inr(it.amount)}</span>
                 </div>
-              )) : <p className="text-[13px] text-[#6B7280]">No services listed</p>}
-              <p className="mt-1 flex justify-between border-t border-[#E5E7EB] pt-2 text-[14px] font-extrabold"><span>Estimated Total</span><span className="text-[#047857]">{inr(total)}</span></p>
+              )) : <p className="text-[13px] text-pt-muted">No services listed</p>}
+              <p className="mt-1 flex justify-between border-t border-pt-line pt-2 text-[14px] font-semibold"><span>Estimated Total</span><span className="text-[#047857]">{inr(total)}</span></p>
             </Section>
 
             <Section icon={FileText} title="COMPLAINT ISSUE" tone="#0788C9">
@@ -233,7 +233,7 @@ export default function PickupDetailsPage() {
             <Section icon={Wrench} title="ACTIONS">
               <div className="flex gap-6">
                 <button type="button" disabled={!booking} onClick={() => setAssigning(true)} className="flex flex-col items-center gap-1 disabled:opacity-50">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#035C6C] text-white"><UserCog className="h-5 w-5" /></span><span className="text-[12px] font-bold">{person ? 'Reassign' : 'Assign'}</span>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-pt-primary text-white"><UserCog className="h-5 w-5" /></span><span className="text-[12px] font-bold">{person ? 'Reassign' : 'Assign'}</span>
                 </button>
                 {phone ? (
                   <a href={`tel:${phone}`} className="flex flex-col items-center gap-1">

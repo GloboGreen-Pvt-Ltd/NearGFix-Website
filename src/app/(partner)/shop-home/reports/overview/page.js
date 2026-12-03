@@ -76,11 +76,11 @@ import { downloadReportPdf } from '@/lib/reportPdf';
 // reference example).
 const SLOT_COLORS = ['#035C6C', '#2196F3', '#FF8F2C', '#8B5CF6', '#94A3B8'];
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#024A57] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary-hover focus-visible:ring-offset-2';
 const DASH = '—';
 
 const STATUS_BADGE = {
-  Created: 'bg-[#F3F3F3] text-[#024A57]',
+  Created: 'bg-[#F3F3F3] text-pt-primary-hover',
   'In Progress': 'bg-sky-100 text-sky-700',
   Pickup: 'bg-orange-100 text-orange-700',
   Completed: 'bg-violet-100 text-violet-700',
@@ -90,25 +90,25 @@ const STATUS_BADGE = {
 // Icon + tint + watermark per KPI card — six distinct identities, matching
 // a reference design's "one row of premium metric cards" look.
 const OVERVIEW_STAT_STYLES = {
-  green: { card: 'bg-[#F3F3F3]', chip: 'bg-gradient-to-br from-[#035C6C] to-[#035C6C]', watermark: 'text-[#035C6C]' },
-  orange: { card: 'bg-[#F8F8F8]', chip: 'bg-gradient-to-br from-[#FFB35C] to-[#FF8F2C]', watermark: 'text-[#FF8F2C]' },
-  blue: { card: 'bg-[#F8F8F8]', chip: 'bg-gradient-to-br from-[#5EB6FA] to-[#2196F3]', watermark: 'text-[#2196F3]' },
-  violet: { card: 'bg-[#F8F8F8]', chip: 'bg-gradient-to-br from-[#A78BFA] to-[#8B5CF6]', watermark: 'text-[#8B5CF6]' },
-  pink: { card: 'bg-[#F8F8F8]', chip: 'bg-gradient-to-br from-[#FB7185] to-[#E11D48]', watermark: 'text-[#E11D48]' },
+  green: { card: 'bg-[#F3F3F3]', chip: 'bg-pt-primary', watermark: 'text-pt-primary' },
+  orange: { card: 'bg-pt-page', chip: 'bg-gradient-to-br from-[#FFB35C] to-[#FF8F2C]', watermark: 'text-[#FF8F2C]' },
+  blue: { card: 'bg-pt-page', chip: 'bg-gradient-to-br from-[#5EB6FA] to-[#2196F3]', watermark: 'text-[#2196F3]' },
+  violet: { card: 'bg-pt-page', chip: 'bg-gradient-to-br from-[#A78BFA] to-[#8B5CF6]', watermark: 'text-[#8B5CF6]' },
+  pink: { card: 'bg-pt-page', chip: 'bg-gradient-to-br from-[#FB7185] to-[#E11D48]', watermark: 'text-[#E11D48]' },
 };
 
 function OverviewStatCard({ icon: Icon, watermark: Watermark, label, value, trend, tone }) {
   const s = OVERVIEW_STAT_STYLES[tone] || OVERVIEW_STAT_STYLES.green;
   return (
-    <div className="relative flex flex-col overflow-hidden rounded-[18px] border border-[#ECECEC] bg-[#F8F8F8] p-5">
+    <div className="relative flex flex-col overflow-hidden rounded-xl border border-pt-line bg-white p-5">
       <Watermark className={cx('pointer-events-none absolute -bottom-4 -right-4 h-24 w-24 opacity-15', s.watermark)} aria-hidden="true" />
       <span className={cx('relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white', s.chip)}>
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
-      <p className="relative mt-4 text-[28px] font-extrabold leading-none text-[#111111]">{value}</p>
-      <p className="relative mt-1.5 text-[14px] font-medium text-[#666666]">{label}</p>
+      <p className="relative mt-4 text-pt-title font-semibold leading-none text-pt-ink">{value}</p>
+      <p className="relative mt-1.5 text-pt-body font-medium text-pt-muted">{label}</p>
       {trend ? (
-        <p className="relative mt-1 flex items-center gap-1 text-xs font-bold text-[#035C6C]">
+        <p className="relative mt-1 flex items-center gap-1 text-xs font-bold text-pt-primary">
           <span aria-hidden="true">↗</span>
           {trend}
         </p>
@@ -122,7 +122,7 @@ function money(n) {
 }
 
 // One card style for every section (min-w-0 so long names truncate instead of overflowing).
-const CARD = 'min-w-0 rounded-[20px] border border-[#035C6C]/[0.08] bg-[#F8F8F8] p-5 sm:p-6';
+const CARD = 'min-w-0 rounded-xl border border-pt-primary/[0.08] bg-pt-page p-5 sm:p-6';
 
 export default function BusinessOverviewPage() {
   const [data, setData] = useState({ bookings: [], counts: {}, chats: [], tickets: [] });
@@ -268,7 +268,7 @@ export default function BusinessOverviewPage() {
               onClick={handleExport}
               disabled={loading || exporting}
               className={cx(
-                'inline-flex h-11 items-center gap-1.5 rounded-full bg-[#F3BF23] px-4 text-sm font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60',
+                'inline-flex h-11 items-center gap-1.5 rounded-full bg-[#F3BF23] px-4 text-sm font-semibold text-pt-ink transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60',
                 FOCUS_RING,
               )}
             >
@@ -297,8 +297,8 @@ export default function BusinessOverviewPage() {
           <div className="flex items-center gap-2.5">
             <Icon3D icon={Wrench} tone="green" size="sm" />
             <div>
-              <p className="text-[16px] font-bold text-[#1C3053]">Top Services Today</p>
-              <p className="text-xs text-[#6D7E94]">Most requested services today.</p>
+              <p className="text-pt-sub font-bold text-pt-ink">Top Services Today</p>
+              <p className="text-xs text-pt-muted">Most requested services today.</p>
             </div>
           </div>
           <div className="mt-4 flex flex-col gap-3">
@@ -311,14 +311,14 @@ export default function BusinessOverviewPage() {
                 const maxCount = topServicesToday[0].count || 1;
                 return topServicesToday.map((s, i) => (
                   <div key={s.name} className="flex items-center gap-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F3F3F3] text-xs font-bold text-[#035C6C]">{i + 1}</span>
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F3F3F3] text-xs font-bold text-pt-primary">{i + 1}</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-sm font-semibold text-[#1C3053]">{s.name}</p>
-                        <span className="shrink-0 text-sm font-bold text-[#1C3053]">{s.count}</span>
+                        <p className="truncate text-sm font-semibold text-pt-ink">{s.name}</p>
+                        <span className="shrink-0 text-sm font-bold text-pt-ink">{s.count}</span>
                       </div>
                       <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F3F3F3]">
-                        <div className="h-full rounded-full bg-gradient-to-r from-[#035C6C] to-[#035C6C]" style={{ width: `${Math.round((s.count / maxCount) * 100)}%` }} />
+                        <div className="h-full rounded-full bg-pt-primary" style={{ width: `${Math.round((s.count / maxCount) * 100)}%` }} />
                       </div>
                     </div>
                   </div>
@@ -332,8 +332,8 @@ export default function BusinessOverviewPage() {
           <div className="flex items-center gap-2.5">
             <Icon3D icon={Smartphone} tone="blue" size="sm" />
             <div>
-              <p className="text-[16px] font-bold text-[#1C3053]">Device Category Distribution</p>
-              <p className="text-xs text-[#6D7E94]">Devices booked for service.</p>
+              <p className="text-pt-sub font-bold text-pt-ink">Device Category Distribution</p>
+              <p className="text-xs text-pt-muted">Devices booked for service.</p>
             </div>
           </div>
           {loading ? (
@@ -358,8 +358,8 @@ export default function BusinessOverviewPage() {
                 }}
               >
                 <div className="absolute inset-[12px] flex flex-col items-center justify-center rounded-full bg-white">
-                  <span className="text-lg font-extrabold text-[#1C3053]">{deviceDistribution.total}</span>
-                  <span className="text-[10px] text-[#6D7E94]">Total</span>
+                  <span className="text-lg font-semibold text-pt-ink">{deviceDistribution.total}</span>
+                  <span className="text-[10px] text-pt-muted">Total</span>
                 </div>
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -369,8 +369,8 @@ export default function BusinessOverviewPage() {
                   deviceDistribution.rows.map((r, i) => (
                     <div key={r.name} className="flex items-center gap-2 text-sm">
                       <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: SLOT_COLORS[i % SLOT_COLORS.length] }} aria-hidden="true" />
-                      <span className="min-w-0 flex-1 truncate text-[#6D7E94]">{r.name}</span>
-                      <span className="shrink-0 font-bold text-[#1C3053]">{r.count}</span>
+                      <span className="min-w-0 flex-1 truncate text-pt-muted">{r.name}</span>
+                      <span className="shrink-0 font-bold text-pt-ink">{r.count}</span>
                     </div>
                   ))
                 )}
@@ -384,13 +384,13 @@ export default function BusinessOverviewPage() {
             <div className="flex items-center gap-2.5">
               <Icon3D icon={FileText} tone="green" size="sm" />
               <div>
-                <p className="text-[16px] font-bold text-[#1C3053]">Recent Bookings</p>
-                <p className="text-xs text-[#6D7E94]">Latest service bookings from customers.</p>
+                <p className="text-pt-sub font-bold text-pt-ink">Recent Bookings</p>
+                <p className="text-xs text-pt-muted">Latest service bookings from customers.</p>
               </div>
             </div>
             <Link
               href="/shop-home/services/bookings"
-              className="flex shrink-0 items-center gap-1 rounded-full border border-[#ECECEC] px-3 py-1.5 text-xs font-bold text-[#1C3053] transition hover:border-[#035C6C] hover:text-[#035C6C]"
+              className="flex shrink-0 items-center gap-1 rounded-full border border-pt-line px-3 py-1.5 text-xs font-bold text-pt-ink transition hover:border-pt-primary hover:text-pt-primary"
             >
               View All
               <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -401,8 +401,8 @@ export default function BusinessOverviewPage() {
           ) : recent.length === 0 ? (
             <div className="flex flex-col items-center py-8 text-center">
               <FileText className="h-6 w-6 text-[#98A2B3]" aria-hidden="true" />
-              <p className="mt-2 text-sm font-semibold text-[#1C3053]">No recent bookings</p>
-              <p className="mt-0.5 text-xs text-[#6D7E94]">New bookings will appear here.</p>
+              <p className="mt-2 text-sm font-semibold text-pt-ink">No recent bookings</p>
+              <p className="mt-0.5 text-xs text-pt-muted">New bookings will appear here.</p>
             </div>
           ) : (
             <div className="mt-3 flex flex-col divide-y divide-[#ECECEC]">
@@ -410,18 +410,18 @@ export default function BusinessOverviewPage() {
                 <Link
                   key={booking.id}
                   href={`/shop-home/services/bookings/view/?id=${encodeURIComponent(booking.id)}`}
-                  className="flex items-center gap-3 py-2.5 transition hover:bg-[#F8F8F8]"
+                  className="flex items-center gap-3 py-2.5 transition hover:bg-pt-page"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F3F3F3]">
-                    <Smartphone className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />
+                    <Smartphone className="h-4 w-4 text-pt-primary" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[#1C3053]">{booking.customerName || 'Customer'}</p>
-                    <p className="truncate text-xs text-[#6D7E94]">
+                    <p className="truncate text-sm font-semibold text-pt-ink">{booking.customerName || 'Customer'}</p>
+                    <p className="truncate text-xs text-pt-muted">
                       {booking.deviceDisplayName || booking.modelName || 'Device'} · {booking.services?.[0]?.serviceName || booking.issueSummary || 'Service booking'}
                     </p>
                   </div>
-                  <span className={cx('shrink-0 rounded-full px-2 py-1 text-[0.62rem] font-bold uppercase tracking-wide', STATUS_BADGE[booking.statusLabel] || 'bg-[#F8F8F8] text-[#666666]')}>
+                  <span className={cx('shrink-0 rounded-full px-2 py-1 text-[0.62rem] font-bold uppercase tracking-wide', STATUS_BADGE[booking.statusLabel] || 'bg-pt-page text-pt-muted')}>
                     {booking.statusLabel}
                   </span>
                 </Link>
@@ -437,15 +437,15 @@ export default function BusinessOverviewPage() {
           <div className="flex items-center gap-2.5">
             <Icon3D icon={ClipboardList} tone="green" size="sm" />
             <div>
-              <p className="text-[16px] font-bold text-[#1C3053]">Weekly Bookings</p>
-              <p className="text-xs text-[#6D7E94]">Total bookings created each week.</p>
+              <p className="text-pt-sub font-bold text-pt-ink">Weekly Bookings</p>
+              <p className="text-xs text-pt-muted">Total bookings created each week.</p>
             </div>
           </div>
           {loading ? (
             <div className="flex h-40 items-center justify-center text-sm text-[#98A2B3]">Loading…</div>
           ) : (
             <>
-              <div className="mt-5 flex h-40 items-end justify-between gap-2.5 border-t border-[#ECECEC] pt-4">
+              <div className="mt-5 flex h-40 items-end justify-between gap-2.5 border-t border-pt-line pt-4">
                 {weekly.map((bar, index) => {
                   const pct = Math.round(Number(bar.value || 0) * 100);
                   const count = Number(bar.count || 0);
@@ -453,11 +453,11 @@ export default function BusinessOverviewPage() {
                     <div key={`${bar.day}-${index}`} className="flex flex-1 flex-col items-center gap-2">
                       <div className="flex h-32 w-full items-end justify-center" title={`${count} booking${count === 1 ? '' : 's'}`}>
                         <div
-                          className={cx('w-full max-w-[26px] rounded-full transition-all', bar.today ? 'bg-gradient-to-b from-[#035C6C] to-[#035C6C]' : 'bg-[#F3F3F3]')}
+                          className={cx('w-full max-w-[26px] rounded-full transition-all', bar.today ? 'bg-pt-primary' : 'bg-[#F3F3F3]')}
                           style={{ height: `${pct}%`, minHeight: pct > 0 ? '4px' : 0 }}
                         />
                       </div>
-                      <span className={cx('text-xs font-semibold', bar.today ? 'text-[#035C6C]' : 'text-[#98A2B3]')}>{bar.day}</span>
+                      <span className={cx('text-xs font-semibold', bar.today ? 'text-pt-primary' : 'text-[#98A2B3]')}>{bar.day}</span>
                     </div>
                   );
                 })}
@@ -474,11 +474,11 @@ export default function BusinessOverviewPage() {
           <div className="flex items-center gap-2.5">
             <Icon3D icon={CheckCircle2} tone="green" size="sm" />
             <div>
-              <p className="text-[16px] font-bold text-[#1C3053]">Completion Rate</p>
-              <p className="text-xs text-[#6D7E94]">Percentage of completed services.</p>
+              <p className="text-pt-sub font-bold text-pt-ink">Completion Rate</p>
+              <p className="text-xs text-pt-muted">Percentage of completed services.</p>
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-6 border-t border-[#ECECEC] pt-5 sm:justify-between">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-6 border-t border-pt-line pt-5 sm:justify-between">
             <div className="relative h-[130px] w-[130px] shrink-0">
               <svg width="130" height="130" viewBox="0 0 130 130" className="-rotate-90">
                 <circle cx="65" cy="65" r="46" fill="none" stroke="#EAFBF3" strokeWidth="12" />
@@ -501,8 +501,8 @@ export default function BusinessOverviewPage() {
                 </defs>
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-2xl font-extrabold text-[#1C3053]">{loading ? DASH : `${rate}%`}</span>
-                <span className="text-[11px] font-medium text-[#6D7E94]">Completed</span>
+                <span className="text-2xl font-semibold text-pt-ink">{loading ? DASH : `${rate}%`}</span>
+                <span className="text-[11px] font-medium text-pt-muted">Completed</span>
               </div>
             </div>
             {!loading ? (
@@ -510,8 +510,8 @@ export default function BusinessOverviewPage() {
                 {statusBreakdown.map((s) => (
                   <div key={s.label} className="flex items-center gap-2 text-sm">
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: s.color }} aria-hidden="true" />
-                    <span className="text-[#6D7E94]">{s.label}</span>
-                    <span className="font-bold text-[#1C3053]">{s.value}</span>
+                    <span className="text-pt-muted">{s.label}</span>
+                    <span className="font-bold text-pt-ink">{s.value}</span>
                   </div>
                 ))}
               </div>

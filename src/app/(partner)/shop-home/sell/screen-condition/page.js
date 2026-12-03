@@ -125,7 +125,7 @@ export default function ScreenConditionPage() {
       {groups.map((g) => (
         <SellCard key={g.id}>
           <div className="mb-3 flex items-center gap-2">
-            <h3 id={`g-${g.id}`} className="flex-1 text-[14.5px] font-bold text-[#111111]">
+            <h3 id={`g-${g.id}`} className="flex-1 text-[14.5px] font-bold text-pt-ink">
               {g.name}
             </h3>
             {selected[g.id] ? <CheckDot className="h-[18px] w-[18px]" /> : null}

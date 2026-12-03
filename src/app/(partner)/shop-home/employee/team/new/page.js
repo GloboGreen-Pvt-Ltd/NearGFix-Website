@@ -23,7 +23,7 @@ import { ArrowLeft, Search, UserPlus } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#024A57] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary-hover focus-visible:ring-offset-2';
 
 export default function AddStaffPage() {
   const router = useRouter();
@@ -38,45 +38,45 @@ export default function AddStaffPage() {
           type="button"
           onClick={() => router.back()}
           aria-label="Back"
-          className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#ECECEC] bg-white text-[#344054] transition hover:border-[#024A57] hover:text-[#024A57]', FOCUS_RING)}
+          className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pt-line bg-white text-pt-ink transition hover:border-pt-primary-hover hover:text-pt-primary-hover', FOCUS_RING)}
         >
           <ArrowLeft className="h-4.5 w-4.5" aria-hidden="true" />
         </button>
-        <h1 className="text-xl font-extrabold tracking-tight text-[#1C3053]">Add Staff</h1>
+        <h1 className="text-xl font-semibold tracking-tight text-pt-ink">Add Staff</h1>
       </div>
 
       <button
         type="button"
         onClick={() => router.push('/shop-home/employee/team/new/create')}
         className={cx(
-          'flex flex-col items-center gap-2 rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8] p-7 text-center transition hover:border-[#035C6C]',
+          'flex flex-col items-center gap-2 rounded-[22px] border border-pt-line bg-pt-page p-7 text-center transition hover:border-pt-primary',
           FOCUS_RING,
         )}
       >
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F3F3F3] text-[#035C6C]">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-pt-page text-pt-primary">
           <UserPlus className="h-6 w-6" aria-hidden="true" />
         </span>
-        <span className="text-base font-extrabold text-[#1C3053]">New Staff</span>
-        <span className="text-sm text-[#666666]">Add a new employee to your shop</span>
+        <span className="text-base font-semibold text-pt-ink">New Staff</span>
+        <span className="text-sm text-pt-muted">Add a new employee to your shop</span>
       </button>
 
       <div className="flex items-center gap-3">
-        <span className="h-px flex-1 bg-[#F3F3F3]" aria-hidden="true" />
-        <span className="text-xs font-semibold text-[#98A2B3]">or find existing</span>
-        <span className="h-px flex-1 bg-[#F3F3F3]" aria-hidden="true" />
+        <span className="h-px flex-1 bg-pt-page" aria-hidden="true" />
+        <span className="text-xs font-semibold text-pt-muted">or find existing</span>
+        <span className="h-px flex-1 bg-pt-page" aria-hidden="true" />
       </div>
 
       {/* Real, working input — but honestly inert: no confirmed
           search-existing-staff endpoint yet, so typing here doesn't
           pretend to filter anything real. */}
       <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden="true" />
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-pt-muted" aria-hidden="true" />
         <input
           type="text"
           disabled
           title="Finding an existing employee isn't available yet — there's no confirmed search endpoint for this."
           placeholder="Search by name or phone number"
-          className="w-full cursor-not-allowed rounded-full border border-[#D0D5DD] bg-[#F8F8F8] py-3 pl-11 pr-4 text-sm text-[#98A2B3] placeholder:text-[#98A2B3]"
+          className="w-full cursor-not-allowed rounded-full border border-pt-line bg-pt-page py-3 pl-11 pr-4 text-sm text-pt-muted placeholder:text-pt-muted"
         />
       </div>
     </div>

@@ -105,45 +105,45 @@ export default function ListedPage() {
 
       <div className="relative mx-auto w-full max-w-[560px] px-4 pb-24 pt-8">
         <Badge />
-        <h1 className="mt-2 text-center text-[30px] font-black tracking-tight text-[#0B2E24] sm:text-[36px]">Listing Published!</h1>
-        <p className="mt-4 flex items-center justify-center gap-2 rounded-full bg-[#E6F7F0] px-4 py-3 text-center text-[14px] font-semibold text-[#111111] sm:text-[15px]">
-          <Rocket className="h-5 w-5 shrink-0 text-[#01AC77]" aria-hidden="true" /> Your item is now live on the marketplace.
+        <h1 className="mt-2 text-center text-[30px] font-semibold tracking-tight text-[#0B2E24] sm:text-[36px]">Listing Published!</h1>
+        <p className="mt-4 flex items-center justify-center gap-2 rounded-full bg-pt-success-bg px-4 py-3 text-center text-[14px] font-semibold text-pt-ink sm:text-[15px]">
+          <Rocket className="h-5 w-5 shrink-0 text-pt-success" aria-hidden="true" /> Your item is now live on the marketplace.
         </p>
 
-        <div className="mt-5 rounded-[20px] border border-[#E6EAEE] bg-white p-4 shadow-[0_6px_20px_rgba(0,0,0,0.06)]">
+        <div className="mt-5 rounded-xl border border-pt-line bg-white p-4 shadow-[0_6px_20px_rgba(0,0,0,0.06)]">
           <div className="flex gap-3.5">
-            <span className="flex h-[96px] w-[96px] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#F3F5F4]">
+            <span className="flex h-[96px] w-[96px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F3F5F4]">
               {listed.image ? (
                 // eslint-disable-next-line @next/next/no-img-element -- uploaded listing photo.
                 <img src={listed.image} alt="" className="h-full w-full object-cover" />
               ) : (
-                <Package className="h-8 w-8 text-[#035C6C]/60" aria-hidden="true" />
+                <Package className="h-8 w-8 text-pt-primary/60" aria-hidden="true" />
               )}
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-start gap-2">
-                <p className="min-w-0 flex-1 text-[17px] font-extrabold leading-snug text-[#111111]">{listed.title}</p>
-                <span className="shrink-0 rounded-full bg-[#E6F7F0] px-2.5 py-0.5 text-[12px] font-extrabold text-[#01AC77]">Active</span>
+                <p className="min-w-0 flex-1 text-[17px] font-semibold leading-snug text-pt-ink">{listed.title}</p>
+                <span className="shrink-0 rounded-full bg-pt-success-bg px-2.5 py-0.5 text-[12px] font-semibold text-pt-success">Active</span>
               </div>
-              {listed.specs ? <p className="mt-1 text-[13px] text-[#6B7280]">{listed.specs}</p> : null}
-              <p className="mt-1 text-[24px] font-black text-[#01AC77]">₹{Number(listed.price || 0).toLocaleString('en-IN')}</p>
+              {listed.specs ? <p className="mt-1 text-[13px] text-pt-muted">{listed.specs}</p> : null}
+              <p className="mt-1 text-[24px] font-semibold text-pt-success">₹{Number(listed.price || 0).toLocaleString('en-IN')}</p>
             </div>
           </div>
           {shortId ? (
             <div className="mt-3 flex items-center gap-2.5 rounded-xl bg-[#F7F8FA] px-3 py-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E6F7F0]"><svg viewBox="0 0 24 24" className="h-4 w-4 text-[#01AC77]" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z" /><circle cx="7.5" cy="7.5" r="1" /></svg></span>
-              <span className="flex-1 text-[14px] text-[#6B7280]">Listing ID</span>
-              <span className="text-[14px] font-extrabold text-[#111111]">#{shortId}</span>
-              <button type="button" onClick={copyId} aria-label="Copy listing ID" className="rounded-lg border border-[#E6EAEE] bg-white p-1.5 text-[#01AC77]"><Copy className="h-4 w-4" /></button>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-pt-success-bg"><svg viewBox="0 0 24 24" className="h-4 w-4 text-pt-success" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z" /><circle cx="7.5" cy="7.5" r="1" /></svg></span>
+              <span className="flex-1 text-[14px] text-pt-muted">Listing ID</span>
+              <span className="text-[14px] font-semibold text-pt-ink">#{shortId}</span>
+              <button type="button" onClick={copyId} aria-label="Copy listing ID" className="rounded-lg border border-pt-line bg-white p-1.5 text-pt-success"><Copy className="h-4 w-4" /></button>
             </div>
           ) : null}
         </div>
 
         <div className="mt-5 grid grid-cols-3 gap-3">
           {actions.map(({ label, Icon, href }) => (
-            <button key={label} type="button" onClick={() => go(href)} className="flex flex-col items-center rounded-[18px] border border-[#E6EAEE] bg-white px-2 py-4 text-center shadow-[0_4px_14px_rgba(0,0,0,0.05)] transition hover:-translate-y-0.5">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#E6F7F0] text-[#01AC77]"><Icon className="h-6 w-6" aria-hidden="true" /></span>
-              <span className="mt-2.5 text-[13.5px] font-extrabold leading-tight text-[#111111] sm:text-[14.5px]">{label}</span>
+            <button key={label} type="button" onClick={() => go(href)} className="flex flex-col items-center rounded-xl border border-pt-line bg-white px-2 py-4 text-center shadow-[0_4px_14px_rgba(0,0,0,0.05)] transition hover:-translate-y-0.5">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-pt-success-bg text-pt-success"><Icon className="h-6 w-6" aria-hidden="true" /></span>
+              <span className="mt-2.5 text-[13.5px] font-semibold leading-tight text-pt-ink sm:text-[14.5px]">{label}</span>
             </button>
           ))}
         </div>

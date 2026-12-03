@@ -102,12 +102,12 @@ export default function ScreeningPage() {
         return (
           <SellCard key={q.id}>
             <div className="flex items-start gap-2.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[12.5px] font-extrabold text-[#024A57]">{i + 1}</span>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pt-tint text-[12.5px] font-semibold text-pt-primary-hover">{i + 1}</span>
               <div className="min-w-0 flex-1">
-                <p id={`q-${q.id}`} className="text-[14.5px] font-bold leading-snug text-[#111111]">
+                <p id={`q-${q.id}`} className="text-[14.5px] font-bold leading-snug text-pt-ink">
                   {q.question}
                 </p>
-                {q.helperText ? <p className="mt-0.5 text-[12.5px] text-[#666666]">{q.helperText}</p> : null}
+                {q.helperText ? <p className="mt-0.5 text-[12.5px] text-pt-muted">{q.helperText}</p> : null}
               </div>
             </div>
             <div role="radiogroup" aria-labelledby={`q-${q.id}`} className={cx('mt-3 grid gap-2', isCompact(opts) ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2')}>

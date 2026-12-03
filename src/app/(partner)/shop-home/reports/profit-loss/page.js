@@ -25,7 +25,7 @@ import { shiftMonth, MONTHS } from '@/components/shop-dashboard/MonthSwitcher';
 import { fetchTicketsPaged } from '@/lib/shopDashboard';
 import { downloadReportPdf } from '@/lib/reportPdf';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#024A57] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary-hover focus-visible:ring-offset-2';
 
 function money(n) {
   return `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
@@ -107,12 +107,12 @@ export default function ProfitLossReportPage() {
           inside a single overflow-hidden rounded container, with the real
           Refresh/Download PDF/month-selector controls overlaid on top. */}
       <div
-        className="relative overflow-hidden rounded-[22px] p-6 sm:p-7"
+        className="relative overflow-hidden rounded-xl p-6 sm:p-7"
         style={{ background: '#F8F8F8', border: '1px solid #ECECEC', isolation: 'isolate' }}
       >
         <div className="pr-0 md:pr-[420px]">
-          <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#111111] sm:text-[34px]">Profit &amp; Loss</h1>
-          <p className="mt-1 text-[14px] text-[#666666] sm:text-[15px]">Compare business income against expenses.</p>
+          <h1 className="text-[30px] font-semibold leading-tight tracking-tight text-pt-ink sm:text-[34px]">Profit &amp; Loss</h1>
+          <p className="mt-1 text-pt-body text-pt-muted sm:text-pt-card">Compare business income against expenses.</p>
         </div>
 
         <div className="absolute right-3 top-3 z-[5] flex items-center gap-2">
@@ -120,11 +120,11 @@ export default function ProfitLossReportPage() {
             type="button"
             onClick={() => setReloadKey((k) => k + 1)}
             className={cx(
-              'inline-flex h-9 items-center gap-1.5 rounded-full border border-[#ECECEC] bg-white/95 px-3 text-sm font-semibold text-[#1C3053] backdrop-blur-sm transition hover:border-[#035C6C] hover:text-[#035C6C] sm:px-3.5',
+              'inline-flex h-9 items-center gap-1.5 rounded-full border border-pt-line bg-white/95 px-3 text-sm font-semibold text-pt-ink backdrop-blur-sm transition hover:border-pt-primary hover:text-pt-primary sm:px-3.5',
               FOCUS_RING,
             )}
           >
-            <RefreshCw className={cx('h-4 w-4 text-[#035C6C]', loading && 'animate-spin')} aria-hidden="true" />
+            <RefreshCw className={cx('h-4 w-4 text-pt-primary', loading && 'animate-spin')} aria-hidden="true" />
             <span className="hidden sm:inline">Refresh</span>
           </button>
           <button
@@ -132,14 +132,14 @@ export default function ProfitLossReportPage() {
             onClick={handleExport}
             disabled={loading || exporting}
             className={cx(
-              'inline-flex h-9 items-center gap-1.5 rounded-full bg-[#F3BF23] px-3 text-sm font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60 sm:px-3.5',
+              'inline-flex h-9 items-center gap-1.5 rounded-full bg-[#F3BF23] px-3 text-sm font-semibold text-pt-ink transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60 sm:px-3.5',
               FOCUS_RING,
             )}
           >
             {exporting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />}
             <span className="hidden sm:inline">Download PDF</span>
           </button>
-          <div className="inline-flex h-9 items-center gap-0.5 rounded-full bg-gradient-to-r from-[#035C6C] to-[#035C6C] p-1">
+          <div className="inline-flex h-9 items-center gap-0.5 rounded-full bg-pt-primary p-1">
             <button
               type="button"
               onClick={goPrevMonth}
@@ -176,7 +176,7 @@ export default function ProfitLossReportPage() {
         </div>
       )}
 
-      <div role="note" className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <div role="note" className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
         <span>
           This isn&apos;t a full profit &amp; loss statement. Revenue above is real (paid tickets this month) — this backend has no

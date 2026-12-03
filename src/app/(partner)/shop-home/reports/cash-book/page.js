@@ -99,10 +99,10 @@ function directionLabel(direction) {
 // look, deliberately different from Profit & Loss/Service Report's own
 // card treatments.
 const CASH_CARD_STYLES = {
-  green: { card: 'bg-[#F3F3F3]', chip: 'bg-gradient-to-br from-[#035C6C] to-[#035C6C]', watermark: 'text-[#035C6C]' },
-  orange: { card: 'bg-[#F8F8F8]', chip: 'bg-gradient-to-br from-[#FFB35C] to-[#FF8F2C]', watermark: 'text-[#FF8F2C]' },
-  blue: { card: 'bg-[#F8F8F8]', chip: 'bg-gradient-to-br from-[#5EB6FA] to-[#2196F3]', watermark: 'text-[#2196F3]' },
-  violet: { card: 'bg-[#F8F8F8]', chip: 'bg-gradient-to-br from-[#A78BFA] to-[#8B5CF6]', watermark: 'text-[#8B5CF6]' },
+  green: { card: 'bg-[#F3F3F3]', chip: 'bg-pt-primary', watermark: 'text-pt-primary' },
+  orange: { card: 'bg-pt-page', chip: 'bg-gradient-to-br from-[#FFB35C] to-[#FF8F2C]', watermark: 'text-[#FF8F2C]' },
+  blue: { card: 'bg-pt-page', chip: 'bg-gradient-to-br from-[#5EB6FA] to-[#2196F3]', watermark: 'text-[#2196F3]' },
+  violet: { card: 'bg-pt-page', chip: 'bg-gradient-to-br from-[#A78BFA] to-[#8B5CF6]', watermark: 'text-[#8B5CF6]' },
 };
 
 const CASH_CARDS = [
@@ -115,13 +115,13 @@ const CASH_CARDS = [
 function CashCard({ icon: Icon, watermark: Watermark, label, tone }) {
   const s = CASH_CARD_STYLES[tone] || CASH_CARD_STYLES.green;
   return (
-    <div className="relative flex flex-col overflow-hidden rounded-[18px] border border-[#ECECEC] bg-[#F8F8F8] p-5">
+    <div className="relative flex flex-col overflow-hidden rounded-xl border border-pt-line bg-white p-5">
       <Watermark className={cx('pointer-events-none absolute -bottom-4 -right-4 h-24 w-24 opacity-15', s.watermark)} aria-hidden="true" />
       <span className={cx('relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white', s.chip)}>
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
-      <p className="relative mt-4 text-[28px] font-extrabold leading-none text-[#111111]">{DASH}</p>
-      <p className="relative mt-1.5 text-[14px] font-medium text-[#666666]">{label}</p>
+      <p className="relative mt-4 text-pt-title font-semibold leading-none text-pt-ink">{DASH}</p>
+      <p className="relative mt-1.5 text-pt-body font-medium text-pt-muted">{label}</p>
     </div>
   );
 }
@@ -146,20 +146,20 @@ function DueDateEditor({ party, onSaved }) {
   }
 
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-[#ECECEC] bg-white px-3 py-2.5">
-      <CalendarClock className="h-4 w-4 shrink-0 text-[#035C6C]" aria-hidden="true" />
+    <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-pt-line bg-white px-3 py-2.5">
+      <CalendarClock className="h-4 w-4 shrink-0 text-pt-primary" aria-hidden="true" />
       <span className="text-xs font-bold text-[#344054]">Due date</span>
       <input
         type="date"
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        className="h-8 rounded-lg border border-[#D0D5DD] px-2 text-xs text-[#1C3053] outline-none focus:border-[#035C6C]"
+        className="h-8 rounded-lg border border-[#D0D5DD] px-2 text-xs text-pt-ink outline-none focus:border-pt-primary"
       />
       <button
         type="button"
         onClick={() => save(value)}
         disabled={saving || !value || value === toDateInput(party.dueDate)}
-        className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#035C6C] px-3 text-xs font-bold text-white transition hover:bg-[#035C6C] disabled:opacity-50"
+        className="inline-flex h-8 items-center gap-1 rounded-lg bg-pt-primary px-3 text-xs font-bold text-white transition hover:bg-pt-primary disabled:opacity-50"
       >
         {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
         Save
@@ -192,20 +192,20 @@ function PartyRow({ party, expanded, onToggle, statement, statementLoading, stat
 
   return (
     <div>
-      <button type="button" onClick={onToggle} className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-[#F8F8F8] sm:px-5">
+      <button type="button" onClick={onToggle} className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-pt-page sm:px-5">
         <span
           className={cx(
-            'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-white',
-            defaulter ? 'bg-gradient-to-br from-[#F04438] to-[#B42318]' : 'bg-gradient-to-br from-[#035C6C] to-[#035C6C]',
+            'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white',
+            defaulter ? 'bg-gradient-to-br from-[#F04438] to-[#B42318]' : 'bg-pt-primary',
           )}
         >
           {initial}
         </span>
         <div className="min-w-0 flex-1">
           <p className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-sm font-bold text-[#1C3053]">{party.name}</span>
+            <span className="truncate text-sm font-bold text-pt-ink">{party.name}</span>
             {defaulter ? (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FEE4E2] px-2 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-wide text-[#B42318]">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FEE4E2] px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-[#B42318]">
                 <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                 Defaulter
               </span>
@@ -216,15 +216,15 @@ function PartyRow({ party, expanded, onToggle, statement, statementLoading, stat
               {pay.reason} · {pay.daysLate} day{pay.daysLate === 1 ? '' : 's'} late (due {formatShortDate(pay.dueOn)})
             </p>
           ) : (
-            <p className="truncate text-xs text-[#666666]">
+            <p className="truncate text-xs text-pt-muted">
               {activityLine}
               {due && party.dueDate ? ` · Due on ${formatShortDate(pay.dueOn)}` : ''}
             </p>
           )}
         </div>
         <div className="shrink-0 text-right">
-          <p className={cx('text-sm font-extrabold', defaulter ? 'text-[#B42318]' : 'text-[#1C3053]')}>{inr(party.balance)}</p>
-          <p className={cx('text-xs font-bold', defaulter ? 'text-[#B42318]' : due ? 'text-[#DC6803]' : 'text-[#035C6C]')}>
+          <p className={cx('text-sm font-semibold', defaulter ? 'text-[#B42318]' : 'text-pt-ink')}>{inr(party.balance)}</p>
+          <p className={cx('text-xs font-bold', defaulter ? 'text-[#B42318]' : due ? 'text-[#DC6803]' : 'text-pt-primary')}>
             {defaulter ? 'Overdue' : due ? 'Due' : 'Settled'}
           </p>
         </div>
@@ -232,16 +232,16 @@ function PartyRow({ party, expanded, onToggle, statement, statementLoading, stat
       </button>
 
       {expanded ? (
-        <div className="border-t border-dashed border-[#ECECEC] bg-[#F8F8F8] px-4 py-4 sm:px-5">
+        <div className="border-t border-dashed border-pt-line bg-white px-4 py-4 sm:px-5">
           <DueDateEditor party={party} onSaved={onPartyUpdated} />
           {party.phone ? (
-            <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-[#666666]">
+            <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-pt-muted">
               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
               {party.phone}
             </p>
           ) : null}
           {statementLoading ? (
-            <p className="flex items-center gap-2 text-xs text-[#666666]">
+            <p className="flex items-center gap-2 text-xs text-pt-muted">
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
               Loading statement…
             </p>
@@ -257,11 +257,11 @@ function PartyRow({ party, expanded, onToggle, statement, statementLoading, stat
               {statement.entries.map((entry) => (
                 <div key={entry.id} className="flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2">
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#1C3053]">{directionLabel(entry.direction)}</p>
+                    <p className="text-xs font-bold text-pt-ink">{directionLabel(entry.direction)}</p>
                     <p className="text-[0.68rem] text-[#98A2B3]">{formatShortDate(entry.entryDate)}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className={cx('text-xs font-extrabold', entry.direction === 'RECEIVED' ? 'text-[#035C6C]' : 'text-[#DC2626]')}>
+                    <p className={cx('text-xs font-semibold', entry.direction === 'RECEIVED' ? 'text-pt-primary' : 'text-[#DC2626]')}>
                       {inr(entry.amount)}
                     </p>
                     <p className="text-[0.68rem] text-[#98A2B3]">Bal. {inr(entry.runningBalance)}</p>
@@ -318,14 +318,14 @@ function AddPartyModal({ partyType, onClose, onAdded }) {
         aria-labelledby="add-party-title"
         onSubmit={submit}
         onMouseDown={(e) => e.stopPropagation()}
-        className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[24px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_24px_60px_rgba(11,23,57,0.25)] sm:rounded-[24px] sm:p-6"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[24px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_24px_60px_rgba(11,23,57,0.25)] sm:rounded-xl sm:p-6"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3F3F3] text-[#035C6C]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3F3F3] text-pt-primary">
               <UserPlus className="h-5 w-5" aria-hidden="true" />
             </span>
-            <h2 id="add-party-title" className="text-[17px] font-extrabold text-[#1C3053]">
+            <h2 id="add-party-title" className="text-pt-section font-semibold text-pt-ink">
               Add {noun}
             </h2>
           </div>
@@ -334,7 +334,7 @@ function AddPartyModal({ partyType, onClose, onAdded }) {
           </button>
         </div>
 
-        <label className="mt-5 block text-xs font-bold uppercase tracking-wide text-[#666666]" htmlFor="party-name">
+        <label className="mt-5 block text-xs font-bold uppercase tracking-wide text-pt-muted" htmlFor="party-name">
           Name <span className="font-semibold normal-case tracking-normal text-[#98A2B3]">(optional)</span>
         </label>
         <input
@@ -344,14 +344,14 @@ function AddPartyModal({ partyType, onClose, onAdded }) {
           placeholder={`${noun} name`}
           maxLength={120}
           autoFocus
-          className="mt-1.5 h-12 w-full rounded-xl border border-[#D0D5DD] px-3.5 text-[15px] text-[#1C3053] outline-none transition focus:border-[#035C6C] focus:ring-4 focus:ring-[#035C6C]/10"
+          className="mt-1.5 h-12 w-full rounded-xl border border-[#D0D5DD] px-3.5 text-pt-card text-pt-ink outline-none transition focus:border-pt-primary focus:ring-4 focus:ring-pt-primary/10"
         />
 
-        <label className="mt-4 block text-xs font-bold uppercase tracking-wide text-[#666666]" htmlFor="party-phone">
+        <label className="mt-4 block text-xs font-bold uppercase tracking-wide text-pt-muted" htmlFor="party-phone">
           Mobile number <span className="text-[#DC2626]">*</span>
         </label>
-        <div className="mt-1.5 flex h-12 items-center rounded-xl border border-[#D0D5DD] px-3.5 transition focus-within:border-[#035C6C] focus-within:ring-4 focus-within:ring-[#035C6C]/10">
-          <span className="mr-2 text-[15px] font-semibold text-[#666666]">+91</span>
+        <div className="mt-1.5 flex h-12 items-center rounded-xl border border-[#D0D5DD] px-3.5 transition focus-within:border-pt-primary focus-within:ring-4 focus-within:ring-pt-primary/10">
+          <span className="mr-2 text-pt-card font-semibold text-pt-muted">+91</span>
           <input
             id="party-phone"
             value={phone}
@@ -362,12 +362,12 @@ function AddPartyModal({ partyType, onClose, onAdded }) {
             inputMode="numeric"
             maxLength={10}
             placeholder="10-digit mobile number"
-            className="min-w-0 flex-1 bg-transparent text-[15px] text-[#1C3053] outline-none"
+            className="min-w-0 flex-1 bg-transparent text-pt-card text-pt-ink outline-none"
           />
         </div>
         <p className="mt-1.5 text-xs text-[#98A2B3]">If this number already has an account, its name is updated instead.</p>
 
-        <label className="mt-4 block text-xs font-bold uppercase tracking-wide text-[#666666]" htmlFor="party-due">
+        <label className="mt-4 block text-xs font-bold uppercase tracking-wide text-pt-muted" htmlFor="party-due">
           Payment due date <span className="font-semibold normal-case tracking-normal text-[#98A2B3]">(optional)</span>
         </label>
         <input
@@ -375,7 +375,7 @@ function AddPartyModal({ partyType, onClose, onAdded }) {
           type="date"
           value={dueDate}
           onChange={(e) => setDueDate(e.target.value)}
-          className="mt-1.5 h-12 w-full rounded-xl border border-[#D0D5DD] px-3.5 text-[15px] text-[#1C3053] outline-none transition focus:border-[#035C6C] focus:ring-4 focus:ring-[#035C6C]/10"
+          className="mt-1.5 h-12 w-full rounded-xl border border-[#D0D5DD] px-3.5 text-pt-card text-pt-ink outline-none transition focus:border-pt-primary focus:ring-4 focus:ring-pt-primary/10"
         />
         <p className="mt-1.5 text-xs text-[#98A2B3]">
           Past this date with money still due, the account is marked Defaulter automatically. Without one, that happens after {DEFAULT_CREDIT_DAYS} days with no payment.
@@ -384,13 +384,13 @@ function AddPartyModal({ partyType, onClose, onAdded }) {
         {error ? <p className="mt-3 text-sm font-semibold text-[#DC2626]">{error}</p> : null}
 
         <div className="mt-5 flex gap-2.5">
-          <button type="button" onClick={onClose} disabled={saving} className="h-11 flex-1 rounded-xl border border-[#D0D5DD] bg-white text-sm font-bold text-[#344054] transition hover:bg-[#F8F8F8]">
+          <button type="button" onClick={onClose} disabled={saving} className="h-11 flex-1 rounded-xl border border-[#D0D5DD] bg-white text-sm font-bold text-[#344054] transition hover:bg-pt-page">
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving || !valid}
-            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#F3BF23] text-[#1E1E1E] hover:bg-[#E5B11A] text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#F3BF23] text-pt-ink hover:bg-[#E5B11A] text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
             Add {noun}
@@ -509,19 +509,19 @@ export default function CashBookReportPage() {
     .sort((x, y) => (sortDue ? (Number(y.balance) || 0) - (Number(x.balance) || 0) : 0));
   const noun = tab === 'SUPPLIER' ? 'Supplier' : 'Customer';
   const TONES = [['#F3F4F6', '#111111'], ['#FFF6D6', '#B45309'], ['#DDF1F3', '#035C6C'], ['#E8F5F6', '#035C6C'], ['#FDE7E7', '#C8211B']];
-  const chip = (on) => cx('shrink-0 rounded-full border-[1.5px] px-5 py-2 text-[15px] font-bold transition', on ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#E5E7EB] bg-white text-[#475467] hover:border-[#C7E6EA]');
+  const chip = (on) => cx('shrink-0 rounded-full border-[1.5px] px-5 py-2 text-pt-card font-bold transition', on ? 'border-pt-primary bg-pt-tint text-pt-primary' : 'border-pt-line bg-white text-pt-muted hover:border-[#C7E6EA]');
 
   return (
     <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-[#F7F8FA] pb-24 sm:-mx-6 sm:-my-6">
-      <div className="flex items-center gap-3 border-b border-[#E5E7EB] bg-white px-4 py-3">
-        <button type="button" onClick={() => router.back()} aria-label="Back" className="text-[#111111]"><ArrowLeft className="h-6 w-6" aria-hidden="true" /></button>
-        <h1 className="flex-1 text-[22px] font-extrabold text-[#111111]">Cash Book</h1>
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]" aria-hidden="true"><BookOpen className="h-5 w-5" /></span>
+      <div className="flex items-center gap-3 border-b border-pt-line bg-white px-4 py-3">
+        <button type="button" onClick={() => router.back()} aria-label="Back" className="text-pt-ink"><ArrowLeft className="h-6 w-6" aria-hidden="true" /></button>
+        <h1 className="flex-1 text-pt-title font-semibold text-pt-ink">Cash Book</h1>
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-pt-tint text-pt-primary" aria-hidden="true"><BookOpen className="h-5 w-5" /></span>
       </div>
 
       <div className="mx-auto max-w-[900px] px-4 pt-3">
         {ownerOnlyRestricted ? (
-          <div className="flex items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3">
+          <div className="flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
             <ShieldAlert className="h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
             <p className="text-sm font-semibold text-red-700">The cash book is available to the shop owner only.</p>
           </div>
@@ -532,23 +532,23 @@ export default function CashBookReportPage() {
               {[['DEFAULT', 'Default'], ['TODAY', 'Today'], ['WEEK', 'This Week'], ['MONTH', 'This Month']].map(([k, l]) => <button key={k} type="button" onClick={() => setView(view === k ? 'ALL' : k)} className={chip(view === k)}>{l}{k === 'DEFAULT' && defaulterCount ? ` (${defaulterCount})` : ''}</button>)}
             </div>
 
-            <div className="mt-3 flex items-center gap-3 rounded-2xl bg-[#E5F3F5] px-4 py-3.5">
+            <div className="mt-3 flex items-center gap-3 rounded-xl bg-pt-tint px-4 py-3.5">
               <div className="min-w-0 flex-1">
-                <p className="text-[18px] font-extrabold text-[#111111]">Net Balance</p>
-                <p className="flex items-center gap-1.5 text-[14px] text-[#475467]"><User className="h-4 w-4" aria-hidden="true" />{accountCount} Accounts</p>
+                <p className="text-pt-section font-semibold text-pt-ink">Net Balance</p>
+                <p className="flex items-center gap-1.5 text-pt-body text-pt-muted"><User className="h-4 w-4" aria-hidden="true" />{accountCount} Accounts</p>
               </div>
               <div className="text-right">
-                <p className={cx('text-[24px] font-extrabold', netBalance >= 0 ? 'text-[#C8211B]' : 'text-[#15803D]')}>{inr(Math.abs(netBalance))}</p>
-                <p className="text-[14px] text-[#475467]">{netBalance >= 0 ? 'You Get' : 'You Give'}</p>
+                <p className={cx('text-pt-title font-semibold', netBalance >= 0 ? 'text-[#C8211B]' : 'text-[#15803D]')}>{inr(Math.abs(netBalance))}</p>
+                <p className="text-pt-body text-pt-muted">{netBalance >= 0 ? 'You Get' : 'You Give'}</p>
               </div>
-              <button type="button" onClick={() => setSortDue((x) => !x)} aria-pressed={sortDue} title={sortDue ? 'Sorted by highest due' : 'Sort by highest due'} className={cx('ml-1 flex h-10 w-10 items-center justify-center border-l border-[#C7E6EA] pl-3', sortDue ? 'text-[#035C6C]' : 'text-[#475467]')}><SlidersHorizontal className="h-5 w-5" aria-hidden="true" /></button>
+              <button type="button" onClick={() => setSortDue((x) => !x)} aria-pressed={sortDue} title={sortDue ? 'Sorted by highest due' : 'Sort by highest due'} className={cx('ml-1 flex h-10 w-10 items-center justify-center border-l border-[#C7E6EA] pl-3', sortDue ? 'text-pt-primary' : 'text-pt-muted')}><SlidersHorizontal className="h-5 w-5" aria-hidden="true" /></button>
             </div>
 
             {error ? <div className="mt-3"><ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} /></div> : null}
 
             <ul className="mt-2">
               {loading ? [0, 1, 2, 3].map((i) => <li key={i} className="my-2 h-16 animate-pulse rounded-xl bg-white" />) : listed.length === 0 ? (
-                <li className="py-12 text-center text-[14px] text-[#6B7280]">{view === 'ALL' ? `No ${noun.toLowerCase()} accounts yet.` : 'No accounts match this filter.'}</li>
+                <li className="py-12 text-center text-pt-body text-pt-muted">{view === 'ALL' ? `No ${noun.toLowerCase()} accounts yet.` : 'No accounts match this filter.'}</li>
               ) : listed.map((p, i) => {
                 const [bg, fg] = TONES[i % TONES.length];
                 const bal = Number(p.balance) || 0;
@@ -557,29 +557,29 @@ export default function CashBookReportPage() {
                 return (
                   <li key={p.id} className="border-b border-[#EEF0F2]">
                     <button type="button" onClick={() => toggleParty(p)} className="flex w-full items-center gap-3 py-3.5 text-left">
-                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-[22px] font-extrabold" style={{ background: bg, color: fg }}>{String(p.name || '?').trim().charAt(0).toUpperCase()}</span>
+                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-pt-title font-semibold" style={{ background: bg, color: fg }}>{String(p.name || '?').trim().charAt(0).toUpperCase()}</span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[17px] font-extrabold text-[#111111]">{p.name}</span>
+                        <span className="block truncate text-pt-section font-semibold text-pt-ink">{p.name}</span>
                         {p.lastEntryAmount != null ? (
-                          <span className="flex items-center gap-1 truncate text-[14px] text-[#475467]">
+                          <span className="flex items-center gap-1 truncate text-pt-body text-pt-muted">
                             <span className={p.lastEntryDirection === 'RECEIVED' ? 'text-[#15803D]' : 'text-[#C8211B]'}>{p.lastEntryDirection === 'RECEIVED' ? '↓' : '↑'}</span>
                             {inr(p.lastEntryAmount)} {p.lastEntryDirection === 'RECEIVED' ? 'Received' : 'Given'} on {formatShortDate(p.lastEntryDate)}
                           </span>
-                        ) : <span className="block text-[14px] text-[#98A2B3]">No entries yet</span>}
+                        ) : <span className="block text-pt-body text-[#98A2B3]">No entries yet</span>}
                       </span>
                       <span className="shrink-0 text-right">
-                        <span className={cx('block text-[18px] font-extrabold', bal > 0 ? 'text-[#C8211B]' : bal < 0 ? 'text-[#15803D]' : 'text-[#475467]')}>{inr(Math.abs(bal))}</span>
-                        <span className="block text-[13px] text-[#6B7280]">{bal > 0 ? 'Due' : bal < 0 ? 'Advance' : 'Settled'}</span>
+                        <span className={cx('block text-pt-section font-semibold', bal > 0 ? 'text-[#C8211B]' : bal < 0 ? 'text-[#15803D]' : 'text-pt-muted')}>{inr(Math.abs(bal))}</span>
+                        <span className="block text-pt-label text-pt-muted">{bal > 0 ? 'Due' : bal < 0 ? 'Advance' : 'Settled'}</span>
                       </span>
                     </button>
                     {open ? (
                       <div className="mb-3 ml-[68px] space-y-1.5">
-                        {statementLoadingId === p.id ? <p className="text-[13px] text-[#6B7280]">Loading…</p>
-                          : statementErrors[p.id] ? <p className="text-[13px] text-[#DC2626]">{statementErrors[p.id]}</p>
-                          : !st || !st.entries?.length ? <p className="text-[13px] text-[#98A2B3]">No entries recorded for this account yet.</p>
+                        {statementLoadingId === p.id ? <p className="text-pt-label text-pt-muted">Loading…</p>
+                          : statementErrors[p.id] ? <p className="text-pt-label text-[#DC2626]">{statementErrors[p.id]}</p>
+                          : !st || !st.entries?.length ? <p className="text-pt-label text-[#98A2B3]">No entries recorded for this account yet.</p>
                           : st.entries.map((en) => (
-                            <div key={en.id} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-[13px]">
-                              <span><b className="text-[#111111]">{directionLabel(en.direction)}</b><span className="block text-[#98A2B3]">{formatShortDate(en.entryDate)}</span></span>
+                            <div key={en.id} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-pt-label">
+                              <span><b className="text-pt-ink">{directionLabel(en.direction)}</b><span className="block text-[#98A2B3]">{formatShortDate(en.entryDate)}</span></span>
                               <span className="text-right"><b className={en.direction === 'RECEIVED' ? 'text-[#15803D]' : 'text-[#C8211B]'}>{inr(en.amount)}</b><span className="block text-[#98A2B3]">Bal. {inr(en.runningBalance)}</span></span>
                             </div>
                           ))}
@@ -595,7 +595,7 @@ export default function CashBookReportPage() {
       </div>
 
       {!ownerOnlyRestricted ? (
-        <button type="button" onClick={() => setAdding(true)} className="fixed bottom-6 right-6 z-30 inline-flex items-center gap-2 rounded-full bg-[#E5F3F5] px-6 py-4 text-[17px] font-extrabold text-[#035C6C] shadow-[0_8px_24px_rgba(3,92,108,0.25)] hover:bg-[#D5EDF0]">
+        <button type="button" onClick={() => setAdding(true)} className="fixed bottom-6 right-6 z-30 inline-flex items-center gap-2 rounded-full bg-pt-tint px-6 py-4 text-pt-section font-semibold text-pt-primary shadow-[0_8px_24px_rgba(3,92,108,0.25)] hover:bg-[#D5EDF0]">
           <UserPlus className="h-5 w-5" aria-hidden="true" />Add {noun}
         </button>
       ) : null}

@@ -25,7 +25,7 @@ import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, Info, LogIn, LogOut
 import { cx } from '@/components/site/ui';
 import { fetchTechnician, fetchTechnicianAttendanceDay, fetchTechnicians } from '@/lib/shopDashboard';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2';
 const START_HOUR = 9; // the app's timeline starts at 09:00
 const HOURS = Array.from({ length: 25 }, (_, i) => (START_HOUR + i) % 24); // 09:00 … 09:00 next day
 const ROW_PX = 64;
@@ -127,19 +127,19 @@ export default function EmployeeShiftDayPage() {
   return (
     <div className="mx-auto flex w-full max-w-[920px] flex-col">
       {/* Header */}
-      <div className="relative flex items-center justify-center border-b border-[#ECECEC] pb-4">
+      <div className="relative flex items-center justify-center border-b border-pt-line pb-4">
         <button
           type="button"
           onClick={() => router.back()}
           aria-label="Back"
-          className={cx('absolute left-0 flex h-11 w-11 items-center justify-center rounded-full bg-[#E5F3F5] text-[#111111] transition hover:bg-[#E5F3F5]', FOCUS_RING)}
+          className={cx('absolute left-0 flex h-11 w-11 items-center justify-center rounded-full bg-pt-tint text-pt-ink transition hover:bg-pt-tint', FOCUS_RING)}
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
         <div className="min-w-0 px-12 text-center">
-          <h1 className="text-[20px] font-extrabold text-[#111111]">Shift details</h1>
+          <h1 className="text-pt-section font-semibold text-pt-ink">Shift details</h1>
           {employee ? (
-            <p className="break-words text-[12.5px] font-semibold text-[#666666]">
+            <p className="break-words text-[12.5px] font-semibold text-pt-muted">
               {employee.name} · {employee.role}
             </p>
           ) : null}
@@ -149,10 +149,10 @@ export default function EmployeeShiftDayPage() {
       {/* Date + Today */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="text-[30px] font-extrabold leading-none text-[#035C6C]">{selected.getDate()}</span>
+          <span className="text-pt-metric font-semibold leading-none text-pt-primary">{selected.getDate()}</span>
           <div>
-            <p className="text-[17px] font-bold text-[#111111]">{selected.toLocaleDateString('en-US', { weekday: 'long' })}</p>
-            <p className="text-[13.5px] text-[#666666]">{selected.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>
+            <p className="text-pt-sub font-bold text-pt-ink">{selected.toLocaleDateString('en-US', { weekday: 'long' })}</p>
+            <p className="text-[13.5px] text-pt-muted">{selected.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -160,7 +160,7 @@ export default function EmployeeShiftDayPage() {
             type="button"
             onClick={() => setSelected(addDays(selected, -7))}
             aria-label="Previous week"
-            className={cx('flex h-10 w-10 items-center justify-center rounded-xl border border-[#ECECEC] bg-white text-[#344054] transition hover:border-[#035C6C] hover:text-[#035C6C]', FOCUS_RING)}
+            className={cx('flex h-10 w-10 items-center justify-center rounded-xl border border-pt-line bg-white text-pt-ink transition hover:border-pt-primary hover:text-pt-primary', FOCUS_RING)}
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -168,7 +168,7 @@ export default function EmployeeShiftDayPage() {
             type="button"
             onClick={() => setSelected(today)}
             className={cx(
-              'inline-flex h-10 items-center gap-2 rounded-xl border-2 border-[#035C6C] bg-white px-4 text-[14px] font-bold text-[#035C6C] transition hover:bg-[#E5F3F5]',
+              'inline-flex h-10 items-center gap-2 rounded-xl border-2 border-pt-primary bg-white px-4 text-[14px] font-bold text-pt-primary transition hover:bg-pt-tint',
               FOCUS_RING,
             )}
           >
@@ -179,7 +179,7 @@ export default function EmployeeShiftDayPage() {
             type="button"
             onClick={() => setSelected(addDays(selected, 7))}
             aria-label="Next week"
-            className={cx('flex h-10 w-10 items-center justify-center rounded-xl border border-[#ECECEC] bg-white text-[#344054] transition hover:border-[#035C6C] hover:text-[#035C6C]', FOCUS_RING)}
+            className={cx('flex h-10 w-10 items-center justify-center rounded-xl border border-pt-line bg-white text-pt-ink transition hover:border-pt-primary hover:text-pt-primary', FOCUS_RING)}
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -199,18 +199,18 @@ export default function EmployeeShiftDayPage() {
               aria-selected={on}
               onClick={() => setSelected(d)}
               className={cx(
-                'flex min-w-0 flex-col items-center rounded-2xl border py-2.5 transition',
+                'flex min-w-0 flex-col items-center rounded-xl border py-2.5 transition',
                 FOCUS_RING,
                 sunday
-                  ? 'border-[#DC2626] bg-[#DC2626] text-white hover:bg-[#C81E1E]'
+                  ? 'border-pt-error bg-pt-error text-white hover:bg-pt-error'
                   : on
-                    ? 'border-[#035C6C] bg-[#035C6C] text-white'
-                    : 'border-[#ECECEC] bg-white text-[#111111] hover:border-[#035C6C]',
-                sunday && on && 'ring-2 ring-[#035C6C] ring-offset-2',
+                    ? 'border-pt-primary bg-pt-primary text-white'
+                    : 'border-pt-line bg-white text-pt-ink hover:border-pt-primary',
+                sunday && on && 'ring-2 ring-pt-primary ring-offset-2',
               )}
             >
-              <span className={cx('text-[13px] font-semibold', sunday || on ? 'text-white/90' : 'text-[#666666]')}>{d.toLocaleDateString('en-US', { weekday: 'short' })}</span>
-              <span className="text-[18px] font-extrabold">{pad(d.getDate())}</span>
+              <span className={cx('text-[13px] font-semibold', sunday || on ? 'text-white/90' : 'text-pt-muted')}>{d.toLocaleDateString('en-US', { weekday: 'short' })}</span>
+              <span className="text-pt-section font-semibold">{pad(d.getDate())}</span>
               {sameDay(d, today) && !on ? <span className="mt-0.5 h-1 w-1 rounded-full bg-current" aria-hidden="true" /> : null}
             </button>
           );
@@ -218,22 +218,22 @@ export default function EmployeeShiftDayPage() {
       </div>
 
       {weeklyOff ? (
-        <p className="mt-3 rounded-xl bg-[#FEF2F2] px-3 py-2 text-[12.5px] font-semibold text-[#B42318]">Sunday — weekly off.</p>
+        <p className="mt-3 rounded-xl bg-pt-error-bg px-3 py-2 text-[12.5px] font-semibold text-pt-error">Sunday — weekly off.</p>
       ) : null}
 
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
           { label: 'Shift', value: shiftIn && shiftOut ? `${fmtTime(shiftIn)} – ${fmtTime(shiftOut)}` : 'Not set' },
-          { label: 'Checked in', value: fmtTime(actualIn), tone: actualIn ? 'text-[#035C6C]' : '' },
-          { label: 'Checked out', value: fmtTime(actualOut), tone: actualOut ? 'text-[#B42318]' : '' },
+          { label: 'Checked in', value: fmtTime(actualIn), tone: actualIn ? 'text-pt-primary' : '' },
+          { label: 'Checked out', value: fmtTime(actualOut), tone: actualOut ? 'text-pt-error' : '' },
           {
             label: 'Status',
             value: record?.status ? humanize(record.status) + (Number(record.lateMinutes) > 0 ? ` · ${record.lateMinutes} min late` : '') : '—',
           },
         ].map((c) => (
-          <div key={c.label} className="min-w-0 rounded-xl border border-[#ECECEC] bg-[#F8F8F8] px-3 py-2">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-[#667085]">{c.label}</p>
-            <p className={cx('text-[13.5px] font-bold text-[#111111]', c.tone)}>{c.value}</p>
+          <div key={c.label} className="min-w-0 rounded-xl border border-pt-line bg-pt-page px-3 py-2">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-pt-muted">{c.label}</p>
+            <p className={cx('text-[13.5px] font-bold text-pt-ink', c.tone)}>{c.value}</p>
           </div>
         ))}
       </div>
@@ -246,31 +246,31 @@ export default function EmployeeShiftDayPage() {
           const { time, meridiem } = hourLabel(h);
           return (
             <div key={i} className="absolute left-0 right-0 flex items-center" style={{ top: i * ROW_PX, height: ROW_PX }}>
-              <span className="flex w-[86px] shrink-0 items-baseline justify-center gap-1 rounded-full border border-[#C7E6EA] bg-[#E5F3F5] py-1.5 text-[14px] font-bold text-[#035C6C]">
+              <span className="flex w-[86px] shrink-0 items-baseline justify-center gap-1 rounded-full border border-[#C7E6EA] bg-pt-tint py-1.5 text-[14px] font-bold text-pt-primary">
                 {time}
-                <span className="text-[10px] font-semibold text-[#035C6C]/70">{meridiem}</span>
+                <span className="text-[10px] font-semibold text-pt-primary/70">{meridiem}</span>
               </span>
-              <span className="ml-[13px] h-3 w-3 shrink-0 rounded-full bg-[#035C6C]" aria-hidden="true" />
+              <span className="ml-[13px] h-3 w-3 shrink-0 rounded-full bg-pt-primary" aria-hidden="true" />
               <span className="ml-4 flex-1 border-t border-dotted border-[#C7E6EA]" aria-hidden="true" />
             </div>
           );
         })}
         {hasShift ? (
           <div
-            className="absolute left-[140px] right-2 overflow-hidden rounded-2xl border border-[#035C6C]/25 bg-[#E5F3F5] px-4 py-2.5"
+            className="absolute left-[140px] right-2 overflow-hidden rounded-xl border border-pt-primary/25 bg-pt-tint px-4 py-2.5"
             style={{ top: shiftTop * ROW_PX + ROW_PX / 2, height: shiftRows * ROW_PX }}
           >
-            <span className="absolute inset-y-0 left-0 w-1.5 bg-[#035C6C]" aria-hidden="true" />
-            <p className="truncate text-[14px] font-extrabold text-[#035C6C]">{employee?.name ? `${employee.name}'s shift` : 'Shift'}</p>
-            <p className="text-[12.5px] font-semibold text-[#035C6C]/80">
+            <span className="absolute inset-y-0 left-0 w-1.5 bg-pt-primary" aria-hidden="true" />
+            <p className="truncate text-[14px] font-semibold text-pt-primary">{employee?.name ? `${employee.name}'s shift` : 'Shift'}</p>
+            <p className="text-[12.5px] font-semibold text-pt-primary/80">
               {fmtTime(shiftIn)} – {fmtTime(shiftOut)}
               {record?.workingHours ? ` · worked ${record.workingHours}` : ''}
             </p>
           </div>
         ) : null}
         {[
-          { t: actualIn, label: 'Check in', icon: LogIn, cls: 'bg-[#035C6C]' },
-          { t: actualOut, label: 'Check out', icon: LogOut, cls: 'bg-[#B42318]' },
+          { t: actualIn, label: 'Check in', icon: LogIn, cls: 'bg-pt-primary' },
+          { t: actualOut, label: 'Check out', icon: LogOut, cls: 'bg-pt-error' },
         ]
           .filter((m) => m.t)
           .map((m) => (
@@ -283,9 +283,9 @@ export default function EmployeeShiftDayPage() {
           ))}
         {isToday ? (
           <div className="pointer-events-none absolute left-[100px] right-0 flex items-center" style={{ top: nowRow * ROW_PX + ROW_PX / 2 - 1 }} aria-hidden="true">
-            <span className="h-3 w-3 rounded-full bg-[#DC2626]" />
-            <span className="h-0.5 flex-1 bg-[#DC2626]" />
-            <span className="ml-2 rounded-md bg-[#DC2626] px-1.5 py-0.5 text-[10.5px] font-bold text-white">
+            <span className="h-3 w-3 rounded-full bg-pt-error" />
+            <span className="h-0.5 flex-1 bg-pt-error" />
+            <span className="ml-2 rounded-md bg-pt-error px-1.5 py-0.5 text-[10.5px] font-bold text-white">
               {now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
             </span>
           </div>
@@ -293,8 +293,8 @@ export default function EmployeeShiftDayPage() {
       </div>
 
       {employee && !(shiftIn && shiftOut) ? (
-        <p className="mt-4 flex items-start gap-2 rounded-xl border border-[#ECECEC] bg-[#F8F8F8] px-3 py-2.5 text-[12.5px] text-[#666666]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#035C6C]" aria-hidden="true" />
+        <p className="mt-4 flex items-start gap-2 rounded-xl border border-pt-line bg-pt-page px-3 py-2.5 text-[12.5px] text-pt-muted">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-pt-primary" aria-hidden="true" />
           No default check-in / check-out time is set for this employee, so there&apos;s no shift to draw.
         </p>
       ) : null}

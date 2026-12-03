@@ -106,20 +106,20 @@ export default function SwitchAccountSheet({ open, shopOwner, onClose }) {
         aria-labelledby="switch-account-title"
         onMouseDown={(e) => e.stopPropagation()}
         className={cx(
-          'flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[30px] pb-[env(safe-area-inset-bottom)] sm:pb-0 bg-white transition-transform duration-300 ease-out sm:max-w-[540px] sm:rounded-[28px]',
+          'flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[30px] pb-[env(safe-area-inset-bottom)] sm:pb-0 bg-white transition-transform duration-300 ease-out sm:max-w-[540px] sm:rounded-xl',
           shown ? 'translate-y-0' : 'translate-y-full sm:translate-y-4',
         )}
       >
         <span className="mx-auto mt-3 h-1.5 w-11 shrink-0 rounded-full bg-[#F3F3F3]" aria-hidden="true" />
         <div className="relative flex items-center justify-center px-5 pb-3 pt-3">
-          <h2 id="switch-account-title" className="text-[17px] font-extrabold text-[#111111]">
+          <h2 id="switch-account-title" className="text-pt-section font-semibold text-pt-ink">
             Switch Account
           </h2>
           <button
             type="button"
             onClick={onClose}
             disabled={Boolean(switchingId)}
-            className="absolute right-5 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-[15px] font-extrabold text-[#024A57] transition hover:bg-[#F3F3F3] disabled:opacity-50"
+            className="absolute right-5 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-pt-card font-semibold text-pt-primary-hover transition hover:bg-[#F3F3F3] disabled:opacity-50"
           >
             Done
           </button>
@@ -127,8 +127,8 @@ export default function SwitchAccountSheet({ open, shopOwner, onClose }) {
 
         <div className="overflow-y-auto px-5 pb-6 sm:px-6">
           {/* Current account */}
-          <div className="flex items-center gap-3.5 border-b border-[#ECECEC] py-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#024A57] text-[17px] font-extrabold text-white">
+          <div className="flex items-center gap-3.5 border-b border-pt-line py-4">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-pt-primary-hover text-pt-section font-semibold text-white">
               {avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- user-supplied remote avatar.
                 <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
@@ -137,13 +137,13 @@ export default function SwitchAccountSheet({ open, shopOwner, onClose }) {
               )}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-[17px] font-extrabold text-[#111111]">{name}</p>
-              {businessName ? <p className="truncate text-[13.5px] text-[#666666]">{businessName}</p> : null}
+              <p className="truncate text-pt-section font-semibold text-pt-ink">{name}</p>
+              {businessName ? <p className="truncate text-[13.5px] text-pt-muted">{businessName}</p> : null}
             </div>
           </div>
 
           {/* Your shops */}
-          <p className="mb-1 mt-5 text-[13px] font-extrabold uppercase tracking-[0.08em] text-[#666666]">Your Shops</p>
+          <p className="mb-1 mt-5 text-pt-label font-semibold uppercase tracking-[0.08em] text-pt-muted">Your Shops</p>
           <ul className="divide-y divide-[#ECECEC]">
             {shops.map((s) => {
               const active = String(s.id) === activeId;
@@ -157,21 +157,21 @@ export default function SwitchAccountSheet({ open, shopOwner, onClose }) {
                     aria-current={active ? 'true' : undefined}
                     className={cx(
                       'flex w-full items-center gap-3 rounded-xl px-1.5 py-3.5 text-left transition',
-                      active ? 'cursor-default' : 'hover:bg-[#F8F8F8] disabled:cursor-not-allowed',
+                      active ? 'cursor-default' : 'hover:bg-pt-page disabled:cursor-not-allowed',
                       switchingId && !busy && !active && 'opacity-50',
                     )}
                   >
-                    <span className={cx('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', active ? 'bg-[#F3F3F3] text-[#024A57]' : 'bg-[#F3F3F3] text-[#3F7F41]')}>
+                    <span className={cx('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', active ? 'bg-[#F3F3F3] text-pt-primary-hover' : 'bg-[#F3F3F3] text-[#3F7F41]')}>
                       <Store className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-bold text-[#111111]">{s.name || 'Shop'}</span>
+                      <span className="block truncate text-pt-card font-bold text-pt-ink">{s.name || 'Shop'}</span>
                       {s.slug ? <span className="block truncate text-[12.5px] text-[#8FA08F]">{s.slug}</span> : null}
                     </span>
                     {busy ? (
-                      <Loader2 className="h-5 w-5 shrink-0 animate-spin text-[#024A57]" aria-label="Switching" />
+                      <Loader2 className="h-5 w-5 shrink-0 animate-spin text-pt-primary-hover" aria-label="Switching" />
                     ) : active ? (
-                      <Check className="h-5 w-5 shrink-0 text-[#024A57]" strokeWidth={3} aria-label="Current shop" />
+                      <Check className="h-5 w-5 shrink-0 text-pt-primary-hover" strokeWidth={3} aria-label="Current shop" />
                     ) : shopScoped ? null : (
                       <ChevronRight className="h-5 w-5 shrink-0 text-[#98A2B3]" aria-hidden="true" />
                     )}
@@ -185,12 +185,12 @@ export default function SwitchAccountSheet({ open, shopOwner, onClose }) {
                 <Link
                   href="/shop-home/account/business-profile/?add=1"
                   onClick={onClose}
-                  className="flex w-full items-center gap-3 rounded-xl px-1.5 py-3.5 transition hover:bg-[#F8F8F8]"
+                  className="flex w-full items-center gap-3 rounded-xl px-1.5 py-3.5 transition hover:bg-pt-page"
                 >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#ECECEC] text-[#024A57]">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-dashed border-pt-line text-pt-primary-hover">
                     <Plus className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <span className="min-w-0 flex-1 text-[15px] font-bold text-[#024A57]">Add Shop</span>
+                  <span className="min-w-0 flex-1 text-pt-card font-bold text-pt-primary-hover">Add Shop</span>
                   <ChevronRight className="h-5 w-5 shrink-0 text-[#98A2B3]" aria-hidden="true" />
                 </Link>
               </li>
@@ -198,7 +198,7 @@ export default function SwitchAccountSheet({ open, shopOwner, onClose }) {
           </ul>
 
           {shopScoped ? (
-            <p className="mt-3 rounded-xl bg-[#F8F8F8] px-3.5 py-3 text-[12.5px] text-[#666666]">
+            <p className="mt-3 rounded-xl bg-pt-page px-3.5 py-3 text-[12.5px] text-pt-muted">
               You signed in with this shop&apos;s mobile number, so this session is limited to this shop. Sign in with your personal mobile number to switch between
               your shops.
             </p>

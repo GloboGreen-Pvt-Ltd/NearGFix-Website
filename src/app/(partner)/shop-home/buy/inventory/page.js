@@ -52,33 +52,33 @@ export default function PurchaseInventoryPage() {
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E5F3F5] text-[#035C6C]"><Boxes className="h-7 w-7" aria-hidden="true" /></span>
+          <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-pt-tint text-pt-primary"><Boxes className="h-7 w-7" aria-hidden="true" /></span>
           <div>
-            <h1 className="text-[26px] font-extrabold text-[#111111] sm:text-[30px]">Purchased Inventory</h1>
-            <p className="text-[14px] text-[#475467]">Devices bought from customers and added to stock.</p>
+            <h1 className="text-pt-title font-semibold text-pt-ink sm:text-pt-metric">Purchased Inventory</h1>
+            <p className="text-pt-body text-pt-muted">Devices bought from customers and added to stock.</p>
           </div>
         </div>
-        <button type="button" onClick={load} disabled={loading} aria-label="Refresh inventory" className="rounded-2xl border border-[#ECECEC] bg-white p-3 hover:bg-[#F3F3F3] disabled:opacity-50"><RefreshCw className={cx('h-5 w-5', loading && 'animate-spin')} /></button>
+        <button type="button" onClick={load} disabled={loading} aria-label="Refresh inventory" className="rounded-xl border border-pt-line bg-white p-3 hover:bg-pt-page disabled:opacity-50"><RefreshCw className={cx('h-5 w-5', loading && 'animate-spin')} /></button>
       </div>
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
       {rows?.length ? <BuyStatCards items={[{ key: "n", label: "Total Items", value: rows.length, Icon: Boxes }, { key: "v", label: "Total Value", value: rupees(total), Icon: IndianRupee, tone: "green" }]} /> : null}
-      <label className="flex h-11 items-center gap-2 rounded-full border border-[#ECECEC] bg-white px-4 focus-within:border-[#035C6C]">
+      <label className="flex h-11 items-center gap-2 rounded-full border border-pt-line bg-white px-4 focus-within:border-pt-primary">
         <Search className="h-4 w-4 text-[#98A2B3]" aria-hidden="true" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search device, IMEI or SKU..." aria-label="Search inventory" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#98A2B3]" />
       </label>
       {rows === null ? (
-        <div className="h-48 animate-pulse rounded-3xl bg-[#F8F8F8]" />
+        <div className="h-48 animate-pulse rounded-xl bg-pt-page" />
       ) : !view.total ? (
-        <div className="rounded-3xl border border-[#ECECEC] bg-[#F8F8F8]"><EmptyState icon={Boxes} title="No purchased devices yet" description="Completed purchases are added here automatically." /></div>
+        <div className="rounded-xl border border-pt-line bg-pt-page"><EmptyState icon={Boxes} title="No purchased devices yet" description="Completed purchases are added here automatically." /></div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-[#ECECEC] bg-white">
-          <table className="w-full min-w-[560px] text-[14px]">
-            <thead className="bg-[#F8F8F8] text-left text-[12.5px] text-[#666666]"><tr><th className="px-4 py-2.5 font-semibold">Device</th><th className="px-4 py-2.5 font-semibold">SKU</th><th className="px-4 py-2.5 font-semibold">Qty</th><th className="px-4 py-2.5 text-right font-semibold">Bought at</th></tr></thead>
+        <div className="overflow-x-auto rounded-xl border border-pt-line bg-white">
+          <table className="w-full min-w-[560px] text-pt-body">
+            <thead className="bg-pt-page text-left text-pt-meta text-pt-muted"><tr><th className="px-4 py-2.5 font-semibold">Device</th><th className="px-4 py-2.5 font-semibold">SKU</th><th className="px-4 py-2.5 font-semibold">Qty</th><th className="px-4 py-2.5 text-right font-semibold">Bought at</th></tr></thead>
             <tbody className="divide-y divide-[#ECECEC]">
               {view.rows.map((r) => (
                 <tr key={r.id || r.sku}>
-                  <td className="px-4 py-2.5 font-semibold text-[#111111]">{r.name}</td>
-                  <td className="px-4 py-2.5">{orders.get(r.sku) ? <Link href={`/shop-home/buy/orders/view?id=${encodeURIComponent(orders.get(r.sku))}`} className="font-semibold text-[#035C6C]">{r.sku}</Link> : r.sku || '—'}</td>
+                  <td className="px-4 py-2.5 font-semibold text-pt-ink">{r.name}</td>
+                  <td className="px-4 py-2.5">{orders.get(r.sku) ? <Link href={`/shop-home/buy/orders/view?id=${encodeURIComponent(orders.get(r.sku))}`} className="font-semibold text-pt-primary">{r.sku}</Link> : r.sku || '—'}</td>
                   <td className="px-4 py-2.5">{r.quantity}</td>
                   <td className="px-4 py-2.5 text-right font-semibold">{rupees(r.unitPrice)}</td>
                 </tr>
@@ -87,7 +87,7 @@ export default function PurchaseInventoryPage() {
           </table>
         </div>
       )}
-      {view.totalPages > 1 ? <div className="flex justify-end gap-1.5">{Array.from({ length: view.totalPages }, (_, i) => i + 1).map((n) => <button key={n} type="button" onClick={() => setPage(n)} aria-current={n === view.page ? 'page' : undefined} className={cx('h-10 min-w-[2.5rem] rounded-xl border px-2 text-sm font-semibold', n === view.page ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#ECECEC] bg-white')}>{n}</button>)}</div> : null}
+      {view.totalPages > 1 ? <div className="flex justify-end gap-1.5">{Array.from({ length: view.totalPages }, (_, i) => i + 1).map((n) => <button key={n} type="button" onClick={() => setPage(n)} aria-current={n === view.page ? 'page' : undefined} className={cx('h-10 min-w-[2.5rem] rounded-xl border px-2 text-sm font-semibold', n === view.page ? 'border-pt-primary bg-pt-primary text-white' : 'border-pt-line bg-white')}>{n}</button>)}</div> : null}
     </div>
   );
 }

@@ -90,7 +90,7 @@ function SelectField({ label, value, options, onChange, disabled, hint }) {
   const id = `sss-${label.replace(/\s+/g, '-').toLowerCase()}`;
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#98A2B3]">
+      <label htmlFor={id} className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#98A2B3]">
         {label}
       </label>
       <div className="relative">
@@ -99,7 +99,7 @@ function SelectField({ label, value, options, onChange, disabled, hint }) {
           value={value}
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled}
-          className="h-[52px] w-full cursor-pointer appearance-none rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] pl-4 pr-11 text-[15px] font-extrabold text-[#111111] outline-none transition focus:border-[#035C6C] focus:ring-4 focus:ring-[#035C6C]/10 disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-[52px] w-full cursor-pointer appearance-none rounded-xl border border-pt-line bg-[#F8F8F8] pl-4 pr-11 text-[15px] font-semibold text-pt-ink outline-none transition focus:border-pt-primary focus:ring-4 focus:ring-[#035C6C]/10 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {options.map((o) => (
             <option key={o.key} value={o.key}>
@@ -109,7 +109,7 @@ function SelectField({ label, value, options, onChange, disabled, hint }) {
         </select>
         <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#8FA08F]" aria-hidden="true" />
       </div>
-      {hint ? <p className="mt-1 text-[12px] text-[#666666]">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-[12px] text-pt-muted">{hint}</p> : null}
     </div>
   );
 }
@@ -207,7 +207,7 @@ export default function ServiceStatusSheet({ open, ticketId, bookingRef, lifecyc
         aria-labelledby="sss-title"
         onMouseDown={(e) => e.stopPropagation()}
         className={cx(
-          'relative flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[30px] pb-[env(safe-area-inset-bottom)] sm:pb-0 bg-white transition-transform duration-300 ease-out sm:max-w-[560px] sm:rounded-[28px] lg:max-w-[760px] lg:rounded-xl',
+          'relative flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[30px] pb-[env(safe-area-inset-bottom)] sm:pb-0 bg-white transition-transform duration-300 ease-out sm:max-w-[560px] sm:rounded-xl lg:max-w-[760px] lg:rounded-xl',
           shown ? 'translate-y-0' : 'translate-y-full sm:translate-y-4',
         )}
       >
@@ -223,27 +223,27 @@ export default function ServiceStatusSheet({ open, ticketId, bookingRef, lifecyc
         </button>
 
         <div className="overflow-y-auto px-5 pb-6 pt-3 sm:px-7 sm:pb-7">
-          <h2 id="sss-title" className="text-[20px] font-extrabold tracking-tight text-[#111111]">
+          <h2 id="sss-title" className="text-pt-section font-semibold tracking-tight text-pt-ink">
             Update Service Status
           </h2>
-          {bookingRef ? <p className="mt-0.5 text-[13.5px] text-[#666666]">Booking {bookingRef}</p> : null}
+          {bookingRef ? <p className="mt-0.5 text-[13.5px] text-pt-muted">Booking {bookingRef}</p> : null}
 
           {currentLabel ? (
-            <div className="mt-4 rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] px-4 py-3">
-              <p className="text-[12px] text-[#666666]">Current status</p>
-              <p className="mt-0.5 truncate text-[16px] font-extrabold text-[#111111]">{currentLabel}</p>
+            <div className="mt-4 rounded-xl border border-pt-line bg-[#F8F8F8] px-4 py-3">
+              <p className="text-[12px] text-pt-muted">Current status</p>
+              <p className="mt-0.5 truncate text-[16px] font-semibold text-pt-ink">{currentLabel}</p>
             </div>
           ) : null}
 
           {loading ? (
-            <div className="flex flex-col items-center py-10 text-[#666666]">
-              <Loader2 className="h-6 w-6 animate-spin text-[#035C6C]" aria-hidden="true" />
+            <div className="flex flex-col items-center py-10 text-pt-muted">
+              <Loader2 className="h-6 w-6 animate-spin text-pt-primary" aria-hidden="true" />
               <p className="mt-2 text-[12.5px]">Checking what&apos;s next…</p>
             </div>
           ) : finished ? (
             <div className="px-2 py-8 text-center">
-              <p className="text-[15px] font-extrabold text-[#111111]">This booking is closed</p>
-              <p className="mt-1 text-[13px] text-[#666666]">
+              <p className="text-[15px] font-semibold text-pt-ink">This booking is closed</p>
+              <p className="mt-1 text-[13px] text-pt-muted">
                 {completed.has('CANCELLED')
                   ? 'The repair was cancelled — there is no further status to record.'
                   : 'The device is with the customer — there is no further status to record.'}
@@ -285,12 +285,12 @@ export default function ServiceStatusSheet({ open, ticketId, bookingRef, lifecyc
                 onClick={submit}
                 disabled={saving || !status || invoiceStep}
                 className={cx(
-                  'inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-2xl text-[15px] font-extrabold text-white transition',
+                  'inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-xl text-[15px] font-semibold text-white transition',
                   saving || !status || invoiceStep
                     ? 'cursor-not-allowed bg-[#F3F3F3]'
                     : confirming && ask?.destructive
                       ? 'bg-[#D92D20] hover:bg-[#B42318]'
-                      : 'bg-[#035C6C] hover:bg-[#024A57]',
+                      : 'bg-pt-primary hover:bg-pt-primary-hover',
                 )}
               >
                 {saving ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : null}
@@ -300,13 +300,13 @@ export default function ServiceStatusSheet({ open, ticketId, bookingRef, lifecyc
               {invoiceStep ? (
                 <Link
                   href={`/shop-home/services/invoice/generate/?ticketId=${encodeURIComponent(ticketId || '')}`}
-                  className="inline-flex h-[50px] w-full items-center justify-center rounded-2xl border-2 border-[#035C6C] text-[15px] font-extrabold text-[#035C6C] transition hover:bg-[#E5F3F5]"
+                  className="inline-flex h-[50px] w-full items-center justify-center rounded-xl border-2 border-pt-primary text-[15px] font-semibold text-pt-primary transition hover:bg-pt-tint"
                 >
                   Open Invoice Generator
                 </Link>
               ) : null}
 
-              <p className="text-center text-[12px] text-[#666666]">
+              <p className="text-center text-[12px] text-pt-muted">
                 {invoiceStep
                   ? 'Invoice Generated is recorded when the invoice is saved in the Invoice Generator.'
                   : `Recorded on the customer's Service History under ${type.historyGroup}.`}

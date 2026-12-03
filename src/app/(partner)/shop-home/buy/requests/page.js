@@ -82,13 +82,13 @@ export default function CustomerRequestsPage() {
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E5F3F5] text-[#035C6C]"><Inbox className="h-7 w-7" aria-hidden="true" /></span>
+          <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-pt-tint text-pt-primary"><Inbox className="h-7 w-7" aria-hidden="true" /></span>
           <div>
-            <h1 className="text-[26px] font-extrabold text-[#111111] sm:text-[30px]">Customer Requests</h1>
-            <p className="text-[14px] text-[#475467]">Customers within 20 km who want to sell their device.</p>
+            <h1 className="text-pt-title font-semibold text-pt-ink sm:text-pt-metric">Customer Requests</h1>
+            <p className="text-pt-body text-pt-muted">Customers within 20 km who want to sell their device.</p>
           </div>
         </div>
-        <button type="button" onClick={load} disabled={loading} aria-label="Refresh requests" className="rounded-2xl border border-[#ECECEC] bg-white p-3 hover:bg-[#F3F3F3] disabled:opacity-50">
+        <button type="button" onClick={load} disabled={loading} aria-label="Refresh requests" className="rounded-xl border border-pt-line bg-white p-3 hover:bg-pt-page disabled:opacity-50">
           <RefreshCw className={cx('h-5 w-5', loading && 'animate-spin')} />
         </button>
       </div>
@@ -105,21 +105,21 @@ export default function CustomerRequestsPage() {
       ]} />
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Request status">
         {REQUEST_TABS.map((t) => (
-          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cx('shrink-0 rounded-2xl border px-5 py-2.5 text-[14px] transition', tab === t.key ? 'border-[#035C6C] bg-[#035C6C] font-bold text-white' : 'border-[#ECECEC] bg-white font-semibold text-[#111111] hover:bg-[#F3F3F3]')}>
+          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cx('shrink-0 rounded-xl border px-5 py-2.5 text-pt-body transition', tab === t.key ? 'border-pt-primary bg-pt-primary font-bold text-white' : 'border-pt-line bg-white font-semibold text-pt-ink hover:bg-pt-page')}>
             {t.label} ({data ? counts[t.key] : '…'})
           </button>
         ))}
       </div>
 
-      <label className="flex h-11 items-center gap-2 rounded-full border border-[#ECECEC] bg-white px-4 focus-within:border-[#035C6C]">
+      <label className="flex h-11 items-center gap-2 rounded-full border border-pt-line bg-white px-4 focus-within:border-pt-primary">
         <Search className="h-4 w-4 text-[#98A2B3]" aria-hidden="true" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search device, city, condition..." aria-label="Search requests" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#98A2B3]" />
       </label>
 
       {data === null ? (
-        <div className="grid gap-3 md:grid-cols-2">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-36 animate-pulse rounded-2xl border border-[#ECECEC] bg-[#F8F8F8]" />)}</div>
+        <div className="grid gap-3 md:grid-cols-2">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-36 animate-pulse rounded-xl border border-pt-line bg-pt-page" />)}</div>
       ) : !view.total ? (
-        <div className="rounded-3xl border border-[#ECECEC] bg-[#F8F8F8]">
+        <div className="rounded-xl border border-pt-line bg-pt-page">
           <EmptyState icon={Inbox} title="No requests here" description={tab === 'NEW' ? 'New customer sell requests near your shop appear here.' : tab === 'SAVED' ? 'Save requests to review them later.' : 'Try another tab or search.'} />
         </div>
       ) : (
@@ -130,31 +130,31 @@ export default function CustomerRequestsPage() {
             const meta = QUOTE_STATE[purchases.get(String(l.id)) ? 'ACCEPTED' : st];
             const saved = savedIds.has(String(l.id));
             return (
-              <article key={l.id} className="flex min-w-0 gap-3 rounded-2xl border border-[#ECECEC] bg-white p-3.5">
-                <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F3F3F3]">
+              <article key={l.id} className="flex min-w-0 gap-3 rounded-xl border border-pt-line bg-white p-3.5">
+                <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-pt-page">
                   {l.productImage ? (
                     // eslint-disable-next-line @next/next/no-img-element -- customer listing photo
                     <img src={l.productImage} alt="" className="h-full w-full object-contain p-1" />
-                  ) : <Package className="h-8 w-8 text-[#035C6C]/50" />}
+                  ) : <Package className="h-8 w-8 text-pt-primary/50" />}
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-start gap-2">
-                    <h3 className="min-w-0 flex-1 truncate text-[16px] font-extrabold text-[#111111]">{l.productName || 'Device'}</h3>
-                    <button type="button" aria-label={saved ? 'Remove from saved' : 'Save request'} aria-pressed={saved} onClick={() => setCart(toggleLead(store(), l))} className="rounded-full p-1 text-[#035C6C] hover:bg-[#E5F3F5]">
+                    <h3 className="min-w-0 flex-1 truncate text-pt-sub font-semibold text-pt-ink">{l.productName || 'Device'}</h3>
+                    <button type="button" aria-label={saved ? 'Remove from saved' : 'Save request'} aria-pressed={saved} onClick={() => setCart(toggleLead(store(), l))} className="rounded-full p-1 text-pt-primary hover:bg-pt-tint">
                       {saved ? <BookmarkCheck className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}
                     </button>
                   </div>
-                  <p className="truncate text-[13px] text-[#475467]">{[l.condition, l.description].filter(Boolean).join(' · ') || '—'}</p>
-                  <p className="flex items-center gap-1 text-[12.5px] text-[#666666]"><MapPin className="h-3.5 w-3.5" />{[l.city, l.distanceKm != null ? `${Number(l.distanceKm).toFixed(1)} km` : null].filter(Boolean).join(' · ') || 'Location not shared'} · {shortDate(l.createdAt)}</p>
+                  <p className="truncate text-pt-label text-pt-muted">{[l.condition, l.description].filter(Boolean).join(' · ') || '—'}</p>
+                  <p className="flex items-center gap-1 text-pt-meta text-pt-muted"><MapPin className="h-3.5 w-3.5" />{[l.city, l.distanceKm != null ? `${Number(l.distanceKm).toFixed(1)} km` : null].filter(Boolean).join(' · ') || 'Location not shared'} · {shortDate(l.createdAt)}</p>
                   <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
                     <span className={cx('rounded-full px-2.5 py-0.5 text-xs font-semibold', TONE[meta.tone])}>{meta.label}</span>
-                    {quote?.quotationPrice != null ? <span className="text-[13px] font-bold text-[#111111]">Your quote {rupees(quote.quotationPrice)}</span> : null}
+                    {quote?.quotationPrice != null ? <span className="text-pt-label font-bold text-pt-ink">Your quote {rupees(quote.quotationPrice)}</span> : null}
                     {purchases.get(String(l.id)) ? (
-                      <Link href={`/shop-home/buy/orders/view?id=${encodeURIComponent(purchases.get(String(l.id)).id)}`} className="ml-auto rounded-xl border border-[#035C6C] px-3 py-2 text-[13px] font-bold text-[#035C6C] hover:bg-[#E5F3F5]">
+                      <Link href={`/shop-home/buy/orders/view?id=${encodeURIComponent(purchases.get(String(l.id)).id)}`} className="ml-auto rounded-xl border border-pt-primary px-3 py-2 text-pt-label font-bold text-pt-primary hover:bg-pt-tint">
                         {purchases.get(String(l.id)).fulfilment === 'SHOP_VISIT' ? 'Track' : 'Pickup / Track'}
                       </Link>
                     ) : null}
-                    <Link href={`/shop-home/buy/requests/view?id=${encodeURIComponent(l.id)}`} className={`${purchases.get(String(l.id)) ? '' : 'ml-auto '}rounded-xl bg-[#035C6C] px-4 py-2 text-[13.5px] font-bold text-white hover:bg-[#024A57]`}>
+                    <Link href={`/shop-home/buy/requests/view?id=${encodeURIComponent(l.id)}`} className={`${purchases.get(String(l.id)) ? '' : 'ml-auto '}rounded-xl bg-pt-primary px-4 py-2 text-pt-body font-bold text-white hover:bg-pt-primary-hover`}>
                       {st === 'NONE' ? 'Send Quote' : st === 'WAITING' ? 'Revise Quote' : 'View'}
                     </Link>
                   </div>
@@ -167,8 +167,8 @@ export default function CustomerRequestsPage() {
 
       {view.totalPages > 1 ? (
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm text-[#475467]">Showing {view.from} – {view.to} of {view.total}</p>
-          <div className="flex gap-1.5">{Array.from({ length: view.totalPages }, (_, i) => i + 1).map((n) => <button key={n} type="button" onClick={() => setPage(n)} aria-current={n === view.page ? 'page' : undefined} className={cx('h-10 min-w-[2.5rem] rounded-xl border px-2 text-sm font-semibold', n === view.page ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#ECECEC] bg-white')}>{n}</button>)}</div>
+          <p className="text-sm text-pt-muted">Showing {view.from} – {view.to} of {view.total}</p>
+          <div className="flex gap-1.5">{Array.from({ length: view.totalPages }, (_, i) => i + 1).map((n) => <button key={n} type="button" onClick={() => setPage(n)} aria-current={n === view.page ? 'page' : undefined} className={cx('h-10 min-w-[2.5rem] rounded-xl border px-2 text-sm font-semibold', n === view.page ? 'border-pt-primary bg-pt-primary text-white' : 'border-pt-line bg-white')}>{n}</button>)}</div>
         </div>
       ) : null}
     </div>

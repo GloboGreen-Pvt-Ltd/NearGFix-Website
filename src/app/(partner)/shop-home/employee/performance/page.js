@@ -42,7 +42,7 @@ import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import { SkeletonRows, SkeletonStatCards } from '@/components/shop-dashboard/SkeletonBlocks';
 import { fetchShopBookings, fetchTechnicians, fetchTicketsPaged, friendlyBookingStatus } from '@/lib/shopDashboard';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2';
 const ROLE_FILTERS = ['All', 'Technician', 'Pickup Person'];
 const COMPLETED_TICKET_STATUSES = new Set(['DELIVERED', 'READY', 'INVOICE_GENERATED', 'INVOICE_READY', 'DELIVERED_PROCESSING']);
 
@@ -52,23 +52,23 @@ const COMPLETED_TICKET_STATUSES = new Set(['DELIVERED', 'READY', 'INVOICE_GENERA
 // own card treatments.
 const PERF_STAT_STYLES = {
   green: {
-    card: 'bg-[#F3F3F3]',
-    chip: 'bg-gradient-to-br from-[#035C6C] to-[#035C6C]',
-    watermark: 'text-[#035C6C]',
+    card: 'bg-pt-page',
+    chip: 'bg-pt-primary',
+    watermark: 'text-pt-primary',
   },
   blue: {
-    card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#5EB6FA] to-[#2196F3]',
+    card: 'bg-pt-page',
+    chip: 'bg-[#2196F3]',
     watermark: 'text-[#2196F3]',
   },
   violet: {
-    card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#A78BFA] to-[#8B5CF6]',
+    card: 'bg-pt-page',
+    chip: 'bg-[#8B5CF6]',
     watermark: 'text-[#8B5CF6]',
   },
   orange: {
-    card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#FFB35C] to-[#FF8F2C]',
+    card: 'bg-pt-page',
+    chip: 'bg-[#FF8F2C]',
     watermark: 'text-[#FF8F2C]',
   },
 };
@@ -76,15 +76,15 @@ const PERF_STAT_STYLES = {
 function PerfStatCard({ icon: Icon, watermark: Watermark, label, value, tone }) {
   const s = PERF_STAT_STYLES[tone] || PERF_STAT_STYLES.green;
   return (
-    <div className={cx('relative flex min-h-[135px] min-w-0 flex-col justify-center overflow-hidden rounded-[20px] border border-[#ECECEC] p-4 sm:p-5 lg:h-[135px]', s.card)}>
+    <div className={cx('relative flex min-h-[135px] min-w-0 flex-col justify-center overflow-hidden rounded-xl border border-pt-line p-4 sm:p-5 lg:h-[135px]', s.card)}>
       <Watermark className={cx('pointer-events-none absolute -bottom-4 -right-4 h-24 w-24 opacity-15', s.watermark)} aria-hidden="true" />
       <div className="relative flex flex-col items-start gap-2 lg:flex-row lg:items-center lg:gap-3">
-        <span className={cx('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white', s.chip)}>
+        <span className={cx('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white', s.chip)}>
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 max-w-full">
-          <p className="truncate text-[20px] font-extrabold leading-tight text-[#1C3053] sm:text-[22px]">{value}</p>
-          <p className="mt-0.5 text-[13px] font-semibold text-[#1C3053] sm:text-sm">{label}</p>
+          <p className="truncate text-pt-section font-semibold leading-tight text-pt-ink sm:text-pt-title">{value}</p>
+          <p className="mt-0.5 text-[13px] font-semibold text-pt-ink sm:text-sm">{label}</p>
         </div>
       </div>
     </div>
@@ -185,47 +185,47 @@ export default function PerformancePage() {
           real caveat, just restyled as an info banner instead of plain
           text. */}
       <div
-        className="relative overflow-hidden rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8] p-5 sm:p-7"
+        className="relative overflow-hidden rounded-[22px] border border-pt-line bg-pt-page p-5 sm:p-7"
         style={{ background: '#F8F8F8', border: '1px solid #ECECEC' }}
       >
         {/* Decorative performance graphics — trend line, bars, dots, a
             faint chart-card silhouette — low-opacity, purely decorative. */}
-        <svg className="pointer-events-none absolute right-6 top-4 hidden h-[100px] w-[220px] text-[#035C6C]/25 sm:block" viewBox="0 0 220 100" aria-hidden="true">
+        <svg className="pointer-events-none absolute right-6 top-4 hidden h-[100px] w-[220px] text-pt-primary/25 sm:block" viewBox="0 0 220 100" aria-hidden="true">
           <path d="M4 88 L40 60 L74 70 L110 30 L150 40 L196 10" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           <circle cx="110" cy="30" r="4" fill="currentColor" />
           <circle cx="196" cy="10" r="4" fill="currentColor" />
         </svg>
         <div className="pointer-events-none absolute bottom-4 right-8 hidden items-end gap-2 sm:flex" aria-hidden="true">
           {[26, 40, 54, 34, 66].map((h, i) => (
-            <span key={i} className="w-3 rounded-full bg-[#035C6C]/20" style={{ height: `${h}px` }} />
+            <span key={i} className="w-3 rounded-full bg-pt-primary/20" style={{ height: `${h}px` }} />
           ))}
         </div>
         <span className="pointer-events-none absolute right-10 top-16 hidden h-1.5 w-1.5 rounded-full bg-[#2196F3]/40 sm:block" aria-hidden="true" />
-        <span className="pointer-events-none absolute right-24 top-8 hidden h-1.5 w-1.5 rounded-full bg-[#035C6C]/50 sm:block" aria-hidden="true" />
+        <span className="pointer-events-none absolute right-24 top-8 hidden h-1.5 w-1.5 rounded-full bg-pt-primary/50 sm:block" aria-hidden="true" />
 
         <div className="relative z-[1] flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#111111] sm:text-[34px]">Employee Performance</h1>
-            <p className="mt-1 text-[14px] text-[#666666] sm:text-[15px]">Monitor employee productivity and work performance.</p>
+            <h1 className="text-pt-metric font-semibold leading-tight tracking-tight text-pt-ink sm:text-pt-metric">Employee Performance</h1>
+            <p className="mt-1 text-[14px] text-pt-muted sm:text-[15px]">Monitor employee productivity and work performance.</p>
           </div>
           <button
             type="button"
             onClick={() => setReloadKey((k) => k + 1)}
             className={cx(
-              'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-[#ECECEC] bg-white px-4 text-sm font-semibold text-[#1C3053] transition hover:border-[#035C6C] hover:text-[#035C6C]',
+              'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-pt-line bg-white px-4 text-sm font-semibold text-pt-ink transition hover:border-pt-primary hover:text-pt-primary',
               FOCUS_RING,
             )}
           >
-            <RefreshCw className={cx('h-4 w-4 text-[#035C6C]', loading && 'animate-spin')} aria-hidden="true" />
+            <RefreshCw className={cx('h-4 w-4 text-pt-primary', loading && 'animate-spin')} aria-hidden="true" />
             Refresh
           </button>
         </div>
 
-        <div className="relative z-[1] mt-4 flex items-start gap-2.5 rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] px-4 py-3">
-          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-white">
+        <div className="relative z-[1] mt-4 flex items-start gap-2.5 rounded-xl border border-pt-line bg-pt-page px-4 py-3">
+          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-pt-primary text-white">
             <Info className="h-3 w-3" aria-hidden="true" />
           </span>
-          <p className="text-[12px] leading-relaxed text-[#6D7E94] sm:text-[13px]">
+          <p className="text-[12px] leading-relaxed text-pt-muted sm:text-[13px]">
             &ldquo;Average Attendance&rdquo; isn&apos;t tracked by this backend yet, so it shows as &ldquo;—&rdquo;. Completion time is an approximation
             based on when a record was last updated, not an exact completion timestamp.
           </p>
@@ -245,10 +245,10 @@ export default function PerformancePage() {
       )}
 
       <section
-        className="overflow-hidden rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8]"
+        className="overflow-hidden rounded-[22px] border border-pt-line bg-pt-page"
         style={{ border: '1px solid rgba(15, 80, 60, 0.06)' }}
       >
-        <div className="border-b border-[#ECECEC] px-4 py-4 sm:px-5">
+        <div className="border-b border-pt-line px-4 py-4 sm:px-5">
           <FilterChips options={ROLE_FILTERS} value={roleFilter} onChange={setRoleFilter} />
         </div>
 
@@ -261,26 +261,26 @@ export default function PerformancePage() {
             {filtered.map((r, i) => (
               <div
                 key={r.id}
-                className="flex flex-wrap items-center gap-3 rounded-[16px] border border-[#ECECEC] bg-[#F8F8F8] px-3.5 py-3 sm:flex-nowrap sm:px-4"
+                className="flex flex-wrap items-center gap-3 rounded-xl border border-pt-line bg-pt-page px-3.5 py-3 sm:flex-nowrap sm:px-4"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F3F3] text-sm font-bold text-[#035C6C]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pt-page text-sm font-bold text-pt-primary">
                   #{i + 1}
                 </span>
                 <Icon3D icon={r.roleLabel === 'Pickup Person' ? Truck : Wrench} tone={r.roleLabel === 'Pickup Person' ? 'orange' : 'green'} size="md" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-bold text-[#1C3053] sm:text-[16px]">{r.name}</p>
-                  <p className="truncate text-xs text-[#6D7E94] sm:text-[13px]">
+                  <p className="truncate text-[15px] font-bold text-pt-ink sm:text-pt-sub">{r.name}</p>
+                  <p className="truncate text-xs text-pt-muted sm:text-[13px]">
                     {r.roleLabel} · {r.completedCount}/{r.assignedCount} completed{r.avgTimeHours != null ? ` · ~${Math.round(r.avgTimeHours)}h avg` : ''}
                   </p>
                 </div>
                 <div className="order-last flex w-full items-center gap-3 sm:order-none sm:w-auto">
-                  <div className="hidden h-2 w-40 shrink-0 overflow-hidden rounded-full bg-[#F3F3F3] sm:block md:w-[180px]">
+                  <div className="hidden h-2 w-40 shrink-0 overflow-hidden rounded-full bg-pt-page sm:block md:w-[180px]">
                     <div
                       className="h-full rounded-full"
                       style={{ width: `${r.completionRate ?? 0}%`, background: 'linear-gradient(90deg, #11B964, #0A9352)' }}
                     />
                   </div>
-                  <span className="shrink-0 text-base font-bold text-[#1C3053] sm:text-[17px]">{r.completionRate != null ? `${r.completionRate}%` : '—'}</span>
+                  <span className="shrink-0 text-base font-bold text-pt-ink sm:text-pt-sub">{r.completionRate != null ? `${r.completionRate}%` : '—'}</span>
                 </div>
               </div>
             ))}

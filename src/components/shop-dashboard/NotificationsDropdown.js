@@ -23,7 +23,7 @@ import { fetchShopBookings, fetchShopChats, openEnquiries, pendingPickups } from
 const SEEN_PREFIX = 'ggfix_notifications_seen_at';
 const seenKey = () => `${SEEN_PREFIX}:${readShopOwner()?.shopId || 'none'}`;
 const RECENT_MS = 48 * 60 * 60 * 1000;
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2';
 
 function readSeen() {
   try {
@@ -148,7 +148,7 @@ export default function NotificationsDropdown({ shopId }) {
         onClick={toggle}
         aria-label={unseen ? `Notifications (${unseen} new)` : 'Notifications'}
         aria-expanded={open}
-        className={cx('relative inline-flex h-10 w-10 items-center justify-center rounded-full text-[#666666] hover:bg-[#F8F8F8]', FOCUS_RING)}
+        className={cx('relative inline-flex h-10 w-10 items-center justify-center rounded-full text-pt-muted hover:bg-pt-page', FOCUS_RING)}
       >
         <Bell className="h-5 w-5" aria-hidden="true" />
         {unseen ? (
@@ -159,9 +159,9 @@ export default function NotificationsDropdown({ shopId }) {
       </button>
 
       {open ? (
-        <div className="absolute right-0 top-12 z-40 w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] shadow-[0_16px_40px_rgba(30,30,30,0.14)] max-sm:fixed max-sm:inset-x-4 max-sm:top-[4.25rem] max-sm:w-auto">
-          <div className="flex items-center justify-between border-b border-[#ECECEC] px-4 py-3">
-            <p className="text-sm font-bold text-[#111111]">Notifications</p>
+        <div className="absolute right-0 top-12 z-40 w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-pt-line bg-white shadow-[0_16px_40px_rgba(30,30,30,0.14)] max-sm:fixed max-sm:inset-x-4 max-sm:top-[4.25rem] max-sm:w-auto">
+          <div className="flex items-center justify-between border-b border-pt-line px-4 py-3">
+            <p className="text-sm font-bold text-pt-ink">Notifications</p>
             {loading ? <Loader2 className="h-4 w-4 animate-spin text-[#98A2B3]" aria-hidden="true" /> : null}
           </div>
           <div className="max-h-[min(420px,calc(100dvh-8.5rem))] overflow-y-auto overscroll-contain">
@@ -178,12 +178,12 @@ export default function NotificationsDropdown({ shopId }) {
                 {items.map((i) => (
                   <li key={i.key}>
                     <Link href={i.href} onClick={() => setOpen(false)} className="flex items-start gap-3 px-4 py-3 transition hover:bg-[#F3F3F3]">
-                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F3F3F3] text-[#111111]">
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F3F3F3] text-pt-ink">
                         <i.icon className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[13px] font-semibold text-[#111111]">{i.title}</span>
-                        <span className="block truncate text-xs text-[#666666]">{i.detail}</span>
+                        <span className="block truncate text-pt-label font-semibold text-pt-ink">{i.title}</span>
+                        <span className="block truncate text-xs text-pt-muted">{i.detail}</span>
                         <span className="mt-0.5 block text-[11px] text-[#98A2B3]">{timeAgo(i.at)}</span>
                       </span>
                     </Link>

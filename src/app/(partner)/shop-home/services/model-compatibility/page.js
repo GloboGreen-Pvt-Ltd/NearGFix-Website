@@ -59,7 +59,7 @@ const TAB_KEYS = TAB_DEFS.map((t) => t.key);
 const PAGE = 60;
 
 // Partner app palette (OwnerModelCompatibilityScreen `C`): white cards on the grey page.
-const CARD = 'rounded-[14px] border border-[#E5E7EB] bg-white shadow-[0_2px_8px_rgba(17,17,17,0.04)]';
+const CARD = 'rounded-[14px] border border-pt-line bg-white shadow-[0_2px_8px_rgba(17,17,17,0.04)]';
 // The app's list width (CONTENT_MAX.list) for the box list and model detail.
 const LIST_WIDTH = 'mx-auto w-full max-w-[720px] lg:max-w-none';
 const plural = (n, one, many = `${one}s`) => `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}`;
@@ -235,18 +235,18 @@ export default function ModelCompatibilityPage() {
 // The app's ScreenHeader: white bar, round back button, centred title + subtitle.
 function ScreenHeader({ title, subtitle, onBack }) {
   return (
-    <header className="flex items-center gap-2 border-b border-[#E5E7EB] bg-white px-3 py-2.5 shadow-[0_2px_8px_rgba(17,17,17,0.04)] sm:px-6">
+    <header className="flex items-center gap-2 border-b border-pt-line bg-white px-3 py-2.5 shadow-[0_2px_8px_rgba(17,17,17,0.04)] sm:px-6">
       <button
         type="button"
         onClick={onBack}
         aria-label="Back"
-        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] text-[#111111] transition hover:bg-[#E5F3F5] hover:text-[#035C6C]"
+        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] text-pt-ink transition hover:bg-pt-tint hover:text-pt-primary"
       >
         <ChevronLeft className="h-5 w-5" aria-hidden="true" />
       </button>
       <div className="min-w-0 flex-1 px-1 text-center">
-        <h1 className="truncate text-[17px] font-extrabold leading-tight text-[#111111] sm:text-[19px]">{title}</h1>
-        <p className="mt-0.5 truncate text-[11.5px] text-[#6B7280] sm:text-[12.5px]">{subtitle || ' '}</p>
+        <h1 className="truncate text-[17px] font-semibold leading-tight text-pt-ink sm:text-pt-section">{title}</h1>
+        <p className="mt-0.5 truncate text-[11.5px] text-pt-muted sm:text-[12.5px]">{subtitle || ' '}</p>
       </div>
       <span className="h-10 w-10 shrink-0" aria-hidden="true" />
     </header>
@@ -269,8 +269,8 @@ function CompatibilityTabs({ tabs, value, onChange }) {
             className={cx(
               'shrink-0 rounded-full border px-4 py-2 text-[13px] transition',
               active
-                ? 'border-[#035C6C] bg-[#035C6C] font-extrabold text-white'
-                : 'border-[#E5E7EB] bg-white font-semibold text-[#6B7280] hover:border-[#C7E6EA] hover:text-[#035C6C]',
+                ? 'border-pt-primary bg-pt-primary font-semibold text-white'
+                : 'border-pt-line bg-white font-semibold text-pt-muted hover:border-[#C7E6EA] hover:text-pt-primary',
             )}
           >
             {t.name}
@@ -284,8 +284,8 @@ function CompatibilityTabs({ tabs, value, onChange }) {
 // The app's SearchBar: white, rounded 18, soft shadow, round clear button.
 function CompatibilitySearch({ value, onChange, placeholder }) {
   return (
-    <label className="flex h-12 items-center gap-2.5 rounded-[18px] border border-[#E5E7EB] bg-white px-4 shadow-[0_2px_8px_rgba(17,17,17,0.04)] transition focus-within:border-[#035C6C] focus-within:ring-4 focus-within:ring-[#035C6C]/10">
-      <Search className="h-[18px] w-[18px] shrink-0 text-[#6B7280]" aria-hidden="true" />
+    <label className="flex h-12 items-center gap-2.5 rounded-xl border border-pt-line bg-white px-4 shadow-[0_2px_8px_rgba(17,17,17,0.04)] transition focus-within:border-pt-primary focus-within:ring-4 focus-within:ring-[#035C6C]/10">
+      <Search className="h-[18px] w-[18px] shrink-0 text-pt-muted" aria-hidden="true" />
       <input
         type="search"
         value={value}
@@ -296,14 +296,14 @@ function CompatibilitySearch({ value, onChange, placeholder }) {
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
-        className="min-w-0 flex-1 bg-transparent text-[14.5px] text-[#111111] outline-none placeholder:text-[#9CA3AF] [&::-webkit-search-cancel-button]:hidden"
+        className="min-w-0 flex-1 bg-transparent text-[14.5px] text-pt-ink outline-none placeholder:text-[#9CA3AF] [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button
           type="button"
           onClick={() => onChange('')}
           aria-label="Clear search"
-          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] text-[#6B7280] hover:text-[#111111]"
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] text-pt-muted hover:text-pt-ink"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -315,9 +315,9 @@ function CompatibilitySearch({ value, onChange, placeholder }) {
 // Icon in a small mint tile, then the label — the app's SectionLabel.
 function SectionLabel({ icon: Icon, children }) {
   return (
-    <p className="flex items-center gap-2 text-[14px] font-extrabold text-[#111111]">
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#E5F3F5]">
-        <Icon className="h-3.5 w-3.5 text-[#035C6C]" aria-hidden="true" />
+    <p className="flex items-center gap-2 text-[14px] font-semibold text-pt-ink">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-pt-tint">
+        <Icon className="h-3.5 w-3.5 text-pt-primary" aria-hidden="true" />
       </span>
       <span className="min-w-0">{children}</span>
     </p>
@@ -325,17 +325,17 @@ function SectionLabel({ icon: Icon, children }) {
 }
 
 function Hint({ children }) {
-  return <p className="mt-1.5 max-w-3xl text-[12.5px] leading-relaxed text-[#6B7280]">{children}</p>;
+  return <p className="mt-1.5 max-w-3xl text-[12.5px] leading-relaxed text-pt-muted">{children}</p>;
 }
 
 function CompatibilityEmptyState({ icon: Icon = Boxes, title, text }) {
   return (
     <div className="flex flex-col items-center px-6 py-14 text-center">
-      <span className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]">
+      <span className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-pt-tint text-pt-primary">
         <Icon className="h-7 w-7" aria-hidden="true" />
       </span>
-      <p className="text-[15px] font-extrabold text-[#111111]">{title}</p>
-      <p className="mt-1.5 max-w-md text-[12.5px] leading-relaxed text-[#6B7280]">{text}</p>
+      <p className="text-[15px] font-semibold text-pt-ink">{title}</p>
+      <p className="mt-1.5 max-w-md text-[12.5px] leading-relaxed text-pt-muted">{text}</p>
     </div>
   );
 }
@@ -347,13 +347,13 @@ function ErrorState({ title, text, onRetry }) {
       <span className="mb-5 flex h-24 w-24 items-center justify-center rounded-full bg-[#F32C26]/10 text-[#F32C26]">
         <AlertTriangle className="h-10 w-10" aria-hidden="true" />
       </span>
-      <p className="text-[15px] font-extrabold text-[#111111]">{title}</p>
-      {text ? <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-[#6B7280]">{text}</p> : null}
+      <p className="text-[15px] font-semibold text-pt-ink">{title}</p>
+      {text ? <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-pt-muted">{text}</p> : null}
       {onRetry ? (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-6 inline-flex items-center gap-2 rounded-xl border border-[#035C6C] bg-white px-6 py-2.5 text-[14px] font-bold text-[#035C6C] transition hover:bg-[#E5F3F5]"
+          className="mt-6 inline-flex items-center gap-2 rounded-xl border border-pt-primary bg-white px-6 py-2.5 text-[14px] font-bold text-pt-primary transition hover:bg-pt-tint"
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
           Try again
@@ -366,7 +366,7 @@ function ErrorState({ title, text, onRetry }) {
 // A refresh failed but the last copy is still on screen — the app's amber banner.
 function StaleBanner({ message, onRetry }) {
   return (
-    <div role="alert" className="mb-2.5 flex items-start gap-2 rounded-xl border border-[#F6DE8C] bg-[#FFF8E1] p-2.5 text-[12.5px] leading-snug text-[#111111]">
+    <div role="alert" className="mb-2.5 flex items-start gap-2 rounded-xl border border-[#F6DE8C] bg-[#FFF8E1] p-2.5 text-[12.5px] leading-snug text-pt-ink">
       <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8A6A00]" aria-hidden="true" />
       <span className="min-w-0 flex-1 break-words">{message}</span>
       {onRetry ? (
@@ -381,8 +381,8 @@ function StaleBanner({ message, onRetry }) {
 
 function Loading({ label }) {
   return (
-    <div className="flex flex-col items-center py-16 text-[#6B7280]">
-      <Loader2 className="h-8 w-8 animate-spin text-[#035C6C]" aria-hidden="true" />
+    <div className="flex flex-col items-center py-16 text-pt-muted">
+      <Loader2 className="h-8 w-8 animate-spin text-pt-primary" aria-hidden="true" />
       <p className="mt-3 text-[13px]">{label}</p>
     </div>
   );
@@ -407,7 +407,7 @@ function ModelThumb({ url, size = 'h-11 w-11', pad = 'p-1', iconSize = 'h-5 w-5'
 
 function CodePill({ code }) {
   return (
-    <span className="block max-w-full truncate rounded-md bg-[#F3F4F6] px-1.5 py-px text-[10.5px] font-bold tracking-[0.02em] text-[#111111]">{code}</span>
+    <span className="block max-w-full truncate rounded-md bg-[#F3F4F6] px-1.5 py-px text-[10.5px] font-bold tracking-[0.02em] text-pt-ink">{code}</span>
   );
 }
 
@@ -434,8 +434,8 @@ function ModelCard({ model, onOpen, onViewPhoto }) {
       ) : (
         <ModelThumb url={model.imageUrl} size="h-[68px] w-[68px] sm:h-[76px] sm:w-[76px]" pad="p-1.5" iconSize="h-7 w-7" />
       )}
-      <span className="pointer-events-none mt-1.5 line-clamp-2 min-h-[30px] w-full break-words text-[12px] font-extrabold leading-[15px] text-[#111111]">{model.name}</span>
-      <span className="pointer-events-none mt-px block w-full truncate text-[10.5px] text-[#6B7280]">{model.brandName || '—'}</span>
+      <span className="pointer-events-none mt-1.5 line-clamp-2 min-h-[30px] w-full break-words text-[12px] font-semibold leading-[15px] text-pt-ink">{model.name}</span>
+      <span className="pointer-events-none mt-px block w-full truncate text-[10.5px] text-pt-muted">{model.brandName || '—'}</span>
       {model.codes?.[0] ? (
         <span className="pointer-events-none mt-1 flex max-w-full justify-center">
           <CodePill code={model.codes[0]} />
@@ -451,22 +451,22 @@ function ModelRow({ model, badge, onClick }) {
     <button type="button" onClick={onClick} className={cx(CARD, 'flex w-full items-center gap-2.5 px-2.5 py-2 text-left transition hover:border-[#C7E6EA]')}>
       <ModelThumb url={model.imageUrl} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13.5px] font-extrabold text-[#111111]">{model.name}</span>
+        <span className="block truncate text-[13.5px] font-semibold text-pt-ink">{model.name}</span>
         <span className="mt-0.5 flex min-w-0 items-center gap-1.5">
-          {model.brandName ? <span className="truncate text-[11.5px] text-[#6B7280]">{model.brandName}</span> : null}
+          {model.brandName ? <span className="truncate text-[11.5px] text-pt-muted">{model.brandName}</span> : null}
           {model.codes?.[0] ? (
             <span className="min-w-0 shrink">
               <CodePill code={model.codes[0]} />
             </span>
           ) : null}
-          {!model.brandName && !model.codes?.[0] ? <span className="text-[11.5px] text-[#6B7280]">—</span> : null}
+          {!model.brandName && !model.codes?.[0] ? <span className="text-[11.5px] text-pt-muted">—</span> : null}
         </span>
       </span>
       {badge ? (
-        <span className="max-w-[40%] shrink-0 truncate rounded-full bg-[#E5F3F5] px-2 py-0.5 text-[10.5px] font-extrabold tracking-[0.02em] text-[#035C6C]">{badge}</span>
+        <span className="max-w-[40%] shrink-0 truncate rounded-full bg-pt-tint px-2 py-0.5 text-[10.5px] font-semibold tracking-[0.02em] text-pt-primary">{badge}</span>
       ) : null}
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5]">
-        <ChevronRight className="h-3.5 w-3.5 text-[#035C6C]" aria-hidden="true" />
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-pt-tint">
+        <ChevronRight className="h-3.5 w-3.5 text-pt-primary" aria-hidden="true" />
       </span>
     </button>
   );
@@ -504,11 +504,11 @@ function PhotoViewer({ model, onClose, onAction }) {
         ) : null}
       </div>
       <div className="mx-auto w-full max-w-md px-4 pb-5 text-center" onClick={(e) => e.stopPropagation()}>
-        {label ? <p className="line-clamp-2 text-[13px] font-extrabold text-white">{label}</p> : null}
+        {label ? <p className="line-clamp-2 text-[13px] font-semibold text-white">{label}</p> : null}
         <button
           type="button"
           onClick={onAction}
-          className="mt-3.5 h-[46px] w-full rounded-xl bg-[#035C6C] text-[14px] font-bold text-white transition hover:bg-[#024A57]"
+          className="mt-3.5 h-[46px] w-full rounded-xl bg-pt-primary text-[14px] font-bold text-white transition hover:bg-pt-primary-hover"
         >
           View Compatibility
         </button>
@@ -568,7 +568,7 @@ function ModelIndexView({ index, loading, error, onRetry, query, mobileCategoryI
               <button
                 type="button"
                 onClick={() => setLimit((n) => n + PAGE)}
-                className="rounded-full border border-[#E5E7EB] bg-white px-5 py-2.5 text-[13px] font-bold text-[#035C6C] shadow-[0_2px_8px_rgba(17,17,17,0.04)] transition hover:border-[#C7E6EA] hover:bg-[#E5F3F5]"
+                className="rounded-full border border-pt-line bg-white px-5 py-2.5 text-[13px] font-bold text-pt-primary shadow-[0_2px_8px_rgba(17,17,17,0.04)] transition hover:border-[#C7E6EA] hover:bg-pt-tint"
               >
                 Show more · {(list.length - limit).toLocaleString('en-IN')} left
               </button>
@@ -593,12 +593,12 @@ function ModelIndexView({ index, loading, error, onRetry, query, mobileCategoryI
 // Answers "I have this part — what does it fit?" without a drill-down.
 function CodeBanner({ code, hits, onOpenModel }) {
   return (
-    <div className="mb-2.5 rounded-[14px] border border-[#C7E6EA] bg-[#E5F3F5] p-3">
-      <p className="flex items-center gap-1.5 break-all text-[12.5px] font-extrabold tracking-[0.02em] text-[#035C6C]">
+    <div className="mb-2.5 rounded-[14px] border border-[#C7E6EA] bg-pt-tint p-3">
+      <p className="flex items-center gap-1.5 break-all text-[12.5px] font-semibold tracking-[0.02em] text-pt-primary">
         <Barcode className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         {code}
       </p>
-      <p className="mt-1 text-[12.5px] leading-snug text-[#111111]">
+      <p className="mt-1 text-[12.5px] leading-snug text-pt-ink">
         {hits.length === 1 ? 'This part number belongs to one model:' : `This part number is shared by ${hits.length} models — a part for any one of them fits the rest:`}
       </p>
       <div className="mt-1.5">
@@ -607,7 +607,7 @@ function CodeBanner({ code, hits, onOpenModel }) {
             key={m.id}
             type="button"
             onClick={() => onOpenModel(m)}
-            className="flex w-full min-w-0 items-center gap-1 py-1 text-left text-[13px] font-bold text-[#035C6C] hover:underline"
+            className="flex w-full min-w-0 items-center gap-1 py-1 text-left text-[13px] font-bold text-pt-primary hover:underline"
           >
             <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">{m.name}</span>
@@ -636,11 +636,11 @@ function CompatibilityDetail({ index, model, onOpenModel, onLookupCode }) {
   return (
     <div className={cx(LIST_WIDTH, 'space-y-3.5 lg:grid lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:items-start lg:gap-x-6 lg:gap-y-4 lg:space-y-0')}>
       {/* Hero */}
-      <div className="flex items-center gap-3 rounded-[14px] border border-[#C7E6EA] lg:col-start-1 bg-[#E5F3F5] p-2.5 shadow-[0_2px_8px_rgba(17,17,17,0.04)]">
+      <div className="flex items-center gap-3 rounded-[14px] border border-[#C7E6EA] lg:col-start-1 bg-pt-tint p-2.5 shadow-[0_2px_8px_rgba(17,17,17,0.04)]">
         <ModelThumb url={entry.imageUrl} size="h-[52px] w-[52px]" />
         <div className="min-w-0">
-          <p className="line-clamp-2 text-[15px] font-extrabold text-[#111111]">{entry.name}</p>
-          <p className="mt-0.5 truncate text-[12px] text-[#6B7280]">{[entry.brandName, entry.categoryName].filter(Boolean).join(' · ') || 'Device'}</p>
+          <p className="line-clamp-2 text-[15px] font-semibold text-pt-ink">{entry.name}</p>
+          <p className="mt-0.5 truncate text-[12px] text-pt-muted">{[entry.brandName, entry.categoryName].filter(Boolean).join(' · ') || 'Device'}</p>
         </div>
       </div>
 
@@ -654,7 +654,7 @@ function CompatibilityDetail({ index, model, onOpenModel, onLookupCode }) {
                 type="button"
                 onClick={() => onLookupCode(code)}
                 title="Find every model with this part number"
-                className="inline-flex max-w-full items-center gap-1 break-all rounded-full border border-[#C7E6EA] bg-[#E5F3F5] px-2.5 py-1 text-[12px] font-extrabold tracking-[0.02em] text-[#035C6C] transition hover:border-[#035C6C]"
+                className="inline-flex max-w-full items-center gap-1 break-all rounded-full border border-[#C7E6EA] bg-pt-tint px-2.5 py-1 text-[12px] font-semibold tracking-[0.02em] text-pt-primary transition hover:border-pt-primary"
               >
                 {code}
                 <Search className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
@@ -670,7 +670,7 @@ function CompatibilityDetail({ index, model, onOpenModel, onLookupCode }) {
         <SectionLabel icon={Puzzle}>Interchangeable · {matches.length}</SectionLabel>
         {matches.length ? (
           <>
-            <p className="text-[12.5px] leading-relaxed text-[#6B7280]">Same manufacturer part number — parts for these are the same hardware.</p>
+            <p className="text-[12.5px] leading-relaxed text-pt-muted">Same manufacturer part number — parts for these are the same hardware.</p>
             <div className="space-y-2 xl:grid xl:grid-cols-2 xl:gap-2 xl:space-y-0">
               {matches.map(({ model: m, sharedCodes }) => (
                 <ModelRow key={m.id} model={m} badge={sharedCodes.join(' · ')} onClick={() => onOpenModel(m)} />
@@ -697,7 +697,7 @@ function CompatibilityDetail({ index, model, onOpenModel, onLookupCode }) {
               .filter(([, list]) => list.length)
               .map(([label, list]) => (
                 <div key={label}>
-                  <p className="mb-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-[#9CA3AF]">{label}</p>
+                  <p className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">{label}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {list.map((v) => (
                       <ModelChip key={v} label={v} />
@@ -716,11 +716,11 @@ function Notice({ children, warn }) {
   return (
     <p
       className={cx(
-        'flex gap-2 p-2.5 text-[12.5px] leading-relaxed text-[#6B7280]',
+        'flex gap-2 p-2.5 text-[12.5px] leading-relaxed text-pt-muted',
         warn ? 'rounded-xl border border-[#F6DE8C] bg-[#FFF8E1]' : CARD,
       )}
     >
-      <Info className={cx('mt-0.5 h-3.5 w-3.5 shrink-0', warn ? 'text-[#8A6A00]' : 'text-[#6B7280]')} aria-hidden="true" />
+      <Info className={cx('mt-0.5 h-3.5 w-3.5 shrink-0', warn ? 'text-[#8A6A00]' : 'text-pt-muted')} aria-hidden="true" />
       <span className="min-w-0 break-words">{children}</span>
     </p>
   );
@@ -777,12 +777,12 @@ function GlassBoxCard({ box, query }) {
       {/* Box on the left, its totals on the right. */}
       <div className="flex items-center gap-2.5">
         {box.referenceImageUrl ? <ModelThumb url={box.referenceImageUrl} size="h-11 w-11" /> : null}
-        <p className="line-clamp-2 min-w-0 flex-1 break-words text-[14px] font-extrabold text-[#111111]">
+        <p className="line-clamp-2 min-w-0 flex-1 break-words text-[14px] font-semibold text-pt-ink">
           {box.boxName}
-          <span className="font-bold text-[#6B7280]">{`  -  ${box.boxNo}`}</span>
+          <span className="font-bold text-pt-muted">{`  -  ${box.boxNo}`}</span>
         </p>
-        <div className="shrink-0 text-right text-[11.5px] leading-snug text-[#6B7280]">
-          {matchCount ? <p className="font-extrabold text-[#035C6C]">{plural(matchCount, 'match', 'matches')}</p> : null}
+        <div className="shrink-0 text-right text-[11.5px] leading-snug text-pt-muted">
+          {matchCount ? <p className="font-semibold text-pt-primary">{plural(matchCount, 'match', 'matches')}</p> : null}
           <p>{plural(models.length, 'model')}</p>
           {brands ? <p>{plural(brands, 'brand')}</p> : null}
         </div>
@@ -804,11 +804,11 @@ function GlassBoxCard({ box, query }) {
           ))}
         </div>
       ) : (
-        <p className="mt-2.5 text-[12px] text-[#6B7280]">No models mapped to this box yet.</p>
+        <p className="mt-2.5 text-[12px] text-pt-muted">No models mapped to this box yet.</p>
       )}
 
       {box.notes ? (
-        <p className="mt-2.5 flex gap-1.5 border-t border-[#F3F4F6] pt-2 text-[12px] leading-relaxed text-[#6B7280]">
+        <p className="mt-2.5 flex gap-1.5 border-t border-[#F3F4F6] pt-2 text-[12px] leading-relaxed text-pt-muted">
           <Info className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
           <span className="min-w-0 break-words">{box.notes}</span>
         </p>
@@ -821,7 +821,7 @@ function GlassBoxCard({ box, query }) {
 function ModelChip({ label, picked, onClick }) {
   const cls = cx(
     'max-w-full break-words rounded-full border px-2.5 py-1 text-[12px] transition',
-    picked ? 'border-[#035C6C] bg-[#E5F3F5] font-extrabold text-[#035C6C]' : 'border-transparent bg-[#F3F4F6] font-semibold text-[#111111]',
+    picked ? 'border-pt-primary bg-pt-tint font-semibold text-pt-primary' : 'border-transparent bg-[#F3F4F6] font-semibold text-pt-ink',
     onClick && !picked && 'hover:border-[#C7E6EA]',
   );
   return onClick ? (

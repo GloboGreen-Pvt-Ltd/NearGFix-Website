@@ -155,7 +155,7 @@ function ShopLogo({ name, src, size }) {
     // eslint-disable-next-line @next/next/no-img-element -- shop photo from the media service.
     <img src={src} alt="" onError={() => setBroken(true)} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
   ) : (
-    <span className="flex shrink-0 items-center justify-center rounded-full font-extrabold text-white" style={{ width: size, height: size, backgroundColor: GREEN, fontSize: size * 0.46 }}>
+    <span className="flex shrink-0 items-center justify-center rounded-full font-semibold text-white" style={{ width: size, height: size, backgroundColor: GREEN, fontSize: size * 0.46 }}>
       {String(name || 'S').trim()[0]?.toUpperCase() || 'S'}
     </span>
   );
@@ -179,7 +179,7 @@ function DevicePhoto({ src, icon: Icon }) {
 
 function SectionTitle({ icon: Icon, title }) {
   return (
-    <p className="mb-2 flex items-center gap-2 text-[11px] font-extrabold tracking-[0.06em]" style={{ color: NAVY }}>
+    <p className="mb-2 flex items-center gap-2 text-[11px] font-semibold tracking-[0.06em]" style={{ color: NAVY }}>
       <Icon className="h-4 w-4" style={{ color: GREEN }} strokeWidth={2.2} aria-hidden="true" />
       {title}
     </p>
@@ -190,7 +190,7 @@ function Detail({ icon: Icon, label, value }) {
   return (
     <div className="mt-2.5 flex items-start gap-2">
       <Icon className="mt-0.5 h-4 w-4 shrink-0" style={{ color: GREEN }} strokeWidth={2.2} aria-hidden="true" />
-      <span className="w-[130px] shrink-0 text-[12.5px] text-[#6B7280]">{label}</span>
+      <span className="w-[130px] shrink-0 text-[12.5px] text-pt-muted">{label}</span>
       <span className="min-w-0 flex-1 break-words text-[13px] font-bold" style={{ color: NAVY }}>
         {value}
       </span>
@@ -201,10 +201,10 @@ function Detail({ icon: Icon, label, value }) {
 function MoneyRow({ label, value, bold, color = NAVY }) {
   return (
     <div className="mt-1 flex items-center gap-3">
-      <span className={bold ? 'flex-1 text-[14px] font-extrabold' : 'flex-1 text-[13.5px] font-semibold text-[#6B7280]'} style={bold ? { color: NAVY } : undefined}>
+      <span className={bold ? 'flex-1 text-[14px] font-semibold' : 'flex-1 text-[13.5px] font-semibold text-pt-muted'} style={bold ? { color: NAVY } : undefined}>
         {label}
       </span>
-      <span className={bold ? 'text-[17px] font-extrabold' : 'text-[14px] font-extrabold'} style={{ color }}>
+      <span className={bold ? 'text-[17px] font-semibold' : 'text-[14px] font-semibold'} style={{ color }}>
         {value}
       </span>
     </div>
@@ -402,23 +402,23 @@ export default function BookingReceiptPage() {
     <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-[#F3F4F6] sm:-mx-6 sm:-my-6">
       <style>{PRINT_CSS}</style>
       {/* Header: back · Receipt · Print */}
-      <div className="receipt-no-print flex items-center gap-3 border-b border-[#E5E7EB] bg-white px-3.5 pb-3 pt-2.5">
+      <div className="receipt-no-print flex items-center gap-3 border-b border-pt-line bg-white px-3.5 pb-3 pt-2.5">
         <button
           type="button"
           onClick={() => router.back()}
           aria-label="Back"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-[#F9FAFB] text-[#111111] transition hover:bg-[#F3F4F6]"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-pt-line bg-[#F9FAFB] text-pt-ink transition hover:bg-[#F3F4F6]"
         >
           <ArrowLeft className="h-[18px] w-[18px]" aria-hidden="true" />
         </button>
-        <h1 className="min-w-0 flex-1 text-center text-[17px] font-extrabold text-[#111111]">Receipt</h1>
+        <h1 className="min-w-0 flex-1 text-center text-[17px] font-semibold text-pt-ink">Receipt</h1>
         <button
           type="button"
           onClick={() => window.print()}
           disabled={!card}
           aria-label="Print receipt"
           title="Print / Save as PDF"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C] transition hover:bg-[#C7E6EA] disabled:opacity-50"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-primary transition hover:bg-[#C7E6EA] disabled:opacity-50"
         >
           <Printer className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -428,23 +428,23 @@ export default function BookingReceiptPage() {
         {!id ? (
           <EmptyState icon={TriangleAlert} tone="muted" title="No booking selected" description="Open a booking from the Bookings list." />
         ) : loading ? (
-          <div className="h-[640px] animate-pulse rounded-2xl bg-white" />
+          <div className="h-[640px] animate-pulse rounded-xl bg-white" />
         ) : error ? (
           <ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} />
         ) : !card ? (
           <EmptyState icon={TriangleAlert} tone="muted" title="Booking not found" description="We couldn't find this booking." />
         ) : (
           <div className="lg:flex lg:items-start lg:gap-6">
-            <article id="booking-receipt" className="min-w-0 rounded-xl lg:w-[794px] lg:max-w-full lg:shrink lg:border lg:border-[#E5E7EB] lg:p-8 bg-white p-4 shadow-[0_6px_20px_rgba(17,17,17,0.06)] sm:p-5">
+            <article id="booking-receipt" className="min-w-0 rounded-xl lg:w-[794px] lg:max-w-full lg:shrink lg:border lg:border-pt-line lg:p-8 bg-white p-4 shadow-[0_6px_20px_rgba(17,17,17,0.06)] sm:p-5">
               {/* Header — shop logo + name · Service Booking Confirmed */}
               <div className="flex items-center gap-3">
                 <div className="flex min-w-0 flex-1 items-center gap-2.5">
                   <ShopLogo name={card.shopName} src={card.shopImage} size={40} />
-                  <p className="min-w-0 break-words text-[19px] font-extrabold leading-tight" style={{ color: NAVY }}>
+                  <p className="min-w-0 break-words text-pt-section font-semibold leading-tight" style={{ color: NAVY }}>
                     {card.shopName}
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2 rounded-2xl px-2.5 py-2" style={{ backgroundColor: MINT }}>
+                <div className="flex shrink-0 items-center gap-2 rounded-xl px-2.5 py-2" style={{ backgroundColor: MINT }}>
                   <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ backgroundColor: GREEN }}>
                     <Check className="h-4 w-4 text-white" strokeWidth={3} aria-hidden="true" />
                   </span>
@@ -452,7 +452,7 @@ export default function BookingReceiptPage() {
                     <span className="block text-[10.5px] font-semibold leading-tight" style={{ color: NAVY }}>
                       Service Booking
                     </span>
-                    <span className="block text-[15px] font-extrabold leading-tight" style={{ color: NAVY }}>
+                    <span className="block text-[15px] font-semibold leading-tight" style={{ color: NAVY }}>
                       Confirmed
                     </span>
                   </span>
@@ -460,27 +460,27 @@ export default function BookingReceiptPage() {
               </div>
 
               {/* Booking ID + status · booked on */}
-              <div className="mt-3.5 flex items-center gap-3 rounded-2xl border border-[#EEF1F0] bg-[#F6FBF9] px-3.5 py-2.5">
+              <div className="mt-3.5 flex items-center gap-3 rounded-xl border border-[#EEF1F0] bg-[#F6FBF9] px-3.5 py-2.5">
                 <Ticket className="h-5 w-5 shrink-0" style={{ color: GREEN }} strokeWidth={2.2} aria-hidden="true" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] text-[#6B7280]">Booking ID</p>
-                  <p className="break-all text-[16px] font-extrabold" style={{ color: NAVY }}>
+                  <p className="text-[11px] text-pt-muted">Booking ID</p>
+                  <p className="break-all text-[16px] font-semibold" style={{ color: NAVY }}>
                     {card.tid || '—'}
                   </p>
-                  {card.bookedOn ? <p className="text-[11.5px] text-[#6B7280]">Booked on {card.bookedOn}</p> : null}
+                  {card.bookedOn ? <p className="text-[11.5px] text-pt-muted">Booked on {card.bookedOn}</p> : null}
                 </div>
-                <span className="shrink-0 rounded-full px-3 py-1 text-[12px] font-extrabold" style={{ backgroundColor: MINT, color: GREEN_DARK }}>
+                <span className="shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold" style={{ backgroundColor: MINT, color: GREEN_DARK }}>
                   {card.statusLabel}
                 </span>
               </div>
 
               {/* Greeting + customer contact */}
               <p className="mt-3.5 text-[16px]" style={{ color: NAVY }}>
-                Dear <b className="font-extrabold">{card.customerName}</b>,
+                Dear <b className="font-semibold">{card.customerName}</b>,
               </p>
               <p className="mt-0.5 text-[13px] leading-[18px] text-[#374151]">
                 Your device repair booking has been successfully registered with{' '}
-                <b className="font-extrabold" style={{ color: GREEN }}>
+                <b className="font-semibold" style={{ color: GREEN }}>
                   {card.shopName}
                 </b>
                 .
@@ -495,8 +495,8 @@ export default function BookingReceiptPage() {
                     .map(([k, v]) => (
                       <span key={k} className="inline-flex items-center gap-1.5 rounded-full border border-[#EEF1F0] bg-[#F6FBF9] px-2.5 py-1">
                         <Phone className="h-3 w-3" style={{ color: GREEN }} strokeWidth={2.4} aria-hidden="true" />
-                        <span className="text-[11.5px] text-[#6B7280]">{k}</span>
-                        <span className="text-[12.5px] font-extrabold" style={{ color: NAVY }}>
+                        <span className="text-[11.5px] text-pt-muted">{k}</span>
+                        <span className="text-[12.5px] font-semibold" style={{ color: NAVY }}>
                           {v}
                         </span>
                       </span>
@@ -505,12 +505,12 @@ export default function BookingReceiptPage() {
               ) : null}
 
               {/* Device card: details + photo, repair services, delivery */}
-              <div className="mt-3.5 overflow-hidden rounded-2xl border border-[#EEF1F0]">
+              <div className="mt-3.5 overflow-hidden rounded-xl border border-[#EEF1F0]">
                 <div className="flex items-center gap-3.5 p-3.5">
                   <DevicePhoto src={card.image} icon={DeviceIcon} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-bold tracking-[0.06em] text-[#6B7280]">DEVICE</p>
-                    <p className="mt-0.5 break-words text-[18px] font-extrabold leading-tight" style={{ color: NAVY }}>
+                    <p className="text-[11px] font-bold tracking-[0.06em] text-pt-muted">DEVICE</p>
+                    <p className="mt-0.5 break-words text-pt-section font-semibold leading-tight" style={{ color: NAVY }}>
                       {card.deviceName}
                     </p>
                     {card.ramStorage || card.color ? (
@@ -533,29 +533,29 @@ export default function BookingReceiptPage() {
                   {card.lines.length ? (
                     card.lines.map((s, j) => (
                       <div key={`${s.name}-${j}`} className="mt-2 flex items-start gap-2.5 first:mt-0">
-                        <span className="mt-px flex h-[21px] w-[21px] shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold" style={{ backgroundColor: MINT, color: GREEN_DARK }}>
+                        <span className="mt-px flex h-[21px] w-[21px] shrink-0 items-center justify-center rounded-md text-[11px] font-semibold" style={{ backgroundColor: MINT, color: GREEN_DARK }}>
                           {j + 1}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="break-words text-[14px] font-extrabold" style={{ color: NAVY }}>
+                          <p className="break-words text-[14px] font-semibold" style={{ color: NAVY }}>
                             {s.name}
                           </p>
-                          {s.warranty ? <p className="text-[11.5px] text-[#6B7280]">Warranty: {s.warranty}</p> : null}
+                          {s.warranty ? <p className="text-[11.5px] text-pt-muted">Warranty: {s.warranty}</p> : null}
                         </div>
                         {s.amount != null ? (
-                          <span className="shrink-0 text-[14px] font-extrabold" style={{ color: NAVY }}>
+                          <span className="shrink-0 text-[14px] font-semibold" style={{ color: NAVY }}>
                             {inr(s.amount)}
                           </span>
                         ) : null}
                       </div>
                     ))
                   ) : (
-                    <p className="text-[13px] text-[#6B7280]">No services listed</p>
+                    <p className="text-[13px] text-pt-muted">No services listed</p>
                   )}
                   {card.serviceCharge > 0 ? (
                     <div className="mt-2 flex items-center">
-                      <span className="ml-[31px] flex-1 text-[13.5px] font-semibold text-[#6B7280]">Service Charge</span>
-                      <span className="text-[14px] font-extrabold" style={{ color: NAVY }}>
+                      <span className="ml-[31px] flex-1 text-[13.5px] font-semibold text-pt-muted">Service Charge</span>
+                      <span className="text-[14px] font-semibold" style={{ color: NAVY }}>
                         {inr(card.serviceCharge)}
                       </span>
                     </div>
@@ -568,10 +568,10 @@ export default function BookingReceiptPage() {
                 <div className="flex items-center gap-2.5 px-3.5 py-2.5" style={{ backgroundColor: MINT }}>
                   <CalendarClock className="h-5 w-5 shrink-0" style={{ color: GREEN_DARK }} strokeWidth={2.2} aria-hidden="true" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-extrabold tracking-[0.06em]" style={{ color: GREEN_DARK }}>
+                    <p className="text-[11px] font-semibold tracking-[0.06em]" style={{ color: GREEN_DARK }}>
                       ESTIMATED DELIVERY DATE &amp; TIME
                     </p>
-                    <p className="text-[16px] font-extrabold" style={{ color: NAVY }}>
+                    <p className="text-[16px] font-semibold" style={{ color: NAVY }}>
                       {card.delivery || 'To Be Confirmed'}
                     </p>
                   </div>
@@ -579,7 +579,7 @@ export default function BookingReceiptPage() {
               </div>
 
               {/* Payment summary */}
-              <div className="mt-3.5 rounded-2xl border border-[#EEF1F0] px-3.5 py-3">
+              <div className="mt-3.5 rounded-xl border border-[#EEF1F0] px-3.5 py-3">
                 <SectionTitle icon={Wallet} title="PAYMENT SUMMARY" />
                 <MoneyRow label="Estimated Repair Total" value={inr(card.total)} />
                 <MoneyRow label="Amount Paid" value={inr(card.paid)} />
@@ -588,11 +588,11 @@ export default function BookingReceiptPage() {
               </div>
 
               {/* Shop contact */}
-              <div className="mt-3.5 flex items-center gap-3 rounded-2xl border border-[#EEF1F0] px-3.5 py-3">
+              <div className="mt-3.5 flex items-center gap-3 rounded-xl border border-[#EEF1F0] px-3.5 py-3">
                 <ShopLogo name={card.shopName} src={card.shopImage} size={38} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] text-[#6B7280]">Shop Contact</p>
-                  <p className="break-words text-[14px] font-extrabold" style={{ color: NAVY }}>
+                  <p className="text-[11px] text-pt-muted">Shop Contact</p>
+                  <p className="break-words text-[14px] font-semibold" style={{ color: NAVY }}>
                     {card.shopName}
                   </p>
                 </div>
@@ -600,28 +600,28 @@ export default function BookingReceiptPage() {
                   <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ backgroundColor: GREEN }}>
                     <Phone className="h-3.5 w-3.5 text-white" strokeWidth={2.4} aria-hidden="true" />
                   </span>
-                  <span className="text-[15px] font-extrabold" style={{ color: NAVY }}>
+                  <span className="text-[15px] font-semibold" style={{ color: NAVY }}>
                     {card.shopPhone}
                   </span>
                 </span>
               </div>
 
               {/* Footer — thank you (dark green) · Powered by NearGFix (white, curved) */}
-              <div className="relative mt-3.5 flex h-[62px] items-center overflow-hidden rounded-2xl" style={{ backgroundColor: GREEN_DARK }}>
+              <div className="relative mt-3.5 flex h-[62px] items-center overflow-hidden rounded-xl" style={{ backgroundColor: GREEN_DARK }}>
                 <Handshake className="ml-3.5 h-6 w-6 shrink-0 text-white" strokeWidth={1.8} aria-hidden="true" />
                 <div className="ml-2.5 mr-[150px] min-w-0 flex-1">
                   <p className="truncate text-[13px] text-white">
-                    Thank you for choosing <b className="font-extrabold">{card.shopName}</b>!
+                    Thank you for choosing <b className="font-semibold">{card.shopName}</b>!
                   </p>
                   <p className="text-[11.5px] text-white/90">Your trust means a lot to us. 💚</p>
                 </div>
                 <span className="absolute bottom-0 right-0 top-0 w-[150px] rounded-tl-[52px]" style={{ backgroundColor: GREEN }} aria-hidden="true" />
                 <span className="absolute bottom-0 right-0 top-0 flex w-[142px] flex-col items-center justify-center rounded-tl-[52px] bg-white pl-2">
-                  <span className="text-[10px] text-[#6B7280]">Powered by</span>
+                  <span className="text-[10px] text-pt-muted">Powered by</span>
                   <span className="mt-0.5 flex items-center gap-1">
                     {/* eslint-disable-next-line @next/next/no-img-element -- static brand logo. */}
                     <img src="/logo.png" alt="" className="h-5 w-5 object-contain" />
-                    <span className="text-[16px] font-extrabold" style={{ color: NAVY }}>
+                    <span className="text-[16px] font-semibold" style={{ color: NAVY }}>
                       NearGFix
                     </span>
                   </span>
@@ -632,32 +632,32 @@ export default function BookingReceiptPage() {
             {shareOpen && card ? (
               <div className="receipt-no-print fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4" onClick={() => setShareOpen(false)}>
                 <div className="w-full max-w-md rounded-t-2xl bg-white p-5 sm:rounded-xl" onClick={(e) => e.stopPropagation()}>
-                  <p className="text-[16px] font-extrabold text-[#111111]">Share to WhatsApp</p>
-                  <p className="mt-0.5 text-xs text-[#6B7280]">Pick the number to send the booking receipt to.</p>
+                  <p className="text-[16px] font-semibold text-pt-ink">Share to WhatsApp</p>
+                  <p className="mt-0.5 text-xs text-pt-muted">Pick the number to send the booking receipt to.</p>
                   <div className="mt-4 space-y-2">
                     {[['Mobile Number', card.customerPhone], ['Alternative Mobile Number', card.altPhone]].filter(([, v]) => String(v || '').replace(/\D/g, '').length >= 10).map(([k, v]) => (
-                      <button key={k} type="button" onClick={() => sendWhatsApp(v)} className="flex w-full items-center gap-3 rounded-xl border border-[#E5E7EB] p-3 text-left hover:border-[#035C6C] hover:bg-[#E5F3F5]">
-                        <Phone className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />
-                        <span className="flex-1"><span className="block text-[11.5px] text-[#6B7280]">{k}</span><span className="block text-[14px] font-extrabold text-[#111111]">{v}</span></span>
-                        <span className="text-xs font-bold text-[#035C6C]">Send</span>
+                      <button key={k} type="button" onClick={() => sendWhatsApp(v)} className="flex w-full items-center gap-3 rounded-xl border border-pt-line p-3 text-left hover:border-pt-primary hover:bg-pt-tint">
+                        <Phone className="h-4 w-4 text-pt-primary" aria-hidden="true" />
+                        <span className="flex-1"><span className="block text-[11.5px] text-pt-muted">{k}</span><span className="block text-[14px] font-semibold text-pt-ink">{v}</span></span>
+                        <span className="text-xs font-bold text-pt-primary">Send</span>
                       </button>
                     ))}
                     <div className="flex gap-2">
                       <input value={otherNumber} onChange={(e) => setOtherNumber(e.target.value.replace(/\D/g, '').slice(0, 10))} inputMode="numeric" placeholder="Other 10-digit number"
-                        className="h-11 flex-1 rounded-xl border border-[#E5E7EB] px-3 text-sm outline-none focus:border-[#035C6C]" />
-                      <button type="button" disabled={!/^[6-9]\d{9}$/.test(otherNumber)} onClick={() => sendWhatsApp(otherNumber)} className="rounded-xl bg-[#035C6C] px-4 text-sm font-bold text-white disabled:opacity-50">Send</button>
+                        className="h-11 flex-1 rounded-xl border border-pt-line px-3 text-sm outline-none focus:border-pt-primary" />
+                      <button type="button" disabled={!/^[6-9]\d{9}$/.test(otherNumber)} onClick={() => sendWhatsApp(otherNumber)} className="rounded-xl bg-pt-primary px-4 text-sm font-bold text-white disabled:opacity-50">Send</button>
                     </div>
                   </div>
-                  <button type="button" onClick={() => setShareOpen(false)} className="mt-4 w-full rounded-xl border border-[#E5E7EB] py-2.5 text-sm font-bold text-[#111111] hover:bg-[#F3F4F6]">Cancel</button>
+                  <button type="button" onClick={() => setShareOpen(false)} className="mt-4 w-full rounded-xl border border-pt-line py-2.5 text-sm font-bold text-pt-ink hover:bg-[#F3F4F6]">Cancel</button>
                 </div>
               </div>
             ) : null}
             {/* Actions: Share to WhatsApp · Print · QR Print */}
-            <div className="receipt-no-print mt-3 space-y-2.5 lg:sticky lg:top-4 lg:mt-0 lg:w-[280px] lg:shrink-0 lg:rounded-xl lg:border lg:border-[#E5E7EB] lg:bg-white lg:p-4 lg:shadow-[0_1px_6px_rgba(5,54,110,0.06)]">
+            <div className="receipt-no-print mt-3 space-y-2.5 lg:sticky lg:top-4 lg:mt-0 lg:w-[280px] lg:shrink-0 lg:rounded-xl lg:border lg:border-pt-line lg:bg-white lg:p-4 lg:shadow-[0_1px_6px_rgba(5,54,110,0.06)]">
               <button
                 type="button"
                 onClick={shareWhatsApp}
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#035C6C] px-5 text-[14.5px] font-bold text-white transition hover:bg-[#024A57]"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-pt-primary px-5 text-[14.5px] font-bold text-white transition hover:bg-pt-primary-hover"
               >
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
                   <path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.62.71.23 1.36.2 1.87.12.57-.08 1.75-.71 2-1.4.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.5h-.01a9.4 9.4 0 0 1-4.8-1.31l-.34-.2-3.57.93.95-3.48-.22-.36a9.4 9.4 0 0 1-1.44-5.02c0-5.2 4.23-9.43 9.44-9.43 2.52 0 4.89.98 6.67 2.77a9.37 9.37 0 0 1 2.76 6.67c0 5.2-4.24 9.43-9.44 9.43m8.03-17.46A11.3 11.3 0 0 0 12.05.7C5.8.7.7 5.79.7 12.05c0 2 .52 3.95 1.52 5.67L.6 23.3l5.72-1.5a11.3 11.3 0 0 0 5.72 1.46h.01c6.25 0 11.35-5.1 11.35-11.35 0-3.03-1.18-5.88-3.32-8.02" />
@@ -668,14 +668,14 @@ export default function BookingReceiptPage() {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] bg-white text-[13.5px] font-extrabold text-[#035C6C] transition hover:bg-[#E5F3F5]"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border-[1.5px] border-pt-primary bg-white text-[13.5px] font-semibold text-pt-primary transition hover:bg-pt-tint"
                 >
                   <Printer className="h-4 w-4" aria-hidden="true" />
                   Print
                 </button>
                 <Link
                   href={`/shop-home/services/bookings/view/qr/?id=${encodeURIComponent(booking?.id || id)}`}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#B45309] bg-[#FFF0D2] text-[13.5px] font-extrabold text-[#B45309] transition hover:brightness-95"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#B45309] bg-[#FFF0D2] text-[13.5px] font-semibold text-[#B45309] transition hover:brightness-95"
                 >
                   <QrCode className="h-4 w-4" aria-hidden="true" />
                   QR Print

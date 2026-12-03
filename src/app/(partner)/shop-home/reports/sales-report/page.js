@@ -92,10 +92,10 @@ export default function SalesReportPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E5F3F5] text-[#035C6C]"><BarChart3 className="h-7 w-7" aria-hidden="true" /></span>
+          <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-pt-tint text-pt-primary"><BarChart3 className="h-7 w-7" aria-hidden="true" /></span>
           <div>
-            <h1 className="text-[26px] font-extrabold text-[#111111] sm:text-[30px]">Sales Report</h1>
-            <p className="text-[14px] text-[#475467]">Completed sales and device purchases.</p>
+            <h1 className="text-pt-title font-semibold text-pt-ink sm:text-[30px]">Sales Report</h1>
+            <p className="text-pt-body text-pt-muted">Completed sales and device purchases.</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -105,17 +105,17 @@ export default function SalesReportPage() {
         </div>
       </div>
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
-      {notes.length ? <p className="rounded-2xl bg-amber-50 px-4 py-2.5 text-[13px] text-amber-800">{notes.join(' · ')}</p> : null}
+      {notes.length ? <p className="rounded-xl bg-amber-50 px-4 py-2.5 text-pt-label text-amber-800">{notes.join(' · ')}</p> : null}
 
       <div className="flex flex-wrap items-center gap-2">
         {PRESETS.map((p) => (
-          <button key={p.key} type="button" aria-pressed={preset === p.key} onClick={() => setPreset(p.key)} className={cx('rounded-2xl border px-4 py-2 text-[13.5px]', preset === p.key ? 'border-[#035C6C] bg-[#035C6C] font-bold text-white' : 'border-[#ECECEC] bg-white font-semibold text-[#111111] hover:bg-[#F3F3F3]')}>{p.label}</button>
+          <button key={p.key} type="button" aria-pressed={preset === p.key} onClick={() => setPreset(p.key)} className={cx('rounded-xl border px-4 py-2 text-[13.5px]', preset === p.key ? 'border-pt-primary bg-pt-primary font-bold text-white' : 'border-pt-line bg-white font-semibold text-pt-ink hover:bg-[#F3F3F3]')}>{p.label}</button>
         ))}
         {preset === 'CUSTOM' ? (
           <span className="flex flex-wrap items-center gap-2">
-            <input type="date" aria-label="From" value={custom.from} max={custom.to || ymd(new Date())} onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))} className="h-10 rounded-xl border border-[#ECECEC] px-3 text-sm" />
-            <span className="text-[#666666]">to</span>
-            <input type="date" aria-label="To" value={custom.to} min={custom.from} max={ymd(new Date())} onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} className="h-10 rounded-xl border border-[#ECECEC] px-3 text-sm" />
+            <input type="date" aria-label="From" value={custom.from} max={custom.to || ymd(new Date())} onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))} className="h-10 rounded-xl border border-pt-line px-3 text-sm" />
+            <span className="text-pt-muted">to</span>
+            <input type="date" aria-label="To" value={custom.to} min={custom.from} max={ymd(new Date())} onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} className="h-10 rounded-xl border border-pt-line px-3 text-sm" />
           </span>
         ) : null}
       </div>
@@ -127,42 +127,42 @@ export default function SalesReportPage() {
           ['Net (sales − purchases)', rupees(t.net), 'Cash in minus cash out'],
           ['Average sale', t.salesCount ? rupees(Math.round(t.salesAmount / t.salesCount)) : '—', 'Per completed order'],
         ].map(([k, v, s]) => (
-          <div key={k} className="rounded-2xl border border-[#ECECEC] bg-white p-4">
-            <p className="text-[13px] font-semibold text-[#6B7280]">{k}</p>
-            <p className="text-[22px] font-extrabold text-[#111111]">{data ? v : '—'}</p>
-            <p className="text-[12px] text-[#6B7280]">{s}</p>
+          <div key={k} className="rounded-xl border border-pt-line bg-white p-4">
+            <p className="text-pt-label font-semibold text-pt-muted">{k}</p>
+            <p className="text-pt-title font-semibold text-pt-ink">{data ? v : '—'}</p>
+            <p className="text-pt-meta text-pt-muted">{s}</p>
           </div>
         ))}
       </div>
 
       {data === null ? (
-        <div className="h-48 animate-pulse rounded-3xl bg-[#F8F8F8]" />
+        <div className="h-48 animate-pulse rounded-xl bg-pt-page" />
       ) : !rows.length ? (
-        <div className="rounded-3xl border border-[#ECECEC] bg-[#F8F8F8]"><EmptyState icon={BarChart3} title="No completed transactions in this period" description="Completed buyer orders and device purchases appear here." /></div>
+        <div className="rounded-xl border border-pt-line bg-white"><EmptyState icon={BarChart3} title="No completed transactions in this period" description="Completed buyer orders and device purchases appear here." /></div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-[#ECECEC] bg-white">
+        <div className="overflow-x-auto rounded-xl border border-pt-line bg-white">
           <table className="w-full min-w-[760px] text-[13.5px]">
-            <thead className="bg-[#F8F8F8] text-left text-[12.5px] text-[#666666]">
+            <thead className="bg-pt-page text-left text-[12.5px] text-pt-muted">
               <tr>{['Type', 'Reference', 'Date', 'Item', 'Qty', 'Channel', 'Payment'].map((h) => <th key={h} className="px-4 py-2.5 font-semibold">{h}</th>)}<th className="px-4 py-2.5 text-right font-semibold">Amount</th></tr>
             </thead>
             <tbody className="divide-y divide-[#ECECEC]">
               {rows.map((r) => (
                 <tr key={`${r.kind}-${r.id}`}>
                   <td className="px-4 py-2.5"><span className={cx('rounded-full px-2 py-0.5 text-[11.5px] font-bold', r.kind === 'SALE' ? 'bg-[#E3F6EA] text-[#15803D]' : 'bg-[#E0F2FE] text-[#0369A1]')}>{r.kind === 'SALE' ? 'Sale' : 'Purchase'}</span></td>
-                  <td className="px-4 py-2.5"><Link href={r.kind === 'SALE' ? `/shop-home/sell/orders/view?id=${encodeURIComponent(r.id)}` : `/shop-home/buy/orders/view?id=${encodeURIComponent(r.id)}`} className="font-semibold text-[#035C6C]">#{r.ref}</Link></td>
-                  <td className="px-4 py-2.5 text-[#475467]">{fmtDateTime(r.date)}</td>
-                  <td className="px-4 py-2.5 font-semibold text-[#111111]">{r.item}</td>
+                  <td className="px-4 py-2.5"><Link href={r.kind === 'SALE' ? `/shop-home/sell/orders/view?id=${encodeURIComponent(r.id)}` : `/shop-home/buy/orders/view?id=${encodeURIComponent(r.id)}`} className="font-semibold text-pt-primary">#{r.ref}</Link></td>
+                  <td className="px-4 py-2.5 text-pt-muted">{fmtDateTime(r.date)}</td>
+                  <td className="px-4 py-2.5 font-semibold text-pt-ink">{r.item}</td>
                   <td className="px-4 py-2.5">{r.qty}</td>
                   <td className="px-4 py-2.5">{r.channel}</td>
                   <td className="px-4 py-2.5">{r.payment}</td>
-                  <td className={cx('px-4 py-2.5 text-right font-bold', r.kind === 'SALE' ? 'text-[#111111]' : 'text-[#0369A1]')}>{r.kind === 'PURCHASE' ? '−' : ''}{rupees(r.amount)}</td>
+                  <td className={cx('px-4 py-2.5 text-right font-bold', r.kind === 'SALE' ? 'text-pt-ink' : 'text-[#0369A1]')}>{r.kind === 'PURCHASE' ? '−' : ''}{rupees(r.amount)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-      <p className="text-[12px] text-[#6B7280]">Dates are each order’s last update (the completing step); the order APIs do not return a separate completion time. Confirmed enquiry deals create no order and are not included.</p>
+      <p className="text-pt-meta text-pt-muted">Dates are each order’s last update (the completing step); the order APIs do not return a separate completion time. Confirmed enquiry deals create no order and are not included.</p>
     </div>
   );
 }

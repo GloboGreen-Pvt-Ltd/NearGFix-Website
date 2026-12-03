@@ -19,11 +19,11 @@ import { fmtDateTime } from '@/lib/sellOrders';
 
 function Section({ title, rows }) {
   return (
-    <section className="border-t border-dashed border-[#D0D5DD] py-3">
-      <h2 className="mb-1.5 text-[12px] font-bold uppercase tracking-widest text-[#666666]">{title}</h2>
-      <dl className="grid grid-cols-2 gap-y-1 text-[13.5px]">
+    <section className="border-t border-dashed border-pt-line py-3">
+      <h2 className="mb-1.5 text-pt-meta font-bold uppercase tracking-widest text-pt-muted">{title}</h2>
+      <dl className="grid grid-cols-2 gap-y-1 text-pt-body">
         {rows.filter(([, v]) => v != null && v !== '').map(([k, v]) => (
-          <div key={k} className="contents"><dt className="text-[#666666]">{k}</dt><dd className="text-right font-semibold text-[#111111]">{v}</dd></div>
+          <div key={k} className="contents"><dt className="text-pt-muted">{k}</dt><dd className="text-right font-semibold text-pt-ink">{v}</dd></div>
         ))}
       </dl>
     </section>
@@ -40,7 +40,7 @@ export default function PurchaseReceiptPage() {
   }, [id]);
 
   if (error) return <ErrorBanner message={error} />;
-  if (!p) return <div className="h-64 animate-pulse rounded-3xl bg-[#F8F8F8]" />;
+  if (!p) return <div className="h-64 animate-pulse rounded-xl bg-pt-page" />;
   const back = `/shop-home/buy/orders/view?id=${encodeURIComponent(p.id)}`;
   if (!receiptEligible(p)) {
     return (
@@ -54,14 +54,14 @@ export default function PurchaseReceiptPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-        <Link href={back} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#035C6C]"><ArrowLeft className="h-4 w-4" />Purchase</Link>
+        <Link href={back} className="inline-flex items-center gap-1.5 text-pt-body font-semibold text-pt-primary"><ArrowLeft className="h-4 w-4" />Purchase</Link>
         <button type="button" className={BTN_PRIMARY} onClick={() => window.print()}><Printer className="h-4 w-4" />Print / Save PDF</button>
       </div>
-      <article className="mx-auto max-w-xl rounded-3xl border border-[#ECECEC] bg-white p-6 print:border-0 print:p-0">
+      <article className="mx-auto max-w-xl rounded-xl border border-pt-line bg-white p-6 print:border-0 print:p-0">
         <header className="pb-3 text-center">
-          <p className="text-[20px] font-extrabold text-[#035C6C]">NearGFix</p>
-          <p className="text-[13px] font-bold uppercase tracking-widest text-[#111111]">Purchase Receipt</p>
-          <p className="mt-1 text-[12.5px] text-[#475467]">Receipt No. {receiptNo(p)} · {fmtDateTime(p.completedAt || pay.paidAt)}</p>
+          <p className="text-pt-section font-semibold text-pt-primary">NearGFix</p>
+          <p className="text-pt-label font-bold uppercase tracking-widest text-pt-ink">Purchase Receipt</p>
+          <p className="mt-1 text-pt-meta text-pt-muted">Receipt No. {receiptNo(p)} · {fmtDateTime(p.completedAt || pay.paidAt)}</p>
         </header>
         <Section title="Seller Details" rows={[['Name', p.customer?.name || '—'], ['Phone', p.customer?.phone]]} />
         <Section
@@ -86,8 +86,8 @@ export default function PurchaseReceiptPage() {
             ['Inventory ref.', p.inventory?.sku],
           ]}
         />
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-[14px] font-bold text-[#15803D]"><CheckCircle2 className="h-4 w-4" />Purchase Completed</p>
-        <p className="mt-4 text-center text-[11.5px] text-[#98A2B3]">Computer-generated receipt from the NearGFix Partner portal. Not a tax invoice.</p>
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-pt-body font-bold text-pt-success"><CheckCircle2 className="h-4 w-4" />Purchase Completed</p>
+        <p className="mt-4 text-center text-pt-meta text-[#98A2B3]">Computer-generated receipt from the NearGFix Partner portal. Not a tax invoice.</p>
       </article>
     </div>
   );

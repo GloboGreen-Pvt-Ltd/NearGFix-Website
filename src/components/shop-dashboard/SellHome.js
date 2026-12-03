@@ -79,12 +79,12 @@ function SellBanner({ banners, startHref, onBroken }) {
       />
     </div>
   ));
-  const frame = 'grid overflow-hidden rounded-[20px] border border-[#ECECEC] bg-[#F8F8F8]';
+  const frame = 'grid overflow-hidden rounded-xl border border-pt-line bg-pt-page';
 
   return (
     <section aria-label="Sell offers" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       {startHref ? (
-        <Link href={startHref} aria-label="Start selling" className={cx(frame, 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] focus-visible:ring-offset-2')}>
+        <Link href={startHref} aria-label="Start selling" className={cx(frame, 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2')}>
           {slides}
         </Link>
       ) : (
@@ -99,7 +99,7 @@ function SellBanner({ banners, startHref, onBroken }) {
               onClick={() => setIndex(i)}
               aria-label={`Show banner ${i + 1} of ${count}`}
               aria-current={i === current ? 'true' : undefined}
-              className={cx('h-1.5 rounded-full transition-all', i === current ? 'w-[18px] bg-[#035C6C]' : 'w-1.5 bg-[#ECECEC] hover:bg-[#98A2B3]')}
+              className={cx('h-1.5 rounded-full transition-all', i === current ? 'w-[18px] bg-pt-primary' : 'w-1.5 bg-pt-line hover:bg-[#98A2B3]')}
             />
           ))}
         </div>
@@ -113,14 +113,14 @@ function SellBanner({ banners, startHref, onBroken }) {
 /** The app's built-in Sell banner (shown until an admin "Sell" banner exists). */
 function AppBanner() {
   return (
-    <Link href={START_HREF} aria-label="Start selling" className="relative flex min-h-[168px] items-center overflow-hidden rounded-[22px] bg-[#035C6C] p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] focus-visible:ring-offset-2 sm:min-h-[220px] sm:p-8 lg:min-h-[260px] lg:px-14">
-      <span aria-hidden="true" className="absolute -right-[60px] -top-[40px] h-[240px] w-[240px] rounded-full bg-[#01AC77]/35 sm:h-[340px] sm:w-[340px] lg:right-[2%] lg:h-[420px] lg:w-[420px]" />
+    <Link href={START_HREF} aria-label="Start selling" className="relative flex min-h-[168px] items-center overflow-hidden rounded-[22px] bg-pt-primary p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2 sm:min-h-[220px] sm:p-8 lg:min-h-[260px] lg:px-14">
+      <span aria-hidden="true" className="absolute -right-[60px] -top-[40px] h-[240px] w-[240px] rounded-full bg-pt-success/35 sm:h-[340px] sm:w-[340px] lg:right-[2%] lg:h-[420px] lg:w-[420px]" />
       <span aria-hidden="true" className="absolute -bottom-[80px] right-[18%] h-[180px] w-[180px] rounded-full bg-white/5 lg:h-[260px] lg:w-[260px]" />
       <span className="relative z-10 min-w-0 flex-1">
-        <span className="block text-[22px] font-extrabold leading-[1.2] text-white sm:text-[32px] lg:text-[44px]">Buy &amp; Sell</span>
-        <span className="block text-[22px] font-extrabold leading-[1.2] text-white sm:text-[32px] lg:text-[44px]">with <span className="text-[#5BE3A8]">NearGFix</span></span>
+        <span className="block text-[22px] font-semibold leading-[1.2] text-white sm:text-[32px] lg:text-[44px]">Buy &amp; Sell</span>
+        <span className="block text-[22px] font-semibold leading-[1.2] text-white sm:text-[32px] lg:text-[44px]">with <span className="text-[#5BE3A8]">NearGFix</span></span>
         <span className="mt-1.5 block text-[11.5px] leading-snug text-white/90 sm:text-[15px] lg:text-[18px]">List Devices, Manage Orders &amp; Deliver to Customers</span>
-        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[12.5px] font-extrabold text-[#111111] sm:mt-5 sm:px-6 sm:py-3 sm:text-[16px] lg:text-[20px]">
+        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[12.5px] font-semibold text-pt-ink sm:mt-5 sm:px-6 sm:py-3 sm:text-[16px] lg:text-[20px]">
           Start Selling <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
         </span>
       </span>
@@ -131,17 +131,17 @@ function AppBanner() {
 }
 
 const STATUS = {
-  ACTIVE: { label: 'Active', cls: 'bg-[#01AC77]', check: true },
-  RESERVED: { label: 'Reserved', cls: 'bg-[#035C6C]' },
-  ORDER: { label: 'Reserved', cls: 'bg-[#035C6C]' },
-  SOLD: { label: 'Sold', cls: 'bg-[#111111]' },
-  COMPLETED: { label: 'Sold', cls: 'bg-[#111111]' },
-  DRAFT: { label: 'Draft', cls: 'bg-[#666666]' },
-  INACTIVE: { label: 'Inactive', cls: 'bg-[#666666]' },
+  ACTIVE: { label: 'Active', cls: 'bg-pt-success', check: true },
+  RESERVED: { label: 'Reserved', cls: 'bg-pt-primary' },
+  ORDER: { label: 'Reserved', cls: 'bg-pt-primary' },
+  SOLD: { label: 'Sold', cls: 'bg-pt-ink' },
+  COMPLETED: { label: 'Sold', cls: 'bg-pt-ink' },
+  DRAFT: { label: 'Draft', cls: 'bg-pt-muted' },
+  INACTIVE: { label: 'Inactive', cls: 'bg-pt-muted' },
 };
 const statusOf = (s) => {
   const k = String(s || 'ACTIVE').toUpperCase();
-  return STATUS[k] || { label: k.charAt(0) + k.slice(1).toLowerCase().replace(/_/g, ' '), cls: 'bg-[#666666]' };
+  return STATUS[k] || { label: k.charAt(0) + k.slice(1).toLowerCase().replace(/_/g, ' '), cls: 'bg-pt-muted' };
 };
 const conditionLine = (p) => p.conditionLabel || [p.storageLabel, p.ramLabel, p.color].filter(Boolean).join(' · ');
 
@@ -151,13 +151,13 @@ function RecentCard({ p }) {
   const name = listingName(p);
   const cond = conditionLine(p);
   return (
-    <Link href="/shop-home/sell/my-listings" className="flex min-w-0 items-center gap-3 rounded-[18px] border border-[#ECECEC] bg-white p-2.5 shadow-[0_2px_10px_rgba(3,92,108,0.06)] transition hover:border-[#035C6C]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] sm:gap-4">
-      <span className="relative flex aspect-[5/3] w-[42%] max-w-[250px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-[#F8F8F8]">
+    <Link href="/shop-home/sell/my-listings" className="flex min-w-0 items-center gap-3 rounded-xl border border-pt-line bg-white p-2.5 shadow-[0_2px_10px_rgba(3,92,108,0.06)] transition hover:border-pt-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary sm:gap-4">
+      <span className="relative flex aspect-[5/3] w-[42%] max-w-[250px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-pt-page">
         {p.image && !broken ? (
           // eslint-disable-next-line @next/next/no-img-element -- listing photo.
           <img src={p.image} alt="" loading="lazy" onError={() => setBroken(true)} className="h-full w-full object-cover" />
         ) : (
-          <Package className="h-8 w-8 text-[#035C6C]/60" aria-hidden="true" />
+          <Package className="h-8 w-8 text-pt-primary/60" aria-hidden="true" />
         )}
         <span className={cx('absolute left-2 top-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white sm:text-[12.5px]', st.cls)}>
           {st.check ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
@@ -165,9 +165,9 @@ function RecentCard({ p }) {
         </span>
       </span>
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 text-[14px] font-extrabold leading-snug text-[#111111] sm:text-[16px]" title={name}>{name}</span>
-        {cond ? <span className="mt-0.5 block truncate text-[12px] text-[#666666] sm:text-[14px]">{cond}</span> : null}
-        <span className="mt-1 block truncate text-[17px] font-extrabold text-[#035C6C] sm:text-[20px]">{formatPrice(p.price)}</span>
+        <span className="line-clamp-2 text-[14px] font-semibold leading-snug text-pt-ink sm:text-[16px]" title={name}>{name}</span>
+        {cond ? <span className="mt-0.5 block truncate text-[12px] text-pt-muted sm:text-[14px]">{cond}</span> : null}
+        <span className="mt-1 block truncate text-[17px] font-semibold text-pt-primary sm:text-[20px]">{formatPrice(p.price)}</span>
       </span>
     </Link>
   );
@@ -211,8 +211,8 @@ export default function SellHome() {
   return (
     <div className="w-full space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-6">
       <header>
-        <h1 className="text-[24px] font-extrabold tracking-tight text-[#111111] sm:text-[30px]">Sell</h1>
-        {shopName ? <p className="text-[14px] text-[#666666] sm:text-[16px]">{shopName}</p> : null}
+        <h1 className="text-pt-title text-pt-ink">Sell</h1>
+        {shopName ? <p className="text-[14px] text-pt-muted sm:text-[16px]">{shopName}</p> : null}
       </header>
 
       {banners === null ? (
@@ -228,11 +228,11 @@ export default function SellHome() {
       <section aria-labelledby="sell-recent-title">
         <div className="mb-3 flex items-end justify-between gap-3">
           <div className="min-w-0">
-            <h2 id="sell-recent-title" className="text-[18px] font-extrabold tracking-tight text-[#111111] sm:text-[22px]">Recent Listings</h2>
-            <p className="text-[12.5px] text-[#666666] sm:text-[14px]">Devices and parts you&apos;ve listed</p>
+            <h2 id="sell-recent-title" className="text-[18px] font-semibold tracking-tight text-pt-ink sm:text-[22px]">Recent Listings</h2>
+            <p className="text-[12.5px] text-pt-muted sm:text-[14px]">Devices and parts you&apos;ve listed</p>
           </div>
           {recent.length ? (
-            <Link href="/shop-home/sell/my-listings" className="inline-flex shrink-0 items-center gap-0.5 text-[14px] font-extrabold text-[#035C6C] sm:text-[16px]">
+            <Link href="/shop-home/sell/my-listings" className="inline-flex shrink-0 items-center gap-0.5 text-[14px] font-semibold text-pt-primary sm:text-[16px]">
               See All <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           ) : null}
@@ -241,12 +241,12 @@ export default function SellHome() {
           <ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} />
         ) : listings === null ? (
           <div className={RECENT_GRID} aria-hidden="true">
-            {[0, 1, 2].map((i) => <div key={i} className="h-[128px] animate-pulse rounded-[18px] bg-[#F3F3F3]" />)}
+            {[0, 1, 2].map((i) => <div key={i} className="h-[128px] animate-pulse rounded-xl bg-[#F3F3F3]" />)}
           </div>
         ) : recent.length ? (
           <div className={RECENT_GRID}>{recent.map((p) => <RecentCard key={p.id} p={p} />)}</div>
         ) : (
-          <div className="rounded-[18px] border border-[#ECECEC] bg-[#F8F8F8]">
+          <div className="rounded-xl border border-pt-line bg-pt-page">
             <EmptyState icon={Package} tone="muted" title="No listings yet" description="Tap Add Listing to list your first device or part." />
           </div>
         )}

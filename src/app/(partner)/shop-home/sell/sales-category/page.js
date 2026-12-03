@@ -40,9 +40,9 @@ const ICONS = {
 };
 
 const WHY = [
-  { icon: ShieldCheck, tone: 'bg-[#E5F3F5] text-[#035C6C]', title: 'Verified buyers in your area', sub: 'We connect you with trusted, local buyers' },
-  { icon: Award, tone: 'bg-[#FEF3C7] text-[#B45309]', title: 'Get paid quickly & safely', sub: 'Secure payments with instant transfers' },
-  { icon: Rocket, tone: 'bg-[#E5F3F5] text-[#035C6C]', title: 'Listing live in under a minute', sub: 'A few simple steps and you are done' },
+  { icon: ShieldCheck, tone: 'bg-pt-tint text-pt-primary', title: 'Verified buyers in your area', sub: 'We connect you with trusted, local buyers' },
+  { icon: Award, tone: 'bg-pt-warning-bg text-pt-warning', title: 'Get paid quickly & safely', sub: 'Secure payments with instant transfers' },
+  { icon: Rocket, tone: 'bg-pt-tint text-pt-primary', title: 'Listing live in under a minute', sub: 'A few simple steps and you are done' },
 ];
 
 export default function SalesCategoryPage() {
@@ -80,28 +80,28 @@ export default function SalesCategoryPage() {
 
   return (
     <SellShell {...shell}>
-      <div className="flex items-center gap-3 rounded-2xl border border-[#C7E6EA] bg-[#E5F3F5] px-3.5 py-2.5">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#035C6C]">
+      <div className="flex items-center gap-3 rounded-xl border border-[#C7E6EA] bg-pt-tint px-3.5 py-2.5">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-pt-primary">
           <Zap className="h-4 w-4" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="text-[13.5px] font-extrabold text-[#024A57]">Zero commission on first 10 listings</p>
-          <p className="text-[12.5px] text-[#666666]">List more, sell more – we only win when you do!</p>
+          <p className="text-[13.5px] font-semibold text-pt-primary-hover">Zero commission on first 10 listings</p>
+          <p className="text-[12.5px] text-pt-muted">List more, sell more – we only win when you do!</p>
         </div>
       </div>
 
       <button
         type="button"
         onClick={() => router.back()}
-        className="flex w-full items-center gap-3 rounded-2xl border border-[#ECECEC] bg-white p-3 text-left transition hover:border-[#D0D5DD]"
+        className="flex w-full items-center gap-3 rounded-xl border border-pt-line bg-white p-3 text-left transition hover:border-[#D0D5DD]"
         aria-label={`Selected ${model.name}. Change model`}
       >
-        <SellThumb src={model.imageUrl} fallbackIcon={DeviceIcon} className="h-14 w-14 rounded-xl bg-[#E5F3F5] p-1" iconClassName="h-6 w-6" />
+        <SellThumb src={model.imageUrl} fallbackIcon={DeviceIcon} className="h-14 w-14 rounded-xl bg-pt-tint p-1" iconClassName="h-6 w-6" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[10.5px] font-extrabold uppercase tracking-wider text-[#024A57]">Selected</span>
-          <span className="block truncate text-[15px] font-extrabold text-[#111111]">{model.name}</span>
+          <span className="block text-[10.5px] font-semibold uppercase tracking-wider text-pt-primary-hover">Selected</span>
+          <span className="block truncate text-[15px] font-semibold text-pt-ink">{model.name}</span>
           {category?.name ? (
-            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#E5F3F5] px-2 py-0.5 text-[11px] font-bold text-[#024A57]">
+            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-pt-tint px-2 py-0.5 text-[11px] font-bold text-pt-primary-hover">
               <DeviceIcon className="h-3 w-3" aria-hidden="true" />
               {category.name}
             </span>
@@ -111,41 +111,41 @@ export default function SalesCategoryPage() {
       </button>
 
       <div>
-        <p className="mb-2.5 text-[11.5px] font-extrabold uppercase tracking-wider text-[#8E8E8E]">What are you selling?</p>
+        <p className="mb-2.5 text-[11.5px] font-semibold uppercase tracking-wider text-pt-muted">What are you selling?</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {tiles.map(({ key, title, sub, tag, Icon, onClick }) => (
             <button
               key={key}
               type="button"
               onClick={onClick}
-              className="flex items-center gap-3 rounded-2xl border border-[#ECECEC] bg-white p-3.5 text-left transition hover:-translate-y-0.5 hover:border-[#035C6C]"
+              className="flex items-center gap-3 rounded-xl border border-pt-line bg-white p-3.5 text-left transition hover:-translate-y-0.5 hover:border-pt-primary"
             >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#E5F3F5] text-[#035C6C]">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-pt-tint text-pt-primary">
                 <Icon className="h-6 w-6" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
-                  <span className="truncate text-[15px] font-extrabold text-[#111111]">{title}</span>
-                  <span className="shrink-0 rounded-full bg-[#E5F3F5] px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wide text-[#024A57]">{tag}</span>
+                  <span className="truncate text-[15px] font-semibold text-pt-ink">{title}</span>
+                  <span className="shrink-0 rounded-full bg-pt-tint px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-pt-primary-hover">{tag}</span>
                 </span>
-                <span className="mt-1 block text-[12.5px] leading-snug text-[#666666]">{sub}</span>
+                <span className="mt-1 block text-[12.5px] leading-snug text-pt-muted">{sub}</span>
               </span>
-              <ChevronRight className="h-5 w-5 shrink-0 text-[#035C6C]" aria-hidden="true" />
+              <ChevronRight className="h-5 w-5 shrink-0 text-pt-primary" aria-hidden="true" />
             </button>
           ))}
         </div>
       </div>
 
-      <section className="rounded-2xl border border-[#ECECEC] bg-white p-3.5">
-        <p className="mb-1 text-[11.5px] font-extrabold uppercase tracking-wider text-[#8E8E8E]">Why sell on NearGFix</p>
+      <section className="rounded-xl border border-pt-line bg-white p-3.5">
+        <p className="mb-1 text-[11.5px] font-semibold uppercase tracking-wider text-pt-muted">Why sell on NearGFix</p>
         {WHY.map(({ icon: Icon, tone, title, sub }, i) => (
-          <div key={title} className={i ? 'flex items-center gap-3 border-t border-[#F3F3F3] py-2.5' : 'flex items-center gap-3 py-2.5'}>
+          <div key={title} className={i ? 'flex items-center gap-3 border-t border-pt-line py-2.5' : 'flex items-center gap-3 py-2.5'}>
             <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tone}`}>
               <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="text-[13.5px] font-extrabold text-[#111111]">{title}</p>
-              <p className="text-[12.5px] text-[#666666]">{sub}</p>
+              <p className="text-[13.5px] font-semibold text-pt-ink">{title}</p>
+              <p className="text-[12.5px] text-pt-muted">{sub}</p>
             </div>
           </div>
         ))}

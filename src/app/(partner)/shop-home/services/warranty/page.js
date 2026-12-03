@@ -82,7 +82,7 @@ function WarrantyEmptyIllustration() {
 const WARRANTY_STAT_STYLES = {
   green: {
     card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#035C6C] to-[#035C6C]',
+    chip: 'bg-pt-primary',
     value: 'text-[#1C3053]',
     label: 'text-[#024A57]',
     wave: 'text-[#C7E6EA]',
@@ -90,7 +90,7 @@ const WARRANTY_STAT_STYLES = {
   },
   blue: {
     card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#38BDF8] to-[#1DA8E8]',
+    chip: 'bg-[#1DA8E8]',
     value: 'text-[#1C3053]',
     label: 'text-[#1D6FA0]',
     wave: 'text-[#93D6F7]',
@@ -98,7 +98,7 @@ const WARRANTY_STAT_STYLES = {
   },
   orange: {
     card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#FB923C] to-[#FF7A1A]',
+    chip: 'bg-[#FF7A1A]',
     value: 'text-[#1C3053]',
     label: 'text-[#9A5B27]',
     wave: 'text-[#FDBA74]',
@@ -106,7 +106,7 @@ const WARRANTY_STAT_STYLES = {
   },
   purple: {
     card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#A78BFA] to-[#8B5CF6]',
+    chip: 'bg-[#8B5CF6]',
     value: 'text-[#1C3053]',
     label: 'text-[#6D5A9E]',
     wave: 'text-[#C4B5FD]',
@@ -119,7 +119,7 @@ function WarrantyStatCard({ icon: Icon, bgIcon: BgIcon, label, tone }) {
   return (
     <div
       className={cx(
-        'relative flex h-[178px] min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#ECECEC] p-4 sm:p-5',
+        'relative flex h-[178px] min-w-0 flex-col overflow-hidden rounded-xl border border-pt-line p-4 sm:p-5',
         s.card,
       )}
     >
@@ -137,7 +137,7 @@ function WarrantyStatCard({ icon: Icon, bgIcon: BgIcon, label, tone }) {
       </span>
 
       {/* "—" (unavailable) — same as before, never a fabricated count */}
-      <p className={cx('relative mt-4 text-[30px] font-extrabold leading-none tracking-tight sm:text-[32px]', s.value)}>—</p>
+      <p className={cx('relative mt-4 text-[30px] font-semibold leading-none tracking-tight sm:text-[32px]', s.value)}>—</p>
       <p className={cx('relative mt-1.5 text-sm font-semibold', s.label)}>{label}</p>
     </div>
   );
@@ -151,19 +151,19 @@ export default function WarrantyReworkPage() {
           illustration on the far right, matching the same premium design
           system as the other redesigned Partner Dashboard pages.
           Title/subtitle are the exact same content this page always had. */}
-      <div className="relative overflow-hidden rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8] p-6 sm:p-7">
+      <div className="relative overflow-hidden rounded-xl border border-pt-line bg-[#F8F8F8] p-6 sm:p-7">
 
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#111111] sm:text-[34px]">Warranty / Rework</h1>
-            <p className="mt-1 text-[14px] text-[#666666] sm:text-[15px]">Manage warranty claims and rework repair requests.</p>
+            <h1 className="text-[30px] font-semibold leading-tight tracking-tight text-pt-ink sm:text-[34px]">Warranty / Rework</h1>
+            <p className="mt-1 text-[14px] text-pt-muted sm:text-[15px]">Manage warranty claims and rework repair requests.</p>
           </div>
           <button
             type="button"
             disabled
             title="No warranty or rework data source exists yet to refresh"
             aria-label="Refresh — not yet available"
-            className="inline-flex shrink-0 cursor-not-allowed items-center gap-1.5 rounded-full border border-[#ECECEC] bg-white px-4 py-2.5 text-sm font-semibold text-[#98A2B3]"
+            className="inline-flex shrink-0 cursor-not-allowed items-center gap-1.5 rounded-full border border-pt-line bg-white px-4 py-2.5 text-sm font-semibold text-[#98A2B3]"
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
             Refresh
@@ -178,15 +178,15 @@ export default function WarrantyReworkPage() {
         ))}
       </div>
 
-      <section className="flex min-h-[340px] flex-col overflow-hidden rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8]">
-        <div className="border-b border-[#ECECEC] px-5 py-5 opacity-60 sm:px-6">
+      <section className="flex min-h-[340px] flex-col overflow-hidden rounded-xl border border-pt-line bg-[#F8F8F8]">
+        <div className="border-b border-pt-line px-5 py-5 opacity-60 sm:px-6">
           <FilterChips options={FILTERS} value="All" onChange={() => {}} />
         </div>
 
         <div className="flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
           <WarrantyEmptyIllustration />
           <p className="mt-4 max-w-[560px] text-lg font-bold text-[#1C3053]">Warranty and rework tracking isn&apos;t available yet</p>
-          <p className="mt-2 max-w-[560px] text-sm leading-relaxed text-[#666666]">
+          <p className="mt-2 max-w-[560px] text-sm leading-relaxed text-pt-muted">
             This backend has not started providing warranty or rework request data yet, so details may not be available. Nothing is being hidden or
             filtered; there&apos;s simply nothing to show until that&apos;s active.
           </p>

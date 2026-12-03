@@ -6,15 +6,15 @@
  */
 export default function PageHeader({ title, subtitle, action, children }) {
   return (
-    <div className="rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8] p-5 sm:p-7">
+    <div className="rounded-xl border border-pt-line bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="break-words text-[28px] font-extrabold leading-tight tracking-tight text-[#111111] sm:text-[34px]">{title}</h1>
-          {subtitle ? <p className="mt-1 text-[14px] text-[#666666] sm:text-[15px]">{subtitle}</p> : null}
+          <h1 className="break-words text-[22px] font-semibold leading-tight text-pt-ink sm:text-pt-title">{title}</h1>
+          {subtitle ? <p className="mt-1 text-pt-body text-pt-muted">{subtitle}</p> : null}
         </div>
         {action ? <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{action}</div> : null}
       </div>
-      {children ? <div className="mt-5">{children}</div> : null}
+      {children ? <div className="mt-4">{children}</div> : null}
     </div>
   );
 }

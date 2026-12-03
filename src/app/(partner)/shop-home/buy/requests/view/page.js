@@ -32,7 +32,7 @@ import { notifyError, notifySuccess } from '@/lib/toast';
 const TEAL = '#035C6C';
 const RESPONSE_MS = 24 * 3600 * 1000; // app BuyLeadQuoteScreen.RESPONSE_MS
 const REVISED_MS = 60 * 1000;
-const CARD = 'rounded-[18px] border border-[#E6EAEE] bg-white p-4 sm:p-5';
+const CARD = 'rounded-xl border border-pt-line bg-white p-4 sm:p-5';
 const store = () => (typeof window !== 'undefined' ? window.localStorage : null);
 const prevKey = (id) => `ggfix.buy.prevQuote.${id}`;
 const money = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
@@ -58,11 +58,11 @@ const FUL = {
 
 function Header({ title, sub, onBack }) {
   return (
-    <div className="-mx-4 -mt-4 mb-4 flex items-center gap-3 border-b border-[#E6EAEE] bg-white px-4 py-3 sm:-mx-6 sm:-mt-6 sm:px-6">
+    <div className="-mx-4 -mt-4 mb-4 flex items-center gap-3 border-b border-pt-line bg-white px-4 py-3 sm:-mx-6 sm:-mt-6 sm:px-6">
       <button type="button" onClick={onBack} aria-label="Back" className="rounded-full p-1.5 hover:bg-[#F3F4F6]"><ArrowLeft className="h-5 w-5" /></button>
       <div className="min-w-0 flex-1 text-center">
-        <h1 className="text-[20px] font-extrabold text-[#111111] sm:text-[22px]">{title}</h1>
-        {sub ? <p className="truncate text-[13px] text-[#6B7280]">{sub}</p> : null}
+        <h1 className="text-pt-section font-semibold text-pt-ink sm:text-pt-title">{title}</h1>
+        {sub ? <p className="truncate text-pt-label text-pt-muted">{sub}</p> : null}
       </div>
       <span className="w-8" />
     </div>
@@ -79,9 +79,9 @@ function Step({ title, sub, mode, last }) {
         </span>
         {!last ? <span className="min-h-[18px] w-0.5 flex-1" style={{ background: mode === 'done' ? TEAL : '#E6EAEE' }} /> : null}
       </div>
-      <div className={cx('mb-3 ml-3 flex-1', mode === 'active' && 'rounded-xl bg-[#E5F3F5] px-3 py-2')}>
-        <p className={cx('text-[14.5px] font-extrabold', mode === 'todo' ? 'text-[#6B7280]' : 'text-[#111111]')}>{title}</p>
-        {sub ? <p className={cx('text-[13px]', mode === 'failed' ? 'text-[#D92D20]' : 'text-[#6B7280]')}>{sub}</p> : null}
+      <div className={cx('mb-3 ml-3 flex-1', mode === 'active' && 'rounded-xl bg-pt-tint px-3 py-2')}>
+        <p className={cx('text-pt-body font-semibold', mode === 'todo' ? 'text-pt-muted' : 'text-pt-ink')}>{title}</p>
+        {sub ? <p className={cx('text-pt-label', mode === 'failed' ? 'text-pt-error' : 'text-pt-muted')}>{sub}</p> : null}
       </div>
     </div>
   );
@@ -172,7 +172,7 @@ export default function RequestDetailPage() {
   }
 
   const back = () => (editing ? setEditing(false) : showQuote && quote && !params?.get('view') ? setShowQuote(false) : router.back());
-  if (lead === undefined && !error) return <div className="h-64 animate-pulse rounded-3xl bg-[#F8F8F8]" />;
+  if (lead === undefined && !error) return <div className="h-64 animate-pulse rounded-xl bg-pt-page" />;
   if (!lead && !info) {
     return (
       <div className="space-y-3">
@@ -213,13 +213,13 @@ export default function RequestDetailPage() {
   ].filter(([, , v]) => v);
   const screening = dv.screening || [];
   const summaryCount = summaryRows.length + screening.length;
-  const condBadge = lead?.condition ? <span className="rounded-lg bg-[#E6F7F0] px-3 py-1 text-[14px] font-extrabold text-[#05603A]">{lead.condition}</span> : null;
+  const condBadge = lead?.condition ? <span className="rounded-lg bg-pt-success-bg px-3 py-1 text-pt-body font-semibold text-pt-success">{lead.condition}</span> : null;
   const thumb = photos[0];
   const leadRef = String(info?.sellNumber || '').replace(/^#/, '') || (id ? `CSPQ${String(id).replace(/-/g, '').slice(0, 9).toUpperCase()}` : '');
   const ful = FUL[form.fulfilment] || FUL.SHOP_VISIT;
   const priceLine = (
     <div className="flex items-center gap-2">
-      <p className="flex-1 text-[15px] text-[#111111]">Expected Price: <b className={expectedOpen ? 'text-[#B54708]' : 'text-[#035C6C]'}>{expectedOpen ? 'Open for quotation' : money(lead.expectedPrice)}</b></p>
+      <p className="flex-1 text-pt-card text-pt-ink">Expected Price: <b className={expectedOpen ? 'text-pt-warning' : 'text-pt-primary'}>{expectedOpen ? 'Open for quotation' : money(lead.expectedPrice)}</b></p>
       {condBadge}
     </div>
   );
@@ -229,53 +229,53 @@ export default function RequestDetailPage() {
     return (
       <div className="mx-auto max-w-5xl">
         <Header title="Product Quotation" sub="Send or revise your quote" onBack={back} />
-        <div className="space-y-4 rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-sm sm:p-6">
-          <div className="relative flex items-center gap-4 overflow-hidden rounded-xl bg-gradient-to-r from-[#E5F3F5] to-[#F5FAFB] p-3">
+        <div className="space-y-4 rounded-xl border border-pt-line bg-white p-4 shadow-sm sm:p-6">
+          <div className="relative flex items-center gap-4 overflow-hidden rounded-xl bg-pt-tint p-3">
             <span className="flex h-[88px] w-[88px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F3F4F6]">
               {/* eslint-disable-next-line @next/next/no-img-element -- customer photo */}
-              {thumb ? <img src={thumb} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} className="h-full w-full object-cover" /> : <Package className="h-8 w-8 text-[#035C6C]/50" />}
+              {thumb ? <img src={thumb} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} className="h-full w-full object-cover" /> : <Package className="h-8 w-8 text-pt-primary/50" />}
             </span>
-            <p className="flex-1 text-[15px] text-[#111111]">Quote a fixed buying price and how you will collect the device.</p>
-            <FileText className="hidden h-14 w-14 shrink-0 text-[#035C6C]/15 sm:block" aria-hidden="true" />
+            <p className="flex-1 text-pt-card text-pt-ink">Quote a fixed buying price and how you will collect the device.</p>
+            <FileText className="hidden h-14 w-14 shrink-0 text-pt-primary/15 sm:block" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-[24px] font-extrabold text-[#111111]">{name}</h2>
+            <h2 className="text-pt-title font-semibold text-pt-ink">{name}</h2>
             {priceLine}
           </div>
-          <label className="flex flex-col gap-3 rounded-xl border border-[#E5E7EB] bg-[#F5FAFB] p-4 sm:flex-row sm:items-center">
-            <span className="flex items-center gap-2 text-[16px] font-extrabold text-[#111111] sm:w-56"><Tag className="h-5 w-5 text-[#035C6C]" />Your Quote <span className="text-[#D92D20]">*</span></span>
+          <label className="flex flex-col gap-3 rounded-xl border border-pt-line bg-[#F5FAFB] p-4 sm:flex-row sm:items-center">
+            <span className="flex items-center gap-2 text-pt-sub font-semibold text-pt-ink sm:w-56"><Tag className="h-5 w-5 text-pt-primary" />Your Quote <span className="text-pt-error">*</span></span>
             <span className="relative block flex-1">
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[16px] font-bold text-[#111111]">₹</span>
-              <input inputMode="numeric" autoFocus placeholder="Enter your buying price" maxLength={9} value={form.amount} onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value.replace(/D/g, '') }))} className="h-12 w-full rounded-xl border-[1.5px] border-[#035C6C] bg-white pl-9 pr-3 text-[16px] font-semibold outline-none focus:ring-4 focus:ring-[#035C6C]/10" />
-              {form.amount && amountErr ? <span role="alert" className="mt-1 block text-[12px] font-semibold text-[#B91C1C]">{amountErr}</span> : null}
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pt-sub font-bold text-pt-ink">₹</span>
+              <input inputMode="numeric" autoFocus placeholder="Enter your buying price" maxLength={9} value={form.amount} onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value.replace(/D/g, '') }))} className="h-12 w-full rounded-xl border-[1.5px] border-pt-primary bg-white pl-9 pr-3 text-pt-sub font-semibold outline-none focus:ring-4 focus:ring-pt-primary/10" />
+              {form.amount && amountErr ? <span role="alert" className="mt-1 block text-pt-meta font-semibold text-pt-error">{amountErr}</span> : null}
             </span>
           </label>
-          <div className="rounded-xl border border-[#E5E7EB] p-4">
+          <div className="rounded-xl border border-pt-line p-4">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5]"><Store className="h-5 w-5 text-[#035C6C]" /></span>
-              <span><span className="block text-[17px] font-extrabold text-[#111111]">Order Fulfillment</span><span className="block text-[13.5px] text-[#475467]">Select how you will receive the device from the customer.</span></span>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pt-tint"><Store className="h-5 w-5 text-pt-primary" /></span>
+              <span><span className="block text-pt-sub font-semibold text-pt-ink">Order Fulfillment</span><span className="block text-pt-body text-pt-muted">Select how you will receive the device from the customer.</span></span>
             </div>
             <div className="mt-3 flex items-center gap-3 rounded-xl bg-[#F5FAFB] p-3">
-              <ful.Icon className="h-6 w-6 text-[#035C6C]" />
-              <p className="flex-1 text-[15.5px] font-extrabold text-[#111111]">{ful.label}</p>
-              <button type="button" onClick={() => setPicking(true)} className="inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#035C6C] bg-white px-3 py-1.5 text-[14px] font-extrabold text-[#035C6C]"><Pencil className="h-4 w-4" />Change</button>
+              <ful.Icon className="h-6 w-6 text-pt-primary" />
+              <p className="flex-1 text-pt-card font-semibold text-pt-ink">{ful.label}</p>
+              <button type="button" onClick={() => setPicking(true)} className="inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-pt-primary bg-white px-3 py-1.5 text-pt-body font-semibold text-pt-primary"><Pencil className="h-4 w-4" />Change</button>
             </div>
           </div>
-          <button type="button" onClick={submit} disabled={busy || Boolean(amountErr) || unchanged} className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0A7A8C] to-[#035C6C] text-[17px] font-extrabold text-white disabled:opacity-50">
+          <button type="button" onClick={submit} disabled={busy || Boolean(amountErr) || unchanged} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-pt-primary hover:bg-pt-primary-hover text-pt-sub font-semibold text-white disabled:opacity-50">
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}{quote ? 'Update Quotation' : 'Submit Quotation'}
           </button>
-          {unchanged ? <p className="text-center text-[12.5px] text-[#6B7280]">Change the price or fulfilment to update your quote.</p> : null}
+          {unchanged ? <p className="text-center text-pt-meta text-pt-muted">Change the price or fulfilment to update your quote.</p> : null}
         </div>
         {picking ? (
           <div role="dialog" aria-modal="true" aria-label="Order Fulfillment" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={() => setPicking(false)}>
-            <div className="w-full max-w-md rounded-t-3xl bg-white p-5 sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
-              <p className="mb-3 text-[17px] font-extrabold text-[#111111]">Order Fulfillment</p>
+            <div className="w-full max-w-md rounded-t-3xl bg-white p-5 sm:rounded-xl" onClick={(e) => e.stopPropagation()}>
+              <p className="mb-3 text-pt-sub font-semibold text-pt-ink">Order Fulfillment</p>
               {Object.entries(FUL).map(([k, f]) => (
-                <button key={k} type="button" role="radio" aria-checked={form.fulfilment === k} onClick={() => { setForm((x) => ({ ...x, fulfilment: k })); setPicking(false); }} className={cx('mb-2 flex w-full items-center gap-3 rounded-xl border-[1.5px] p-3 text-left', form.fulfilment === k ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#E6EAEE]')}>
-                  <f.Icon className="h-5 w-5 text-[#035C6C]" /><span className="flex-1 text-[14.5px] font-bold">{f.label}</span>{form.fulfilment === k ? <Check className="h-5 w-5 text-[#035C6C]" /> : null}
+                <button key={k} type="button" role="radio" aria-checked={form.fulfilment === k} onClick={() => { setForm((x) => ({ ...x, fulfilment: k })); setPicking(false); }} className={cx('mb-2 flex w-full items-center gap-3 rounded-xl border-[1.5px] p-3 text-left', form.fulfilment === k ? 'border-pt-primary bg-pt-tint' : 'border-pt-line')}>
+                  <f.Icon className="h-5 w-5 text-pt-primary" /><span className="flex-1 text-pt-body font-bold">{f.label}</span>{form.fulfilment === k ? <Check className="h-5 w-5 text-pt-primary" /> : null}
                 </button>
               ))}
-              <p className="mt-1 text-[12px] text-[#6B7280]">{FULFILMENT[form.fulfilment]?.label}</p>
+              <p className="mt-1 text-pt-meta text-pt-muted">{FULFILMENT[form.fulfilment]?.label}</p>
             </div>
           </div>
         ) : null}
@@ -309,50 +309,50 @@ export default function RequestDetailPage() {
         {error ? <ErrorBanner message={error} onRetry={load} /> : null}
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-4">
-            <div className="flex items-center gap-3 rounded-[18px] p-4" style={{ background: hero.tint }}>
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full" style={{ background: waiting ? TEAL : '#fff' }}><hero.Icon className={cx('h-6 w-6', waiting ? 'text-white' : 'text-[#6B7280]')} /></span>
-              <span className="min-w-0 flex-1"><span className="block text-[17px] font-extrabold text-[#111111]">{hero.title}</span><span className="block text-[13.5px] text-[#6B7280]">{hero.sub}</span></span>
-              {left ? <span className="shrink-0 rounded-xl bg-[#FFF4E5] px-3 py-2 text-center"><span className="block text-[11.5px] text-[#111111]">Respond within</span><span className="flex items-center gap-1 text-[16px] font-extrabold text-[#B54708]"><Clock className="h-4 w-4" />{left}</span></span> : null}
+            <div className="flex items-center gap-3 rounded-xl p-4" style={{ background: hero.tint }}>
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full" style={{ background: waiting ? TEAL : '#fff' }}><hero.Icon className={cx('h-6 w-6', waiting ? 'text-white' : 'text-pt-muted')} /></span>
+              <span className="min-w-0 flex-1"><span className="block text-pt-sub font-semibold text-pt-ink">{hero.title}</span><span className="block text-pt-body text-pt-muted">{hero.sub}</span></span>
+              {left ? <span className="shrink-0 rounded-xl bg-pt-warning-bg px-3 py-2 text-center"><span className="block text-pt-meta text-pt-ink">Respond within</span><span className="flex items-center gap-1 text-pt-sub font-semibold text-pt-warning"><Clock className="h-4 w-4" />{left}</span></span> : null}
             </div>
-            <div className="grid grid-cols-2 divide-x divide-[#E6EAEE] rounded-[18px] border border-[#E6EAEE] bg-white p-4">
-              <div><p className="text-[13.5px] text-[#6B7280]">Your Quote</p><p className="text-[26px] font-extrabold text-[#035C6C]">{money(quote.quotationPrice)}</p></div>
-              <div className="text-center"><p className="text-[13.5px] text-[#6B7280]">Expected Price</p><p className="mt-1 text-[20px] font-extrabold text-[#111111]">{expectedOpen ? 'Open' : money(lead?.expectedPrice)}</p></div>
+            <div className="grid grid-cols-2 divide-x divide-[#E6EAEE] rounded-xl border border-pt-line bg-white p-4">
+              <div><p className="text-pt-body text-pt-muted">Your Quote</p><p className="text-pt-title font-semibold text-pt-primary">{money(quote.quotationPrice)}</p></div>
+              <div className="text-center"><p className="text-pt-body text-pt-muted">Expected Price</p><p className="mt-1 text-pt-section font-semibold text-pt-ink">{expectedOpen ? 'Open' : money(lead?.expectedPrice)}</p></div>
             </div>
             <section>
-              <h2 className="mb-2 text-[17px] font-extrabold text-[#111111]">Lead Details</h2>
+              <h2 className="mb-2 text-pt-sub font-semibold text-pt-ink">Lead Details</h2>
               <div className={CARD}>
-                <div className="flex items-center gap-3 border-b border-[#F3F4F6] pb-3">
+                <div className="flex items-center gap-3 border-b border-pt-line pb-3">
                   <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F3F4F6]">
                     {/* eslint-disable-next-line @next/next/no-img-element -- customer photo */}
-                    {thumb ? <img src={thumb} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} className="h-full w-full object-cover" /> : <Package className="h-7 w-7 text-[#035C6C]/50" />}
+                    {thumb ? <img src={thumb} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} className="h-full w-full object-cover" /> : <Package className="h-7 w-7 text-pt-primary/50" />}
                   </span>
-                  <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-extrabold text-[#111111]">{name}</span><span className="block truncate text-[13px] text-[#6B7280]">{[lead?.condition, ...specParts].filter(Boolean).join(' · ')}</span></span>
-                  <ChevronRight className="h-5 w-5 text-[#6B7280]" />
+                  <span className="min-w-0 flex-1"><span className="block truncate text-pt-sub font-semibold text-pt-ink">{name}</span><span className="block truncate text-pt-label text-pt-muted">{[lead?.condition, ...specParts].filter(Boolean).join(' · ')}</span></span>
+                  <ChevronRight className="h-5 w-5 text-pt-muted" />
                 </div>
                 <div className="flex items-center gap-2 py-3">
-                  <MapPin className="h-4 w-4 text-[#6B7280]" /><span className="flex-1 text-[14px] text-[#111111]">{place || 'Nearby'}</span>
-                  <span className="rounded-full bg-[#E6F7F0] px-3 py-1 text-[12.5px] font-extrabold text-[#05603A]">Buy Lead</span>
+                  <MapPin className="h-4 w-4 text-pt-muted" /><span className="flex-1 text-pt-body text-pt-ink">{place || 'Nearby'}</span>
+                  <span className="rounded-full bg-pt-success-bg px-3 py-1 text-pt-meta font-semibold text-pt-success">Buy Lead</span>
                 </div>
-                <div className="flex items-center gap-3 rounded-xl bg-[#E5F3F5] p-3">
-                  <qFul.Icon className="h-5 w-5 shrink-0 text-[#035C6C]" />
-                  <span className="min-w-0 flex-1"><span className="block text-[12.5px] text-[#111111]">Fulfilment Method</span><span className="block text-[15px] font-extrabold text-[#111111]">{qFul.label}</span></span>
-                  {canQuote(state) ? <button type="button" onClick={() => { setEditing(true); setPicking(true); }} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border-[1.5px] border-[#035C6C] bg-white px-3 py-1.5 text-[13.5px] font-extrabold text-[#035C6C]"><Pencil className="h-4 w-4" />Change</button> : null}
+                <div className="flex items-center gap-3 rounded-xl bg-pt-tint p-3">
+                  <qFul.Icon className="h-5 w-5 shrink-0 text-pt-primary" />
+                  <span className="min-w-0 flex-1"><span className="block text-pt-meta text-pt-ink">Fulfilment Method</span><span className="block text-pt-card font-semibold text-pt-ink">{qFul.label}</span></span>
+                  {canQuote(state) ? <button type="button" onClick={() => { setEditing(true); setPicking(true); }} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border-[1.5px] border-pt-primary bg-white px-3 py-1.5 text-pt-body font-semibold text-pt-primary"><Pencil className="h-4 w-4" />Change</button> : null}
                 </div>
               </div>
             </section>
           </div>
           <div className="space-y-4">
             <section>
-              <h2 className="mb-2 text-[17px] font-extrabold text-[#111111]">Quotation Timeline</h2>
+              <h2 className="mb-2 text-pt-sub font-semibold text-pt-ink">Quotation Timeline</h2>
               <div className={CARD}>{steps.map((s, i) => <Step key={s.title + i} {...s} last={i === steps.length - 1} />)}</div>
             </section>
             {state === 'ACCEPTED' && info?.purchaseOrderId ? (
-              <Link href={`/shop-home/buy/orders/view?id=${encodeURIComponent(info.purchaseOrderId)}`} className="flex h-12 items-center justify-center rounded-xl bg-[#035C6C] text-[15.5px] font-extrabold text-white">Open Purchase Order</Link>
+              <Link href={`/shop-home/buy/orders/view?id=${encodeURIComponent(info.purchaseOrderId)}`} className="flex h-12 items-center justify-center rounded-xl bg-pt-primary text-pt-card font-semibold text-white">Open Purchase Order</Link>
             ) : null}
             {canQuote(state) ? (
               <div className="grid grid-cols-2 gap-3">
-                <button type="button" onClick={() => setEditing(true)} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15px] font-extrabold text-[#035C6C]"><Pencil className="h-5 w-5" />Revise Quote</button>
-                {phone ? <a href={`tel:${phone}`} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15px] font-extrabold text-[#035C6C]"><Phone className="h-5 w-5" />Call</a> : <span className="inline-flex h-12 items-center justify-center rounded-xl border border-dashed border-[#D0D5DD] px-2 text-center text-[12px] text-[#6B7280]">Phone shared after the customer accepts</span>}
+                <button type="button" onClick={() => setEditing(true)} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[1.5px] border-pt-primary text-pt-card font-semibold text-pt-primary"><Pencil className="h-5 w-5" />Revise Quote</button>
+                {phone ? <a href={`tel:${phone}`} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[1.5px] border-pt-primary text-pt-card font-semibold text-pt-primary"><Phone className="h-5 w-5" />Call</a> : <span className="inline-flex h-12 items-center justify-center rounded-xl border border-dashed border-pt-line px-2 text-center text-pt-meta text-pt-muted">Phone shared after the customer accepts</span>}
               </div>
             ) : null}
           </div>
@@ -386,11 +386,11 @@ export default function RequestDetailPage() {
       <div className="grid items-start gap-5 lg:grid-cols-[45fr_55fr]">
         <div className="min-w-0 space-y-4">
           <div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-[#F3F4F6]">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#F3F4F6]">
             {photos.length ? photos.map((src, i) => (
               // eslint-disable-next-line @next/next/no-img-element -- customer photo
               <img key={src} src={src} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} className={cx('absolute inset-0 h-full w-full object-contain transition-opacity duration-500', i === slide % photos.length ? 'opacity-100' : 'opacity-0')} />
-            )) : <span className="flex h-full items-center justify-center"><Package className="h-12 w-12 text-[#035C6C]/50" /></span>}
+            )) : <span className="flex h-full items-center justify-center"><Package className="h-12 w-12 text-pt-primary/50" /></span>}
             {photos.length ? <button type="button" aria-label="View full screen" onClick={() => setZoom(true)} className="absolute inset-0" /> : null}
             {photos.length > 1 ? (
               <>
@@ -401,13 +401,13 @@ export default function RequestDetailPage() {
           </div>
           {photos.length > 1 ? (
             <div className="mt-2 flex justify-center gap-1.5">
-              {photos.map((src, i) => <button key={src} type="button" aria-label={`Photo ${i + 1}`} onClick={() => setSlide(i)} className={cx('h-2 rounded-full transition-all', i === slide % photos.length ? 'w-5 bg-[#035C6C]' : 'w-2 bg-[#D0D5DD]')} />)}
+              {photos.map((src, i) => <button key={src} type="button" aria-label={`Photo ${i + 1}`} onClick={() => setSlide(i)} className={cx('h-2 rounded-full transition-all', i === slide % photos.length ? 'w-5 bg-pt-primary' : 'w-2 bg-[#D0D5DD]')} />)}
             </div>
           ) : null}
           {photos.length > 1 ? (
             <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
               {photos.map((src, i) => (
-                <button key={src} type="button" aria-label={`Show photo ${i + 1}`} onClick={() => setSlide(i)} className={cx('h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-[#F3F4F6]', i === slide % photos.length ? 'border-[#035C6C]' : 'border-transparent')}>
+                <button key={src} type="button" aria-label={`Show photo ${i + 1}`} onClick={() => setSlide(i)} className={cx('h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-[#F3F4F6]', i === slide % photos.length ? 'border-pt-primary' : 'border-transparent')}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- customer photo */}
                   <img src={src} alt="" className="h-full w-full object-cover" />
                 </button>
@@ -422,57 +422,57 @@ export default function RequestDetailPage() {
             </div>
           ) : null}
         </div>
-          <h2 className="text-[24px] font-extrabold text-[#111111]">{name}</h2>
+          <h2 className="text-pt-title font-semibold text-pt-ink">{name}</h2>
           {priceLine}
           <section>
-            <h3 className="mb-2 text-[17px] font-extrabold text-[#111111]">Device Details</h3>
-            <dl className={cx(CARD, 'space-y-2.5 text-[15px]')}>
+            <h3 className="mb-2 text-pt-sub font-semibold text-pt-ink">Device Details</h3>
+            <dl className={cx(CARD, 'space-y-2.5 text-pt-card')}>
               {[['Condition', lead?.condition], ['Description', specParts.join(' · ') || lead?.description], ['Location', place], ['Posted', posted(lead?.createdAt)]].filter(([, v]) => v).map(([k, v]) => (
-                <div key={k} className="flex gap-4"><dt className="w-[38%] shrink-0 text-[#6B7280]">{k}</dt><dd className="font-semibold text-[#111111]">{v}</dd></div>
+                <div key={k} className="flex gap-4"><dt className="w-[38%] shrink-0 text-pt-muted">{k}</dt><dd className="font-semibold text-pt-ink">{v}</dd></div>
               ))}
             </dl>
           </section>
           <section>
-            <h3 className="mb-2 text-[17px] font-extrabold text-[#111111]">Seller Details</h3>
+            <h3 className="mb-2 text-pt-sub font-semibold text-pt-ink">Seller Details</h3>
             <div className={cx(CARD, 'flex items-center gap-2')}>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[17px] font-extrabold text-[#111111]">{sellerName}</p>
-                <p className="text-[14px] text-[#6B7280]">{['Customer', sellerPlace].filter(Boolean).join(' · ')}</p>
-                {sellerPhone ? <p className="text-[14px] text-[#111111]">{sellerPhone}</p> : null}
+                <p className="truncate text-pt-sub font-semibold text-pt-ink">{sellerName}</p>
+                <p className="text-pt-body text-pt-muted">{['Customer', sellerPlace].filter(Boolean).join(' · ')}</p>
+                {sellerPhone ? <p className="text-pt-body text-pt-ink">{sellerPhone}</p> : null}
               </div>
-              {sellerPhone ? <a href={`tel:${String(sellerPhone).replace(/[^\d+]/g, '')}`} aria-label="Call seller" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E6F7F0]"><Phone className="h-[18px] w-[18px] text-[#01AC77]" /></a> : null}
-              {lead?.latitude != null && lead?.longitude != null ? <a href={`https://www.google.com/maps/dir/?api=1&destination=${lead.latitude},${lead.longitude}`} target="_blank" rel="noopener noreferrer" aria-label="Directions to seller" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5]"><Navigation className="h-[18px] w-[18px] text-[#035C6C]" /></a> : null}
+              {sellerPhone ? <a href={`tel:${String(sellerPhone).replace(/[^\d+]/g, '')}`} aria-label="Call seller" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pt-success-bg"><Phone className="h-[18px] w-[18px] text-pt-success" /></a> : null}
+              {lead?.latitude != null && lead?.longitude != null ? <a href={`https://www.google.com/maps/dir/?api=1&destination=${lead.latitude},${lead.longitude}`} target="_blank" rel="noopener noreferrer" aria-label="Directions to seller" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pt-tint"><Navigation className="h-[18px] w-[18px] text-pt-primary" /></a> : null}
             </div>
           </section>
         </div>
         <div className="min-w-0 space-y-4">
           {summaryCount ? (
             <section>
-              <h3 className="mb-2 text-[17px] font-extrabold text-[#111111]">Device Condition Summary</h3>
+              <h3 className="mb-2 text-pt-sub font-semibold text-pt-ink">Device Condition Summary</h3>
               <div className={CARD}>
                 <button type="button" onClick={() => setSummaryOpen((v) => !v)} aria-expanded={summaryOpen} className="flex w-full items-center gap-2.5">
-                  <ClipboardList className="h-5 w-5 text-[#035C6C]" /><span className="flex-1 text-left text-[15.5px] font-extrabold text-[#111111]">{summaryOpen ? 'Hide details' : `Show all ${summaryCount} details`}</span>
-                  {summaryOpen ? <ChevronUp className="h-5 w-5 text-[#035C6C]" /> : <ChevronDown className="h-5 w-5 text-[#035C6C]" />}
+                  <ClipboardList className="h-5 w-5 text-pt-primary" /><span className="flex-1 text-left text-pt-card font-semibold text-pt-ink">{summaryOpen ? 'Hide details' : `Show all ${summaryCount} details`}</span>
+                  {summaryOpen ? <ChevronUp className="h-5 w-5 text-pt-primary" /> : <ChevronDown className="h-5 w-5 text-pt-primary" />}
                 </button>
                 {summaryOpen ? (
-                  <div className="mt-2 border-t border-[#F1F2F4]">
+                  <div className="mt-2 border-t border-pt-line">
                     {summaryRows.map(([Icon, label, value], i) => (
-                      <div key={label + i} className={cx('flex items-center py-2.5 text-[13.5px]', (i < summaryRows.length - 1 || screening.length) && 'border-b border-[#F1F2F4]')}>
-                        <Icon className="h-[17px] w-[17px] shrink-0 text-[#035C6C]" aria-hidden="true" />
-                        <span className="ml-2.5 w-[42%] text-[#6B7280]">{label}</span>
-                        <span className="mx-1.5 text-[#6B7280]">:</span>
-                        <span className="min-w-0 flex-1 font-bold text-[#111111]">{value}</span>
+                      <div key={label + i} className={cx('flex items-center py-2.5 text-pt-body', (i < summaryRows.length - 1 || screening.length) && 'border-b border-pt-line')}>
+                        <Icon className="h-[17px] w-[17px] shrink-0 text-pt-primary" aria-hidden="true" />
+                        <span className="ml-2.5 w-[42%] text-pt-muted">{label}</span>
+                        <span className="mx-1.5 text-pt-muted">:</span>
+                        <span className="min-w-0 flex-1 font-bold text-pt-ink">{value}</span>
                       </div>
                     ))}
                     {screening.length ? (
                       <div className="pt-2.5">
-                        <p className="mb-1 text-[14px] font-extrabold text-[#111111]">Screening Questions&nbsp;&nbsp;{screening.length} / {screening.length}</p>
+                        <p className="mb-1 text-pt-body font-semibold text-pt-ink">Screening Questions&nbsp;&nbsp;{screening.length} / {screening.length}</p>
                         {screening.map((q, i) => {
                           const no = /^no\b/i.test(String(q.answer || '').trim());
                           return (
                             <div key={i} className="flex items-center gap-2.5 py-1.5">
-                              <span className={cx('flex h-5 w-5 shrink-0 items-center justify-center rounded-full', no ? 'bg-[#D92D20]' : 'bg-[#035C6C]')}>{no ? <X className="h-3 w-3 text-white" strokeWidth={3} /> : <Check className="h-3 w-3 text-white" strokeWidth={3} />}</span>
-                              <span className="text-[13.5px] text-[#111111]">{[q.answer, q.question].filter(Boolean).join(', ')}</span>
+                              <span className={cx('flex h-5 w-5 shrink-0 items-center justify-center rounded-full', no ? 'bg-[#D92D20]' : 'bg-pt-primary')}>{no ? <X className="h-3 w-3 text-white" strokeWidth={3} /> : <Check className="h-3 w-3 text-white" strokeWidth={3} />}</span>
+                              <span className="text-pt-body text-pt-ink">{[q.answer, q.question].filter(Boolean).join(', ')}</span>
                             </div>
                           );
                         })}
@@ -485,8 +485,8 @@ export default function RequestDetailPage() {
           ) : null}
           {accepted ? (
             <section>
-              <h3 className="mb-2 text-[17px] font-extrabold text-[#111111]">Accepted Quote</h3>
-              <dl className={cx(CARD, 'space-y-2.5 text-[14.5px]')}>
+              <h3 className="mb-2 text-pt-sub font-semibold text-pt-ink">Accepted Quote</h3>
+              <dl className={cx(CARD, 'space-y-2.5 text-pt-body')}>
                 {[
                   ['Status', purchase ? human(purchase.status) : 'Quote Accepted'],
                   ['Accepted Price', money(quote.quotationPrice)],
@@ -496,24 +496,24 @@ export default function RequestDetailPage() {
                   visit ? null : ['Pickup Employee', purchase?.pickup?.personName ? [purchase.pickup.personName, purchase.pickup.personPhone, purchase.pickup.acceptedAt ? 'Accepted' : 'Not accepted yet'].filter(Boolean).join(' · ') : 'Not assigned yet'],
                   ['Accepted', timeAgo(quote.updatedAt || quote.createdAt)],
                 ].filter((r) => r && r[1]).map(([k, v]) => (
-                  <div key={k} className="flex gap-4"><dt className="w-[40%] shrink-0 text-[#6B7280]">{k}</dt><dd className="font-semibold text-[#111111]">{v}</dd></div>
+                  <div key={k} className="flex gap-4"><dt className="w-[40%] shrink-0 text-pt-muted">{k}</dt><dd className="font-semibold text-pt-ink">{v}</dd></div>
                 ))}
               </dl>
             </section>
           ) : null}
           {accepted ? (
-            <Link href={orderHref} aria-disabled={!info?.purchaseOrderId} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#035C6C] text-[15.5px] font-extrabold text-white"><ClipboardList className="h-5 w-5" />Order Details</Link>
+            <Link href={orderHref} aria-disabled={!info?.purchaseOrderId} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-pt-primary text-pt-card font-semibold text-white"><ClipboardList className="h-5 w-5" />Order Details</Link>
           ) : quote && canQuote(state) ? (
-            <button type="button" onClick={() => setShowQuote(true)} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#035C6C] text-[15.5px] font-extrabold text-white">View Quotation Status <ChevronRight className="h-5 w-5" /></button>
+            <button type="button" onClick={() => setShowQuote(true)} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-pt-primary text-pt-card font-semibold text-white">View Quotation Status <ChevronRight className="h-5 w-5" /></button>
           ) : state === 'CANCELLED' || state === 'LOST' ? (
             <div className="space-y-2">
-              <p className="rounded-xl bg-[#F3F4F6] p-3 text-[13.5px] text-[#475467]">This request is closed for quoting.</p>
-              {quote ? <button type="button" onClick={() => setShowQuote(true)} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15.5px] font-extrabold text-[#035C6C]"><ClipboardList className="h-5 w-5" />View Quotation</button> : null}
+              <p className="rounded-xl bg-[#F3F4F6] p-3 text-pt-body text-pt-muted">This request is closed for quoting.</p>
+              {quote ? <button type="button" onClick={() => setShowQuote(true)} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-pt-primary text-pt-card font-semibold text-pt-primary"><ClipboardList className="h-5 w-5" />View Quotation</button> : null}
             </div>
           ) : (
-            <div className="sticky bottom-0 z-10 grid grid-cols-2 gap-3 border-t border-[#E5E7EB] bg-white py-3">
-              <button type="button" aria-pressed={saved} onClick={() => { toggleLead(store(), lead); setSaved((v) => !v); rememberBuyItem(lead); }} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] text-[15.5px] font-extrabold text-[#035C6C]">{saved ? <Check className="h-5 w-5" /> : <ShoppingCart className="h-5 w-5" />}{saved ? 'In Cart' : 'Add to Cart'}</button>
-              <button type="button" onClick={() => setEditing(true)} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#035C6C] text-[15.5px] font-extrabold text-white"><Send className="h-5 w-5" />Send Quotation</button>
+            <div className="sticky bottom-0 z-10 grid grid-cols-2 gap-3 border-t border-pt-line bg-white py-3">
+              <button type="button" aria-pressed={saved} onClick={() => { toggleLead(store(), lead); setSaved((v) => !v); rememberBuyItem(lead); }} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[1.5px] border-pt-primary text-pt-card font-semibold text-pt-primary">{saved ? <Check className="h-5 w-5" /> : <ShoppingCart className="h-5 w-5" />}{saved ? 'In Cart' : 'Add to Cart'}</button>
+              <button type="button" onClick={() => setEditing(true)} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-pt-primary text-pt-card font-semibold text-white"><Send className="h-5 w-5" />Send Quotation</button>
             </div>
           )}
         </div>

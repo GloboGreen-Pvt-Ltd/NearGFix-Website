@@ -57,16 +57,16 @@ const FALLBACK_COLORS = ['Midnight Black', 'Phantom Silver', 'Cosmic Blue', 'Ros
 
 const onlyUuid = (v) => (isUuid(v) ? v : undefined);
 const solidCls = (active) =>
-  active ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#ECECEC] bg-white text-[#111111] hover:border-[#D0D5DD]';
+  active ? 'border-pt-primary bg-pt-primary text-white' : 'border-pt-line bg-white text-pt-ink hover:border-[#D0D5DD]';
 
 function PickerCard({ icon: Icon, title, aside, children }) {
   return (
     <SellCard>
       <div className="mb-3 flex items-center gap-2">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-primary">
           <Icon className="h-4 w-4" aria-hidden="true" />
         </span>
-        <h3 className="flex-1 text-[14px] font-extrabold text-[#111111]">{title}</h3>
+        <h3 className="flex-1 text-[14px] font-semibold text-pt-ink">{title}</h3>
         {aside}
       </div>
       {children}
@@ -157,19 +157,19 @@ export default function SelectVariantPage() {
 
   return (
     <SellShell {...shell} footer={footer}>
-      <div className="flex items-center gap-3.5 rounded-[20px] border border-[#C7E6EA] bg-gradient-to-br from-[#E5F3F5] to-white p-3.5">
-        <SellThumb src={model.imageUrl} className="h-20 w-20 rounded-2xl border border-[#C7E6EA] bg-white p-1.5" />
+      <div className="flex items-center gap-3.5 rounded-xl border border-[#C7E6EA] bg-white p-3.5">
+        <SellThumb src={model.imageUrl} className="h-20 w-20 rounded-xl border border-[#C7E6EA] bg-white p-1.5" />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-[#666666]">Your device</p>
-          <p className="line-clamp-2 text-[16px] font-extrabold text-[#111111]">{model.name}</p>
-          {brand?.name ? <p className="text-[12.5px] text-[#666666]">{brand.name}</p> : null}
+          <p className="text-[11px] font-bold uppercase tracking-widest text-pt-muted">Your device</p>
+          <p className="line-clamp-2 text-[16px] font-semibold text-pt-ink">{model.name}</p>
+          {brand?.name ? <p className="text-[12.5px] text-pt-muted">{brand.name}</p> : null}
         </div>
-        {ready ? <span className="self-start rounded-full bg-[#035C6C] px-2.5 py-0.5 text-[10.5px] font-extrabold tracking-wide text-white">READY</span> : null}
+        {ready ? <span className="self-start rounded-full bg-pt-primary px-2.5 py-0.5 text-[10.5px] font-semibold tracking-wide text-white">READY</span> : null}
       </div>
 
       <SellCard className="p-0 sm:p-0">
-        <p className="px-4 pb-2 pt-3.5 text-[10.5px] font-extrabold uppercase tracking-widest text-[#666666] sm:px-5">Device details</p>
-        <dl className="divide-y divide-[#F3F3F3] border-t border-[#F3F3F3] text-[13.5px]">
+        <p className="px-4 pb-2 pt-3.5 text-[10.5px] font-semibold uppercase tracking-widest text-pt-muted sm:px-5">Device details</p>
+        <dl className="divide-y divide-pt-line border-t border-pt-line text-[13.5px]">
           {[
             brand?.name ? ['Brand', brand.name] : null,
             ['Model', model.name],
@@ -179,8 +179,8 @@ export default function SelectVariantPage() {
             .filter(Boolean)
             .map(([label, value, lead]) => (
               <div key={label} className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-5">
-                <dt className="text-[#666666]">{label}</dt>
-                <dd className="flex min-w-0 items-center gap-1.5 truncate font-bold text-[#111111]">
+                <dt className="text-pt-muted">{label}</dt>
+                <dd className="flex min-w-0 items-center gap-1.5 truncate font-bold text-pt-ink">
                   {lead}
                   <span className="truncate">{value}</span>
                 </dd>
@@ -194,7 +194,7 @@ export default function SelectVariantPage() {
         title="Color"
         aside={
           color ? (
-            <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-bold text-[#111111]">
+            <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-bold text-pt-ink">
               <Swatch color={color.hexCode || swatchFor(color.name)} className="h-4 w-4" />
               <span className="truncate">{color.name}</span>
             </span>
@@ -226,7 +226,7 @@ export default function SelectVariantPage() {
       </PickerCard>
 
       {!noRamStorage && opts.specs.length > 0 ? (
-        <PickerCard icon={HardDrive} title={specsStorageOnly ? 'Storage' : 'RAM & Storage'} aside={<span className="text-[11.5px] text-[#666666]">Variant</span>}>
+        <PickerCard icon={HardDrive} title={specsStorageOnly ? 'Storage' : 'RAM & Storage'} aside={<span className="text-[11.5px] text-pt-muted">Variant</span>}>
           <div role="radiogroup" aria-label="Variant" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {opts.specs.map((sp) => {
               const active = sp.storageOnly ? storage?.id === sp.storageOptionId : ram?.id === sp.ramOptionId && storage?.id === sp.storageOptionId;
@@ -240,7 +240,7 @@ export default function SelectVariantPage() {
                     setRam(sp.storageOnly ? null : { id: sp.ramOptionId, label: sp.ramLabel });
                     setStorage({ id: sp.storageOptionId, label: sp.storageLabel });
                   }}
-                  className={cx('truncate rounded-xl border-[1.5px] px-2 py-3 text-[13.5px] font-extrabold transition', solidCls(active))}
+                  className={cx('truncate rounded-xl border-[1.5px] px-2 py-3 text-[13.5px] font-semibold transition', solidCls(active))}
                 >
                   {sp.label}
                 </button>
@@ -251,7 +251,7 @@ export default function SelectVariantPage() {
       ) : null}
 
       {!noRamStorage && opts.specs.length === 0 && opts.rams.length > 0 ? (
-        <PickerCard icon={Cpu} title="RAM" aside={<span className="text-[11.5px] text-[#666666]">Memory</span>}>
+        <PickerCard icon={Cpu} title="RAM" aside={<span className="text-[11.5px] text-pt-muted">Memory</span>}>
           <div role="radiogroup" aria-label="RAM" className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
             {opts.rams.map((r) => (
               <button
@@ -260,7 +260,7 @@ export default function SelectVariantPage() {
                 role="radio"
                 aria-checked={ram?.id === r.id}
                 onClick={() => setRam({ id: r.id, label: r.label })}
-                className={cx('truncate rounded-xl border-[1.5px] px-2 py-3 text-[13.5px] font-extrabold transition', solidCls(ram?.id === r.id))}
+                className={cx('truncate rounded-xl border-[1.5px] px-2 py-3 text-[13.5px] font-semibold transition', solidCls(ram?.id === r.id))}
               >
                 {r.label}
               </button>
@@ -270,7 +270,7 @@ export default function SelectVariantPage() {
       ) : null}
 
       {!noRamStorage && opts.specs.length === 0 && opts.storages.length > 0 ? (
-        <PickerCard icon={HardDrive} title="Storage" aside={<span className="text-[11.5px] text-[#666666]">Capacity</span>}>
+        <PickerCard icon={HardDrive} title="Storage" aside={<span className="text-[11.5px] text-pt-muted">Capacity</span>}>
           <div role="radiogroup" aria-label="Storage" className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
             {opts.storages.map((s) => (
               <button
@@ -279,7 +279,7 @@ export default function SelectVariantPage() {
                 role="radio"
                 aria-checked={storage?.id === s.id}
                 onClick={() => setStorage({ id: s.id, label: s.label })}
-                className={cx('truncate rounded-xl border-[1.5px] px-2 py-3 text-[13.5px] font-extrabold transition', solidCls(storage?.id === s.id))}
+                className={cx('truncate rounded-xl border-[1.5px] px-2 py-3 text-[13.5px] font-semibold transition', solidCls(storage?.id === s.id))}
               >
                 {s.label}
               </button>
