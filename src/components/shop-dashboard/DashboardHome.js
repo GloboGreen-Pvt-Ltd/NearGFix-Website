@@ -17,6 +17,7 @@ import { listShopStaff } from '@/lib/buySellApi';
 import { fetchSubscriptionMe } from '@/lib/shopSubscription';
 import { bookingRef, bookingsHref, pickupsHref } from '@/lib/orderStages';
 import { readShopOwner } from '@/lib/shopAuth';
+import { isOwnerSession } from '@/lib/shopAccess';
 
 const inr = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 const sameDay = (d, ref) => { const x = new Date(d || 0); return x.getFullYear() === ref.getFullYear() && x.getMonth() === ref.getMonth() && x.getDate() === ref.getDate(); };
@@ -83,7 +84,7 @@ export function OverviewKpis({ rows, tickets, loading, hero }) {
 }
 
 const BANNERS = [
-  { title: 'Repair', text: 'Get device repairs, track progress and manage deliveries.', cta: 'Manage Repairs', href: '/shop-home/services/bookings/', image: '/images/card-repair.png' },
+  { title: 'Repair', text: 'Get device repairs, track progress and manage deliveries.', cta: 'Manage Repairs', href: '/shop-home/services/book-service/', image: '/images/card-repair.png' },
   { title: 'Buy', text: 'Purchase pre-owned devices from customers.', cta: 'Manage Buy', href: '/shop-home/services/marketplace/', image: '/images/card-buy.png' },
   { title: 'Sell', text: 'List, price and sell refurbished devices to customers.', cta: 'Manage Sell', href: '/shop-home/sell/select-brand/', image: '/images/card-sell.png' },
 ];
@@ -207,7 +208,8 @@ export function PlanCard() {
         <p className="text-[20px] font-extrabold">Your Plan: {String(name).replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}</p>
         {until ? <p className="text-[14px] text-white/85">Valid till {new Date(until).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p> : null}
       </div>
-      <Link href="/shop-home/settings/subscription/" className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-[14px] font-bold text-[#035C6C]">Renew Plan<ArrowRight className="h-4 w-4" /></Link>
+      {/* Subscription is owner-only; a shop login would be sent back to the dashboard. */}
+      {isOwnerSession(readShopOwner()) ? <Link href="/shop-home/settings/subscription/" className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-[14px] font-bold text-[#035C6C]">Renew Plan<ArrowRight className="h-4 w-4" /></Link> : null}
     </section>
   );
 }
