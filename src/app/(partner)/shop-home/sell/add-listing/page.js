@@ -24,7 +24,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
 import { useRouter } from '@/lib/portalNavigation';
-import { ArrowLeft, ArrowRight, Boxes, Check, CircleCheck, ClipboardCheck, FileText, Headphones, IndianRupee, LayoutGrid, Search, ShoppingCart, SlidersHorizontal, Smartphone, Tag, Wrench } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Boxes, Check, Pencil, CircleCheck, ClipboardCheck, FileText, Headphones, IndianRupee, LayoutGrid, Search, ShoppingCart, SlidersHorizontal, Smartphone, Tag, Wrench } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
@@ -128,7 +128,8 @@ function Block({ id, n, title, sub, children }) {
 }
 
 /** A chosen section, folded: image/icon, value, and Change to reopen it. */
-function Picked({ id, n, title, value, detail, image, Icon, onChange }) {
+function Picked({ id, n, title, value, detail, image, Icon, onChange, hide = false }) {
+  if (hide) return null;
   return (
     <section id={`al-${id}`} className="scroll-mt-24 flex items-center gap-3 rounded-xl border-[1.5px] border-pt-primary/60 bg-pt-tint px-3 py-2.5">
       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-pt-primary text-white" aria-hidden="true">
@@ -308,6 +309,8 @@ export default function AddListingPage() {
   const t = TYPES.find((x) => x.key === type);
   const visible = (key) => idx(key) !== -1 && idx(key) <= reached;
   const folded = (key) => visible(key) && key !== active;
+  // From Condition on, the earlier picks fold into one device card (reference layout).
+  const late = type === 'DEVICE' && (active === 'condition' || active === 'publish');
   const num = (key) => idx(key) + 1;
 
   const listBody = (list, render, empty) =>
@@ -334,7 +337,7 @@ export default function AddListingPage() {
 
       {/* 1 · Type */}
       {folded('type') ? (
-        <Picked id="type" n={1} title="Type" value={t?.title} detail={t?.sub} onChange={() => open('type')} />
+        <Picked hide={late} id="type" n={1} title="Type" value={t?.title} detail={t?.sub} onChange={() => open('type')} />
       ) : (
         <>
         <Block id="type" n={1} title="Choose Type" sub="What are you selling?">
@@ -380,7 +383,7 @@ export default function AddListingPage() {
         <>
           {/* 2 · Category */}
           {folded('category') ? (
-            <Picked id="category" n={2} title="Category" value={cat?.name || cat?.code} image={resolveMediaUrl(cat?.imageUrl || cat?.iconUrl) || sellCategoryArt(cat?.code)} onChange={() => open('category')} />
+            <Picked hide={late} id="category" n={2} title="Category" value={cat?.name || cat?.code} image={resolveMediaUrl(cat?.imageUrl || cat?.iconUrl) || sellCategoryArt(cat?.code)} onChange={() => open('category')} />
           ) : visible('category') ? (
             <Block id="category" n={2} title="Category">
               {listBody(
@@ -397,7 +400,7 @@ export default function AddListingPage() {
 
           {/* 3 · Brand */}
           {folded('brand') ? (
-            <Picked id="brand" n={3} title="Brand" value={brand?.name} image={resolveMediaUrl(brand?.imageUrl) || (brand?.imageBase64 ? `data:image/png;base64,${brand.imageBase64}` : null)} onChange={() => open('brand')} />
+            <Picked hide={late} id="brand" n={3} title="Brand" value={brand?.name} image={resolveMediaUrl(brand?.imageUrl) || (brand?.imageBase64 ? `data:image/png;base64,${brand.imageBase64}` : null)} onChange={() => open('brand')} />
           ) : visible('brand') ? (
             <Block id="brand" n={3} title="Brand" sub={cat?.name ? `${cat.name} brands` : null}>
               <SearchBox value={query} onChange={setQuery} placeholder="Search brands" />
@@ -417,7 +420,7 @@ export default function AddListingPage() {
 
           {/* 4 · Model */}
           {folded('model') ? (
-            <Picked id="model" n={4} title="Model" value={model?.name} detail={brand?.name} image={modelImageSrc(model)} onChange={() => open('model')} />
+            <Picked hide={late} id="model" n={4} title="Model" value={model?.name} detail={brand?.name} image={modelImageSrc(model)} onChange={() => open('model')} />
           ) : visible('model') ? (
             <Block id="model" n={4} title="Model" sub={[brand?.name, cat?.name].filter(Boolean).join(' · ')}>
               <SearchBox value={query} onChange={setQuery} placeholder="Search models" />
@@ -435,13 +438,29 @@ export default function AddListingPage() {
 
           {/* 5 · Device Details (colour, RAM / storage) */}
           {folded('details') ? (
-            <Picked id="details" n={5} title="Device Details" value={[device?.color, deviceSpecs(device)].filter(Boolean).join(' · ') || model?.name} onChange={() => open('details')} />
+            <Picked hide={late} id="details" n={5} title="Device Details" value={[device?.color, deviceSpecs(device)].filter(Boolean).join(' · ') || model?.name} onChange={() => open('details')} />
           ) : visible('details') ? (
             <Block id="details" n={5} title="Device Details" sub="Colour and variant">
               <SellEmbedContext.Provider value={embed}>
                 <SelectVariantPage />
               </SellEmbedContext.Provider>
             </Block>
+          ) : null}
+
+          {late ? (
+            <section className="flex items-center gap-4 rounded-xl border border-pt-line bg-white p-4">
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-pt-page">
+                {modelImageSrc(model)
+                  // eslint-disable-next-line @next/next/no-img-element -- catalogue model image.
+                  ? <img src={modelImageSrc(model)} alt="" className="h-[88%] w-[88%] object-contain" />
+                  : <Smartphone className="h-7 w-7 text-pt-muted" aria-hidden="true" />}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-pt-sub text-pt-ink sm:text-pt-section">{[brand?.name, model?.name].filter(Boolean).join(' ')}</p>
+                <p className="truncate text-pt-body text-pt-muted">{[cat?.name, device?.color, deviceSpecs(device)].filter(Boolean).join('  •  ')}</p>
+              </div>
+              <button type="button" onClick={() => open('details')} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-pt-primary px-4 text-pt-btn font-semibold text-pt-primary hover:bg-pt-tint"><Pencil className="h-4 w-4" aria-hidden="true" />Change</button>
+            </section>
           ) : null}
 
           {/* 6–7 · Device Condition & Product Images */}

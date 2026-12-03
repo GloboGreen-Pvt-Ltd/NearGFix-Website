@@ -90,8 +90,8 @@ const chip = (on, danger) => cx('rounded-xl border-[1.5px] px-4 py-2 text-[13.5p
 
 function Section({ id, title, sub, error, required, children }) {
   return (
-    <section id={id} className="scroll-mt-24 rounded-xl border border-pt-line bg-white p-4 sm:p-6">
-      <h2 className="text-[15.5px] font-semibold text-pt-ink sm:text-[17px]">{title}{required ? <span className="text-pt-error"> *</span> : null}</h2>
+    <section id={id} className="scroll-mt-24 rounded-xl border border-pt-line bg-white p-4 sm:p-5">
+      <h2 className="text-pt-sub text-pt-ink">{title}{required ? <span className="text-pt-error"> *</span> : null}</h2>
       {sub ? <p className="mt-0.5 text-[12.5px] text-pt-muted">{sub}</p> : null}
       <div className="mt-3">{children}</div>
       {error ? <p className="mt-2 text-[12px] font-semibold text-pt-error">{error}</p> : null}
@@ -275,6 +275,8 @@ export default function ConditionPage() {
       }
     >
       <SellStepper step={2} />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className="space-y-4">
       <Section id="sec-item" title="Item Condition" required error={e.working}>
         <div className="grid grid-cols-3 gap-2 sm:gap-3" role="radiogroup" aria-label="Item Condition">
           {WORKING.map(({ value, label, sub, Icon }) => {
@@ -288,7 +290,7 @@ export default function ConditionPage() {
             );
           })}
         </div>
-        <div className="mt-4 grid gap-4">
+        <div className="mt-4 grid gap-4 border-t border-pt-line pt-4 md:grid-cols-2">
           <div>
             <Label required>Condition Type</Label>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Condition Type">
@@ -318,45 +320,17 @@ export default function ConditionPage() {
         <>
           <Section id="sec-screening" title="Quick Device Check" required sub="Answer each question about the device's current condition" error={e.screening}>
             {questions === null ? <SellLoading /> : (
-              <div className="grid gap-3 lg:grid-cols-2">
+              <div className="grid gap-2 xl:grid-cols-2">
                 {questions.map((q) => (
-                  <div key={q.id} className="rounded-xl border border-pt-line p-3">
-                    <p className="text-[13.5px] font-bold text-pt-ink">{q.question}</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {uniq(Array.isArray(q.options) && q.options.length ? q.options : ['Yes', 'No']).map((o) => <button key={o} type="button" role="radio" aria-checked={c.answers[q.id] === o} onClick={() => setC((x) => ({ ...x, answers: { ...x.answers, [q.id]: o } }))} className={chip(c.answers[q.id] === o)}>{o}</button>)}
+                  <div key={q.id} className="flex items-center gap-3 rounded-lg border border-pt-line px-3 py-2">
+                    <p className="min-w-0 flex-1 text-pt-body text-pt-ink">{q.question}</p>
+                    <div className="flex shrink-0 overflow-hidden rounded-lg border border-pt-line" role="radiogroup" aria-label={q.question}>
+                      {uniq(Array.isArray(q.options) && q.options.length ? q.options : ['Yes', 'No']).map((o) => <button key={o} type="button" role="radio" aria-checked={c.answers[q.id] === o} onClick={() => setC((x) => ({ ...x, answers: { ...x.answers, [q.id]: o } }))} className={cx('min-w-[56px] px-3 py-1.5 text-pt-label font-medium transition', c.answers[q.id] === o ? 'bg-pt-tint font-semibold text-pt-primary' : 'bg-white text-pt-ink hover:bg-pt-page')}>{o}</button>)}
                     </div>
                   </div>
                 ))}
               </div>
             )}
-          </Section>
-          <Section id="sec-physical" title="Physical Condition" required sub="Pick the option that best matches each part of the device" error={e.physical}>
-            {groups === null ? <SellLoading /> : groups.map((g) => {
-              const picked = g.opts.find((o) => String(o.id) === String(c.picks[g.code]));
-              // App: once a part is picked it collapses to one row with Change.
-              if (picked && !openPick[g.code]) {
-                return (
-                  <div key={g.code} className="mb-2.5 flex items-center gap-2 py-1">
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-pt-ink">{g.name}</span>
-                    <span className="min-w-0 shrink truncate text-[13px] font-semibold text-pt-primary">{picked.label}</span>
-                    <button type="button" onClick={() => setOpenPick((x) => ({ ...x, [g.code]: true }))} aria-label={`Change ${g.name}`} className="h-8 shrink-0 rounded-full border border-pt-primary px-3.5 text-[12px] font-semibold text-pt-primary hover:bg-pt-tint">Change</button>
-                  </div>
-                );
-              }
-              return (
-                <div key={g.code} className="mb-4 last:mb-0">
-                  <p className="mb-2 text-[13.5px] font-bold text-pt-ink">{g.name}</p>
-                  <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-                    {g.opts.map((o) => <CheckCard key={o.id} label={o.label} kind={conditionArtFor(o.label)} on={String(c.picks[g.code]) === String(o.id)} onClick={() => {
-                      // Click the picked option again to unselect it (cards stay open); a new pick collapses the part.
-                      const again = String(c.picks[g.code]) === String(o.id);
-                      setC((x) => { const picks = { ...x.picks }; if (again) delete picks[g.code]; else picks[g.code] = o.id; return { ...x, picks }; });
-                      setOpenPick((x) => ({ ...x, [g.code]: again }));
-                    }} />)}
-                  </div>
-                </div>
-              );
-            })}
           </Section>
         </>
       ) : null}
@@ -380,6 +354,27 @@ export default function ConditionPage() {
         <input className={cx(input, 'mt-3')} maxLength={80} placeholder="Other (specify)" value={c.accessoriesOther} onChange={(ev) => set({ accessoriesOther: ev.target.value })} />
       </Section>
 
+      </div>
+      <div className="space-y-4">
+      {!deadFlow ? (
+        <Section id="sec-physical" title="Physical Condition" required sub="Pick the option that best matches each part of the device" error={e.physical}>
+          {groups === null ? <SellLoading /> : (
+            <div className="space-y-2.5">
+              {groups.map((g) => (
+                <label key={g.code} className="flex items-center gap-3">
+                  <span className="min-w-0 flex-1 text-pt-body font-medium text-pt-ink">{g.name}</span>
+                  <select value={c.picks[g.code] != null ? String(c.picks[g.code]) : ''} aria-label={g.name}
+                    onChange={(ev) => { const v = ev.target.value; setC((x) => { const picks = { ...x.picks }; if (!v) delete picks[g.code]; else picks[g.code] = g.opts.find((o) => String(o.id) === v)?.id ?? v; return { ...x, picks }; }); }}
+                    className={cx('h-10 w-[55%] max-w-[300px] rounded-lg border bg-white px-3 text-pt-body text-pt-ink outline-none focus:border-pt-primary', c.picks[g.code] != null ? 'border-pt-line' : 'border-pt-line text-pt-muted')}>
+                    <option value="">Select…</option>
+                    {g.opts.map((o) => <option key={o.id} value={String(o.id)}>{o.label}</option>)}
+                  </select>
+                </label>
+              ))}
+            </div>
+          )}
+        </Section>
+      ) : null}
       <Section id="sec-warranty" title="Warranty Information" error={e.warranty}>
         <div className="grid gap-4">
           <div>
@@ -402,7 +397,7 @@ export default function ConditionPage() {
           <span>Photos <span className="font-medium text-pt-muted">(Min. {MIN_PHOTOS}, Max. {MAX_PHOTOS})</span></span>
           <span className="text-pt-muted">{c.photos.length}/{MAX_PHOTOS}</span>
         </div>
-        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
           {c.photos.map((u, i) => (
             <div key={u} className="relative aspect-square overflow-hidden rounded-xl border border-pt-line">
               <button type="button" onClick={() => makeCover(u)} aria-label={i === 0 ? 'Cover photo' : 'Make this photo the cover'} className="h-full w-full">
@@ -441,6 +436,8 @@ export default function ConditionPage() {
           <SellVideoPicker value={c.videoUrl} onChange={(v) => set({ videoUrl: v })} disabled={uploading} />
         </div>
       </Section>
+      </div>
+      </div>
     </SellShell>
   );
 }
