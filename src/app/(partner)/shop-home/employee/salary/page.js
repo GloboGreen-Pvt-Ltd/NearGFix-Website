@@ -68,37 +68,37 @@ function SalaryEmptyIllustration({ className = 'h-28 w-28' }) {
 // identical to the other employee modules.
 const SALARY_STAT_STYLES = {
   green: {
-    card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#035C6C] to-[#035C6C]',
-    accent: 'from-[#357D89] to-[#035C6C]',
-    value: 'text-[#1C3053]',
-    label: 'text-[#024A57]',
+    card: 'bg-pt-page',
+    chip: 'bg-pt-primary',
+    accent: 'from-[#357D89] to-pt-primary',
+    value: 'text-pt-ink',
+    label: 'text-pt-primary-hover',
     wave: 'text-[#C7E6EA]',
-    glow: 'bg-[#F3F3F3]',
+    glow: 'bg-pt-page',
   },
   blue: {
-    card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#38BDF8] to-[#1DA8E8]',
+    card: 'bg-pt-page',
+    chip: 'bg-[#1DA8E8]',
     accent: 'from-[#7DD3FC] to-[#1DA8E8]',
-    value: 'text-[#1C3053]',
+    value: 'text-pt-ink',
     label: 'text-[#1D6FA0]',
     wave: 'text-[#93D6F7]',
     glow: 'bg-[#93D6F7]',
   },
   orange: {
-    card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#FBBF54] to-[#FF9A19]',
+    card: 'bg-pt-page',
+    chip: 'bg-[#FF9A19]',
     accent: 'from-[#FDBA74] to-[#FF9A19]',
-    value: 'text-[#1C3053]',
+    value: 'text-pt-ink',
     label: 'text-[#9A6A27]',
     wave: 'text-[#FDD08A]',
     glow: 'bg-[#FDD08A]',
   },
   pink: {
-    card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#FB7185] to-[#F43F5E]',
+    card: 'bg-pt-page',
+    chip: 'bg-[#F43F5E]',
     accent: 'from-[#FDA4AF] to-[#F43F5E]',
-    value: 'text-[#1C3053]',
+    value: 'text-pt-ink',
     label: 'text-[#9F5361]',
     wave: 'text-[#FDA4AF]',
     glow: 'bg-[#FDA4AF]',
@@ -139,7 +139,7 @@ function SalaryStatCard({ icon: Icon, bgIcon: BgIcon, label, tone }) {
   return (
     <div
       className={cx(
-        'group relative flex min-h-[170px] min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-[22px] border border-[#ECECEC] p-4 transition-all sm:p-5 lg:h-[170px] duration-200 hover:-translate-y-[2px]',
+        'group relative flex min-h-[170px] min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-[22px] border border-pt-line p-4 transition-all sm:p-5 lg:h-[170px] duration-200 hover:-translate-y-[2px]',
         s.card,
       )}
     >
@@ -155,7 +155,7 @@ function SalaryStatCard({ icon: Icon, bgIcon: BgIcon, label, tone }) {
       <div className="relative flex flex-col items-start gap-2.5 lg:flex-row lg:items-center">
         <span
           className={cx(
-            'flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-white',
+            'flex h-14 w-14 shrink-0 items-center justify-center rounded-xl text-white',
             s.chip,
           )}
         >
@@ -168,7 +168,7 @@ function SalaryStatCard({ icon: Icon, bgIcon: BgIcon, label, tone }) {
           since no salary/payroll backend exists, never a fabricated count;
           the sparkline is purely decorative texture, not a real chart. */}
       <div className="relative flex items-end justify-between gap-2">
-        <p className={cx('text-[34px] font-extrabold leading-none tracking-tight', s.value)}>—</p>
+        <p className={cx('text-pt-metric font-semibold leading-none tracking-tight', s.value)}>—</p>
         <MicroBars className={cx('h-5 w-10 shrink-0 opacity-50', s.wave)} />
       </div>
     </div>
@@ -191,7 +191,7 @@ export default function SalaryPayslipsPage() {
           plain background-image directly on the mint hero background, not
           wrapped in its own card/frame. */}
       <div
-        className="relative overflow-hidden rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8] p-5 sm:p-7"
+        className="relative overflow-hidden rounded-[22px] border border-pt-line bg-pt-page p-5 sm:p-7"
         style={{
           background: '#F8F8F8',
           border: '1px solid rgba(17, 150, 95, 0.10)',
@@ -199,14 +199,14 @@ export default function SalaryPayslipsPage() {
       >
 
         <div className="relative z-20 min-w-0 md:pr-[300px] lg:pr-[330px]">
-          <span className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.115em] text-[#035C6C]">
-            <span className="h-1.5 w-4 rounded-full bg-gradient-to-r from-[#035C6C] to-[#035C6C]" aria-hidden="true" />
+          <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.115em] text-pt-primary">
+            <span className="h-1.5 w-4 rounded-full bg-pt-primary" aria-hidden="true" />
             Employee Management
           </span>
-          <h1 className="mt-2.5 text-[30px] font-extrabold leading-tight tracking-tight text-[#111111] sm:text-[34px]">
-            Salary &amp; <span className="text-[#035C6C]">Payslips</span>
+          <h1 className="mt-2.5 text-pt-metric font-semibold leading-tight tracking-tight text-pt-ink sm:text-pt-metric">
+            Salary &amp; <span className="text-pt-primary">Payslips</span>
           </h1>
-          <p className="mt-1 text-[14px] text-[#666666] sm:text-[15px] max-w-[520px]">
+          <p className="mt-1 text-[14px] text-pt-muted sm:text-[15px] max-w-[520px]">
             Manage employee salary, advances, and monthly payslips.
           </p>
         </div>
@@ -219,12 +219,12 @@ export default function SalaryPayslipsPage() {
         ))}
       </div>
 
-      <section className="relative flex min-h-[300px] flex-col overflow-hidden rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8]">
+      <section className="relative flex min-h-[300px] flex-col overflow-hidden rounded-[22px] border border-pt-line bg-pt-page">
         {/* A faint echo of the hero's wave/glow language along the very top
             edge of the panel, so the page reads as one connected system
             instead of "colorful hero, then a plain white box." */}
 
-        <div className="relative z-10 flex h-[72px] items-center justify-between gap-3 border-b border-[#ECECEC] px-5 py-3.5 sm:px-6">
+        <div className="relative z-10 flex h-[72px] items-center justify-between gap-3 border-b border-pt-line px-5 py-3.5 sm:px-6">
           {/* "This Month" is the only real option — there's no salary data
               to filter across other months, so this stays a single inert
               pill (same honest "nothing behind it yet" treatment the filter
@@ -234,7 +234,7 @@ export default function SalaryPayslipsPage() {
             type="button"
             disabled
             title="There's no salary data yet to filter by month."
-            className="inline-flex h-11 cursor-not-allowed items-center gap-2 rounded-[14px] bg-[#F3BF23] px-[18px] text-sm font-bold text-[#1E1E1E] opacity-90 hover:bg-[#E5B11A]"
+            className="inline-flex h-11 cursor-not-allowed items-center gap-2 rounded-[14px] bg-[#F3BF23] px-[18px] text-sm font-bold text-pt-ink opacity-90 hover:bg-[#E5B11A]"
           >
             <CalendarDays className="h-4 w-4" aria-hidden="true" />
             This Month
@@ -252,7 +252,7 @@ export default function SalaryPayslipsPage() {
               disabled
               title="There's no salary data yet to refresh."
               aria-label="Refresh (not available yet)"
-              className="inline-flex h-[42px] w-[42px] cursor-not-allowed items-center justify-center rounded-xl border border-[#ECECEC] bg-white text-[#3F5468]"
+              className="inline-flex h-[42px] w-[42px] cursor-not-allowed items-center justify-center rounded-xl border border-pt-line bg-white text-[#3F5468]"
             >
               <RefreshCw className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>
@@ -261,7 +261,7 @@ export default function SalaryPayslipsPage() {
               disabled
               title="There's no salary data yet to export."
               aria-label="Export (not available yet)"
-              className="inline-flex h-[42px] w-[42px] cursor-not-allowed items-center justify-center rounded-xl border border-[#ECECEC] bg-white text-[#3F5468]"
+              className="inline-flex h-[42px] w-[42px] cursor-not-allowed items-center justify-center rounded-xl border border-pt-line bg-white text-[#3F5468]"
             >
               <Download className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>
@@ -270,8 +270,8 @@ export default function SalaryPayslipsPage() {
 
         <div className="relative z-10 flex min-h-[230px] flex-1 flex-col items-center justify-center px-6 pb-5 text-center">
           <SalaryEmptyIllustration className="h-[92px] w-[92px]" />
-          <p className="mt-2.5 text-xl font-extrabold text-[#0E1C35]">Not available yet</p>
-          <p className="mt-1.5 max-w-[640px] text-sm leading-relaxed text-[#6A7C91]">
+          <p className="mt-2.5 text-xl font-semibold text-pt-ink">Not available yet</p>
+          <p className="mt-1.5 max-w-[640px] text-sm leading-relaxed text-pt-muted">
             Salary and payslip tracking isn&apos;t available yet — the backend has no salary, wage, or advance data for employees.
           </p>
         </div>

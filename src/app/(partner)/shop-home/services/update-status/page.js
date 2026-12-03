@@ -63,30 +63,30 @@ export default function UpdateServiceStatusPage() {
 
   return (
     <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-[#F3F4F6] sm:-mx-6 sm:-my-6">
-      <div className="flex items-center border-b border-[#E5E7EB] bg-white px-4 py-3">
+      <div className="flex items-center border-b border-pt-line bg-white px-4 py-3">
         <button type="button" onClick={() => router.back()} aria-label="Back" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6]"><ArrowLeft className="h-5 w-5" /></button>
-        <h1 className="flex-1 text-center text-[22px] font-extrabold text-[#111111]">Update Service Status</h1>
+        <h1 className="flex-1 text-center text-pt-title font-semibold text-pt-ink">Update Service Status</h1>
         <span className="w-11" />
       </div>
       <div className="mx-auto max-w-[860px] space-y-3 px-4 py-4">
         {error ? <ErrorBanner message={error} onRetry={load} /> : null}
-        {list === null ? <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-[#035C6C]" /></div>
-          : services.length === 0 ? <p className="rounded-2xl bg-white py-12 text-center text-[14px] text-[#6B7280]">No service bookings — customer repair bookings for your shop will appear here.</p>
+        {list === null ? <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-pt-primary" /></div>
+          : services.length === 0 ? <p className="rounded-xl bg-white py-12 text-center text-[14px] text-pt-muted">No service bookings — customer repair bookings for your shop will appear here.</p>
           : services.map((b) => {
             const st = String(b.status || '').toUpperCase();
             const isOpen = openId === b.id;
             const issue = (b.services || []).map((s) => s.serviceName).filter(Boolean).join(', ');
             return (
-              <div key={b.id} className="rounded-2xl border border-[#E5E7EB] bg-white px-4 pt-4">
+              <div key={b.id} className="rounded-xl border border-pt-line bg-white px-4 pt-4">
                 <div className="flex items-start gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-2"><span className="text-[17px] font-extrabold text-[#111111]">{hashed(b.bookingNumber)}</span><span className="rounded-full bg-[#FFF6DB] px-2.5 py-0.5 text-[11px] font-extrabold text-[#E5A100]">SERVICE</span></p>
-                    {issue ? <p className="mt-0.5 text-[15px] text-[#6B7280]">{issue}</p> : null}
-                    <p className="text-[13.5px] text-[#6B7280]">{new Date(b.updatedAt || b.createdAt).toLocaleString()}</p>
+                    <p className="flex flex-wrap items-center gap-2"><span className="text-[17px] font-semibold text-pt-ink">{hashed(b.bookingNumber)}</span><span className="rounded-full bg-[#FFF6DB] px-2.5 py-0.5 text-[11px] font-semibold text-[#E5A100]">SERVICE</span></p>
+                    {issue ? <p className="mt-0.5 text-[15px] text-pt-muted">{issue}</p> : null}
+                    <p className="text-[13.5px] text-pt-muted">{new Date(b.updatedAt || b.createdAt).toLocaleString()}</p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[#E5F3F5] px-3.5 py-1.5 text-[14px] font-bold text-[#035C6C]">{LABEL[st] || st.replace(/_/g, ' ')}</span>
+                  <span className="shrink-0 rounded-full bg-pt-tint px-3.5 py-1.5 text-[14px] font-bold text-pt-primary">{LABEL[st] || st.replace(/_/g, ' ')}</span>
                 </div>
-                <button type="button" onClick={() => setOpenId(isOpen ? null : b.id)} className="mt-3 w-full border-t border-[#E5E7EB] py-3 text-[16px] font-extrabold text-[#035C6C]">{isOpen ? 'Close' : 'Change Status'}</button>
+                <button type="button" onClick={() => setOpenId(isOpen ? null : b.id)} className="mt-3 w-full border-t border-pt-line py-3 text-[16px] font-semibold text-pt-primary">{isOpen ? 'Close' : 'Change Status'}</button>
                 {isOpen ? (
                   <div className="grid grid-cols-2 gap-2.5 pb-4">
                     {SERVICE_OPTIONS.map((opt) => {
@@ -94,7 +94,7 @@ export default function UpdateServiceStatusPage() {
                       const busy = saving === b.id + opt[0];
                       return (
                         <button key={opt[0]} type="button" disabled={!!saving} onClick={() => apply(b, opt)}
-                          className={cx('min-h-[48px] rounded-full border px-3 py-2 text-[14.5px] font-bold transition', active ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#E5E7EB] bg-[#F3F4F6] text-[#111111] hover:border-[#035C6C]', saving && !busy && 'opacity-50')}>
+                          className={cx('min-h-[48px] rounded-full border px-3 py-2 text-[14.5px] font-bold transition', active ? 'border-pt-primary bg-pt-primary text-white' : 'border-pt-line bg-[#F3F4F6] text-pt-ink hover:border-pt-primary', saving && !busy && 'opacity-50')}>
                           {busy ? 'Saving...' : opt[1]}
                         </button>
                       );

@@ -27,7 +27,7 @@ import { fetchShopBookings, friendlyBookingStatus } from '@/lib/shopDashboard';
 import { deriveCustomers as deriveCustomerDirectory } from '@/lib/customerDirectory';
 import { downloadReportPdf } from '@/lib/reportPdf';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#024A57] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary-hover focus-visible:ring-offset-2';
 
 function initials(name) {
   const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
@@ -139,7 +139,7 @@ export default function CustomerReportPage() {
               type="button"
               onClick={() => setReloadKey((k) => k + 1)}
               className={cx(
-                'inline-flex items-center gap-1.5 rounded-xl border border-[#ECECEC] bg-white px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:border-[#024A57] hover:text-[#024A57]',
+                'inline-flex items-center gap-1.5 rounded-xl border border-pt-line bg-white px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:border-pt-primary-hover hover:text-pt-primary-hover',
                 FOCUS_RING,
               )}
             >
@@ -151,7 +151,7 @@ export default function CustomerReportPage() {
               onClick={handleExport}
               disabled={loading || exporting || filtered.length === 0}
               className={cx(
-                'inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60',
+                'inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-pt-ink transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60',
                 FOCUS_RING,
               )}
             >
@@ -176,8 +176,8 @@ export default function CustomerReportPage() {
         </div>
       )}
 
-      <section className="rounded-3xl border border-[#ECECEC] bg-[#F8F8F8]">
-        <div className="border-b border-[#ECECEC] px-4 py-4 sm:px-5">
+      <section className="rounded-xl border border-pt-line bg-white">
+        <div className="border-b border-pt-line px-4 py-4 sm:px-5">
           <SearchField value={query} onChange={setQuery} placeholder="Search by name, phone, or email" />
         </div>
 
@@ -204,35 +204,35 @@ export default function CustomerReportPage() {
 function CustomerRow({ customer, expanded, onToggle }) {
   return (
     <div>
-      <button type="button" onClick={onToggle} className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-[#F8F8F8] sm:px-5">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-sm font-bold text-[#024A57]">
+      <button type="button" onClick={onToggle} className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-pt-page sm:px-5">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pt-page text-sm font-bold text-pt-primary-hover">
           {initials(customer.name)}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-[#111111]">{customer.name}</p>
-          <p className="truncate text-xs text-[#666666]">
+          <p className="truncate text-sm font-bold text-pt-ink">{customer.name}</p>
+          <p className="truncate text-xs text-pt-muted">
             {customer.phone || 'No phone'} {customer.email ? `· ${customer.email}` : ''}
           </p>
         </div>
-        <span className="hidden shrink-0 text-xs font-semibold text-[#666666] sm:block">
+        <span className="hidden shrink-0 text-xs font-semibold text-pt-muted sm:block">
           {customer.totalBookings} booking{customer.totalBookings === 1 ? '' : 's'}
         </span>
         <ChevronDown className={cx('h-4 w-4 shrink-0 text-[#98A2B3] transition-transform', expanded && 'rotate-180')} aria-hidden="true" />
       </button>
 
       {expanded ? (
-        <div className="space-y-3 border-t border-dashed border-[#ECECEC] bg-[#F8F8F8] px-4 py-4 sm:px-5">
+        <div className="space-y-3 border-t border-dashed border-pt-line bg-white px-4 py-4 sm:px-5">
           <div className="grid grid-cols-1 gap-1.5 text-sm text-[#344054] sm:grid-cols-2">
             <p className="flex items-center gap-1.5"><Phone className="h-3.5 w-3.5 shrink-0 text-[#98A2B3]" aria-hidden="true" />{customer.phone || '—'}</p>
             <p className="flex min-w-0 items-center gap-1.5 break-all"><Mail className="h-3.5 w-3.5 shrink-0 text-[#98A2B3]" aria-hidden="true" />{customer.email || '—'}</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl bg-white px-3 py-2">
-              <p className="text-xs text-[#666666]">Total Spent</p>
-              <p className="text-sm font-bold text-[#111111]">₹{customer.totalSpent.toLocaleString('en-IN')}</p>
+              <p className="text-xs text-pt-muted">Total Spent</p>
+              <p className="text-sm font-bold text-pt-ink">₹{customer.totalSpent.toLocaleString('en-IN')}</p>
             </div>
             <div className="rounded-xl bg-white px-3 py-2">
-              <p className="text-xs text-[#666666]">Pending Payments</p>
+              <p className="text-xs text-pt-muted">Pending Payments</p>
               <p className="text-sm font-bold text-[#98A2B3]">— <span className="text-[0.65rem] font-normal">not tracked yet</span></p>
             </div>
           </div>

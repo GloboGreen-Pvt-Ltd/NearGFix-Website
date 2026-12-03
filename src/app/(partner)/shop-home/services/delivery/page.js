@@ -19,18 +19,23 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Clock, Copy, Info, Package, Phone, RefreshCw, Truck } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { CheckCircle2, ChevronDown, Copy, Info, LayoutGrid, Package, Phone, RefreshCw, Truck } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import Icon3D from '@/components/shop-dashboard/Icon3D';
-import FilterChips from '@/components/shop-dashboard/FilterChips';
+import { ListHeader, StatusTabs, buttonClass } from '@/components/shop-dashboard/pt';
 import SearchField, { FOCUS_RING } from '@/components/shop-dashboard/SearchField';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
-import { SkeletonRows, SkeletonStatCards } from '@/components/shop-dashboard/SkeletonBlocks';
+import { SkeletonRows } from '@/components/shop-dashboard/SkeletonBlocks';
 import { fetchTicketsPaged } from '@/lib/shopDashboard';
 import { ticketStageLabel } from '@/lib/ticketStatus';
 
-const FILTERS = ['All', 'Ready for Delivery', 'Delivered'];
+const TABS = [
+  { key: 'All', label: 'All', icon: LayoutGrid },
+  { key: 'Ready for Delivery', label: 'Ready for Delivery', icon: Truck },
+  { key: 'Delivered', label: 'Delivered', icon: CheckCircle2 },
+];
 const RELEVANT_STAGES = new Set(['Ready for Delivery', 'Delivered']);
 
 // Page-local badge tones for this page's own two real stage buckets — not
@@ -42,80 +47,8 @@ const DELIVERY_ROW_BADGE = {
   Delivered: 'bg-[#F3F3F3] text-[#067A3D]',
 };
 
-
-// Page-local pastel KPI-card styling — not the shared StatCard (used by ~10
-// other pages, unaffected): matches a reference design's pastel-gradient +
-// solid circular icon chip + large translucent background-glyph treatment
-// per card, same idea as Pickups' PickupStatCard/Customers' CustomerStatCard,
-// but with a round (not rounded-square) icon chip since that's what this
-// page's specific reference shows.
-const DELIVERY_STAT_STYLES = {
-  violet: {
-    card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#A78BFA] to-[#7C3AED]',
-    value: 'text-[#1C3053]',
-    label: 'text-[#6D5A9E]',
-    wave: 'text-[#C4B5FD]',
-    glow: 'bg-[#C4B5FD]',
-  },
-  blue: {
-    card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#38BDF8] to-[#18A5E5]',
-    value: 'text-[#1C3053]',
-    label: 'text-[#1D6FA0]',
-    wave: 'text-[#93D6F7]',
-    glow: 'bg-[#93D6F7]',
-  },
-  green: {
-    card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#035C6C] to-[#035C6C]',
-    value: 'text-[#1C3053]',
-    label: 'text-[#024A57]',
-    wave: 'text-[#C7E6EA]',
-    glow: 'bg-[#F3F3F3]',
-  },
-  orange: {
-    card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#FB923C] to-[#FF7B24]',
-    value: 'text-[#1C3053]',
-    label: 'text-[#9A5B27]',
-    wave: 'text-[#FDBA74]',
-    glow: 'bg-[#FDBA74]',
-  },
-};
-
-function DeliveryStatCard({ icon: Icon, bgIcon: BgIcon, label, value, tone }) {
-  const s = DELIVERY_STAT_STYLES[tone] || DELIVERY_STAT_STYLES.green;
-  return (
-    <div
-      className={cx(
-        'relative flex h-[178px] min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#ECECEC] p-4 sm:p-5',
-        s.card,
-      )}
-    >
-      {/* glass highlight along the top edge */}
-      {/* large translucent background glyph, matching the reference's oversized card art */}
-      <BgIcon className={cx('pointer-events-none absolute -bottom-7 -right-7 h-36 w-36 rotate-[-10deg] opacity-[0.28]', s.wave)} aria-hidden="true" />
-
-      {/* colored glow behind the icon chip, then the raised glossy chip itself */}
-      <span className="relative flex h-14 w-14 shrink-0 items-center justify-center">
-        <span
-          className={cx(
-            'relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-white',
-            s.chip,
-          )}
-        >
-          <Icon className="h-6 w-6" aria-hidden="true" />
-        </span>
-      </span>
-
-      <p className={cx('relative mt-4 text-[34px] font-extrabold leading-none tracking-tight', s.value)}>{value}</p>
-      <p className={cx('relative mt-1.5 text-[15px] font-semibold', s.label)}>{label}</p>
-    </div>
-  );
-}
-
 export default function DeliveryPage() {
+  const router = useRouter();
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -172,60 +105,29 @@ export default function DeliveryPage() {
     });
   }, [rows, filter, query]);
 
-  const stats = [
-    { label: 'Ready for Delivery', value: counts['Ready for Delivery'], icon: Package, bgIcon: Package, tone: 'violet' },
-    { label: 'Out for Delivery', value: '—', icon: Truck, bgIcon: Truck, tone: 'blue' },
-    { label: 'Delivered', value: counts.Delivered, icon: Package, bgIcon: Package, tone: 'green' },
-    { label: 'Pending', value: '—', icon: Clock, bgIcon: Clock, tone: 'orange' },
-  ];
-
   return (
-    <div className="flex flex-col gap-6">
-      {/* Hero — plain #F8F8F8 grey banner (no illustration / waves).
-          Title/subtitle/Refresh are the same content/handler as always. */}
-      <div className="relative overflow-hidden rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8] p-6 sm:p-7">
-        <div className="relative flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#111111] sm:text-[34px]">Delivery</h1>
-            <p className="mt-1 text-[14px] text-[#666666] sm:text-[15px]">Manage completed repairs and customer deliveries.</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setReloadKey((k) => k + 1)}
-            className={cx(
-              'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#ECECEC] bg-white px-4 py-2.5 text-sm font-semibold text-[#1C3053] transition hover:border-[#035C6C] hover:text-[#035C6C]',
-              FOCUS_RING,
-            )}
-          >
-            <RefreshCw className={cx('h-4 w-4 text-[#035C6C]', loading && 'animate-spin')} aria-hidden="true" />
+    <div className="flex flex-col gap-4 bg-pt-page">
+      <ListHeader
+        title="Delivery"
+        subtitle="Manage completed repairs and customer deliveries."
+        onBack={() => router.back()}
+        actions={
+          <button type="button" onClick={() => setReloadKey((k) => k + 1)} className={buttonClass({ variant: 'outline' })}>
+            <RefreshCw className={cx('h-4 w-4', loading && 'animate-spin')} aria-hidden="true" />
             Refresh
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {error ? <ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} /> : null}
 
-      {loading ? (
-        <SkeletonStatCards count={4} />
-      ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {stats.map((s) => (
-            <DeliveryStatCard key={s.label} icon={s.icon} bgIcon={s.bgIcon} label={s.label} value={s.value} tone={s.tone} />
-          ))}
-        </div>
-      )}
-      {!loading ? (
-        <p className="-mt-3 flex items-center gap-1.5 rounded-xl bg-[#F8F8F8] px-3 py-2 text-xs text-[#666666]">
-          <Info className="h-3.5 w-3.5 shrink-0 text-[#98A2B3]" aria-hidden="true" />
-          &ldquo;Out for Delivery&rdquo; and &ldquo;Pending&rdquo; aren&apos;t tracked by this backend yet, so they show as &ldquo;—&rdquo;.
-        </p>
-      ) : null}
+      <StatusTabs ariaLabel="Delivery status" items={TABS} value={filter} onChange={setFilter} counts={counts} loading={loading} />
 
-      <section className="overflow-hidden rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8]">
-        <div className="flex flex-col gap-3.5 border-b border-[#ECECEC] px-5 py-5 sm:px-6">
-          <FilterChips options={FILTERS} value={filter} onChange={setFilter} counts={counts} />
-          <SearchField value={query} onChange={setQuery} placeholder="Search by tracking ID, customer, or device" />
-        </div>
+      <div className="[&_input]:h-10">
+        <SearchField value={query} onChange={setQuery} placeholder="Search by tracking ID, customer, or device" />
+      </div>
+
+      <section className="overflow-hidden rounded-xl border border-pt-line bg-white">
 
         {loading ? (
           <SkeletonRows rows={4} />
@@ -234,17 +136,17 @@ export default function DeliveryPage() {
             <div className="flex flex-col items-center px-4 py-14 text-center sm:px-5">
               <Icon3D icon={Package} tone="green" size="lg" />
               <p className="mt-3 text-sm font-bold text-[#1C3053]">No deliveries yet</p>
-              <p className="mt-1 text-sm text-[#666666]">Completed repairs ready for delivery will appear here.</p>
+              <p className="mt-1 text-sm text-pt-muted">Completed repairs ready for delivery will appear here.</p>
             </div>
           ) : (
             <div className="flex flex-col items-center px-4 py-14 text-center sm:px-5">
               <Icon3D icon={Package} tone="gray" size="lg" />
               <p className="mt-3 text-sm font-bold text-[#1C3053]">No deliveries match your filters</p>
-              <p className="mt-1 text-sm text-[#666666]">Try a different status or search term.</p>
+              <p className="mt-1 text-sm text-pt-muted">Try a different status or search term.</p>
             </div>
           )
         ) : (
-          <div className="divide-y divide-[#ECECEC]">
+          <div className="divide-y divide-pt-line">
             {filtered.map((t) => (
               <DeliveryRow key={t.id} ticket={t} />
             ))}
@@ -275,7 +177,7 @@ function DeliveryRow({ ticket }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         className={cx(
-          'group flex w-full items-center gap-3.5 px-4 py-5 text-left transition duration-200 ease-out hover:translate-x-0.5 hover:bg-gradient-to-r hover:from-[#F3F3F3]/65 hover:to-white sm:px-5',
+          'group flex w-full items-center gap-3.5 px-4 py-5 text-left transition duration-200 ease-out hover:translate-x-0.5 hover:bg-pt-page sm:px-5',
           FOCUS_RING,
         )}
       >
@@ -284,28 +186,28 @@ function DeliveryRow({ ticket }) {
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-base font-bold text-[#1C3053]">{ticket.customerName || ticket.deviceDisplayName || 'Ticket'}</p>
-          <p className="truncate text-[13px] text-[#666666]">#{ticket.trackingId || ticket.id}</p>
+          <p className="truncate text-[13px] text-pt-muted">#{ticket.trackingId || ticket.id}</p>
         </div>
         <span
           className={cx(
             'hidden shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[0.68rem] font-bold uppercase tracking-wide sm:inline-flex',
-            DELIVERY_ROW_BADGE[ticket.stageLabel] || 'bg-[#F8F8F8] text-[#666666]',
+            DELIVERY_ROW_BADGE[ticket.stageLabel] || 'bg-[#F8F8F8] text-pt-muted',
           )}
         >
           <Package className="h-3 w-3 shrink-0" aria-hidden="true" />
           {ticket.stageLabel}
         </span>
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#ECECEC] bg-white text-[#1C3053] transition">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pt-line bg-white text-[#1C3053] transition">
           <ChevronDown className={cx('h-4 w-4 transition-transform', open && 'rotate-180')} aria-hidden="true" />
         </span>
       </button>
 
       {open ? (
-        <div className="space-y-3 border-t border-dashed border-[#ECECEC] bg-[#F8F8F8] px-4 py-4 sm:px-5">
+        <div className="space-y-3 border-t border-dashed border-pt-line bg-[#F8F8F8] px-4 py-4 sm:px-5">
           <span
             className={cx(
               'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[0.68rem] font-bold uppercase tracking-wide sm:hidden',
-              DELIVERY_ROW_BADGE[ticket.stageLabel] || 'bg-[#F8F8F8] text-[#666666]',
+              DELIVERY_ROW_BADGE[ticket.stageLabel] || 'bg-[#F8F8F8] text-pt-muted',
             )}
           >
             <Package className="h-3 w-3 shrink-0" aria-hidden="true" />

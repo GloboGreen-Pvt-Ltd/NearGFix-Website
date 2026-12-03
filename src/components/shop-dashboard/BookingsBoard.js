@@ -221,7 +221,7 @@ export default function BookingsBoard({ fixedStage = null, technicianId = null }
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                className="rounded-[10px] border-[1.5px] border-[#035C6C] bg-white px-4 py-2 text-[13px] font-extrabold text-[#035C6C] transition hover:bg-[#E5F3F5]"
+                className="rounded-[10px] border-[1.5px] border-pt-primary bg-white px-4 py-2 text-[13px] font-semibold text-pt-primary transition hover:bg-pt-tint"
               >
                 Clear search
               </button>

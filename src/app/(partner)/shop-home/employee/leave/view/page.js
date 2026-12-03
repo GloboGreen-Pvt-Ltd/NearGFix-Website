@@ -25,7 +25,7 @@ import { createTechnicianLeave, decideLeave, fetchTechnician, fetchTechnicianLea
 import { notifyError, notifySuccess } from '@/lib/toast';
 
 const DARK = '#035C6C';
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2';
 const LEAVE_TYPES = [
   { value: 'CASUAL_LEAVE', label: 'Casual Leave' },
   { value: 'SICK_LEAVE', label: 'Sick Leave' },
@@ -42,8 +42,8 @@ const FILTERS = [
 ];
 const STATUS_STYLE = {
   PENDING: { label: 'Processing', cls: 'bg-[#FFF8E1] text-[#B45309]' },
-  APPROVED: { label: 'Approved', cls: 'bg-[#E5F3F5] text-[#035C6C]' },
-  REJECTED: { label: 'Rejected', cls: 'bg-[#FEF2F2] text-[#C81E1E]' },
+  APPROVED: { label: 'Approved', cls: 'bg-pt-tint text-pt-primary' },
+  REJECTED: { label: 'Rejected', cls: 'bg-pt-error-bg text-pt-error' },
 };
 
 const pad2 = (n) => String(Number(n) || 0).padStart(2, '0');
@@ -61,32 +61,32 @@ const newest = (a, b) => new Date(b.requestedAt || b.startDate || 0) - new Date(
 
 function SummaryTile({ icon: Icon, label, value, tone }) {
   const t = {
-    green: 'bg-[#E5F3F5] text-[#035C6C]',
+    green: 'bg-pt-tint text-pt-primary',
     yellow: 'bg-[#FFFAEB] text-[#C2410C]',
-    red: 'bg-[#FEF2F2] text-[#C81E1E]',
+    red: 'bg-pt-error-bg text-pt-error',
   }[tone];
   return (
-    <div className={cx('min-w-0 rounded-2xl p-3 sm:p-4', t)}>
+    <div className={cx('min-w-0 rounded-xl p-3 sm:p-4', t)}>
       <p className="flex min-w-0 items-center gap-2 text-[14px] font-bold sm:text-[15px]">
         <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
         {label}
       </p>
-      <p className="mt-2 text-[28px] font-extrabold leading-none text-[#111111]">{value}</p>
-      <p className="mt-1.5 text-[13.5px] text-[#667085]">Total</p>
+      <p className="mt-2 text-pt-metric font-semibold leading-none text-pt-ink">{value}</p>
+      <p className="mt-1.5 text-[13.5px] text-pt-muted">Total</p>
     </div>
   );
 }
 
 function LeaveCard({ leave, onDecide, deciding }) {
-  const st = STATUS_STYLE[upper(leave.status)] || { label: leave.status || '—', cls: 'bg-[#F3F3F3] text-[#667085]' };
+  const st = STATUS_STYLE[upper(leave.status)] || { label: leave.status || '—', cls: 'bg-pt-page text-pt-muted' };
   const range = leave.endDate && leave.endDate !== leave.startDate ? `${fmtDate(leave.startDate)} – ${fmtDate(leave.endDate)}` : fmtDate(leave.startDate);
   const days = leave.appliedDaysLabel || (leave.totalDays ? `${leave.totalDays} day${Number(leave.totalDays) === 1 ? '' : 's'}` : '');
   return (
-    <li className="rounded-2xl border border-[#C7E6EA] bg-white p-4">
+    <li className="rounded-xl border border-[#C7E6EA] bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[16px] font-extrabold text-[#111111]">{typeLabel(leave.leaveType)}</p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[13px] text-[#667085]">
+          <p className="text-pt-sub font-semibold text-pt-ink">{typeLabel(leave.leaveType)}</p>
+          <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[13px] text-pt-muted">
             <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
             {range}
             {days ? ` · ${days}` : ''}
@@ -94,9 +94,9 @@ function LeaveCard({ leave, onDecide, deciding }) {
         </div>
         <span className={cx('rounded-full px-3 py-1 text-[12px] font-bold', st.cls)}>{st.label}</span>
       </div>
-      {leave.reason ? <p className="mt-2 break-words text-[13.5px] text-[#344054]">{leave.reason}</p> : null}
+      {leave.reason ? <p className="mt-2 break-words text-[13.5px] text-pt-ink">{leave.reason}</p> : null}
       {upper(leave.status) === 'REJECTED' && leave.rejectionReason ? (
-        <p className="mt-1 text-[12.5px] text-[#C81E1E]">Reason: {leave.rejectionReason}</p>
+        <p className="mt-1 text-[12.5px] text-pt-error">Reason: {leave.rejectionReason}</p>
       ) : null}
       {upper(leave.status) === 'PENDING' && onDecide ? (
         <div className="mt-3 flex gap-2">
@@ -114,7 +114,7 @@ function LeaveCard({ leave, onDecide, deciding }) {
             type="button"
             onClick={() => onDecide(leave, false)}
             disabled={deciding}
-            className={cx('inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#FDA29B] bg-white px-3.5 text-[13px] font-bold text-[#C81E1E] transition hover:bg-[#FEF2F2] disabled:opacity-60', FOCUS_RING)}
+            className={cx('inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#FDA29B] bg-white px-3.5 text-[13px] font-bold text-pt-error transition hover:bg-pt-error-bg disabled:opacity-60', FOCUS_RING)}
           >
             <X className="h-4 w-4" aria-hidden="true" />
             Reject
@@ -127,10 +127,10 @@ function LeaveCard({ leave, onDecide, deciding }) {
 
 function EmptyBox({ icon: Icon, title, text }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-[#C7E6EA] bg-[#E5F3F5] px-4 py-10 text-center">
+    <div className="flex flex-col items-center rounded-xl border border-[#C7E6EA] bg-pt-tint px-4 py-10 text-center">
       <Icon className="h-10 w-10" style={{ color: DARK }} aria-hidden="true" />
-      <p className="mt-3 text-[17px] font-extrabold text-[#111111]">{title}</p>
-      <p className="mt-1 text-[14px] text-[#667085]">{text}</p>
+      <p className="mt-3 text-pt-sub font-semibold text-pt-ink">{title}</p>
+      <p className="mt-1 text-[14px] text-pt-muted">{text}</p>
     </div>
   );
 }
@@ -169,17 +169,17 @@ function ApplyLeaveModal({ open, onClose, onSubmit }) {
     }
   }
 
-  const input = 'mt-1.5 w-full min-w-0 rounded-xl border border-[#ECECEC] bg-white px-3 py-2.5 text-[14px] text-[#111111] focus:border-[#035C6C] focus:outline-none';
+  const input = 'mt-1.5 w-full min-w-0 rounded-xl border border-pt-line bg-white px-3 py-2.5 text-[14px] text-pt-ink focus:border-pt-primary focus:outline-none';
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#111111]/60 p-4" onClick={onClose} role="presentation">
-      <div role="dialog" aria-modal="true" aria-label="Apply for leave" onClick={(e) => e.stopPropagation()} className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-[22px] bg-white p-5 shadow-xl sm:p-6">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-pt-ink/60 p-4" onClick={onClose} role="presentation">
+      <div role="dialog" aria-modal="true" aria-label="Apply for leave" onClick={(e) => e.stopPropagation()} className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-[22px] bg-white p-5 shadow-pt-pop sm:p-6">
         <div className="flex items-start justify-between">
-          <h2 className="text-[18px] font-extrabold text-[#111111]">Apply for leave</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F3F3]">
+          <h2 className="text-pt-section font-semibold text-pt-ink">Apply for leave</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pt-page">
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
-        <label className="mt-4 block text-[12.5px] font-bold text-[#667085]">
+        <label className="mt-4 block text-[12.5px] font-bold text-pt-muted">
           Leave type
           <select value={form.leaveType} onChange={(e) => setForm((f) => ({ ...f, leaveType: e.target.value }))} className={input}>
             {LEAVE_TYPES.map((t) => (
@@ -190,12 +190,12 @@ function ApplyLeaveModal({ open, onClose, onSubmit }) {
           </select>
         </label>
         <div className={cx('mt-3 grid gap-3', single ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2')}>
-          <label className="block text-[12.5px] font-bold text-[#667085]">
+          <label className="block text-[12.5px] font-bold text-pt-muted">
             {single ? 'Date' : 'From'}
             <input type="date" value={form.startDate} onChange={(e) => setForm((f) => ({ ...f, startDate: e.target.value, endDate: f.endDate < e.target.value ? e.target.value : f.endDate }))} className={input} />
           </label>
           {single ? null : (
-            <label className="block text-[12.5px] font-bold text-[#667085]">
+            <label className="block text-[12.5px] font-bold text-pt-muted">
               To
               <input type="date" value={form.endDate} min={form.startDate} onChange={(e) => setForm((f) => ({ ...f, endDate: e.target.value }))} className={input} />
             </label>
@@ -204,16 +204,16 @@ function ApplyLeaveModal({ open, onClose, onSubmit }) {
         <p className="mt-2 text-[12.5px] font-semibold" style={{ color: DARK }}>
           {totalDays > 0 ? `${totalDays} day${totalDays === 1 ? '' : 's'}` : ''}
         </p>
-        <label className="mt-2 block text-[12.5px] font-bold text-[#667085]">
+        <label className="mt-2 block text-[12.5px] font-bold text-pt-muted">
           Reason
           <textarea rows={3} value={form.reason} onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))} placeholder="Optional" className={input} />
         </label>
-        {err ? <p className="mt-2 text-[13px] font-semibold text-[#C81E1E]">{err}</p> : null}
+        {err ? <p className="mt-2 text-[13px] font-semibold text-pt-error">{err}</p> : null}
         <button
           type="button"
           onClick={submit}
           disabled={saving}
-          className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-[15px] font-bold text-white disabled:opacity-60"
+          className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[15px] font-bold text-white disabled:opacity-60"
           style={{ backgroundColor: DARK }}
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
@@ -306,24 +306,24 @@ export default function EmployeeLeavePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[900px] flex-col gap-5">
-      <div className="relative flex items-center justify-center border-b border-[#ECECEC] pb-4">
+      <div className="relative flex items-center justify-center border-b border-pt-line pb-4">
         <button
           type="button"
           onClick={() => router.back()}
           aria-label="Back"
-          className={cx('absolute left-0 flex h-11 w-11 items-center justify-center rounded-full bg-[#E5F3F5] text-[#111111] transition hover:bg-[#E5F3F5]', FOCUS_RING)}
+          className={cx('absolute left-0 flex h-11 w-11 items-center justify-center rounded-full bg-pt-tint text-pt-ink transition hover:bg-pt-tint', FOCUS_RING)}
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
         <div className="min-w-0 px-12 text-center">
-          <h1 className="text-[20px] font-extrabold text-[#111111]">Leave details</h1>
-          {name ? <p className="break-words text-[12.5px] font-semibold text-[#666666]">{name}</p> : null}
+          <h1 className="text-pt-section font-semibold text-pt-ink">Leave details</h1>
+          {name ? <p className="break-words text-[12.5px] font-semibold text-pt-muted">{name}</p> : null}
         </div>
       </div>
 
-      <section className="rounded-[24px] border border-[#ECECEC] bg-white p-5 shadow-[0_4px_14px_rgba(16,24,40,0.06)]">
+      <section className="rounded-xl border border-pt-line bg-white p-5 shadow-[0_4px_14px_rgba(16,24,40,0.06)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-[18px] font-extrabold text-[#111111]">This Month</h2>
+          <h2 className="text-pt-section font-semibold text-pt-ink">This Month</h2>
           <div className="flex items-center gap-1 rounded-full px-4 py-2 text-white" style={{ backgroundColor: DARK }}>
             <span className="pr-2 text-[15px] font-bold">
               {MONTHS[viewDate.getMonth()]} {viewDate.getFullYear()}
@@ -348,7 +348,7 @@ export default function EmployeeLeavePage() {
       <button
         type="button"
         onClick={() => setApplyOpen(true)}
-        className={cx('inline-flex h-14 w-full items-center justify-center gap-3 rounded-[20px] text-[17px] font-extrabold text-white transition hover:opacity-95', FOCUS_RING)}
+        className={cx('inline-flex h-14 w-full items-center justify-center gap-3 rounded-xl text-pt-sub font-semibold text-white transition hover:opacity-95', FOCUS_RING)}
         style={{ backgroundColor: DARK }}
       >
         <Plus className="h-5 w-5" aria-hidden="true" />
@@ -357,13 +357,13 @@ export default function EmployeeLeavePage() {
 
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-[18px] font-extrabold text-[#111111]">Recent Leave</h2>
-          <a href="#previous-leave" className="text-[15px] font-extrabold" style={{ color: DARK }}>
+          <h2 className="text-pt-section font-semibold text-pt-ink">Recent Leave</h2>
+          <a href="#previous-leave" className="text-[15px] font-semibold" style={{ color: DARK }}>
             View all
           </a>
         </div>
         {allRows === null ? (
-          <div className="h-28 animate-pulse rounded-2xl bg-[#F3F3F3]" />
+          <div className="h-28 animate-pulse rounded-xl bg-pt-page" />
         ) : recent.length ? (
           <ul className="space-y-2.5">
             {recent.map((l) => (
@@ -376,7 +376,7 @@ export default function EmployeeLeavePage() {
       </section>
 
       <section id="previous-leave" className="scroll-mt-4">
-        <h2 className="mb-3 text-[18px] font-extrabold text-[#111111]">Previous Leave</h2>
+        <h2 className="mb-3 text-pt-section font-semibold text-pt-ink">Previous Leave</h2>
         <div className="mb-3 flex flex-wrap gap-2">
           {FILTERS.map((f) => (
             <button
@@ -387,7 +387,7 @@ export default function EmployeeLeavePage() {
               className={cx(
                 'rounded-full border px-5 py-2 text-[14.5px] font-bold transition',
                 FOCUS_RING,
-                filter === f.key ? 'border-transparent text-white' : 'border-[#C7E6EA] bg-white text-[#475467] hover:border-[#035C6C]',
+                filter === f.key ? 'border-transparent text-white' : 'border-[#C7E6EA] bg-white text-pt-muted hover:border-pt-primary',
               )}
               style={filter === f.key ? { backgroundColor: DARK } : undefined}
             >
@@ -396,7 +396,7 @@ export default function EmployeeLeavePage() {
           ))}
         </div>
         {allRows === null ? (
-          <div className="h-28 animate-pulse rounded-2xl bg-[#F3F3F3]" />
+          <div className="h-28 animate-pulse rounded-xl bg-pt-page" />
         ) : previous.length ? (
           <ul className="space-y-2.5">
             {previous.map((l) => (

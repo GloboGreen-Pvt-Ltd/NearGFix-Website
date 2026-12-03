@@ -69,9 +69,9 @@ import { notifyError, notifySuccess } from '@/lib/toast';
 
 const TEAL = '#035C6C';
 const AMBER = '#B45309';
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2';
 // The app's cards: white, radius 16, padding 16, soft shadow.
-const CARD = 'mt-3 rounded-2xl bg-white p-4 shadow-[0_10px_18px_rgba(17,17,17,0.08)]';
+const CARD = 'mt-3 rounded-xl bg-white p-4 shadow-[0_10px_18px_rgba(17,17,17,0.08)]';
 // Edit Invoice is offered until the device has left the shop (app rule).
 const EDIT_CLOSED = ['DELIVERED_PROCESSING', 'DELIVERED', 'CANCELLED', 'RETURNED'];
 const STATUS_LABEL = {
@@ -99,10 +99,10 @@ const shortDate = (iso) => {
 function CardTitle({ icon: Icon, title, right }) {
   return (
     <div className="mb-3 flex items-center gap-2">
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-primary">
         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
       </span>
-      <p className="min-w-0 flex-1 text-[14px] font-extrabold text-[#111111]">{title}</p>
+      <p className="min-w-0 flex-1 text-[14px] font-semibold text-pt-ink">{title}</p>
       {right}
     </div>
   );
@@ -111,9 +111,9 @@ function CardTitle({ icon: Icon, title, right }) {
 function Meta({ label, value }) {
   return (
     <p className="flex gap-1 text-[10.5px]">
-      <span className="w-[84px] shrink-0 text-[#6B7280]">{label}</span>
-      <span className="text-[#6B7280]">:</span>
-      <span className="min-w-0 break-words font-bold text-[#111111]">{value || '—'}</span>
+      <span className="w-[84px] shrink-0 text-pt-muted">{label}</span>
+      <span className="text-pt-muted">:</span>
+      <span className="min-w-0 break-words font-bold text-pt-ink">{value || '—'}</span>
     </p>
   );
 }
@@ -122,8 +122,8 @@ function KV({ label, value }) {
   if (!value) return null;
   return (
     <p className="flex gap-2 py-0.5 text-[11.5px]">
-      <span className="w-[72px] shrink-0 text-[#6B7280]">{label}</span>
-      <span className="min-w-0 flex-1 break-words font-semibold text-[#111111]">{value}</span>
+      <span className="w-[72px] shrink-0 text-pt-muted">{label}</span>
+      <span className="min-w-0 flex-1 break-words font-semibold text-pt-ink">{value}</span>
     </p>
   );
 }
@@ -131,8 +131,8 @@ function KV({ label, value }) {
 function Line({ label, value, color, bold }) {
   return (
     <div className="flex justify-between gap-3 py-1 text-[12px]">
-      <span className="text-[#6B7280]">{label}</span>
-      <span className={bold ? 'font-extrabold' : 'font-bold'} style={{ color: color || '#111111' }}>
+      <span className="text-pt-muted">{label}</span>
+      <span className={bold ? 'font-semibold' : 'font-bold'} style={{ color: color || '#111111' }}>
         {value}
       </span>
     </div>
@@ -145,25 +145,25 @@ function ItemRow({ title, meta, br, open, onToggle }) {
     <div className="border-b border-[#F3F4F6] py-2 last:border-b-0">
       <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-2 text-left">
         <span className="min-w-0 flex-1">
-          <span className="block break-words text-[12.5px] font-bold text-[#111111]">{title || '—'}</span>
-          <span className="block text-[11px] text-[#6B7280]">{meta}</span>
+          <span className="block break-words text-[12.5px] font-bold text-pt-ink">{title || '—'}</span>
+          <span className="block text-[11px] text-pt-muted">{meta}</span>
         </span>
-        <span className="shrink-0 text-[12.5px] font-extrabold text-[#111111]">₹{fmt(br.total)}</span>
-        <ChevronDown className={cx('h-4 w-4 shrink-0 text-[#6B7280] transition', open && 'rotate-180')} aria-hidden="true" />
+        <span className="shrink-0 text-[12.5px] font-semibold text-pt-ink">₹{fmt(br.total)}</span>
+        <ChevronDown className={cx('h-4 w-4 shrink-0 text-pt-muted transition', open && 'rotate-180')} aria-hidden="true" />
       </button>
       {open ? (
         <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 rounded-xl bg-[#F8FAFB] p-2.5 text-[11.5px] sm:grid-cols-4">
-          <span className="text-[#6B7280]">
-            Taxable <b className="block text-[#111111]">₹{fmt(br.base)}</b>
+          <span className="text-pt-muted">
+            Taxable <b className="block text-pt-ink">₹{fmt(br.base)}</b>
           </span>
-          <span className="text-[#6B7280]">
-            CGST <b className="block text-[#111111]">₹{fmt(br.cgst)}</b>
+          <span className="text-pt-muted">
+            CGST <b className="block text-pt-ink">₹{fmt(br.cgst)}</b>
           </span>
-          <span className="text-[#6B7280]">
-            SGST <b className="block text-[#111111]">₹{fmt(br.sgst)}</b>
+          <span className="text-pt-muted">
+            SGST <b className="block text-pt-ink">₹{fmt(br.sgst)}</b>
           </span>
-          <span className="text-[#6B7280]">
-            Total GST <b className="block text-[#111111]">₹{fmt(br.totalGst)}</b>
+          <span className="text-pt-muted">
+            Total GST <b className="block text-pt-ink">₹{fmt(br.totalGst)}</b>
           </span>
         </div>
       ) : null}
@@ -173,7 +173,7 @@ function ItemRow({ title, meta, br, open, onToggle }) {
 
 function SubHeader({ title, total }) {
   return (
-    <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-1.5 pt-1 text-[11px] font-extrabold text-[#035C6C]">
+    <div className="flex items-center justify-between border-b border-pt-line pb-1.5 pt-1 text-[11px] font-semibold text-pt-primary">
       <span>{title}</span>
       <span>₹{fmt(total)}</span>
     </div>
@@ -294,23 +294,23 @@ export default function DeliverInvoicePage() {
   const deviceName = ticket?.deviceDisplayName || ticket?.deviceModelName || ticket?.modelName || '';
   const deliverStep = HANDOFF_STEPS.find((s) => s.key === 'DELIVERED');
   const canConfirmDelivery = statusKey === 'DELIVERED_PROCESSING' && !done.DELIVERED;
-  const headerBtn = cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C] transition hover:bg-[#C7E6EA]', FOCUS_RING);
+  const headerBtn = cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-primary transition hover:bg-[#C7E6EA]', FOCUS_RING);
 
   return (
     <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-[#F3F4F6] sm:-mx-6 sm:-my-6">
       {/* Header: back · Deliver Invoice / #invoiceNo · Download · Share · Print */}
-      <div className="flex items-center gap-2.5 border-b border-[#E5E7EB] bg-white px-3.5 pb-3 pt-2.5">
+      <div className="flex items-center gap-2.5 border-b border-pt-line bg-white px-3.5 pb-3 pt-2.5">
         <button
           type="button"
           onClick={() => router.back()}
           aria-label="Back"
-          className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] text-[#111111] transition hover:bg-[#E5E7EB]', FOCUS_RING)}
+          className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] text-pt-ink transition hover:bg-pt-line', FOCUS_RING)}
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[17px] font-extrabold text-[#111111]">Deliver Invoice</h1>
-          {invoice ? <p className="truncate text-[11.5px] font-extrabold text-[#035C6C]">{withHash(invoice.invoiceNo)}</p> : null}
+          <h1 className="truncate text-[17px] font-semibold text-pt-ink">Deliver Invoice</h1>
+          {invoice ? <p className="truncate text-[11.5px] font-semibold text-pt-primary">{withHash(invoice.invoiceNo)}</p> : null}
         </div>
         {invoice ? (
           <>
@@ -329,30 +329,30 @@ export default function DeliverInvoicePage() {
 
       <div className={cx('mx-auto w-full max-w-[760px] px-3.5 pt-0.5', invoice ? 'pb-28' : 'pb-8')}>
         {!ticketId ? (
-          <p className="mt-4 text-[14px] text-[#6B7280]">Open an invoice from a booking.</p>
+          <p className="mt-4 text-[14px] text-pt-muted">Open an invoice from a booking.</p>
         ) : loading ? (
           <div className="mt-3 space-y-3">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-36 animate-pulse rounded-2xl bg-white" />
+              <div key={i} className="h-36 animate-pulse rounded-xl bg-white" />
             ))}
           </div>
         ) : error ? (
           <p className="mt-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13.5px] font-semibold text-[#B42318]">{error}</p>
         ) : !invoice ? (
-          <div className="mt-3 flex flex-col items-center rounded-2xl bg-[#E5F3F5] px-6 py-12 text-center">
-            <p className="text-[16px] font-extrabold text-[#111111]">No invoice generated yet</p>
-            <p className="mt-1 text-[13.5px] text-[#6B7280]">Create one with the Invoice Generator.</p>
+          <div className="mt-3 flex flex-col items-center rounded-xl bg-pt-tint px-6 py-12 text-center">
+            <p className="text-[16px] font-semibold text-pt-ink">No invoice generated yet</p>
+            <p className="mt-1 text-[13.5px] text-pt-muted">Create one with the Invoice Generator.</p>
             <div className="mt-5 flex flex-wrap justify-center gap-2.5">
               <button
                 type="button"
                 onClick={() => router.back()}
-                className={cx('inline-flex h-11 items-center rounded-2xl border-[1.5px] border-[#035C6C] bg-white px-5 text-[14px] font-extrabold text-[#035C6C]', FOCUS_RING)}
+                className={cx('inline-flex h-11 items-center rounded-xl border-[1.5px] border-pt-primary bg-white px-5 text-[14px] font-semibold text-pt-primary', FOCUS_RING)}
               >
                 Go Back
               </button>
               <Link
                 href={`/shop-home/services/invoice/generate/?ticketId=${encodeURIComponent(ticketId)}`}
-                className={cx('inline-flex h-11 items-center gap-2 rounded-2xl bg-[#035C6C] px-6 text-[14px] font-extrabold text-white', FOCUS_RING)}
+                className={cx('inline-flex h-11 items-center gap-2 rounded-xl bg-pt-primary px-6 text-[14px] font-semibold text-white', FOCUS_RING)}
               >
                 Open Invoice Generator
               </Link>
@@ -361,29 +361,29 @@ export default function DeliverInvoicePage() {
         ) : (
           <>
             {/* 1 · Summary */}
-            <section className="mt-3 rounded-2xl bg-[#E5F3F5] p-4">
+            <section className="mt-3 rounded-xl bg-pt-tint p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-bold tracking-[0.1em] text-[#6B7280]">INVOICE TOTAL</p>
-                  <p className="text-[24px] font-extrabold leading-tight text-[#111111]">₹{fmt(invoice.finalPayableAmount)}</p>
+                  <p className="text-[10px] font-bold tracking-[0.1em] text-pt-muted">INVOICE TOTAL</p>
+                  <p className="text-pt-title font-semibold leading-tight text-pt-ink">₹{fmt(invoice.finalPayableAmount)}</p>
                 </div>
                 {statusText ? (
                   <span
-                    className={cx('rounded-full px-2.5 py-1 text-[11px] font-extrabold', statusKey === 'DELIVERED' ? 'bg-[#EAF3E2] text-[#609138]' : 'bg-white text-[#035C6C]')}
+                    className={cx('rounded-full px-2.5 py-1 text-[11px] font-semibold', statusKey === 'DELIVERED' ? 'bg-[#EAF3E2] text-[#609138]' : 'bg-white text-pt-primary')}
                   >
                     {statusText}
                   </span>
                 ) : null}
               </div>
-              <p className="mt-1 text-[12px] text-[#6B7280]">
-                Delivery Date <b className="text-[#111111]">{shortDate(invoice.generatedAt || invoice.deliveryDate)}</b>
+              <p className="mt-1 text-[12px] text-pt-muted">
+                Delivery Date <b className="text-pt-ink">{shortDate(invoice.generatedAt || invoice.deliveryDate)}</b>
                 <span className="mx-1.5 text-[#C7E6EA]">|</span>
-                Tracking ID <b className="text-[#111111]">{trackingId}</b>
+                Tracking ID <b className="text-pt-ink">{trackingId}</b>
               </p>
               {!EDIT_CLOSED.includes(statusKey) ? (
                 <Link
                   href={`/shop-home/services/invoice/generate/?ticketId=${encodeURIComponent(ticketId)}`}
-                  className={cx('mt-3 inline-flex h-9 items-center gap-1.5 rounded-xl bg-white px-3.5 text-[12.5px] font-extrabold text-[#035C6C] transition hover:bg-[#F3F4F6]', FOCUS_RING)}
+                  className={cx('mt-3 inline-flex h-9 items-center gap-1.5 rounded-xl bg-white px-3.5 text-[12.5px] font-semibold text-pt-primary transition hover:bg-[#F3F4F6]', FOCUS_RING)}
                 >
                   <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                   Edit Invoice
@@ -393,16 +393,16 @@ export default function DeliverInvoicePage() {
 
             {/* 2 · Shop details */}
             <section className={CARD}>
-              <CardTitle icon={Store} title="Shop Details" right={<span className="text-[10.5px] font-bold text-[#6B7280]">Original for Deliver Receipt</span>} />
+              <CardTitle icon={Store} title="Shop Details" right={<span className="text-[10.5px] font-bold text-pt-muted">Original for Deliver Receipt</span>} />
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="min-w-0">
-                  <p className="break-words text-[16px] font-extrabold text-[#035C6C]">{shopName}</p>
+                  <p className="break-words text-[16px] font-semibold text-pt-primary">{shopName}</p>
                   {ownerName ? <p className="text-[12px] font-semibold text-[#374151]">{ownerName}</p> : null}
-                  {shopMobile ? <p className="mt-1 text-[11.5px] text-[#6B7280]">Mobile: {shopMobile}</p> : null}
-                  {shopAddress ? <p className="break-words text-[11.5px] text-[#6B7280]">{shopAddress}</p> : null}
-                  {shopGst ? <p className="text-[11.5px] font-semibold text-[#111111]">GSTIN: {shopGst}</p> : null}
+                  {shopMobile ? <p className="mt-1 text-[11.5px] text-pt-muted">Mobile: {shopMobile}</p> : null}
+                  {shopAddress ? <p className="break-words text-[11.5px] text-pt-muted">{shopAddress}</p> : null}
+                  {shopGst ? <p className="text-[11.5px] font-semibold text-pt-ink">GSTIN: {shopGst}</p> : null}
                 </div>
-                <div className="border-t border-[#E5E7EB] pt-2.5 sm:border-t-0 sm:pt-0">
+                <div className="border-t border-pt-line pt-2.5 sm:border-t-0 sm:pt-0">
                   <Meta label="Invoice No" value={invoice.invoiceNo} />
                   <Meta label="Ticket Date" value={formatDateTime(invoice.ticketDate)} />
                   <Meta label="Delivery Date" value={formatDateTime(invoice.generatedAt || invoice.deliveryDate)} />
@@ -413,13 +413,13 @@ export default function DeliverInvoicePage() {
             {/* 3 · Customer & device */}
             <section className={CARD}>
               <CardTitle icon={UserRound} title="Customer & Device" />
-              <p className="text-[14px] font-extrabold text-[#111111]">{customerName || '—'}</p>
+              <p className="text-[14px] font-semibold text-pt-ink">{customerName || '—'}</p>
               <KV label="Mobile" value={ticket?.customerPhone} />
               <KV label="Alt. Mobile" value={customer?.alternatePhone || customer?.altPhone} />
               <KV label="Address" value={customerAddress} />
-              <div className="my-2.5 h-px bg-[#E5E7EB]" />
-              <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-[#111111]">
-                <Smartphone className="h-4 w-4 shrink-0 text-[#035C6C]" aria-hidden="true" />
+              <div className="my-2.5 h-px bg-pt-line" />
+              <p className="flex items-center gap-1.5 text-[13px] font-semibold text-pt-ink">
+                <Smartphone className="h-4 w-4 shrink-0 text-pt-primary" aria-hidden="true" />
                 {deviceName || 'Device'}
               </p>
               <KV label="Category" value={ticket?.deviceCategory || ticket?.categoryName} />
@@ -481,12 +481,12 @@ export default function DeliverInvoicePage() {
                 <Line label="GST" value="Not applied" />
               )}
               {Number(invoice.discount) > 0 ? <Line label="Discount" value={`− ₹${fmt(invoice.discount)}`} color={AMBER} /> : null}
-              <div className="mt-2 flex items-center justify-between rounded-xl bg-[#035C6C] px-4 py-3 text-white">
-                <span className="text-[13px] font-extrabold">Invoice Total</span>
-                <span className="text-[17px] font-extrabold">₹{fmt(invoice.finalPayableAmount)}</span>
+              <div className="mt-2 flex items-center justify-between rounded-xl bg-pt-primary px-4 py-3 text-white">
+                <span className="text-[13px] font-semibold">Invoice Total</span>
+                <span className="text-[17px] font-semibold">₹{fmt(invoice.finalPayableAmount)}</span>
               </div>
-              {invoice.amountInWords ? <p className="mt-2 text-[11px] italic text-[#6B7280]">In words: {invoice.amountInWords}</p> : null}
-              <div className="mt-3 border-t border-[#E5E7EB] pt-2">
+              {invoice.amountInWords ? <p className="mt-2 text-[11px] italic text-pt-muted">In words: {invoice.amountInWords}</p> : null}
+              <div className="mt-3 border-t border-pt-line pt-2">
                 {p.shown ? (
                   <>
                     {p.advancePaid > 0 ? (
@@ -499,23 +499,23 @@ export default function DeliverInvoicePage() {
                     <Line label="Balance Payable" value={`₹${fmt(p.creditAmount)}`} color={p.creditAmount > 0 ? AMBER : TEAL} bold />
                     <span
                       className={cx(
-                        'mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-extrabold',
+                        'mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-semibold',
                         p.creditAmount > 0 ? 'bg-[#FEF3C7] text-[#B45309]' : 'bg-[#EAF3E2] text-[#609138]',
                       )}
                     >
                       {p.creditAmount > 0 ? <CircleAlert className="h-3.5 w-3.5" aria-hidden="true" /> : <CircleCheckBig className="h-3.5 w-3.5" aria-hidden="true" />}
                       {p.creditAmount > 0 ? `Balance due ₹${fmt(p.creditAmount)}` : 'Payment Completed'}
                     </span>
-                    {invoice.paymentNote ? <p className="mt-2 text-[11.5px] italic text-[#6B7280]">Note: {invoice.paymentNote}</p> : null}
+                    {invoice.paymentNote ? <p className="mt-2 text-[11.5px] italic text-pt-muted">Note: {invoice.paymentNote}</p> : null}
                   </>
                 ) : (
-                  <p className="py-1 text-[12px] text-[#6B7280]">No payment recorded on this invoice.</p>
+                  <p className="py-1 text-[12px] text-pt-muted">No payment recorded on this invoice.</p>
                 )}
               </div>
             </section>
 
             {/* 6 · Declaration */}
-            <p className="mt-3 px-1 text-[10.5px] text-[#6B7280]">
+            <p className="mt-3 px-1 text-[10.5px] text-pt-muted">
               <b>Declaration:</b> We declare that this invoice reflects the actual service charges and spare parts used for the above-mentioned device, and all the
               particulars stated above are true and correct.
             </p>
@@ -526,12 +526,12 @@ export default function DeliverInvoicePage() {
 
       {/* Bottom bar: Preview PDF · Confirm Delivery (Out for Delivery only) */}
       {invoice ? (
-        <div className="sticky bottom-0 z-20 border-t border-[#E5E7EB] bg-white px-3.5 py-3">
+        <div className="sticky bottom-0 z-20 border-t border-pt-line bg-white px-3.5 py-3">
           <div className="mx-auto flex max-w-[760px] gap-2.5">
             <button
               type="button"
               onClick={() => openInvoice(false)}
-              className={cx('inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#035C6C] bg-white text-[14px] font-extrabold text-[#035C6C] transition hover:bg-[#E5F3F5]', FOCUS_RING)}
+              className={cx('inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border-[1.5px] border-pt-primary bg-white text-[14px] font-semibold text-pt-primary transition hover:bg-pt-tint', FOCUS_RING)}
             >
               <Eye className="h-[18px] w-[18px]" aria-hidden="true" />
               Preview PDF
@@ -541,7 +541,7 @@ export default function DeliverInvoicePage() {
                 type="button"
                 onClick={() => submitStep(deliverStep)}
                 disabled={busyStep === 'DELIVERED'}
-                className={cx('inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#035C6C] text-[14px] font-extrabold text-white transition hover:bg-[#024A57] disabled:opacity-60', FOCUS_RING)}
+                className={cx('inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-pt-primary text-[14px] font-semibold text-white transition hover:bg-pt-primary-hover disabled:opacity-60', FOCUS_RING)}
               >
                 {busyStep === 'DELIVERED' ? <Loader2 className="h-[18px] w-[18px] animate-spin" aria-hidden="true" /> : <Truck className="h-[18px] w-[18px]" aria-hidden="true" />}
                 Confirm Delivery

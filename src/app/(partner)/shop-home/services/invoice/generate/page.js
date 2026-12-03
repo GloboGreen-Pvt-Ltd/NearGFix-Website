@@ -42,15 +42,15 @@ import { notifyError, notifySuccess } from '@/lib/toast';
 const GREEN = '#035C6C';
 const GREEN_DARK = '#035C6C';
 const AMBER = '#B45309';
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] focus-visible:ring-offset-2';
-const CARD = 'rounded-2xl border border-[#ECECEC] bg-white p-5 shadow-[0_4px_14px_rgba(16,24,40,0.05)]';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2';
+const CARD = 'rounded-xl border border-pt-line bg-white p-5 shadow-[0_4px_14px_rgba(16,24,40,0.05)]';
 const decimal = (v) => v.replace(/[^0-9.]/g, '');
 
 function SectionHeader({ icon: Icon, label, right }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-2">
-      <p className="flex items-center gap-2 text-[11.5px] font-extrabold uppercase tracking-[0.12em]" style={{ color: GREEN_DARK }}>
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E5F3F5]">
+      <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.12em]" style={{ color: GREEN_DARK }}>
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-pt-tint">
           <Icon className="h-3.5 w-3.5" aria-hidden="true" />
         </span>
         {label}
@@ -63,23 +63,23 @@ function SectionHeader({ icon: Icon, label, right }) {
 function Row({ label, value, strong, divider }) {
   return (
     <div className={cx('flex items-center justify-between gap-3 py-2', divider && 'border-y border-[#EFF5EE]')}>
-      <span className={cx('text-[13px]', strong ? 'font-extrabold text-[#111111]' : 'font-semibold text-[#475467]')}>{label}</span>
-      <span className="shrink-0 text-[13.5px] font-extrabold text-[#111111]">{value}</span>
+      <span className={cx('text-[13px]', strong ? 'font-semibold text-pt-ink' : 'font-semibold text-[#475467]')}>{label}</span>
+      <span className="shrink-0 text-[13.5px] font-semibold text-pt-ink">{value}</span>
     </div>
   );
 }
 
 function MoneyBox({ value, onChange, readOnly, className }) {
   return (
-    <label className={cx('flex min-w-[120px] shrink-0 items-center gap-1 rounded-lg sm:min-w-[140px] border border-[#E2E8E2] px-3 py-1.5', readOnly ? 'bg-[#F4F7F4]' : 'bg-white focus-within:border-[#035C6C]', className)}>
-      <span className="text-[13px] font-extrabold text-[#475467]">₹</span>
+    <label className={cx('flex min-w-[120px] shrink-0 items-center gap-1 rounded-lg sm:min-w-[140px] border border-[#E2E8E2] px-3 py-1.5', readOnly ? 'bg-[#F4F7F4]' : 'bg-white focus-within:border-pt-primary', className)}>
+      <span className="text-[13px] font-semibold text-[#475467]">₹</span>
       <input
         value={value}
         readOnly={readOnly}
         onChange={readOnly ? undefined : (e) => onChange(decimal(e.target.value))}
         inputMode="decimal"
         placeholder="0"
-        className="w-full bg-transparent text-right text-[13.5px] font-bold text-[#111111] outline-none"
+        className="w-full bg-transparent text-right text-[13.5px] font-bold text-pt-ink outline-none"
       />
     </label>
   );
@@ -248,17 +248,17 @@ export default function InvoiceGeneratorPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[960px] flex-col gap-4 pb-32">
-      <div className="flex items-center gap-3 border-b border-[#ECECEC] pb-4">
+      <div className="flex items-center gap-3 border-b border-pt-line pb-4">
         <button
           type="button"
           onClick={() => router.back()}
           aria-label="Back"
-          className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F3F3] text-[#111111] transition hover:bg-[#ECECEC]', FOCUS_RING)}
+          className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F3F3] text-pt-ink transition hover:bg-pt-line', FOCUS_RING)}
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <h1 className="min-w-0 flex-1 truncate text-[19px] font-extrabold text-[#111111]">Invoice Generator</h1>
-        {ticket?.trackingId ? <span className="max-w-[40%] shrink-0 truncate rounded-full bg-[#F3F3F3] px-3 py-1 text-[12px] font-extrabold text-[#111111]">#{ticket.trackingId}</span> : null}
+        <h1 className="min-w-0 flex-1 truncate text-pt-section font-semibold text-pt-ink">Invoice Generator</h1>
+        {ticket?.trackingId ? <span className="max-w-[40%] shrink-0 truncate rounded-full bg-[#F3F3F3] px-3 py-1 text-[12px] font-semibold text-pt-ink">#{ticket.trackingId}</span> : null}
       </div>
 
       {!ticketId ? (
@@ -266,7 +266,7 @@ export default function InvoiceGeneratorPage() {
       ) : loading ? (
         <div className="space-y-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-32 animate-pulse rounded-2xl bg-[#F3F3F3]" />
+            <div key={i} className="h-32 animate-pulse rounded-xl bg-[#F3F3F3]" />
           ))}
         </div>
       ) : error ? (
@@ -274,7 +274,7 @@ export default function InvoiceGeneratorPage() {
       ) : (
         <>
           {existing ? (
-            <p className="rounded-xl border border-[#C7E6EA] bg-[#E5F3F5] px-4 py-2.5 text-[13px] font-semibold text-[#035C6C]">
+            <p className="rounded-xl border border-[#C7E6EA] bg-pt-tint px-4 py-2.5 text-[13px] font-semibold text-pt-primary">
               Invoice #{existing.invoiceNo} already exists — generating again replaces it.
             </p>
           ) : null}
@@ -282,7 +282,7 @@ export default function InvoiceGeneratorPage() {
           {/* (A) Service charges */}
           <section className={CARD}>
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[14px] font-bold text-[#111111]">(A) Service Charges</p>
+              <p className="text-[14px] font-bold text-pt-ink">(A) Service Charges</p>
               <MoneyBox value={serviceChargesStr} onChange={setServiceChargesStr} />
             </div>
           </section>
@@ -299,7 +299,7 @@ export default function InvoiceGeneratorPage() {
             ) : (
               <div className="overflow-x-auto rounded-lg border border-[#E2E8E2]">
                 <table className="w-full min-w-[640px] text-[12.5px]">
-                  <thead className="bg-[#F7FAF7] text-left text-[11px] font-extrabold text-[#475467]">
+                  <thead className="bg-[#F7FAF7] text-left text-[11px] font-semibold text-[#475467]">
                     <tr>
                       {['Sl.No', 'Description', 'Rate', 'Warranty', 'Qty', 'Taxable Value'].map((h) => (
                         <th key={h} className="border-b border-[#E2E8E2] px-2.5 py-2">
@@ -311,25 +311,25 @@ export default function InvoiceGeneratorPage() {
                   <tbody>
                     {spareLines.map((sp, i) => (
                       <tr key={sp.id} className="border-t border-[#E2E8E2]">
-                        <td className="w-12 px-2.5 py-1.5 text-center font-extrabold text-[#475467]">{String.fromCharCode(66 + i)}</td>
+                        <td className="w-12 px-2.5 py-1.5 text-center font-semibold text-[#475467]">{String.fromCharCode(66 + i)}</td>
                         <td className="px-1.5 py-1">
-                          <input value={sp.description} onChange={(e) => updateSpare(i, 'description', e.target.value)} className="w-full rounded px-1.5 py-1 font-semibold outline-none focus:bg-[#E5F3F5]" />
+                          <input value={sp.description} onChange={(e) => updateSpare(i, 'description', e.target.value)} className="w-full rounded px-1.5 py-1 font-semibold outline-none focus:bg-pt-tint" />
                         </td>
                         <td className="w-28 px-1.5 py-1">
-                          <input value={sp.rate} onChange={(e) => updateSpare(i, 'rate', decimal(e.target.value))} inputMode="decimal" className="w-full rounded px-1.5 py-1 font-semibold outline-none focus:bg-[#E5F3F5]" />
+                          <input value={sp.rate} onChange={(e) => updateSpare(i, 'rate', decimal(e.target.value))} inputMode="decimal" className="w-full rounded px-1.5 py-1 font-semibold outline-none focus:bg-pt-tint" />
                         </td>
                         <td className="w-28 px-1.5 py-1">
-                          <input value={sp.warranty} onChange={(e) => updateSpare(i, 'warranty', e.target.value)} placeholder="—" className="w-full rounded px-1.5 py-1 font-semibold outline-none focus:bg-[#E5F3F5]" />
+                          <input value={sp.warranty} onChange={(e) => updateSpare(i, 'warranty', e.target.value)} placeholder="—" className="w-full rounded px-1.5 py-1 font-semibold outline-none focus:bg-pt-tint" />
                         </td>
                         <td className="w-16 px-1.5 py-1">
-                          <input value={sp.qty} onChange={(e) => updateSpare(i, 'qty', decimal(e.target.value))} inputMode="decimal" className="w-full rounded px-1.5 py-1 font-semibold outline-none focus:bg-[#E5F3F5]" />
+                          <input value={sp.qty} onChange={(e) => updateSpare(i, 'qty', decimal(e.target.value))} inputMode="decimal" className="w-full rounded px-1.5 py-1 font-semibold outline-none focus:bg-pt-tint" />
                         </td>
                         <td className="w-32 px-1.5 py-1">
                           <input
                             value={sp.taxableValue}
                             onChange={(e) => updateSpare(i, 'taxableValue', decimal(e.target.value))}
                             inputMode="decimal"
-                            className="w-full rounded px-1.5 py-1 font-extrabold outline-none focus:bg-[#E5F3F5]"
+                            className="w-full rounded px-1.5 py-1 font-semibold outline-none focus:bg-pt-tint"
                             style={{ color: GREEN_DARK }}
                           />
                         </td>
@@ -365,7 +365,7 @@ export default function InvoiceGeneratorPage() {
                     setTaxMode(e.target.value);
                     if (e.target.value === 'WITHOUT') setGstPercent(0);
                   }}
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[#E2E8E2] bg-white px-3 text-[13px] font-bold text-[#111111] outline-none focus:border-[#035C6C]"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-[#E2E8E2] bg-white px-3 text-[13px] font-bold text-pt-ink outline-none focus:border-pt-primary"
                 >
                   {TAX_MODES.map((m) => (
                     <option key={m.value} value={m.value}>
@@ -380,7 +380,7 @@ export default function InvoiceGeneratorPage() {
                   value={taxMode === 'WITHOUT' ? '' : gstPercent}
                   disabled={taxMode === 'WITHOUT'}
                   onChange={(e) => setGstPercent(Number(e.target.value))}
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[#E2E8E2] bg-white px-3 text-[13px] font-bold text-[#111111] outline-none focus:border-[#035C6C] disabled:bg-[#EFF5EE] disabled:text-[#8FA08F]"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-[#E2E8E2] bg-white px-3 text-[13px] font-bold text-pt-ink outline-none focus:border-pt-primary disabled:bg-[#EFF5EE] disabled:text-[#8FA08F]"
                 >
                   {taxMode === 'WITHOUT' ? <option value="">N/A</option> : null}
                   {GST_OPTIONS.map((g) => (
@@ -392,7 +392,7 @@ export default function InvoiceGeneratorPage() {
               </label>
               <div className="text-[12px] font-bold text-[#475467]">
                 Amount ( 2 + 3 )
-                <p className="mt-1.5 flex h-10 items-center rounded-xl border border-[#E2E8E2] bg-[#EFF5EE] px-3 text-[13px] font-extrabold text-[#111111]">{fmt(totals.amount2plus3)}</p>
+                <p className="mt-1.5 flex h-10 items-center rounded-xl border border-[#E2E8E2] bg-[#EFF5EE] px-3 text-[13px] font-semibold text-pt-ink">{fmt(totals.amount2plus3)}</p>
               </div>
             </div>
           </section>
@@ -402,7 +402,7 @@ export default function InvoiceGeneratorPage() {
               <SectionHeader icon={FileText} label={`Charges Summary (CGST ${Number(gstPercent) / 2}% + SGST ${Number(gstPercent) / 2}%)`} />
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[600px] text-right text-[12.5px]">
-                  <thead className="text-[10.5px] font-extrabold text-[#98A2B3]">
+                  <thead className="text-[10.5px] font-semibold text-[#98A2B3]">
                     <tr className="border-b border-[#EFF5EE]">
                       {['ITEM', 'BASE (₹)', 'CGST (₹)', 'SGST (₹)', 'ROUNDED', 'TOTAL GST', 'TOTAL (₹)'].map((h, i) => (
                         <th key={h} className={cx('px-2 py-2', i === 0 && 'text-left')}>
@@ -414,13 +414,13 @@ export default function InvoiceGeneratorPage() {
                   <tbody>
                     {chargesSummary.map((r) => (
                       <tr key={r.label} className="border-b border-[#F7FAF7]">
-                        <td className="px-2 py-1.5 text-left font-extrabold">{r.label}</td>
+                        <td className="px-2 py-1.5 text-left font-semibold">{r.label}</td>
                         <td className="px-2 py-1.5">{fmt(r.base)}</td>
                         <td className="px-2 py-1.5">{fmt(r.cgst)}</td>
                         <td className="px-2 py-1.5">{fmt(r.sgst)}</td>
                         <td className="px-2 py-1.5">{fmt(r.rounded)}</td>
                         <td className="px-2 py-1.5">{fmt(r.totalGst)}</td>
-                        <td className="px-2 py-1.5 font-extrabold" style={{ color: GREEN_DARK }}>
+                        <td className="px-2 py-1.5 font-semibold" style={{ color: GREEN_DARK }}>
                           {fmt(r.total)}
                         </td>
                       </tr>
@@ -451,8 +451,8 @@ export default function InvoiceGeneratorPage() {
               <p className="mt-1 text-[11px] text-[#98A2B3]">{advancePaid > 0 ? `₹${fmt(advancePaid)} collected at booking` : 'Nothing was collected when this booking was taken'}</p>
             </div>
             <div className="flex items-center justify-between gap-3 border-y border-[#EFF5EE] py-2">
-              <span className="text-[13.5px] font-extrabold text-[#111111]">Net Payable Now</span>
-              <span className="text-[13.5px] font-extrabold" style={{ color: GREEN_DARK }}>
+              <span className="text-[13.5px] font-semibold text-pt-ink">Net Payable Now</span>
+              <span className="text-[13.5px] font-semibold" style={{ color: GREEN_DARK }}>
                 ₹{fmt(pay.netPayable)}
               </span>
             </div>
@@ -463,7 +463,7 @@ export default function InvoiceGeneratorPage() {
                   <button
                     type="button"
                     onClick={() => setPaidNowStr(String(+pay.netPayable.toFixed(2)))}
-                    className="rounded-full border border-[#C7E6EA] bg-[#E5F3F5] px-2.5 py-1 text-[11px] font-extrabold"
+                    className="rounded-full border border-[#C7E6EA] bg-pt-tint px-2.5 py-1 text-[11px] font-semibold"
                     style={{ color: GREEN_DARK }}
                   >
                     Full
@@ -477,17 +477,17 @@ export default function InvoiceGeneratorPage() {
               style={{ backgroundColor: pay.settled ? '#E5F3F5' : '#FEF3C7', borderColor: pay.settled ? '#C7E6EA' : '#FDE68A', color: pay.settled ? GREEN_DARK : AMBER }}
             >
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[13px] font-extrabold">{pay.settled ? 'Balance Payable' : 'Credit Amount (Balance Payable)'}</span>
-                <span className="text-[16px] font-extrabold">₹{fmt(pay.credit)}</span>
+                <span className="text-[13px] font-semibold">{pay.settled ? 'Balance Payable' : 'Credit Amount (Balance Payable)'}</span>
+                <span className="text-[16px] font-semibold">₹{fmt(pay.credit)}</span>
               </div>
               <p className="mt-1 text-[11.5px]">{pay.settled ? 'Fully settled — nothing left to collect on this bill.' : 'The customer will pay this later. It becomes their outstanding balance.'}</p>
             </div>
             {!pay.settled ? (
               <>
-                <div className={cx('mt-3 flex gap-2 rounded-xl border px-3 py-2.5', creditTrackable ? 'border-[#E2E8E2] bg-[#E5F3F5]' : 'border-[#FECACA] bg-[#FEE2E2]')}>
-                  {creditTrackable ? <BookText className="mt-0.5 h-4 w-4 shrink-0" style={{ color: GREEN_DARK }} aria-hidden="true" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]" aria-hidden="true" />}
+                <div className={cx('mt-3 flex gap-2 rounded-xl border px-3 py-2.5', creditTrackable ? 'border-[#E2E8E2] bg-pt-tint' : 'border-[#FECACA] bg-[#FEE2E2]')}>
+                  {creditTrackable ? <BookText className="mt-0.5 h-4 w-4 shrink-0" style={{ color: GREEN_DARK }} aria-hidden="true" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-pt-error" aria-hidden="true" />}
                   <div className="text-[12px]">
-                    <p className="font-extrabold" style={{ color: creditTrackable ? GREEN_DARK : '#B91C1C' }}>
+                    <p className="font-semibold" style={{ color: creditTrackable ? GREEN_DARK : '#B91C1C' }}>
                       {creditTrackable ? 'Recorded in the Cash Book' : 'Cannot be recorded in the Cash Book'}
                     </p>
                     <p className={creditTrackable ? 'text-[#667085]' : 'text-[#B91C1C]'}>
@@ -504,7 +504,7 @@ export default function InvoiceGeneratorPage() {
                     onChange={(e) => setPaymentNote(e.target.value)}
                     rows={2}
                     placeholder="e.g. Will pay on Friday"
-                    className="mt-1.5 w-full rounded-xl border border-[#E2E8E2] px-3 py-2 text-[13px] font-semibold text-[#111111] outline-none focus:border-[#035C6C]"
+                    className="mt-1.5 w-full rounded-xl border border-[#E2E8E2] px-3 py-2 text-[13px] font-semibold text-pt-ink outline-none focus:border-pt-primary"
                   />
                 </label>
               </>
@@ -512,7 +512,7 @@ export default function InvoiceGeneratorPage() {
           </section>
 
           {/* Sticky CTA */}
-          <div className="sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 rounded-2xl border border-[#E2E8E2] bg-[#E5F3F5]/95 p-3.5 shadow-[0_8px_24px_rgba(16,24,40,0.12)] backdrop-blur">
+          <div className="sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 rounded-xl border border-[#E2E8E2] bg-[#E5F3F5]/95 p-3.5 shadow-[0_8px_24px_rgba(16,24,40,0.12)] backdrop-blur">
             {blockedBy ? (
               <p className="mb-2 text-center text-[12px] font-bold" style={{ color: AMBER }}>
                 Record &quot;{blockedBy}&quot; first — Service History moves one step at a time.
@@ -521,7 +521,7 @@ export default function InvoiceGeneratorPage() {
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-bold tracking-wide text-[#667085]">{pay.settled ? 'BALANCE PAYABLE' : 'CREDIT / BALANCE'}</p>
-                <p className="text-[21px] font-extrabold leading-tight" style={{ color: pay.settled ? GREEN_DARK : AMBER }}>
+                <p className="text-[21px] font-semibold leading-tight" style={{ color: pay.settled ? GREEN_DARK : AMBER }}>
                   ₹{fmt(pay.credit)}
                 </p>
                 <p className="truncate text-[11px] font-semibold text-[#667085]">
@@ -534,7 +534,7 @@ export default function InvoiceGeneratorPage() {
                 type="button"
                 onClick={onGenerate}
                 disabled={submitting || !!blockedBy}
-                className={cx('inline-flex h-12 shrink-0 items-center gap-2 rounded-2xl px-4 text-[14px] font-extrabold text-white transition disabled:opacity-50 sm:px-6', FOCUS_RING)}
+                className={cx('inline-flex h-12 shrink-0 items-center gap-2 rounded-xl px-4 text-[14px] font-semibold text-white transition disabled:opacity-50 sm:px-6', FOCUS_RING)}
                 style={{ background: `linear-gradient(135deg, ${GREEN}, ${GREEN_DARK})` }}
               >
                 {submitting ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="h-5 w-5" aria-hidden="true" />}

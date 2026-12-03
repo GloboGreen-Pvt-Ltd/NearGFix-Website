@@ -33,7 +33,7 @@ import MonthSwitcher, { shiftMonth } from '@/components/shop-dashboard/MonthSwit
 import { fetchTechnicians, fetchTicketsPaged } from '@/lib/shopDashboard';
 import { downloadReportPdf } from '@/lib/reportPdf';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#024A57] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary-hover focus-visible:ring-offset-2';
 
 function initials(name) {
   const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
@@ -146,7 +146,7 @@ export default function EmployeeReportPage() {
               type="button"
               onClick={() => setReloadKey((k) => k + 1)}
               className={cx(
-                'inline-flex items-center gap-1.5 rounded-xl border border-[#ECECEC] bg-white px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:border-[#024A57] hover:text-[#024A57]',
+                'inline-flex items-center gap-1.5 rounded-xl border border-pt-line bg-white px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:border-pt-primary-hover hover:text-pt-primary-hover',
                 FOCUS_RING,
               )}
             >
@@ -158,7 +158,7 @@ export default function EmployeeReportPage() {
               onClick={handleExport}
               disabled={loading || exporting || roster.length === 0}
               className={cx(
-                'inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60',
+                'inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-pt-ink transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60',
                 FOCUS_RING,
               )}
             >
@@ -184,7 +184,7 @@ export default function EmployeeReportPage() {
         )}
       </div>
 
-      <p className="flex items-start gap-1.5 rounded-xl bg-[#F8F8F8] px-3.5 py-2.5 text-xs text-[#024A57]">
+      <p className="flex items-start gap-1.5 rounded-xl bg-pt-page px-3.5 py-2.5 text-xs text-pt-primary-hover">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         Attendance and leave aren&apos;t tracked here — see{' '}
         <Link href="/shop-home/employee/attendance" className="font-bold underline">Attendance</Link> and{' '}
@@ -192,8 +192,8 @@ export default function EmployeeReportPage() {
       </p>
 
       <div>
-        <p className="mb-2.5 text-sm font-bold text-[#111111]">Employee Roster</p>
-        <section className="rounded-3xl border border-[#ECECEC] bg-[#F8F8F8]">
+        <p className="mb-2.5 text-sm font-bold text-pt-ink">Employee Roster</p>
+        <section className="rounded-xl border border-pt-line bg-white">
           {loading ? (
             <SkeletonRows rows={4} />
           ) : roster.length === 0 ? (
@@ -202,19 +202,19 @@ export default function EmployeeReportPage() {
             <div className="divide-y divide-[#ECECEC]">
               {roster.map((r) => (
                 <div key={r.id} className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8] text-sm font-bold text-[#024A57]">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pt-page text-sm font-bold text-pt-primary-hover">
                     {initials(r.name)}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-[#111111]">{r.name}</p>
-                    <p className="truncate text-xs text-[#666666]">{r.roleLabel}</p>
+                    <p className="truncate text-sm font-bold text-pt-ink">{r.name}</p>
+                    <p className="truncate text-xs text-pt-muted">{r.roleLabel}</p>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1 sm:contents">
-                    <span className={cx('shrink-0 rounded-full px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wide', r.active ? 'bg-[#F3F3F3] text-[#024A57]' : 'bg-[#F3F3F3] text-[#666666]')}>
+                    <span className={cx('shrink-0 rounded-full px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wide', r.active ? 'bg-[#F3F3F3] text-pt-primary-hover' : 'bg-[#F3F3F3] text-pt-muted')}>
                       {r.active ? 'Active' : 'Inactive'}
                     </span>
-                    <span className="shrink-0 text-xs text-[#666666]">
-                      Completed: <span className="font-bold text-[#111111]">{r.completedThisMonth}</span>
+                    <span className="shrink-0 text-xs text-pt-muted">
+                      Completed: <span className="font-bold text-pt-ink">{r.completedThisMonth}</span>
                     </span>
                   </div>
                 </div>

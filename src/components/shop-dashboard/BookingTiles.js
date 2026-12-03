@@ -53,6 +53,7 @@ import {
 } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
+import { StatusTabs } from '@/components/shop-dashboard/pt';
 import ImagePreviewModal from '@/components/shop-dashboard/ImagePreviewModal';
 import { orderBadgeText, withHash } from '@/components/shop-dashboard/OrdersList';
 import { bookingEstimatedAmount, formatPickupAddress, formatSlotTime } from '@/lib/bookingFormat';
@@ -135,13 +136,12 @@ function formatTime(value) {
 /** Full-bleed white page under the dashboard navbar, as the app screen. */
 export function BookingsShell({ header, search, rail, children }) {
   return (
-    <div className="-mx-4 -my-5 flex min-h-[calc(100vh-4rem)] flex-col bg-white sm:-mx-6 sm:-my-6">
-      <div className="border-b border-[#E5E7EB] bg-white px-3.5 pb-3 pt-2">{header}</div>
-      {search ? <div className="mt-2.5 px-4">{search}</div> : null}
-      {/* Left: stage rail · right: the bookings list. */}
-      <div className="flex flex-1">
+    <div className="-mx-4 -my-5 flex min-h-[calc(100vh-4rem)] flex-col bg-pt-page sm:-mx-6 sm:-my-6">
+      <div className="space-y-4 px-4 py-4 sm:px-6 sm:py-5">
+        {header}
+        {search ? <div>{search}</div> : null}
         {rail}
-        <div className="min-w-0 flex-1 px-2.5 pb-4 pt-2.5">{children}</div>
+        <div className="min-w-0">{children}</div>
       </div>
     </div>
   );
@@ -156,7 +156,7 @@ function HeaderButton({ label, active, onClick, className, children }) {
       title={label}
       className={cx(
         'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition active:opacity-80',
-        active ? 'bg-[#035C6C] text-white' : 'bg-[#E5F3F5] text-[#035C6C] hover:bg-[#C7E6EA]',
+        active ? 'bg-pt-primary text-white' : 'bg-pt-tint text-pt-primary hover:bg-[#C7E6EA]',
         className,
       )}
     >
@@ -174,13 +174,13 @@ export function BookingsHeader({ eyebrow, title, loading, onRefresh, searchOpen,
         type="button"
         onClick={() => router.back()}
         aria-label="Back"
-        className="mr-2.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] text-[#111111] transition hover:bg-[#E5E7EB] active:opacity-70"
+        className="mr-3 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pt-line bg-white text-pt-ink transition hover:bg-pt-page active:opacity-70"
       >
-        <ArrowLeft className="h-[19px] w-[19px]" aria-hidden="true" />
+        <ArrowLeft className="h-5 w-5" aria-hidden="true" />
       </button>
-      <div className="pointer-events-none absolute inset-x-0 -inset-y-1 flex flex-col items-center justify-center px-24">
-        <p className="w-full truncate text-center text-[11px] font-bold uppercase tracking-widest text-[#6B7280]">{eyebrow}</p>
-        <h1 className="mt-0.5 w-full truncate text-center text-[17px] font-extrabold text-[#111111]">{title}</h1>
+      <div className="min-w-0 flex-1">
+        {eyebrow ? <p className="truncate text-[11px] font-semibold uppercase tracking-widest text-pt-muted">{eyebrow}</p> : null}
+        <h1 className="truncate text-pt-title text-pt-ink">{title}</h1>
       </div>
       <div className="flex-1" />
       <HeaderButton label={searchOpen ? 'Close search' : 'Search bookings'} active={searchOpen} onClick={onToggleSearch}>
@@ -207,18 +207,18 @@ export function BookingsSearch({ value, onChange }) {
     inputRef.current?.focus();
   }, []);
   return (
-    <label className="flex h-12 items-center rounded-[18px] border border-[#E5E7EB] bg-white px-4 shadow-[0_2px_6px_rgba(17,17,17,0.06)] transition focus-within:border-[#035C6C] md:h-[52px]">
-      <Search className="h-[18px] w-[18px] shrink-0 text-[#6B7280] min-[430px]:h-[19px] min-[430px]:w-[19px] md:h-5 md:w-5" aria-hidden="true" />
+    <label className="flex h-12 items-center rounded-xl border border-pt-line bg-white px-4 shadow-[0_2px_6px_rgba(17,17,17,0.06)] transition focus-within:border-pt-primary md:h-[52px]">
+      <Search className="h-[18px] w-[18px] shrink-0 text-pt-muted min-[430px]:h-[19px] min-[430px]:w-[19px] md:h-5 md:w-5" aria-hidden="true" />
       <input
         ref={inputRef}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Search by Tracking ID, Customer name, Mobile…"
         aria-label="Search by tracking ID, customer name or mobile"
-        className="ml-2.5 min-w-0 flex-1 bg-transparent text-[15px] text-[#111111] outline-none placeholder:text-[#6B7280] min-[430px]:text-[16px]"
+        className="ml-2.5 min-w-0 flex-1 bg-transparent text-[15px] text-pt-ink outline-none placeholder:text-pt-muted min-[430px]:text-[16px]"
       />
       {value ? (
-        <button type="button" onClick={() => onChange('')} aria-label="Clear search" className="ml-2 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] text-[#6B7280] hover:text-[#111111]">
+        <button type="button" onClick={() => onChange('')} aria-label="Clear search" className="ml-2 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] text-pt-muted hover:text-pt-ink">
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       ) : null}
@@ -253,54 +253,9 @@ function railGeometry(winW) {
  * tone (~14% selected, ~6% idle) under a soft tone shadow; the selected one
  * gets a 1.5px tone border. The count badge sits on the disc's top-right.
  */
+// Status bar for every list page: now the shared horizontal StatusTabs (icon + label + count).
 export function StageRail({ items, value, onChange, counts, loading, ariaLabel }) {
-  const g = railGeometry(useWindowWidth());
-  return (
-    <nav aria-label={ariaLabel} className="shrink-0 border-r border-[#E5E7EB] bg-white" style={{ width: g.width }}>
-      <div className="sticky top-16 max-h-[calc(100vh-4rem)] overflow-y-auto px-[5px] py-1.5 [scrollbar-width:none]">
-        {items.map(({ key, label, icon: Icon, tone, href }) => {
-          const active = !href && value === key;
-          const count = loading ? '…' : counts[key] ?? 0;
-          const cls = 'my-1 flex w-full flex-col items-center px-[3px] py-2 transition active:opacity-80 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#035C6C]/15 rounded-2xl';
-          const style = undefined;
-          const body = (
-            <>
-              <span className="relative">
-                <span className="flex items-center justify-center rounded-full bg-white" style={{ width: g.disc, height: g.disc, border: active ? '2px solid #035C6C' : '1px solid #F1F2F4' }}>
-                  <span className="flex items-center justify-center rounded-full" style={{ width: g.inner, height: g.inner, backgroundColor: active ? '#E8F3F5' : '#F7F9FA' }}>
-                    {Icon ? <Icon size={g.icon} color={active ? '#035C6C' : '#111111'} strokeWidth={1.9} aria-hidden="true" /> : null}
-                  </span>
-                </span>
-                <span
-                  className="absolute -right-2 -top-1 flex items-center justify-center rounded-full border-[1.5px] bg-white px-1 text-[10.5px] font-bold leading-none"
-                  style={{ borderColor: tone, color: tone, height: g.badge, minWidth: g.badge }}
-                  aria-hidden="true"
-                >
-                  {count}
-                </span>
-              </span>
-              <span
-                className={cx('mt-1.5 whitespace-nowrap text-center text-[12px] leading-4', active ? 'font-semibold' : 'font-medium')}
-                style={{ color: active ? '#035C6C' : '#111111' }}
-                aria-hidden="true"
-              >
-                {label}
-              </span>
-            </>
-          );
-          return href ? (
-            <Link key={key} href={href} aria-label={`${label}, ${count}`} title={label} className={cls} style={style}>
-              {body}
-            </Link>
-          ) : (
-            <button key={key} type="button" onClick={() => onChange(key)} aria-pressed={active} aria-label={`${label}, ${count}`} title={label} className={cls} style={style}>
-              {body}
-            </button>
-          );
-        })}
-      </div>
-    </nav>
-  );
+  return <StatusTabs items={items.map(({ key, label, icon, href }) => ({ key, label, icon, href }))} value={value} onChange={onChange} counts={counts} loading={loading} ariaLabel={ariaLabel} />;
 }
 
 /** Below md: one centred column (app: max 720px). md+: tiles of ~264–360px, as many as fit. */
@@ -312,8 +267,8 @@ export function BookingTilesGrid({ children, wide = false }) {
 export function BookingsLoader() {
   return (
     <div className="flex flex-col items-center justify-center py-20">
-      <Loader2 className="h-7 w-7 animate-spin text-[#035C6C]" aria-hidden="true" />
-      <p className="mt-2.5 text-[13px] font-semibold text-[#6B7280]">Loading bookings...</p>
+      <Loader2 className="h-7 w-7 animate-spin text-pt-primary" aria-hidden="true" />
+      <p className="mt-2.5 text-[13px] font-semibold text-pt-muted">Loading bookings...</p>
     </div>
   );
 }
@@ -322,11 +277,11 @@ export function BookingsLoader() {
 export function BookingsEmpty({ title, text, action }) {
   return (
     <div className="flex flex-col items-center px-4 py-14 text-center">
-      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]">
+      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-pt-tint text-pt-primary">
         <ClipboardList className="h-[26px] w-[26px]" aria-hidden="true" />
       </span>
-      <p className="mt-3.5 text-[16px] font-extrabold text-[#111111]">{title}</p>
-      <p className="mt-1 max-w-sm text-[13px] text-[#6B7280]">{text}</p>
+      <p className="mt-3.5 text-[16px] font-semibold text-pt-ink">{title}</p>
+      <p className="mt-1 max-w-sm text-[13px] text-pt-muted">{text}</p>
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
@@ -353,7 +308,7 @@ const ICON_TONE = {
 function IconAction({ icon: Icon, label, tone, href, onClick, disabled, title }) {
   const cls = cx(
     'inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full transition',
-    disabled ? 'cursor-not-allowed bg-[#E5E7EB] text-[#9CA3AF]' : 'text-white hover:brightness-110 active:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C]/40',
+    disabled ? 'cursor-not-allowed bg-pt-line text-[#9CA3AF]' : 'text-white hover:brightness-110 active:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C]/40',
   );
   const style = disabled ? undefined : { backgroundColor: tone };
   const icon = <Icon className="h-3.5 w-3.5" aria-hidden="true" />;
@@ -413,29 +368,29 @@ export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule
     openStatus();
   }
 
-  const tagCls = 'absolute left-0 top-0 max-w-[78%] truncate rounded-br-xl px-2 py-1 text-[9.5px] font-extrabold leading-tight text-white';
+  const tagCls = 'absolute left-0 top-0 max-w-[78%] truncate rounded-br-xl px-2 py-1 text-[9.5px] font-semibold leading-tight text-white';
 
   return (
-    <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-pt-line bg-white">
       <div
         onClick={openStatus ? onBodyClick : undefined}
         className={cx('flex min-w-0 flex-1 flex-row', invoiceView && 'md:flex-col', openStatus && 'cursor-pointer transition-colors hover:bg-[#F9FAFB]')}
       >
         {/* Photo panel: 116px on the left below md, a square on top from md. */}
-        <div className={cx('relative flex min-h-[150px] w-[42%] max-w-[190px] shrink-0 items-center justify-center self-stretch overflow-hidden border-r border-[#E5E7EB]', invoiceView && 'md:aspect-[4/3] md:min-h-0 md:w-full md:max-w-none md:border-r-0')}>
+        <div className={cx('relative flex min-h-[150px] w-[42%] max-w-[190px] shrink-0 items-center justify-center self-stretch overflow-hidden border-r border-pt-line', invoiceView && 'md:aspect-[4/3] md:min-h-0 md:w-full md:max-w-none md:border-r-0')}>
           {hasImage ? (
             <button
               type="button"
               onClick={() => setPreviewing(true)}
               aria-label="Preview device image"
               title="Preview device image"
-              className="absolute inset-0 flex cursor-zoom-in items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#035C6C]"
+              className="absolute inset-0 flex cursor-zoom-in items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pt-primary"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- device photos are arbitrary catalog URLs, not app assets Next can optimize. */}
               <img src={image} alt="" loading="lazy" onError={() => setBroken(true)} className="h-[88%] w-[88%] object-contain" />
             </button>
           ) : (
-            <Smartphone className="h-10 w-10 text-[#035C6C]" aria-hidden="true" />
+            <Smartphone className="h-10 w-10 text-pt-primary" aria-hidden="true" />
           )}
           {/* Status tag, top-left corner. */}
           {openStatus ? (
@@ -459,32 +414,32 @@ export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule
         <div className="min-w-0 flex-1 px-2.5 pb-2 md:px-2">
           {/* Tracking ID (left) · amount chip (right). */}
           <div className="mt-2 flex items-center">
-            <p className="min-w-0 flex-1 truncate text-[11px] font-extrabold text-[#035C6C]" title={ref}>
+            <p className="min-w-0 flex-1 truncate text-[11px] font-semibold text-pt-primary" title={ref}>
               {ref}
             </p>
             {amount != null ? (
-              <span className="ml-1.5 shrink-0 rounded-lg bg-[#035C6C] px-2 py-[3px] text-[14px] font-extrabold leading-tight text-white">₹{Number(amount).toLocaleString('en-IN')}</span>
+              <span className="ml-1.5 shrink-0 rounded-lg bg-pt-primary px-2 py-[3px] text-[14px] font-semibold leading-tight text-white">₹{Number(amount).toLocaleString('en-IN')}</span>
             ) : null}
           </div>
           {amount != null ? (() => {
             const paid = Number(row.paidAmount ?? row.amountPaid ?? row.paymentAmount ?? row.advanceAmount ?? 0) || 0;
             const bal = Math.max(0, Number(amount || 0) - paid);
             return (
-              <div className="mt-1 flex items-center justify-between text-[12px] font-extrabold text-[#15803D]">
+              <div className="mt-1 flex items-center justify-between text-[12px] font-semibold text-[#15803D]">
                 <span>Bal ₹{bal.toLocaleString('en-IN')}</span>
                 <span>Paid ₹{paid.toLocaleString('en-IN')}</span>
               </div>
             );
           })() : null}
-          <p className="mt-1 line-clamp-2 text-[14px] font-extrabold leading-[18px] text-[#111111]" title={[deviceName, specs].filter(Boolean).join(' · ')}>
+          <p className="mt-1 line-clamp-2 text-[14px] font-semibold leading-[18px] text-pt-ink" title={[deviceName, specs].filter(Boolean).join(' · ')}>
             {deviceName}
           </p>
-          <p className="mt-0.5 truncate text-[12px] text-[#6B7280]" title={[row.customerName, mobile].filter(Boolean).join(' · ')}>
+          <p className="mt-0.5 truncate text-[12px] text-pt-muted" title={[row.customerName, mobile].filter(Boolean).join(' · ')}>
             {row.customerName || '-'}
           </p>
           {/* Date left, time right. */}
           {dateStr || timeStr ? (
-            <div className="mt-px flex items-center justify-between text-[11px] text-[#6B7280]">
+            <div className="mt-px flex items-center justify-between text-[11px] text-pt-muted">
               <span className="truncate">{dateStr}</span>
               <span className="ml-1.5 shrink-0">{timeStr}</span>
             </div>
@@ -495,16 +450,16 @@ export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule
       {/* VIEW (Details) · History · Receipt · Barcode · Assign · Re-Schedule (Bookings) / Re-Est (Pickups) · Call — Invoice page: VIEW · History · Invoice. */}
       {/* Spread across the full card width so the row uses its space (no bunching on the left). */}
       {hideActions ? null : invoiceView ? (
-      <div className="flex items-center justify-between gap-1 border-t border-[#E5E7EB] px-2.5 py-2">
-        <Link href={`/shop-home/services/bookings/view/details/?id=${id}`} aria-label="View booking details" className="inline-flex h-[30px] shrink-0 items-center rounded-[10px] border-[1.5px] border-[#035C6C] bg-white px-3 text-[11.5px] font-extrabold text-[#035C6C] transition hover:bg-[#E5F3F5]">VIEW</Link>
+      <div className="flex items-center justify-between gap-1 border-t border-pt-line px-2.5 py-2">
+        <Link href={`/shop-home/services/bookings/view/details/?id=${id}`} aria-label="View booking details" className="inline-flex h-[30px] shrink-0 items-center rounded-[10px] border-[1.5px] border-pt-primary bg-white px-3 text-[11.5px] font-semibold text-pt-primary transition hover:bg-pt-tint">VIEW</Link>
         <IconAction icon={History} label="History" tone={ICON_TONE.history} href={`/shop-home/services/bookings/view/?id=${id}`} />
         {row.ticketRef ? <IconAction icon={ReceiptText} label="Invoice" tone={ICON_TONE.invoice} href={`/shop-home/services/invoice/report/?ticketId=${encodeURIComponent(row.ticketRef)}`} /> : null}
       </div>
       ) : (
-      <div className="flex items-center gap-2 border-t border-[#E5E7EB] px-3 py-2">
+      <div className="flex items-center gap-2 border-t border-pt-line px-3 py-2">
         <span className="min-w-0 flex-1 truncate text-[13px] font-bold" style={{ color: tag.color }}>{tag.label}</span>
         {mobile ? (
-          <a href={`tel:${mobile}`} aria-label={`Call ${mobile}`} title={`Call ${mobile}`} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#FAFBFD] text-[#111111] shadow-[0_2px_6px_rgba(3,92,108,0.18)] transition hover:bg-[#E5F3F5]">
+          <a href={`tel:${mobile}`} aria-label={`Call ${mobile}`} title={`Call ${mobile}`} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#FAFBFD] text-pt-ink shadow-[0_2px_6px_rgba(3,92,108,0.18)] transition hover:bg-pt-tint">
             <Phone className="h-4 w-4" aria-hidden="true" />
           </a>
         ) : null}
@@ -519,7 +474,7 @@ export function BookingTile({ row, variant, onAssign, onOpenStatus, onReschedule
                 () => notifyError('Could not copy the mobile number.'),
               );
             }}
-            className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#FAFBFD] text-[#111111] shadow-[0_2px_6px_rgba(3,92,108,0.18)] transition hover:bg-[#E5F3F5]"
+            className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#FAFBFD] text-pt-ink shadow-[0_2px_6px_rgba(3,92,108,0.18)] transition hover:bg-pt-tint"
           >
             <Copy className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -557,7 +512,7 @@ function pickupTag(row) {
 }
 
 // The pickup card's call / copy buttons: 26px light-teal discs, teal icon.
-const SOFT_DISC = 'inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C] transition hover:bg-[#C7E6EA] active:opacity-70';
+const SOFT_DISC = 'inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-primary transition hover:bg-[#C7E6EA] active:opacity-70';
 
 /**
  * One doorstep pickup, as the app's pickup card (JobsScreen renderPickup): a
@@ -601,41 +556,41 @@ export function PickupTile({ row, onOpenMenu }) {
   // Partner App pickup card: photo + status tag left; ref, services, customer, address,
   // date / time, call + copy right; status (left) and pickup person (right) below.
   return (
-    <article onClick={onCardClick} className="flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white transition-colors hover:bg-[#F9FAFB]">
+    <article onClick={onCardClick} className="flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl border border-pt-line bg-white transition-colors hover:bg-[#F9FAFB]">
       <div className="flex min-w-0 flex-1 flex-row">
-        <div className="relative flex min-h-[150px] w-[42%] max-w-[190px] shrink-0 items-center justify-center self-stretch overflow-hidden border-r border-[#E5E7EB] bg-white">
+        <div className="relative flex min-h-[150px] w-[42%] max-w-[190px] shrink-0 items-center justify-center self-stretch overflow-hidden border-r border-pt-line bg-white">
           {image && !broken ? (
             // eslint-disable-next-line @next/next/no-img-element -- device photo / catalogue image
             <img src={image} alt="" loading="lazy" onError={() => setBroken(true)} className="h-[78%] w-[78%] object-contain" />
           ) : (
-            <Truck className="h-10 w-10 text-[#035C6C]" aria-hidden="true" />
+            <Truck className="h-10 w-10 text-pt-primary" aria-hidden="true" />
           )}
-          <span className="absolute left-0 top-0 max-w-[90%] truncate rounded-br-xl px-2.5 py-1 text-[11px] font-extrabold uppercase leading-tight text-white" style={{ backgroundColor: tag.color }} title={tag.label}>
+          <span className="absolute left-0 top-0 max-w-[90%] truncate rounded-br-xl px-2.5 py-1 text-[11px] font-semibold uppercase leading-tight text-white" style={{ backgroundColor: tag.color }} title={tag.label}>
             {tag.label}
           </span>
         </div>
         <div className="flex min-w-0 flex-1 flex-col px-3 py-2.5">
-          <p className="truncate text-[13px] font-extrabold text-[#035C6C]" title={ref}>{ref}</p>
-          <p className="mt-1 line-clamp-2 text-[14px] font-extrabold leading-[18px] text-[#111111]">{services || device || 'Repair Pickup'}</p>
-          <p className="mt-0.5 truncate text-[13px] text-[#6B7280]">{row.customerName || '-'}</p>
-          {address ? <p className="truncate text-[12.5px] text-[#6B7280]" title={address}>{address}</p> : null}
-          <div className="mt-0.5 flex items-center justify-between text-[12.5px] text-[#6B7280]">
+          <p className="truncate text-[13px] font-semibold text-pt-primary" title={ref}>{ref}</p>
+          <p className="mt-1 line-clamp-2 text-[14px] font-semibold leading-[18px] text-pt-ink">{services || device || 'Repair Pickup'}</p>
+          <p className="mt-0.5 truncate text-[13px] text-pt-muted">{row.customerName || '-'}</p>
+          {address ? <p className="truncate text-[12.5px] text-pt-muted" title={address}>{address}</p> : null}
+          <div className="mt-0.5 flex items-center justify-between text-[12.5px] text-pt-muted">
             <span className="truncate">{pickupWhen || dateStr}</span>
             <span className="ml-1.5 shrink-0">{pickupWhen ? '' : timeStr}</span>
           </div>
           {mobile ? (
             <div className="mt-auto flex items-center justify-between pt-1.5">
-              <a href={`tel:${mobile}`} aria-label={`Call ${mobile}`} title={`Call ${mobile}`} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#FAFBFD] text-[#111111] shadow-[0_2px_6px_rgba(3,92,108,0.18)] hover:bg-[#E5F3F5]">
+              <a href={`tel:${mobile}`} aria-label={`Call ${mobile}`} title={`Call ${mobile}`} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#FAFBFD] text-pt-ink shadow-[0_2px_6px_rgba(3,92,108,0.18)] hover:bg-pt-tint">
                 <Phone className="h-4 w-4" aria-hidden="true" />
               </a>
-              <button type="button" onClick={copyMobile} aria-label={`Copy ${mobile}`} title={`Copy ${mobile}`} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#FAFBFD] text-[#111111] shadow-[0_2px_6px_rgba(3,92,108,0.18)] hover:bg-[#E5F3F5]">
+              <button type="button" onClick={copyMobile} aria-label={`Copy ${mobile}`} title={`Copy ${mobile}`} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#FAFBFD] text-pt-ink shadow-[0_2px_6px_rgba(3,92,108,0.18)] hover:bg-pt-tint">
                 <Copy className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           ) : null}
         </div>
       </div>
-      <div className="flex items-center gap-2 border-t border-[#E5E7EB] px-3 py-2">
+      <div className="flex items-center gap-2 border-t border-pt-line px-3 py-2">
         <span className="min-w-0 flex-1 truncate text-[13px] font-bold" style={{ color: tag.color }}>{tag.label}</span>
         <span className={cx('shrink-0 truncate text-[13px] font-bold', person ? 'text-[#15803D]' : 'text-[#9CA3AF]')}>{person || 'Not assigned'}</span>
       </div>
@@ -698,19 +653,19 @@ export function PickupActionSheet({ row, onClose, onAssign }) {
         aria-label={`Pickup actions for ${ref}`}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[560px] rounded-t-3xl bg-white px-4 pb-5 pt-2.5 outline-none sm:rounded-3xl"
+        className="w-full max-w-[560px] rounded-t-3xl bg-white px-4 pb-5 pt-2.5 outline-none sm:rounded-xl"
       >
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#E5E7EB]" aria-hidden="true" />
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-pt-line" aria-hidden="true" />
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[16px] font-extrabold text-[#111111]">{row.customerName || 'Pickup'}</p>
-            <p className="mb-2.5 mt-0.5 truncate text-[12px] text-[#6B7280]">{ref}</p>
+            <p className="truncate text-[16px] font-semibold text-pt-ink">{row.customerName || 'Pickup'}</p>
+            <p className="mb-2.5 mt-0.5 truncate text-[12px] text-pt-muted">{ref}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] text-[#6B7280] hover:text-[#111111]"
+            className="-mr-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] text-pt-muted hover:text-pt-ink"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -723,7 +678,7 @@ export function PickupActionSheet({ row, onClose, onAssign }) {
                 <span className="flex h-11 w-11 items-center justify-center rounded-full" style={{ backgroundColor: disabled ? '#E5E7EB' : color }}>
                   <Icon className={cx('h-[19px] w-[19px]', disabled ? 'text-[#9CA3AF]' : 'text-white')} aria-hidden="true" />
                 </span>
-                <span className={cx('mt-1.5 max-w-full truncate text-center text-[12px] font-semibold', disabled ? 'text-[#9CA3AF]' : 'text-[#111111]')}>{label}</span>
+                <span className={cx('mt-1.5 max-w-full truncate text-center text-[12px] font-semibold', disabled ? 'text-[#9CA3AF]' : 'text-pt-ink')}>{label}</span>
               </>
             );
             return href ? (

@@ -23,3 +23,38 @@ body {
     hyphens: auto;
   }
 }
+
+/* ------------------------------------------------------------------------
+   Partner website design system (/shop-home/*). Everything is scoped to
+   .partner-ui (set on the DashboardShell root) so the customer site and the
+   admin portal are not affected. Tokens: tailwind.config.js (pt-*).
+   ------------------------------------------------------------------------ */
+@layer base {
+  .partner-ui {
+    font-family: var(--font-partner), Inter, ui-sans-serif, system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+    color: #17212b;
+    font-size: 14px;
+    line-height: 1.5;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  /* Operational text reads left-aligned: no justified word gaps or hyphenation. */
+  .partner-ui main p:not(.text-center):not(:where(.text-center, [class*="text-center"]) p) {
+    text-align: inherit;
+    text-justify: auto;
+    hyphens: manual;
+  }
+  .partner-ui input,
+  .partner-ui select,
+  .partner-ui textarea,
+  .partner-ui button {
+    font-family: inherit;
+  }
+}
+@layer utilities {
+  /* Calm weight scale: semibold (600) is the heaviest weight in the Partner UI. */
+  .partner-ui .font-black,
+  .partner-ui .font-extrabold,
+  .partner-ui .font-bold {
+    font-weight: 600;
+  }
+}

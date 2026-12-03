@@ -137,17 +137,17 @@ export default function ReEstimateModal({ open, ticketId, bookingLabel, onClose,
         aria-modal="true"
         aria-labelledby="re-est-title"
         onMouseDown={(e) => e.stopPropagation()}
-        className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[22px] pb-[env(safe-area-inset-bottom)] sm:pb-0 bg-white shadow-[0_24px_60px_rgba(11,23,57,0.25)] sm:rounded-[22px]"
+        className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[22px] pb-[env(safe-area-inset-bottom)] sm:pb-0 bg-white shadow-[0_24px_60px_rgba(11,23,57,0.25)] sm:rounded-xl"
       >
-        <div className="flex items-start gap-3 border-b border-[#ECECEC] px-5 py-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3F3F3] text-[#035C6C]">
+        <div className="flex items-start gap-3 border-b border-pt-line px-5 py-4">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3F3F3] text-pt-primary">
             <Pencil className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id="re-est-title" className="text-[17px] font-extrabold text-[#111111]">
+            <h2 id="re-est-title" className="text-[17px] font-semibold text-pt-ink">
               Re-Estimate
             </h2>
-            {bookingLabel ? <p className="truncate text-[12.5px] text-[#666666]">{bookingLabel}</p> : null}
+            {bookingLabel ? <p className="truncate text-[12.5px] text-pt-muted">{bookingLabel}</p> : null}
           </div>
           <button type="button" onClick={onClose} disabled={saving} aria-label="Close" className="rounded-full p-1.5 text-[#98A2B3] hover:bg-[#F3F3F3] hover:text-[#344054]">
             <X className="h-5 w-5" aria-hidden="true" />
@@ -156,7 +156,7 @@ export default function ReEstimateModal({ open, ticketId, bookingLabel, onClose,
 
         <div className="min-h-[180px] flex-1 overflow-y-auto px-5 py-4">
           {loading ? (
-            <div className="flex h-40 items-center justify-center text-[#666666]">
+            <div className="flex h-40 items-center justify-center text-pt-muted">
               <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
             </div>
           ) : loadError ? (
@@ -164,7 +164,7 @@ export default function ReEstimateModal({ open, ticketId, bookingLabel, onClose,
           ) : (
             <div className="space-y-4">
               <div>
-                <p className="mb-2 text-[11.5px] font-bold uppercase tracking-wider text-[#666666]">Services &amp; price</p>
+                <p className="mb-2 text-[11.5px] font-bold uppercase tracking-wider text-pt-muted">Services &amp; price</p>
                 <div className="space-y-2">
                   {lines.map((l) => (
                     <div key={l.key} className="flex items-center gap-2">
@@ -173,24 +173,24 @@ export default function ReEstimateModal({ open, ticketId, bookingLabel, onClose,
                         onChange={(e) => setLine(l.key, 'label', e.target.value)}
                         placeholder="Service name"
                         aria-label="Service name"
-                        className="h-11 min-w-0 flex-1 rounded-xl border border-[#ECECEC] px-3 text-[14px] text-[#111111] outline-none focus:border-[#035C6C]"
+                        className="h-11 min-w-0 flex-1 rounded-xl border border-pt-line px-3 text-[14px] text-pt-ink outline-none focus:border-pt-primary"
                       />
-                      <label className="flex h-11 w-[120px] shrink-0 items-center gap-1 rounded-xl border border-[#ECECEC] px-3 focus-within:border-[#035C6C]">
-                        <span className="text-[14px] font-semibold text-[#666666]">₹</span>
+                      <label className="flex h-11 w-[120px] shrink-0 items-center gap-1 rounded-xl border border-pt-line px-3 focus-within:border-pt-primary">
+                        <span className="text-[14px] font-semibold text-pt-muted">₹</span>
                         <input
                           value={l.amount}
                           onChange={(e) => setLine(l.key, 'amount', e.target.value.replace(/\D/g, '').slice(0, 7))}
                           inputMode="numeric"
                           placeholder="0"
                           aria-label="Price"
-                          className="min-w-0 flex-1 bg-transparent text-right text-[14px] font-bold text-[#111111] outline-none"
+                          className="min-w-0 flex-1 bg-transparent text-right text-[14px] font-bold text-pt-ink outline-none"
                         />
                       </label>
                       <button
                         type="button"
                         onClick={() => setLines((prev) => prev.filter((x) => x.key !== l.key))}
                         aria-label={`Remove ${l.label || 'service'}`}
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#ECECEC] text-[#98A2B3] transition hover:border-[#FDA29B] hover:text-[#D92D20]"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-pt-line text-[#98A2B3] transition hover:border-[#FDA29B] hover:text-[#D92D20]"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -200,50 +200,50 @@ export default function ReEstimateModal({ open, ticketId, bookingLabel, onClose,
                 <button
                   type="button"
                   onClick={() => setLines((prev) => [...prev, { key: newKey(), id: null, code: null, label: '', amount: '', warranty: null }])}
-                  className="mt-2.5 inline-flex items-center gap-1.5 rounded-xl border border-dashed border-[#ECECEC] px-3 py-2 text-[13px] font-bold text-[#024A57] transition hover:bg-[#F8F8F8]"
+                  className="mt-2.5 inline-flex items-center gap-1.5 rounded-xl border border-dashed border-pt-line px-3 py-2 text-[13px] font-bold text-[#024A57] transition hover:bg-[#F8F8F8]"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   Add service
                 </button>
               </div>
 
-              <div className="space-y-1.5 rounded-2xl bg-[#F8F8F8] p-3.5 text-[13.5px]">
-                <p className="flex justify-between text-[#666666]">
+              <div className="space-y-1.5 rounded-xl bg-[#F8F8F8] p-3.5 text-[13.5px]">
+                <p className="flex justify-between text-pt-muted">
                   <span>Previous estimate</span>
                   <span className="font-semibold">{inr(previousTotal)}</span>
                 </p>
                 {paid > 0 ? (
-                  <p className="flex justify-between text-[#666666]">
+                  <p className="flex justify-between text-pt-muted">
                     <span>Already collected{ticket?.paymentType ? ` (${String(ticket.paymentType).toLowerCase()})` : ''}</span>
                     <span className="font-semibold">{inr(paid)}</span>
                   </p>
                 ) : null}
-                <p className="flex justify-between text-[15px] font-extrabold text-[#111111]">
+                <p className="flex justify-between text-[15px] font-semibold text-pt-ink">
                   <span>New estimate</span>
                   <span>{inr(total)}</span>
                 </p>
               </div>
 
-              <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#ECECEC] px-3.5 py-3">
+              <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-pt-line px-3.5 py-3">
                 <input type="checkbox" checked={approved} onChange={(e) => setApproved(e.target.checked)} className="h-4 w-4 accent-[#035C6C]" />
-                <span className="text-[13.5px] font-semibold text-[#111111]">Customer approved this estimate</span>
+                <span className="text-[13.5px] font-semibold text-pt-ink">Customer approved this estimate</span>
               </label>
             </div>
           )}
         </div>
 
-        <div className="space-y-2 border-t border-[#ECECEC] px-5 py-4">
+        <div className="space-y-2 border-t border-pt-line px-5 py-4">
           {!loading && !loadError && invalid ? (
             <p className="text-[12.5px] font-semibold text-[#B42318]">{invalid}</p>
           ) : !loading && !loadError && !changed ? (
-            <p className="text-[12.5px] text-[#666666]">Change a service or price to re-estimate.</p>
+            <p className="text-[12.5px] text-pt-muted">Change a service or price to re-estimate.</p>
           ) : null}
           <div className="flex gap-2.5">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="h-11 flex-1 rounded-xl border border-[#ECECEC] bg-white text-[14px] font-bold text-[#344054] transition hover:bg-[#F8F8F8]"
+              className="h-11 flex-1 rounded-xl border border-pt-line bg-white text-[14px] font-bold text-[#344054] transition hover:bg-[#F8F8F8]"
             >
               Cancel
             </button>
@@ -253,7 +253,7 @@ export default function ReEstimateModal({ open, ticketId, bookingLabel, onClose,
               disabled={saving || loading || Boolean(loadError) || Boolean(invalid) || !changed}
               className={cx(
                 'inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl text-[14px] font-bold text-white transition',
-                saving || loading || loadError || invalid || !changed ? 'cursor-not-allowed bg-[#F3F3F3]' : 'bg-[#035C6C] hover:bg-[#024A57]',
+                saving || loading || loadError || invalid || !changed ? 'cursor-not-allowed bg-[#F3F3F3]' : 'bg-pt-primary hover:bg-pt-primary-hover',
               )}
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}

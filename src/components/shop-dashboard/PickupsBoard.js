@@ -175,18 +175,18 @@ export default function PickupsBoard({ personId = null, personName = '' }) {
       rail={<StageRail items={RAIL} value={tab} onChange={selectTab} counts={counts} loading={firstLoad} ariaLabel="Pickup stages" />}
     >
       {filtersOpen ? (
-        <div className="mb-3 flex flex-wrap items-end gap-4 rounded-2xl border border-[#E5E7EB] bg-white p-3.5 sm:p-4">
+        <div className="mb-3 flex flex-wrap items-end gap-4 rounded-xl border border-pt-line bg-white p-3.5 sm:p-4">
           <div className="min-w-0 flex-1 basis-full sm:basis-0">
-            <p className="mb-2.5 text-[11px] font-bold uppercase tracking-widest text-[#6B7280]">Status</p>
+            <p className="mb-2.5 text-[11px] font-bold uppercase tracking-widest text-pt-muted">Status</p>
             <FilterChips options={DISPLAY_FILTERS} value={filter} onChange={setFilter} counts={statusCounts} />
           </div>
-          <label className="flex flex-col gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#6B7280]">
+          <label className="flex flex-col gap-1.5 text-[11px] font-bold uppercase tracking-widest text-pt-muted">
             Pickup date
             <input
               type="date"
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
-              className="h-10 rounded-xl border border-[#E5E7EB] bg-white px-3 text-[13.5px] font-semibold normal-case tracking-normal text-[#111111] focus:border-[#035C6C] focus:outline-none"
+              className="h-10 rounded-xl border border-pt-line bg-white px-3 text-[13.5px] font-semibold normal-case tracking-normal text-pt-ink focus:border-pt-primary focus:outline-none"
             />
           </label>
           {filtersActive ? (
@@ -196,7 +196,7 @@ export default function PickupsBoard({ personId = null, personName = '' }) {
                 setFilter('All');
                 setDateFilter('');
               }}
-              className="h-10 rounded-xl px-3 text-[13.5px] font-bold text-[#035C6C] hover:bg-[#E5F3F5]"
+              className="h-10 rounded-xl px-3 text-[13.5px] font-bold text-pt-primary hover:bg-pt-tint"
             >
               Clear
             </button>
@@ -221,7 +221,7 @@ export default function PickupsBoard({ personId = null, personName = '' }) {
               <button
                 type="button"
                 onClick={clearAll}
-                className="rounded-[10px] border-[1.5px] border-[#035C6C] bg-white px-4 py-2 text-[13px] font-extrabold text-[#035C6C] transition hover:bg-[#E5F3F5]"
+                className="rounded-[10px] border-[1.5px] border-pt-primary bg-white px-4 py-2 text-[13px] font-semibold text-pt-primary transition hover:bg-pt-tint"
               >
                 Clear search &amp; filters
               </button>

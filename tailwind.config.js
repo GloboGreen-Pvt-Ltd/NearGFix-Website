@@ -7,7 +7,40 @@ module.exports = {
   ],
   theme: {
     extend: {
+      // Partner website design system (shop-home only). See src/app/globals.css (.partner-ui) for the scoped base rules.
+      fontFamily: {
+        partner: ['var(--font-partner)', 'Inter', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'Roboto', 'Arial', 'sans-serif'],
+      },
+      fontSize: {
+        'pt-title': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'pt-section': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'pt-sub': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'pt-card': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+        'pt-body': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'pt-label': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'pt-btn': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'pt-th': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'pt-meta': ['12px', { lineHeight: '17px', fontWeight: '400' }],
+        'pt-status': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'pt-metric': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+      },
       colors: {
+        pt: {
+          primary: '#035C6C',
+          'primary-hover': '#024956',
+          tint: '#E8F4F5',
+          page: '#F5F7F9',
+          card: '#FFFFFF',
+          ink: '#17212B',
+          muted: '#64748B',
+          line: '#E2E8F0',
+          success: '#16803C',
+          'success-bg': '#E8F5EC',
+          warning: '#B7791F',
+          'warning-bg': '#FDF4E3',
+          error: '#DC2626',
+          'error-bg': '#FDECEC',
+        },
         // Light admin theme (GG Shop India reference). Token NAMES are kept for
         // compatibility with existing usages: `dark` = page/input background,
         // `card` = raised surface (cards, modals, tables). `panel` stays the
@@ -89,6 +122,8 @@ module.exports = {
       },
 
       boxShadow: {
+        'pt-card': '0 1px 2px rgba(16,24,40,0.04)',
+        'pt-pop': '0 12px 32px rgba(16,24,40,0.12)',
         soft: '0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.06)',
         lift: '0 8px 24px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05)',
         glow: '0 10px 30px rgba(3, 92, 108, 0.18)',

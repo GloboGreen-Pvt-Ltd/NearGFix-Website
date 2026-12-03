@@ -11,9 +11,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { CloudUpload, Loader2, X } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
-import { SellButton, SellFooter, SellShell } from '@/components/shop-dashboard/SellStep';
+import { SellButton, SellFooter, SellShell, useSellEmbed, useSellGo } from '@/components/shop-dashboard/SellStep';
 import SellVideoPicker from '@/components/shop-dashboard/SellVideoPicker';
-import { useRouter, useSearchParams } from '@/lib/portalNavigation';
+import { useSearchParams } from '@/lib/portalNavigation';
 import { currentShopId, fetchAllBrands, fetchColors, fetchSellModels } from '@/lib/sellFlow';
 import { createSellListing, startSellDraft, uploadSellPhoto } from '@/lib/sellListing';
 import { newClientRef } from '@/lib/listingRules';
@@ -21,18 +21,18 @@ import { ACCESSORY_TYPES, ITEM_CONDITIONS, PART_QUALITY, PART_TYPES, accessoryEr
 import { FULFIL, fulfilmentError, fulfilmentFields } from '@/lib/sellFulfilment';
 import { notifyError, notifySuccess } from '@/lib/toast';
 
-const input = 'mt-1.5 w-full rounded-2xl border-[1.5px] border-[#ECECEC] bg-white px-3.5 py-2.5 text-[15px] font-semibold text-[#111111] outline-none focus:border-[#035C6C] disabled:bg-[#F8F8F8]';
-const chip = (on) => cx('rounded-xl border-[1.5px] px-4 py-2 text-[13.5px] font-semibold', on ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#ECECEC]');
+const input = 'mt-1.5 w-full rounded-xl border-[1.5px] border-pt-line bg-white px-3.5 py-2.5 text-[15px] font-semibold text-pt-ink outline-none focus:border-pt-primary disabled:bg-pt-page';
+const chip = (on) => cx('rounded-xl border-[1.5px] px-4 py-2 text-[13.5px] font-semibold', on ? 'border-pt-primary bg-pt-tint text-pt-primary' : 'border-pt-line');
 
 function Field({ id, label, required, hint, error, children }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-[13.5px] font-bold text-[#111111]">
-        {label} {required ? <span className="text-[#B91C1C]">*</span> : null}
-        {hint ? <span className="font-medium text-[#666666]"> {hint}</span> : null}
+      <label htmlFor={id} className="block text-[13.5px] font-bold text-pt-ink">
+        {label} {required ? <span className="text-pt-error">*</span> : null}
+        {hint ? <span className="font-medium text-pt-muted"> {hint}</span> : null}
       </label>
       {children}
-      {error ? <p className="mt-1 text-[12px] font-semibold text-[#B91C1C]">{error}</p> : null}
+      {error ? <p className="mt-1 text-[12px] font-semibold text-pt-error">{error}</p> : null}
     </div>
   );
 }
@@ -40,20 +40,23 @@ function Field({ id, label, required, hint, error, children }) {
 function Segmented({ label, options, value, onChange, error }) {
   return (
     <div className="sm:col-span-2">
-      <p className="text-[13.5px] font-bold text-[#111111]">{label} <span className="text-[#B91C1C]">*</span></p>
+      <p className="text-[13.5px] font-bold text-pt-ink">{label} <span className="text-pt-error">*</span></p>
       <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label={label}>
         {options.map(([v, l]) => (
           <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)} className={chip(value === v)}>{l}</button>
         ))}
       </div>
-      {error ? <p className="mt-1 text-[12px] font-semibold text-[#B91C1C]">{error}</p> : null}
+      {error ? <p className="mt-1 text-[12px] font-semibold text-pt-error">{error}</p> : null}
     </div>
   );
 }
 
 export default function AccessoryListingPage() {
-  const router = useRouter();
-  const part = (useSearchParams().get('type') || '').toUpperCase() === 'SPARE_PART';
+  const go = useSellGo();
+  const embed = useSellEmbed();
+  // Embedded in the one-page Add Listing, the host passes the type; standalone, ?type= does.
+  const typeParam = (useSearchParams().get('type') || '').toUpperCase();
+  const part = (embed?.kind || typeParam) === 'SPARE_PART';
   const [a, setA] = useState({ accessoryType: '', accessoryName: '', partType: '', partName: '', partQuality: null, brandId: '', brandName: '', modelId: '', modelName: '', color: '', compatibleModels: '', itemCondition: null, description: '', photos: [], videoUrl: null, price: '', quantity: '1', clientRef: newClientRef() });
   const [brands, setBrands] = useState([]);
   const [models, setModels] = useState([]);
@@ -106,11 +109,11 @@ export default function AccessoryListingPage() {
       const res = await createSellListing(body, { clientRef: a.clientRef, status: asDraft ? 'DRAFT' : undefined });
       if (asDraft) {
         notifySuccess('Draft Saved. Publish it any time from My Listings → Draft.');
-        router.replace('/shop-home/sell/my-listings/?tab=DRAFT');
+        go('/shop-home/sell/my-listings/?tab=DRAFT', { replace: true });
         return;
       }
       startSellDraft({ listed: { id: res?.id || null, title: body.title, price: body.price, image: body.imageUrl } });
-      router.replace('/shop-home/sell/listed/');
+      go('/shop-home/sell/listed/', { replace: true });
     } catch (e) {
       notifyError(e?.message || 'Could not save the listing.');
     } finally {
@@ -134,7 +137,7 @@ export default function AccessoryListingPage() {
         </SellFooter>
       }
     >
-      <section className="grid gap-4 rounded-[20px] border border-[#ECECEC] bg-white p-4 sm:grid-cols-2 sm:p-6">
+      <section className="grid gap-4 rounded-xl border border-pt-line bg-white p-4 sm:grid-cols-2 sm:p-6">
         {part ? (
           <>
             <Field id="part-type" label="Part Type" required error={e.partType}>
@@ -203,32 +206,32 @@ export default function AccessoryListingPage() {
         ) : null}
       </section>
 
-      <section className="space-y-5 rounded-[20px] border border-[#ECECEC] bg-white p-4 sm:p-6">
+      <section className="space-y-5 rounded-xl border border-pt-line bg-white p-4 sm:p-6">
         <div>
-          <p className="text-[13.5px] font-bold text-[#111111]">Add Photos (1 – 10) <span className="text-[#B91C1C]">*</span></p>
+          <p className="text-[13.5px] font-bold text-pt-ink">Add Photos (1 – 10) <span className="text-pt-error">*</span></p>
           <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5">
             {a.photos.map((u, i) => (
-              <div key={u} className="relative aspect-square overflow-hidden rounded-2xl border border-[#ECECEC]">
+              <div key={u} className="relative aspect-square overflow-hidden rounded-xl border border-pt-line">
                 {/* eslint-disable-next-line @next/next/no-img-element -- uploaded photo URL. */}
                 <img src={u} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
-                {i === 0 ? <span className="absolute left-1.5 top-1.5 rounded-md bg-[#035C6C] px-1.5 text-[10.5px] font-bold text-white">Cover</span> : null}
+                {i === 0 ? <span className="absolute left-1.5 top-1.5 rounded-md bg-pt-primary px-1.5 text-[10.5px] font-bold text-white">Cover</span> : null}
                 <button type="button" aria-label="Remove photo" onClick={() => set({ photos: a.photos.filter((x) => x !== u) })} className="absolute right-1.5 top-1.5 rounded-full bg-white/90 p-1"><X className="h-3.5 w-3.5" /></button>
               </div>
             ))}
             {a.photos.length < 10 ? (
-              <label className={cx('flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl border-[1.5px] border-dashed border-[#035C6C]/40 text-[12px] font-semibold text-[#035C6C]', uploading ? 'cursor-wait' : 'cursor-pointer')}>
+              <label className={cx('flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] border-dashed border-pt-primary/40 text-[12px] font-semibold text-pt-primary', uploading ? 'cursor-wait' : 'cursor-pointer')}>
                 {uploading ? <Loader2 className="h-6 w-6 animate-spin" /> : <CloudUpload className="h-6 w-6" />}
                 Add photo
                 <input type="file" accept="image/*" multiple className="sr-only" disabled={uploading} onChange={(ev) => { addPhotos(ev.target.files); ev.target.value = ''; }} />
               </label>
             ) : null}
           </div>
-          {e.photos ? <p className="mt-1 text-[12px] font-semibold text-[#B91C1C]">{e.photos}</p> : null}
+          {e.photos ? <p className="mt-1 text-[12px] font-semibold text-pt-error">{e.photos}</p> : null}
         </div>
         <SellVideoPicker value={a.videoUrl} onChange={(v) => set({ videoUrl: v })} disabled={uploading} />
       </section>
 
-      <section className="rounded-[20px] border border-[#ECECEC] bg-white p-4 sm:p-6">
+      <section className="rounded-xl border border-pt-line bg-white p-4 sm:p-6">
         <div className="grid max-w-[460px] grid-cols-2 gap-3">
           <Field id="acc-price" label="Selling Price (Fixed)" required error={e.price}>
             <input id="acc-price" inputMode="decimal" placeholder="₹" value={a.price} onChange={(ev) => set({ price: ev.target.value.replace(/[^\d.]/g, '') })} className={input} />
@@ -237,8 +240,8 @@ export default function AccessoryListingPage() {
             <input id="acc-qty" inputMode="numeric" value={a.quantity} onChange={(ev) => set({ quantity: ev.target.value.replace(/\D/g, '') })} className={input} />
           </Field>
         </div>
-        <p className="mt-4 text-[13.5px] font-bold text-[#111111]">Order Fulfillment</p>
-        <p className="text-[12.5px] text-[#666666]">Who buys and how they get the item</p>
+        <p className="mt-4 text-[13.5px] font-bold text-pt-ink">Order Fulfillment</p>
+        <p className="text-[12.5px] text-pt-muted">Who buys and how they get the item</p>
         <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Buyer type">
           {[['CUSTOMER', 'Customers'], ['SHOP', 'Shops']].map(([k, l]) => {
             const on = audiences.includes(k);
@@ -250,9 +253,9 @@ export default function AccessoryListingPage() {
             {audiences.flatMap((k) => FULFIL[k]).map((f) => {
               const on = picked.includes(f.key);
               return (
-                <button key={f.key} type="button" aria-pressed={on} onClick={() => setPicked((x) => (on ? x.filter((y) => y !== f.key) : [...x, f.key]))} className={cx('rounded-2xl border-[1.5px] p-3 text-left', on ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#ECECEC]')}>
-                  <span className="block text-[13.5px] font-bold text-[#111111]">{f.title}</span>
-                  <span className="block text-[12px] text-[#666666]">{f.sub}</span>
+                <button key={f.key} type="button" aria-pressed={on} onClick={() => setPicked((x) => (on ? x.filter((y) => y !== f.key) : [...x, f.key]))} className={cx('rounded-xl border-[1.5px] p-3 text-left', on ? 'border-pt-primary bg-pt-tint' : 'border-pt-line')}>
+                  <span className="block text-[13.5px] font-bold text-pt-ink">{f.title}</span>
+                  <span className="block text-[12px] text-pt-muted">{f.sub}</span>
                 </button>
               );
             })}
@@ -265,7 +268,7 @@ export default function AccessoryListingPage() {
             </Field>
           </div>
         ) : null}
-        {showErr && fulErr ? <p className="mt-2 text-[12.5px] font-semibold text-[#B91C1C]">{fulErr}</p> : null}
+        {showErr && fulErr ? <p className="mt-2 text-[12.5px] font-semibold text-pt-error">{fulErr}</p> : null}
       </section>
     </SellShell>
   );

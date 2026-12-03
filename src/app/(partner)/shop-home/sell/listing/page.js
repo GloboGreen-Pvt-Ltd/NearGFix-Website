@@ -36,11 +36,11 @@ function SummaryGroup({ title, rows }) {
   if (!rows.length) return null;
   return (
     <div className="mt-3">
-      <p className="text-[12.5px] font-extrabold uppercase tracking-[0.12em] text-[#035C6C]">{title}</p>
+      <p className="text-[12.5px] font-semibold uppercase tracking-[0.12em] text-pt-primary">{title}</p>
       {rows.map((r, i) => (
-        <div key={i} className={cx('flex items-center gap-2.5 py-2', i < rows.length - 1 && 'border-b border-[#F3F4F6]')}>
-          <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-[#035C6C]"><Check className="h-3 w-3 text-white" strokeWidth={3} /></span>
-          <span className="text-[14px] text-[#111111]">{r}</span>
+        <div key={i} className={cx('flex items-center gap-2.5 py-2', i < rows.length - 1 && 'border-b border-pt-line')}>
+          <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-pt-primary"><Check className="h-3 w-3 text-white" strokeWidth={3} /></span>
+          <span className="text-[14px] text-pt-ink">{r}</span>
         </div>
       ))}
     </div>
@@ -95,24 +95,24 @@ export default function ListingDetailsPage() {
 
   return (
     <SellShell {...shell}>
-      <div className="flex items-center gap-3 rounded-2xl p-3.5" style={{ background: meta.tint }}>
+      <div className="flex items-center gap-3 rounded-xl p-3.5" style={{ background: meta.tint }}>
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full" style={{ background: meta.bg }}><meta.Icon className="h-5 w-5 text-white" /></span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-extrabold" style={{ color: meta.ink }}>{meta.label}</span>
-          <span className="block truncate text-[12.5px] text-[#6B7280]">{[ref && `#${ref}`, date].filter(Boolean).join(' · ')}</span>
+          <span className="block text-[17px] font-semibold" style={{ color: meta.ink }}>{meta.label}</span>
+          <span className="block truncate text-[12.5px] text-pt-muted">{[ref && `#${ref}`, date].filter(Boolean).join(' · ')}</span>
         </span>
-        <span className="shrink-0 text-[18px] font-extrabold text-[#035C6C]">₹{price}</span>
+        <span className="shrink-0 text-[18px] font-semibold text-pt-primary">₹{price}</span>
       </div>
 
-      <section className="rounded-[20px] border border-[#E6EAEE] bg-white p-4">
+      <section className="rounded-xl border border-pt-line bg-white p-4">
         <div className="flex items-center gap-4">
-          <span className="flex h-[96px] w-[84px] shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#F3F4F6] bg-white">
+          <span className="flex h-[96px] w-[84px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-pt-line bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element -- listing image. */}
             {item.imageUrl ? <img src={item.imageUrl} alt="" className="h-full w-full object-contain" /> : null}
           </span>
           <span className="min-w-0">
-            <span className="block text-[17px] font-extrabold text-[#111111]">{item.title}</span>
-            <button type="button" onClick={() => setShowDetails((v) => !v)} aria-expanded={showDetails} className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#E6F7F0] px-3 py-1 text-[12.5px] font-bold text-[#05603A]">
+            <span className="block text-[17px] font-semibold text-pt-ink">{item.title}</span>
+            <button type="button" onClick={() => setShowDetails((v) => !v)} aria-expanded={showDetails} className="mt-2 inline-flex items-center gap-1 rounded-full bg-pt-success-bg px-3 py-1 text-[12.5px] font-bold text-[#05603A]">
               {showDetails ? 'Hide details' : 'Show details'} {showDetails ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             </button>
           </span>
@@ -122,27 +122,27 @@ export default function ListingDetailsPage() {
             <div className="mt-3 space-y-2">
               {[[Palette, 'Color', item.color], [ShieldCheck, 'Condition', conditionText], [FileText, 'Listing', DESC[item.descriptionType] || item.descriptionType]].filter(([, , v]) => v).map(([Icon, l, v]) => (
                 <p key={l} className="flex items-center gap-2.5 text-[14px]">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]"><Icon className="h-4 w-4" /></span>
-                  <span className="text-[#6B7280]">{l}:</span> <span className="font-bold text-[#111111]">{v}</span>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-pt-tint text-pt-primary"><Icon className="h-4 w-4" /></span>
+                  <span className="text-pt-muted">{l}:</span> <span className="font-bold text-pt-ink">{v}</span>
                 </p>
               ))}
             </div>
-            {item.description ? <p className="mt-3 whitespace-pre-line rounded-xl border-l-[3px] border-[#01AC77] bg-[#E6F7F0] p-3 text-[13.5px] text-[#111111]">{item.description}</p> : null}
+            {item.description ? <p className="mt-3 whitespace-pre-line rounded-xl border-l-[3px] border-pt-success bg-pt-success-bg p-3 text-[13.5px] text-pt-ink">{item.description}</p> : null}
             {photos.length ? (
               <>
-                <div className="mb-2 mt-4 flex items-center border-t border-[#F3F4F6] pt-3">
-                  <Images className="mr-2 h-5 w-5 text-[#035C6C]" aria-hidden="true" />
-                  <span className="flex-1 text-[15px] font-extrabold text-[#111111]">Device Photos</span>
-                  <span className="text-[12px] text-[#6B7280]">Tap to view</span>
+                <div className="mb-2 mt-4 flex items-center border-t border-pt-line pt-3">
+                  <Images className="mr-2 h-5 w-5 text-pt-primary" aria-hidden="true" />
+                  <span className="flex-1 text-[15px] font-semibold text-pt-ink">Device Photos</span>
+                  <span className="text-[12px] text-pt-muted">Tap to view</span>
                 </div>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {photos.map((u, i) => (
                     <button key={u + i} type="button" onClick={() => setViewer(u)} className="text-center">
-                      <span className="block h-[110px] overflow-hidden rounded-xl border border-[#F3F4F6] bg-[#F3F4F6]">
+                      <span className="block h-[110px] overflow-hidden rounded-xl border border-pt-line bg-[#F3F4F6]">
                         {/* eslint-disable-next-line @next/next/no-img-element -- seller photo. */}
                         <img src={u} alt={photoLabel(i)} className="h-full w-full object-cover" />
                       </span>
-                      <span className="mt-1.5 block text-[13px] text-[#111111]">{photoLabel(i)}</span>
+                      <span className="mt-1.5 block text-[13px] text-pt-ink">{photoLabel(i)}</span>
                     </button>
                   ))}
                 </div>
@@ -153,11 +153,11 @@ export default function ListingDetailsPage() {
       </section>
 
       {hasSummary ? (
-        <section className="rounded-[20px] border border-[#E6EAEE] bg-white p-4">
+        <section className="rounded-xl border border-pt-line bg-white p-4">
           <button type="button" onClick={() => setSummaryOpen((v) => !v)} aria-expanded={summaryOpen} className="flex w-full items-center">
-            <FileText className="mr-2 h-5 w-5 text-[#035C6C]" aria-hidden="true" />
-            <span className="flex-1 text-left text-[16px] font-extrabold text-[#111111]">Device Summary</span>
-            {summaryOpen ? <ChevronUp className="h-5 w-5 text-[#111111]" /> : <ChevronDown className="h-5 w-5 text-[#111111]" />}
+            <FileText className="mr-2 h-5 w-5 text-pt-primary" aria-hidden="true" />
+            <span className="flex-1 text-left text-[16px] font-semibold text-pt-ink">Device Summary</span>
+            {summaryOpen ? <ChevronUp className="h-5 w-5 text-pt-ink" /> : <ChevronDown className="h-5 w-5 text-pt-ink" />}
           </button>
           {summaryOpen ? (
             <>
@@ -171,39 +171,39 @@ export default function ListingDetailsPage() {
       ) : null}
 
       {orders[0] ? (
-        <section className="rounded-[20px] border border-[#E6EAEE] bg-white p-4">
+        <section className="rounded-xl border border-pt-line bg-white p-4">
           <div className="mb-2 flex items-center">
-            <GitCommitVertical className="mr-2 h-5 w-5 text-[#035C6C]" aria-hidden="true" />
-            <span className="flex-1 text-[16px] font-extrabold text-[#111111]">Order Status Timeline</span>
-            <Link href={`/shop-home/sell/orders/view?id=${encodeURIComponent(orders[0].id)}`} className="text-[13px] font-extrabold text-[#035C6C]">{orders[0].orderNumber || 'View order'} ›</Link>
+            <GitCommitVertical className="mr-2 h-5 w-5 text-pt-primary" aria-hidden="true" />
+            <span className="flex-1 text-[16px] font-semibold text-pt-ink">Order Status Timeline</span>
+            <Link href={`/shop-home/sell/orders/view?id=${encodeURIComponent(orders[0].id)}`} className="text-[13px] font-semibold text-pt-primary">{orders[0].orderNumber || 'View order'} ›</Link>
           </div>
           <ol className="space-y-2">
             {orderTimeline(orders[0]).steps.map((st) => (
               <li key={st.status} className="flex items-start gap-2.5">
-                {st.state === 'done' ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#01AC77]" /> : <span className={`mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 ${st.state === 'current' ? 'border-[#035C6C]' : 'border-[#D0D5DD]'}`} />}
-                <span><span className={`block text-[13.5px] font-bold ${st.state === 'pending' ? 'text-[#98A2B3]' : 'text-[#111111]'}`}>{st.label}</span>{st.at ? <span className="block text-[12px] text-[#6B7280]">{fmtDateTime(st.at)}</span> : null}</span>
+                {st.state === 'done' ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-pt-success" /> : <span className={`mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 ${st.state === 'current' ? 'border-pt-primary' : 'border-[#D0D5DD]'}`} />}
+                <span><span className={`block text-[13.5px] font-bold ${st.state === 'pending' ? 'text-[#98A2B3]' : 'text-pt-ink'}`}>{st.label}</span>{st.at ? <span className="block text-[12px] text-pt-muted">{fmtDateTime(st.at)}</span> : null}</span>
               </li>
             ))}
           </ol>
           {orders.slice(1).map((o) => (
-            <Link key={o.id} href={`/shop-home/sell/orders/view?id=${encodeURIComponent(o.id)}`} className="mt-2 flex items-center border-t border-[#F1F2F4] pt-2 text-[13px]">
-              <span className="flex-1 text-[#111111]">{o.orderNumber || 'Order'} · {o.customerName || 'Customer'}</span>
-              <span className="text-[12px] text-[#6B7280]">{o.status} ›</span>
+            <Link key={o.id} href={`/shop-home/sell/orders/view?id=${encodeURIComponent(o.id)}`} className="mt-2 flex items-center border-t border-pt-line pt-2 text-[13px]">
+              <span className="flex-1 text-pt-ink">{o.orderNumber || 'Order'} · {o.customerName || 'Customer'}</span>
+              <span className="text-[12px] text-pt-muted">{o.status} ›</span>
             </Link>
           ))}
         </section>
       ) : null}
 
       {orders.length ? (
-        <section className="rounded-[20px] border border-[#E6EAEE] bg-white p-4">
-          <p className="mb-2 text-[11px] font-extrabold tracking-[0.08em] text-[#6B7280]">BUYER DETAILS</p>
+        <section className="rounded-xl border border-pt-line bg-white p-4">
+          <p className="mb-2 text-[11px] font-semibold tracking-[0.08em] text-pt-muted">BUYER DETAILS</p>
           {orders.map((o, i) => (
-            <div key={o.id} className={`flex gap-3 ${i ? 'mt-2 border-t border-[#F1F2F4] pt-2' : ''}`}>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E6F7F0]"><User className="h-4 w-4 text-[#01AC77]" /></span>
+            <div key={o.id} className={`flex gap-3 ${i ? 'mt-2 border-t border-pt-line pt-2' : ''}`}>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pt-success-bg"><User className="h-4 w-4 text-pt-success" /></span>
               <span className="min-w-0 flex-1 text-[13px]">
-                <span className="block font-bold text-[#111111]">{o.customerName || 'Customer'}{o.orderNumber ? `  ·  ${o.orderNumber}` : ''}</span>
-                {o.customerPhone ? <span className="block text-[#6B7280]">{o.customerPhone}</span> : null}
-                {o.deliveryAddress?.line || o.address ? <span className="block text-[#6B7280]">{o.deliveryAddress?.line || o.address}</span> : null}
+                <span className="block font-bold text-pt-ink">{o.customerName || 'Customer'}{o.orderNumber ? `  ·  ${o.orderNumber}` : ''}</span>
+                {o.customerPhone ? <span className="block text-pt-muted">{o.customerPhone}</span> : null}
+                {o.deliveryAddress?.line || o.address ? <span className="block text-pt-muted">{o.deliveryAddress?.line || o.address}</span> : null}
               </span>
             </div>
           ))}
@@ -214,12 +214,12 @@ export default function ListingDetailsPage() {
         const sold = ['SOLD', 'COMPLETED'].includes(String(item.status).toUpperCase());
         const when = item.updatedAt ? new Date(item.updatedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
         return (
-          <section className={`flex items-center gap-3 rounded-[20px] p-4 ${sold ? 'bg-[#E6F7F0]' : 'bg-[#FEF3F2]'}`}>
-            {sold ? <CheckCircle2 className="h-7 w-7 shrink-0 text-[#01AC77]" /> : <XCircle className="h-7 w-7 shrink-0 text-[#D92D20]" />}
+          <section className={`flex items-center gap-3 rounded-xl p-4 ${sold ? 'bg-pt-success-bg' : 'bg-pt-error-bg'}`}>
+            {sold ? <CheckCircle2 className="h-7 w-7 shrink-0 text-pt-success" /> : <XCircle className="h-7 w-7 shrink-0 text-pt-error" />}
             <span className="min-w-0 flex-1">
-              <span className={`block text-[15px] font-extrabold ${sold ? 'text-[#01AC77]' : 'text-[#D92D20]'}`}>{sold ? 'Selling Completed' : 'Listing Cancelled'}</span>
-              <span className="block text-[12.5px] text-[#6B7280]">{[sold ? `Sold for ₹${price}` : null, when ? `${sold ? 'on' : 'Cancelled on'} ${when}` : null].filter(Boolean).join(' ')}</span>
-              {sold && orders[0]?.customerName ? <span className="block truncate text-[12.5px] text-[#111111]">Buyer: {orders[0].customerName}</span> : null}
+              <span className={`block text-[15px] font-semibold ${sold ? 'text-pt-success' : 'text-pt-error'}`}>{sold ? 'Selling Completed' : 'Listing Cancelled'}</span>
+              <span className="block text-[12.5px] text-pt-muted">{[sold ? `Sold for ₹${price}` : null, when ? `${sold ? 'on' : 'Cancelled on'} ${when}` : null].filter(Boolean).join(' ')}</span>
+              {sold && orders[0]?.customerName ? <span className="block truncate text-[12.5px] text-pt-ink">Buyer: {orders[0].customerName}</span> : null}
             </span>
           </section>
         );

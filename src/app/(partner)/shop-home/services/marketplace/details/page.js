@@ -41,8 +41,8 @@ import { notifyError, notifySuccess, toast } from '@/lib/toast';
 function Row({ label, children, action }) {
   return (
     <div className="flex items-start gap-3 px-4 py-3 sm:px-5">
-      <dt className="w-24 shrink-0 text-[13px] text-[#666666]">{label}</dt>
-      <dd className="min-w-0 flex-1 text-[13.5px] font-bold text-[#111111]">
+      <dt className="w-24 shrink-0 text-pt-label text-pt-muted">{label}</dt>
+      <dd className="min-w-0 flex-1 text-pt-body font-bold text-pt-ink">
         <span className="break-words">{children}</span>
         {action}
       </dd>
@@ -68,7 +68,7 @@ export default function BuyDetailsPage() {
           title="Pick an item to view"
           description="Open a device or spare part from Buy to see its details here."
           action={
-            <Link href={BUY_HREF.list} className="inline-flex h-11 items-center rounded-xl bg-[#035C6C] px-5 text-[14px] font-bold text-white transition hover:bg-[#024A57]">
+            <Link href={BUY_HREF.list} className="inline-flex h-11 items-center rounded-xl bg-pt-primary px-5 text-pt-body font-bold text-white transition hover:bg-pt-primary-hover">
               Go to Buy
             </Link>
           }
@@ -143,10 +143,10 @@ export default function BuyDetailsPage() {
     <SellShell title={title} subtitle={sellerLabel(item)} footer={footer} width="max-w-5xl">
       <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
         <section className="space-y-2.5">
-          <div className="relative flex h-72 max-h-[60dvh] items-center justify-center overflow-hidden rounded-[20px] border border-[#ECECEC] bg-[#F8F8F8] p-6 sm:h-96">
+          <div className="relative flex h-72 max-h-[60dvh] items-center justify-center overflow-hidden rounded-xl border border-pt-line bg-pt-page p-6 sm:h-96">
             <SellThumb src={shown} className="h-full w-full" iconClassName="h-14 w-14" />
             {isSparePart(item) ? (
-              <span className="absolute left-3 top-3 rounded-full bg-[#FFF5E8] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-[#B54708]">Spare part</span>
+              <span className="absolute left-3 top-3 rounded-full bg-pt-warning-bg px-2.5 py-1 text-pt-meta font-semibold uppercase tracking-wide text-pt-warning">Spare part</span>
             ) : null}
           </div>
           {photos.length > 1 ? (
@@ -158,7 +158,7 @@ export default function BuyDetailsPage() {
                   onClick={() => setPhoto(i)}
                   aria-label={`Show photo ${i + 1} of ${photos.length}`}
                   aria-current={src === shown ? 'true' : undefined}
-                  className={cx('h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white transition', src === shown ? 'border-[#035C6C]' : 'border-[#ECECEC] hover:border-[#D0D5DD]')}
+                  className={cx('h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white transition', src === shown ? 'border-pt-primary' : 'border-pt-line hover:border-pt-line')}
                 >
                   <SellThumb src={src} fit="cover" className="h-full w-full" iconClassName="h-5 w-5" />
                 </button>
@@ -171,17 +171,17 @@ export default function BuyDetailsPage() {
           <div>
             <span
               className={cx(
-                'inline-flex rounded-full px-3 py-1 text-[15px] font-extrabold',
-                quote ? 'bg-[#FEF0C7] text-[#B54708]' : 'bg-[#E5F3F5] text-[#024A57]',
+                'inline-flex rounded-full px-3 py-1 text-pt-card font-semibold',
+                quote ? 'bg-pt-warning-bg text-pt-warning' : 'bg-pt-tint text-pt-primary-hover',
               )}
             >
               {quote ? 'Awaiting your quote' : priceOf(item) > 0 ? formatRupees(priceOf(item), 2) : 'Price on request'}
             </span>
-            <h2 className="mt-2.5 break-words text-[22px] font-extrabold leading-tight tracking-tight text-[#111111]">{item.productName || 'Untitled'}</h2>
-            {item.brandName || item.modelName ? <p className="mt-0.5 text-[13.5px] text-[#666666]">{[item.brandName, item.modelName].filter(Boolean).join(' · ')}</p> : null}
+            <h2 className="mt-2.5 break-words text-pt-title font-semibold leading-tight tracking-tight text-pt-ink">{item.productName || 'Untitled'}</h2>
+            {item.brandName || item.modelName ? <p className="mt-0.5 text-pt-body text-pt-muted">{[item.brandName, item.modelName].filter(Boolean).join(' · ')}</p> : null}
           </div>
 
-          <dl className="divide-y divide-[#F3F3F3] overflow-hidden rounded-[18px] border border-[#ECECEC] bg-white">
+          <dl className="divide-y divide-[#F3F3F3] overflow-hidden rounded-xl border border-pt-line bg-white">
             <Row label="Condition">{item.condition || 'Good'}</Row>
             {item.description ? <Row label="Specs">{item.description}</Row> : null}
             {variant ? <Row label="Variant">{variant}</Row> : null}
@@ -190,7 +190,7 @@ export default function BuyDetailsPage() {
               label="Location"
               action={
                 map ? (
-                  <a href={map} target="_blank" rel="noopener noreferrer" className="mt-1 flex items-center gap-1 text-[12.5px] font-bold text-[#035C6C] hover:underline">
+                  <a href={map} target="_blank" rel="noopener noreferrer" className="mt-1 flex items-center gap-1 text-pt-meta font-bold text-pt-primary hover:underline">
                     View on map
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
@@ -203,16 +203,16 @@ export default function BuyDetailsPage() {
           </dl>
 
           <div className="flex flex-wrap gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ECECEC] bg-[#F8F8F8] px-3 py-1.5 text-[12.5px] font-bold text-[#344054]">
-              <RotateCcw className="h-3.5 w-3.5 text-[#035C6C]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-pt-line bg-pt-page px-3 py-1.5 text-pt-meta font-bold text-pt-ink">
+              <RotateCcw className="h-3.5 w-3.5 text-pt-primary" aria-hidden="true" />
               15 Days Refund*
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ECECEC] bg-[#F8F8F8] px-3 py-1.5 text-[12.5px] font-bold text-[#344054]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#035C6C]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-pt-line bg-pt-page px-3 py-1.5 text-pt-meta font-bold text-pt-ink">
+              <ShieldCheck className="h-3.5 w-3.5 text-pt-primary" aria-hidden="true" />
               Upto 06 Months Warranty*
             </span>
           </div>
-          <p className="text-[12px] text-[#666666]">* Contact the seller after placing your order.</p>
+          <p className="text-pt-meta text-pt-muted">* Contact the seller after placing your order.</p>
         </section>
       </div>
     </SellShell>

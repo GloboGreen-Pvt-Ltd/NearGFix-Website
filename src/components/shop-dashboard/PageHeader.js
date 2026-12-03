@@ -1,20 +1,32 @@
+'use client';
+
+import { ArrowLeft } from 'lucide-react';
+import { useRouter } from '@/lib/portalNavigation';
 /**
  * PageHeader — the one page banner every dashboard page uses: a plain
  * #F8F8F8 card, 30–34px title, 14–15px subtitle, optional `action` on the
  * right (buttons / a summary pill) and optional `children` under the text
  * (e.g. a month picker). Same size on every page.
  */
-export default function PageHeader({ title, subtitle, action, children }) {
+export default function PageHeader({ title, subtitle, action, children, back = true }) {
+  const router = useRouter();
   return (
-    <div className="rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8] p-5 sm:p-7">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="break-words text-[28px] font-extrabold leading-tight tracking-tight text-[#111111] sm:text-[34px]">{title}</h1>
-          {subtitle ? <p className="mt-1 text-[14px] text-[#666666] sm:text-[15px]">{subtitle}</p> : null}
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          {back ? (
+            <button type="button" onClick={() => router.back()} aria-label="Back" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pt-line bg-white text-pt-ink transition hover:bg-pt-page">
+              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+          ) : null}
+          <div className="min-w-0">
+            <h1 className="break-words text-pt-title text-pt-ink">{title}</h1>
+            {subtitle ? <p className="text-pt-body text-pt-muted">{subtitle}</p> : null}
+          </div>
         </div>
         {action ? <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{action}</div> : null}
       </div>
-      {children ? <div className="mt-5">{children}</div> : null}
+      {children ? <div className="mt-4">{children}</div> : null}
     </div>
   );
 }

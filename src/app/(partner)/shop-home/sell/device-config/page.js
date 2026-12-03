@@ -92,7 +92,7 @@ export default function DeviceConfigPage() {
         const value = selected[f.id] ? String(selected[f.id]) : '';
         return (
           <SellCard key={f.id}>
-            <label htmlFor={`cfg-${f.id}`} className="mb-2 block text-[14.5px] font-bold text-[#111111]">
+            <label htmlFor={`cfg-${f.id}`} className="mb-2 block text-[14.5px] font-bold text-pt-ink">
               {f.name}
             </label>
             <div className="relative">
@@ -101,20 +101,20 @@ export default function DeviceConfigPage() {
                 value={value}
                 onChange={(e) => setSelected((s) => ({ ...s, [f.id]: e.target.value }))}
                 className={cx(
-                  'h-12 w-full cursor-pointer appearance-none rounded-xl border-[1.5px] pl-3.5 pr-10 text-[14px] outline-none transition focus:ring-4 focus:ring-[#035C6C]/10',
-                  value ? 'border-[#035C6C] bg-[#E5F3F5] font-bold text-[#024A57]' : 'border-[#ECECEC] bg-white font-medium text-[#98A2B3]',
+                  'h-12 w-full cursor-pointer appearance-none rounded-xl border-[1.5px] pl-3.5 pr-10 text-[14px] outline-none transition focus:ring-4 focus:ring-pt-primary/10',
+                  value ? 'border-pt-primary bg-pt-tint font-bold text-pt-primary-hover' : 'border-pt-line bg-white font-medium text-[#98A2B3]',
                 )}
               >
                 <option value="" disabled>
                   Select {f.name}
                 </option>
                 {(f.options || []).map((o) => (
-                  <option key={o.id} value={String(o.id)} className="text-[#111111]">
+                  <option key={o.id} value={String(o.id)} className="text-pt-ink">
                     {o.value}
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#666666]" aria-hidden="true" />
+              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-pt-muted" aria-hidden="true" />
             </div>
           </SellCard>
         );

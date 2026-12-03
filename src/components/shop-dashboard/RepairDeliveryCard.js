@@ -35,7 +35,7 @@ const api = (ticketId, path = '', body) => shopRequest(TICKET_BASE(), `/tickets/
 
 function Btn({ children, icon: Icon, onClick, outline, busy, disabled }) {
   return (
-    <button type="button" onClick={onClick} disabled={busy || disabled} className={cx('inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#035C6C] px-3 text-[13px] font-extrabold disabled:opacity-50', outline ? 'bg-white text-[#035C6C]' : 'bg-[#035C6C] text-white')}>
+    <button type="button" onClick={onClick} disabled={busy || disabled} className={cx('inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-pt-primary px-3 text-[13px] font-semibold disabled:opacity-50', outline ? 'bg-white text-pt-primary' : 'bg-pt-primary text-white')}>
       {Icon ? <Icon className="h-4 w-4" /> : null}{busy ? 'Please wait…' : children}
     </button>
   );
@@ -59,20 +59,20 @@ function SlotSheet({ title, initial, cta, onClose, onNext }) {
   }
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0B1739]/40 p-4" onMouseDown={() => !busy && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-[520px] rounded-[22px] bg-white p-5 shadow-xl">
-        <div className="flex items-center"><h2 className="flex-1 text-[18px] font-extrabold text-[#111111]">{title}</h2><button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3F4F6]"><X className="h-4 w-4" /></button></div>
-        <p className="mt-4 text-[13px] font-extrabold text-[#111111]">Delivery Date</p>
+      <div role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-[520px] rounded-xl bg-white p-5 shadow-pt-pop">
+        <div className="flex items-center"><h2 className="flex-1 text-pt-section font-semibold text-pt-ink">{title}</h2><button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3F4F6]"><X className="h-4 w-4" /></button></div>
+        <p className="mt-4 text-[13px] font-semibold text-pt-ink">Delivery Date</p>
         <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
           {days.map((d) => { const v = ymd(d); const on = date === v; return (
-            <button key={v} type="button" onClick={() => { setDate(v); setHour(null); }} className={cx('w-[58px] shrink-0 rounded-xl border py-2 text-center', on ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#E5E7EB] text-[#111111]')}>
-              <span className={cx('block text-[11px]', on ? 'text-white' : 'text-[#6B7280]')}>{DAYS[d.getDay()]}</span><b className="block text-[16px]">{d.getDate()}</b><span className={cx('block text-[10.5px]', on ? 'text-white' : 'text-[#6B7280]')}>{MONTHS[d.getMonth()]}</span>
+            <button key={v} type="button" onClick={() => { setDate(v); setHour(null); }} className={cx('w-[58px] shrink-0 rounded-xl border py-2 text-center', on ? 'border-pt-primary bg-pt-primary text-white' : 'border-pt-line text-pt-ink')}>
+              <span className={cx('block text-[11px]', on ? 'text-white' : 'text-pt-muted')}>{DAYS[d.getDay()]}</span><b className="block text-[16px]">{d.getDate()}</b><span className={cx('block text-[10.5px]', on ? 'text-white' : 'text-pt-muted')}>{MONTHS[d.getMonth()]}</span>
             </button>); })}
         </div>
-        <p className="mt-4 text-[13px] font-extrabold text-[#111111]">Time Slot</p>
+        <p className="mt-4 text-[13px] font-semibold text-pt-ink">Time Slot</p>
         <div className="mt-2 grid grid-cols-3 gap-2">
-          {free.map((h) => <button key={h} type="button" onClick={() => setHour(h)} className={cx('rounded-xl border py-2 text-[12.5px] font-bold', pick === h ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#E5E7EB] text-[#111111]')}>{`${h12(h)} – ${h12(h + 1)}`}</button>)}
+          {free.map((h) => <button key={h} type="button" onClick={() => setHour(h)} className={cx('rounded-xl border py-2 text-[12.5px] font-bold', pick === h ? 'border-pt-primary bg-pt-primary text-white' : 'border-pt-line text-pt-ink')}>{`${h12(h)} – ${h12(h + 1)}`}</button>)}
         </div>
-        {error ? <p className="mt-3 text-[13px] font-bold text-[#DC2626]">{error}</p> : null}
+        {error ? <p className="mt-3 text-[13px] font-bold text-pt-error">{error}</p> : null}
         <div className="mt-4 flex"><Btn icon={CalendarClock} busy={busy} onClick={go}>{cta}</Btn></div>
       </div>
     </div>
@@ -109,27 +109,27 @@ export default function RepairDeliveryCard({ ticketId }) {
   };
   const st = d?.status;
   const atShop = !d || AT_SHOP.includes(st);
-  const tone = st === 'DELIVERED' ? 'bg-[#E7F7F0] text-[#01AC77]' : ['FAILED', 'RETURNING', 'UNASSIGNED'].includes(st) ? 'bg-[#FEF3C7] text-[#B45309]' : 'bg-[#E5F3F5] text-[#035C6C]';
+  const tone = st === 'DELIVERED' ? 'bg-[#E7F7F0] text-[#01AC77]' : ['FAILED', 'RETURNING', 'UNASSIGNED'].includes(st) ? 'bg-[#FEF3C7] text-[#B45309]' : 'bg-pt-tint text-pt-primary';
   const events = data?.events || [];
-  const Row = ({ label, value, warn }) => <div className="flex text-[13px]"><span className="w-[150px] shrink-0 text-[#6B7280]">{label}</span><b className={warn ? 'text-[#B45309]' : 'text-[#111111]'}>{value}</b></div>;
+  const Row = ({ label, value, warn }) => <div className="flex text-[13px]"><span className="w-[150px] shrink-0 text-pt-muted">{label}</span><b className={warn ? 'text-[#B45309]' : 'text-pt-ink'}>{value}</b></div>;
 
   return (
-    <section className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
+    <section className="rounded-xl border border-pt-line bg-white p-4">
       <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]"><Truck className="h-[18px] w-[18px]" /></span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-pt-tint text-pt-primary"><Truck className="h-[18px] w-[18px]" /></span>
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-extrabold text-[#111111]">Return Delivery</p>
-          <p className="text-[12px] text-[#6B7280]">{d ? `Attempt ${d.attempt}${d.returnPath ? ' · Return to Customer' : ''}` : el.returnPath ? 'Return the device to the customer (not repaired)' : 'Deliver the repaired device to the customer'}</p>
+          <p className="text-[15px] font-semibold text-pt-ink">Return Delivery</p>
+          <p className="text-[12px] text-pt-muted">{d ? `Attempt ${d.attempt}${d.returnPath ? ' · Return to Customer' : ''}` : el.returnPath ? 'Return the device to the customer (not repaired)' : 'Deliver the repaired device to the customer'}</p>
         </div>
-        {d ? <span className={cx('rounded-full px-2.5 py-1 text-[11px] font-extrabold', tone)}>{d.statusLabel}</span> : null}
+        {d ? <span className={cx('rounded-full px-2.5 py-1 text-[11px] font-semibold', tone)}>{d.statusLabel}</span> : null}
       </div>
-      {error ? <p className="mt-2 text-[12.5px] text-[#DC2626]">{error}</p> : null}
+      {error ? <p className="mt-2 text-[12.5px] text-pt-error">{error}</p> : null}
 
       {!d ? (
         <>
           <div className="mt-3 flex gap-2">
             {(el.returnPath ? [['Return to Customer', true], ['Invoice optional', true]] : [['QC Passed', el.qcPassed], ['Invoice', !!el.invoice], ['Repair Ready', DELIVERABLE.includes(el.ticketStatus)]]).map(([t, ok]) => (
-              <span key={t} className={cx('flex flex-1 items-center gap-1 rounded-lg px-2 py-1.5 text-[11.5px] font-bold', ok ? 'bg-[#E7F7F0] text-[#01AC77]' : 'bg-[#FEF2F2] text-[#DC2626]')}>{ok ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}{t}</span>
+              <span key={t} className={cx('flex flex-1 items-center gap-1 rounded-lg px-2 py-1.5 text-[11.5px] font-bold', ok ? 'bg-[#E7F7F0] text-[#01AC77]' : 'bg-[#FEF2F2] text-pt-error')}>{ok ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}{t}</span>
             ))}
           </div>
           {(el.reasons || []).length ? <p className="mt-2 flex gap-1.5 text-[12.5px] text-[#B45309]"><CircleAlert className="h-4 w-4 shrink-0" />{el.reasons[0]}</p> : null}
@@ -157,17 +157,17 @@ export default function RepairDeliveryCard({ ticketId }) {
                   <Btn icon={CalendarClock} outline onClick={() => setSheet(st === 'RETURNED' ? 'schedule' : 'reschedule')}>{st === 'RETURNED' ? 'Schedule Retry' : 'Reschedule'}</Btn>
                 </div>
               ) : null}
-              {d.employee?.phone ? <a href={`tel:${d.employee.phone}`} className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#035C6C]"><Phone className="h-4 w-4" />Call {d.employee.name}</a> : null}
+              {d.employee?.phone ? <a href={`tel:${d.employee.phone}`} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-pt-primary"><Phone className="h-4 w-4" />Call {d.employee.name}</a> : null}
             </div>
           ) : el.canSchedule ? <div className="mt-3 flex"><Btn icon={CalendarClock} onClick={() => setSheet('schedule')}>Schedule Delivery</Btn></div> : null}
 
-          <button type="button" onClick={() => setOpen((v) => !v)} className="mt-3 flex w-full items-center text-[13px] font-extrabold text-[#035C6C]"><span className="flex-1 text-left">Track Delivery ({events.length})</span>{open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}</button>
+          <button type="button" onClick={() => setOpen((v) => !v)} className="mt-3 flex w-full items-center text-[13px] font-semibold text-pt-primary"><span className="flex-1 text-left">Track Delivery ({events.length})</span>{open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}</button>
           {open ? (
             <ol className="mt-2">
               {events.map((e, i) => (
                 <li key={`${e.at}-${i}`} className="flex gap-2.5 pb-3">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-white"><Check className="h-3 w-3" /></span>
-                  <span><b className="block text-[13px] text-[#111111]">{e.label}</b>{e.note ? <span className="block text-[12px] text-[#374151]">{e.note}</span> : null}{e.at ? <span className="block text-[11.5px] text-[#6B7280]">{when(e.at)}</span> : null}</span>
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-pt-primary text-white"><Check className="h-3 w-3" /></span>
+                  <span><b className="block text-[13px] text-pt-ink">{e.label}</b>{e.note ? <span className="block text-[12px] text-[#374151]">{e.note}</span> : null}{e.at ? <span className="block text-[11.5px] text-pt-muted">{when(e.at)}</span> : null}</span>
                 </li>
               ))}
             </ol>

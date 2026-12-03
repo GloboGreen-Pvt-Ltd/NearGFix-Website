@@ -34,10 +34,10 @@ const SUMMARY_CARDS = [
     helper: 'Employees scheduled today',
     icon: Users,
     watermark: Users,
-    tint: 'bg-[#F3F3F3]',
-    iconTone: 'bg-gradient-to-br from-[#18B96A] to-[#035C6C]',
-    valueColor: 'text-[#1C3053]',
-    watermarkColor: 'text-[#035C6C]',
+    tint: 'bg-pt-page',
+    iconTone: 'bg-pt-primary',
+    valueColor: 'text-pt-ink',
+    watermarkColor: 'text-pt-primary',
   },
   {
     key: 'checked-in',
@@ -45,9 +45,9 @@ const SUMMARY_CARDS = [
     helper: 'Employees who checked in today',
     icon: LogIn,
     watermark: Users,
-    tint: 'bg-[#F8F8F8]',
-    iconTone: 'bg-gradient-to-br from-[#5EB6FA] to-[#2196F3]',
-    valueColor: 'text-[#1C3053]',
+    tint: 'bg-pt-page',
+    iconTone: 'bg-[#2196F3]',
+    valueColor: 'text-pt-ink',
     watermarkColor: 'text-[#2196F3]',
   },
   {
@@ -56,9 +56,9 @@ const SUMMARY_CARDS = [
     helper: 'Employees who checked out today',
     icon: LogOut,
     watermark: Users,
-    tint: 'bg-[#F8F8F8]',
-    iconTone: 'bg-gradient-to-br from-[#FFB35C] to-[#FF9C1A]',
-    valueColor: 'text-[#1C3053]',
+    tint: 'bg-pt-page',
+    iconTone: 'bg-[#FF9C1A]',
+    valueColor: 'text-pt-ink',
     watermarkColor: 'text-[#FF9C1A]',
   },
   {
@@ -67,9 +67,9 @@ const SUMMARY_CARDS = [
     helper: 'Employees yet to start their shift',
     icon: Clock,
     watermark: Users,
-    tint: 'bg-[#F8F8F8]',
-    iconTone: 'bg-gradient-to-br from-[#A78BFA] to-[#8A5CF5]',
-    valueColor: 'text-[#1C3053]',
+    tint: 'bg-pt-page',
+    iconTone: 'bg-[#8A5CF5]',
+    valueColor: 'text-pt-ink',
     watermarkColor: 'text-[#8A5CF5]',
   },
 ];
@@ -88,9 +88,9 @@ export default function ShiftManagementPage() {
           duplicated on top of it. Border/radius/shadow live on this one
           outer box only. */}
       {/* Plain grey banner (the picture banner was removed on request). */}
-      <div className="rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8] p-6 sm:p-7">
-        <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#111111] sm:text-[34px]">Shift Management</h1>
-        <p className="mt-1 text-[14px] text-[#666666] sm:text-[15px]">View employee schedules and daily working hours.</p>
+      <div className="rounded-[22px] border border-pt-line bg-pt-page p-6 sm:p-7">
+        <h1 className="text-pt-metric font-semibold leading-tight tracking-tight text-pt-ink sm:text-pt-metric">Shift Management</h1>
+        <p className="mt-1 text-[14px] text-pt-muted sm:text-[15px]">View employee schedules and daily working hours.</p>
       </div>
 
       {/* ---- Summary cards -------------------------------------------- */}
@@ -99,25 +99,25 @@ export default function ShiftManagementPage() {
           <div
             key={card.key}
             className={cx(
-              'relative flex h-[145px] flex-col overflow-hidden rounded-[20px] border border-[#ECECEC] p-5',
+              'relative flex h-[145px] flex-col overflow-hidden rounded-xl border border-pt-line p-5',
               card.tint,
             )}
           >
             <card.watermark className={cx('pointer-events-none absolute -bottom-4 -right-4 h-24 w-24 opacity-20', card.watermarkColor)} aria-hidden="true" />
-            <span className={cx('relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white', card.iconTone)}>
+            <span className={cx('relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white', card.iconTone)}>
               <card.icon className="h-5 w-5" aria-hidden="true" />
             </span>
             <p className={cx('relative mt-3 text-[15px] font-bold leading-tight', card.valueColor)}>{card.label}</p>
-            <p className={cx('relative mt-1.5 text-[26px] font-extrabold leading-none', card.valueColor)}>{DASH}</p>
-            <p className="relative mt-auto pt-2 text-xs text-[#6D7D94]">{card.helper}</p>
+            <p className={cx('relative mt-1.5 text-pt-title font-semibold leading-none', card.valueColor)}>{DASH}</p>
+            <p className="relative mt-auto pt-2 text-xs text-pt-muted">{card.helper}</p>
           </div>
         ))}
       </div>
 
       {/* ---- Today panel ------------------------------------------------ */}
-      <section className="overflow-hidden rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8]">
-        <div className="border-b border-[#ECECEC] px-5 py-4 sm:px-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#18B96A] to-[#035C6C] px-4 py-2 text-sm font-bold text-white">
+      <section className="overflow-hidden rounded-[22px] border border-pt-line bg-pt-page">
+        <div className="border-b border-pt-line px-5 py-4 sm:px-6">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-pt-primary px-4 py-2 text-sm font-bold text-white">
             <CalendarDays className="h-4 w-4" aria-hidden="true" />
             Today
           </span>
@@ -126,12 +126,12 @@ export default function ShiftManagementPage() {
         <div className="flex flex-col items-center px-5 py-14 text-center">
           <div className="relative flex h-20 w-20 items-center justify-center">
             <span className="pointer-events-none absolute inset-0 rounded-full bg-[#F3F0FE]" aria-hidden="true" />
-            <Leaf className="pointer-events-none absolute -left-2 top-1 h-4 w-4 -rotate-45 text-[#035C6C]/60" aria-hidden="true" />
-            <Leaf className="pointer-events-none absolute -right-2 bottom-1 h-4 w-4 rotate-[135deg] text-[#035C6C]/60" aria-hidden="true" />
+            <Leaf className="pointer-events-none absolute -left-2 top-1 h-4 w-4 -rotate-45 text-pt-primary/60" aria-hidden="true" />
+            <Leaf className="pointer-events-none absolute -right-2 bottom-1 h-4 w-4 rotate-[135deg] text-pt-primary/60" aria-hidden="true" />
             <Clock className="relative h-8 w-8 text-[#8A5CF5]" aria-hidden="true" />
           </div>
-          <p className="mt-4 text-[17px] font-bold text-[#1C3053]">Not available yet</p>
-          <p className="mt-1.5 max-w-[430px] text-[13px] leading-relaxed text-[#6D7D94] sm:text-[14px]">
+          <p className="mt-4 text-pt-sub font-bold text-pt-ink">Not available yet</p>
+          <p className="mt-1.5 max-w-[430px] text-[13px] leading-relaxed text-pt-muted sm:text-[14px]">
             Shift scheduling isn&apos;t available yet — this backend has no shift/schedule data for employees.
           </p>
         </div>

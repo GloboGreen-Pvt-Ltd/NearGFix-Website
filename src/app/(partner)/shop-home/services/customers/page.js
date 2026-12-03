@@ -115,40 +115,40 @@ export default function CustomersSearchPage() {
 
   return (
     <div className="-m-4 min-h-[calc(100vh-4rem)] bg-[#F7F8FA] sm:-m-6">
-      <div className="sticky top-0 z-10 border-b border-[#ECECEC] bg-white px-4 py-3 sm:px-6">
+      <div className="sticky top-0 z-10 border-b border-pt-line bg-white px-4 py-3 sm:px-6">
         <div className="mx-auto flex max-w-[900px] items-center gap-3">
-          <button type="button" onClick={() => router.back()} aria-label="Back" className="text-[#111111]"><ArrowLeft className="h-6 w-6" aria-hidden="true" /></button>
-          <h1 className="flex-1 text-[22px] font-extrabold text-[#111111]">Customers</h1>
+          <button type="button" onClick={() => router.back()} aria-label="Back" className="text-pt-ink"><ArrowLeft className="h-6 w-6" aria-hidden="true" /></button>
+          <h1 className="flex-1 text-pt-title font-semibold text-pt-ink">Customers</h1>
           <span className="text-[17px] font-bold text-[#475467]">{loading ? '' : customers.length}</span>
         </div>
       </div>
 
       <div className="mx-auto max-w-[900px] px-4 py-4 sm:px-6">
-        <label className="flex h-14 items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white px-4 shadow-[0_2px_8px_rgba(16,24,40,0.05)] focus-within:border-[#035C6C]">
+        <label className="flex h-14 items-center gap-3 rounded-xl border border-pt-line bg-white px-4 shadow-[0_2px_8px_rgba(16,24,40,0.05)] focus-within:border-pt-primary">
           <Search className="h-5 w-5 shrink-0 text-[#475467]" aria-hidden="true" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or mobile..." aria-label="Search customers by name or mobile" className="min-w-0 flex-1 bg-transparent text-[16px] text-[#111111] outline-none placeholder:text-[#98A2B3]" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or mobile..." aria-label="Search customers by name or mobile" className="min-w-0 flex-1 bg-transparent text-[16px] text-pt-ink outline-none placeholder:text-[#98A2B3]" />
           {query ? <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="rounded-full bg-[#F3F3F3] p-1"><X className="h-4 w-4" /></button> : null}
         </label>
 
         {error ? <div className="mt-3"><ErrorBanner message={error} onRetry={reload} /></div> : null}
 
         <ul className="mt-4 space-y-3">
-          {loading ? [0, 1, 2].map((i) => <li key={i} className="h-[84px] animate-pulse rounded-2xl bg-white" />) : shown.length === 0 ? (
+          {loading ? [0, 1, 2].map((i) => <li key={i} className="h-[84px] animate-pulse rounded-xl bg-white" />) : shown.length === 0 ? (
             <li className="pt-8 text-center text-[14px] text-[#98A2B3]">{q ? `No customers match “${query.trim()}”.` : 'No customers yet — people who book with your shop will appear here.'}</li>
           ) : shown.map((c) => {
             const isOpen = open === c.key;
             const list = (c.bookings || []).slice().sort((x, y) => new Date(y.createdAt || 0) - new Date(x.createdAt || 0));
             return (
-              <li key={c.key} className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
+              <li key={c.key} className="overflow-hidden rounded-xl border border-pt-line bg-white">
                 <div role="button" tabIndex={0} onClick={() => setOpen(isOpen ? null : c.key)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setOpen(isOpen ? null : c.key))}
                   className="flex cursor-pointer items-center gap-3 px-4 py-3.5 hover:bg-[#FAFBFB]">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-[18px] font-extrabold text-white">{String(c.name || '?').trim().charAt(0).toUpperCase()}</span>
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pt-primary text-pt-section font-semibold text-white">{String(c.name || '?').trim().charAt(0).toUpperCase()}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[17px] font-extrabold text-[#111111]">{c.name || 'Customer'}</span>
+                    <span className="block truncate text-[17px] font-semibold text-pt-ink">{c.name || 'Customer'}</span>
                     <span className="block truncate text-[14px] text-[#475467]">{[c.phone, `${c.totalBookings} booking${c.totalBookings === 1 ? '' : 's'}`, fmtDay(c.lastServiceAt)].filter(Boolean).join(' · ')}</span>
                   </span>
                   {c.phone ? (
-                    <a href={`tel:${c.phone}`} onClick={(e) => e.stopPropagation()} aria-label={`Call ${c.name}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]"><Phone className="h-5 w-5" aria-hidden="true" /></a>
+                    <a href={`tel:${c.phone}`} onClick={(e) => e.stopPropagation()} aria-label={`Call ${c.name}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-primary"><Phone className="h-5 w-5" aria-hidden="true" /></a>
                   ) : null}
                   <ChevronDown className={cx('h-5 w-5 shrink-0 text-[#475467] transition', isOpen && 'rotate-180')} aria-hidden="true" />
                 </div>
@@ -158,8 +158,8 @@ export default function CustomersSearchPage() {
                       <li key={r.id} className="border-b border-[#F1F2F4] last:border-b-0">
                         <Link href={`/shop-home/services/bookings/view/details/?id=${encodeURIComponent(r.id)}`} className="flex items-center gap-3 px-4 py-3 hover:bg-[#FAFBFB]">
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[15px]"><b className="text-[#035C6C]">{withHash(r.trackingId || r.bookingNumber || r.id)}</b><span className="font-bold text-[#475467]"> · {r.reServiceOf || r.isReService ? 'Re-Service' : 'Original Service'}</span></span>
-                            <span className="block truncate text-[14px] text-[#111111]">{[deviceNameOf(r), r.variant || [r.ramLabel, r.storageLabel].filter(Boolean).join(' + ')].filter(Boolean).join(' · ')}</span>
+                            <span className="block truncate text-[15px]"><b className="text-pt-primary">{withHash(r.trackingId || r.bookingNumber || r.id)}</b><span className="font-bold text-[#475467]"> · {r.reServiceOf || r.isReService ? 'Re-Service' : 'Original Service'}</span></span>
+                            <span className="block truncate text-[14px] text-pt-ink">{[deviceNameOf(r), r.variant || [r.ramLabel, r.storageLabel].filter(Boolean).join(' + ')].filter(Boolean).join(' · ')}</span>
                           </span>
                           <span className="shrink-0 text-[13.5px] text-[#475467]">{fmtDay(r.createdAt)}</span>
                         </Link>
@@ -198,18 +198,18 @@ function ResultCard({ row, onOpen }) {
     <Link
       href={`/shop-home/services/bookings/view/details/?id=${encodeURIComponent(row.id)}`}
       onClick={onOpen}
-      className="flex items-center gap-3 rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] p-3 transition hover:border-[#ECECEC]"
+      className="flex items-center gap-3 rounded-xl border border-pt-line bg-[#F8F8F8] p-3 transition hover:border-pt-line"
     >
       <Thumb url={image} />
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-[12px] font-extrabold text-[#024A57]">{withHash(row.bookingNumber || row.id)}</span>
+          <span className="truncate text-[12px] font-semibold text-[#024A57]">{withHash(row.bookingNumber || row.id)}</span>
           {status ? (
-            <span className="shrink-0 rounded-full bg-[#F3F3F3] px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wide text-[#024A57]">{status}</span>
+            <span className="shrink-0 rounded-full bg-[#F3F3F3] px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-[#024A57]">{status}</span>
           ) : null}
         </div>
-        <p className="mt-0.5 truncate text-[15px] font-extrabold text-[#111111]">{deviceNameOf(row)}</p>
-        <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[12.5px] text-[#666666]">
+        <p className="mt-0.5 truncate text-[15px] font-semibold text-pt-ink">{deviceNameOf(row)}</p>
+        <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[12.5px] text-pt-muted">
           <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">{row.customerName || 'Customer'}</span>
           {row.customerMobile ? (
@@ -269,7 +269,7 @@ function VoiceButton({ onResult }) {
       disabled={!supported}
       aria-label={listening ? 'Stop listening' : 'Search by voice'}
       title={supported ? (listening ? 'Listening… tap to stop' : 'Search by voice') : 'Voice search isn’t supported in this browser'}
-      className={cx(ICON_BTN, listening && 'animate-pulse bg-[#024A57] text-white hover:bg-[#024A57]')}
+      className={cx(ICON_BTN, listening && 'animate-pulse bg-[#024A57] text-white hover:bg-pt-primary-hover')}
     >
       <Mic className="h-4 w-4" aria-hidden="true" />
     </button>
@@ -350,12 +350,12 @@ function ScanDialog({ onClose, onCode }) {
         aria-modal="true"
         aria-label="Scan booking code"
         onMouseDown={(e) => e.stopPropagation()}
-        className="max-h-[90dvh] w-full overflow-y-auto rounded-t-[28px] bg-white pb-[env(safe-area-inset-bottom)] sm:max-w-[480px] sm:rounded-[24px] sm:pb-0"
+        className="max-h-[90dvh] w-full overflow-y-auto rounded-t-[28px] bg-white pb-[env(safe-area-inset-bottom)] sm:max-w-[480px] sm:rounded-xl sm:pb-0"
       >
         <div className="flex items-center justify-between gap-3 px-5 py-4">
           <div>
-            <p className="text-[16px] font-extrabold text-[#111111]">Scan booking code</p>
-            <p className="text-[12.5px] text-[#666666]">Point the camera at the booking’s QR or barcode.</p>
+            <p className="text-[16px] font-semibold text-pt-ink">Scan booking code</p>
+            <p className="text-[12.5px] text-pt-muted">Point the camera at the booking’s QR or barcode.</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="shrink-0 rounded-full p-2.5 text-[#98A2B3] sm:p-1.5 hover:bg-[#F3F3F3] hover:text-[#344054]">
             <X className="h-5 w-5" aria-hidden="true" />
@@ -367,7 +367,7 @@ function ScanDialog({ onClose, onCode }) {
           {error ? (
             <p className="absolute inset-x-4 top-1/2 -translate-y-1/2 rounded-xl bg-white/95 px-4 py-3 text-center text-[13px] font-semibold text-[#B42318]">{error}</p>
           ) : (
-            <span className="pointer-events-none absolute inset-[18%] rounded-2xl border-2 border-white/80" aria-hidden="true" />
+            <span className="pointer-events-none absolute inset-[18%] rounded-xl border-2 border-white/80" aria-hidden="true" />
           )}
         </div>
       </div>

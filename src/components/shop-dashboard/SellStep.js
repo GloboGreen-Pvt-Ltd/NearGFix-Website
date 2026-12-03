@@ -13,7 +13,7 @@
  * details and cart pages (services/marketplace/*) use the same frame.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import Link from '@/components/PortalLink';
 import { useRouter } from '@/lib/portalNavigation';
 import { ArrowLeft, Check, Loader2, Search, Smartphone, Tag, X } from 'lucide-react';
@@ -37,19 +37,19 @@ export function SellStepHeader({ title, subtitle, query, onQueryChange, searchPl
   }
 
   return (
-    <div className="border-b border-[#ECECEC] bg-white">
-      <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-3.5 sm:px-6">
+    <div className="border-b border-pt-line bg-white">
+      <div className="flex items-center gap-3 px-4 py-3 sm:px-6">
         <button
           type="button"
           onClick={() => router.back()}
           aria-label="Back"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#111111] transition hover:bg-[#F3F3F3] hover:text-[#035C6C]"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pt-line bg-white text-pt-ink transition hover:bg-pt-page hover:text-pt-primary"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <div className="min-w-0 text-center">
-          <h1 className="truncate text-[20px] font-extrabold tracking-tight text-[#111111]">{title}</h1>
-          {subtitle ? <p className="truncate text-[12.5px] text-[#666666]">{subtitle}</p> : null}
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-pt-title text-pt-ink">{title}</h1>
+          {subtitle ? <p className="truncate text-pt-body text-pt-muted">{subtitle}</p> : null}
         </div>
         {searchable ? (
           <button
@@ -59,19 +59,18 @@ export function SellStepHeader({ title, subtitle, query, onQueryChange, searchPl
             aria-expanded={open}
             className={cx(
               'inline-flex h-10 w-10 items-center justify-center rounded-full transition',
-              open ? 'bg-[#F3F3F3] text-[#035C6C]' : 'text-[#111111] hover:bg-[#F3F3F3] hover:text-[#035C6C]',
+              open ? 'bg-[#F3F3F3] text-pt-primary' : 'text-pt-ink hover:bg-[#F3F3F3] hover:text-pt-primary',
             )}
           >
             {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Search className="h-5 w-5" aria-hidden="true" />}
           </button>
         ) : (
-          // Keeps the title centred.
-          <span className="h-10 w-10" aria-hidden="true" />
+          null
         )}
       </div>
       {searchable && open ? (
         <div className="px-4 pb-3.5 sm:px-6">
-          <div className="mx-auto flex max-w-xl items-center gap-2 rounded-xl border border-[#ECECEC] bg-[#F8F8F8] px-3.5 py-2.5 focus-within:border-[#035C6C] focus-within:bg-white">
+          <div className="mx-auto flex max-w-xl items-center gap-2 rounded-xl border border-pt-line bg-pt-page px-3.5 py-2.5 focus-within:border-pt-primary focus-within:bg-white">
             <Search className="h-4 w-4 shrink-0 text-[#98A2B3]" aria-hidden="true" />
             <input
               ref={inputRef}
@@ -80,7 +79,7 @@ export function SellStepHeader({ title, subtitle, query, onQueryChange, searchPl
               onKeyDown={(e) => e.key === 'Escape' && toggleSearch()}
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
-              className="min-w-0 flex-1 bg-transparent text-[14px] text-[#111111] outline-none placeholder:text-[#98A2B3]"
+              className="min-w-0 flex-1 bg-transparent text-[14px] text-pt-ink outline-none placeholder:text-[#98A2B3]"
             />
           </div>
         </div>
@@ -100,27 +99,27 @@ export function SellTile({ href, imageUrl, name, fallbackIcon: Fallback, imageCl
           // eslint-disable-next-line @next/next/no-img-element -- remote master-data logo/photo, not an app asset Next can optimize.
           <img src={imageUrl} alt="" loading="lazy" onError={() => setBroken(true)} className="h-full w-full object-contain object-center" />
         ) : Fallback ? (
-          <Fallback className="h-8 w-8 text-[#035C6C]/60" aria-hidden="true" />
+          <Fallback className="h-8 w-8 text-pt-primary/60" aria-hidden="true" />
         ) : (
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F3F3F3] text-[18px] font-extrabold text-[#035C6C]">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F3F3F3] text-[18px] font-semibold text-pt-primary">
             {String(name || '?').charAt(0).toUpperCase()}
           </span>
         )}
       </span>
-      <span className="mt-2.5 line-clamp-2 w-full text-center text-[13px] font-semibold leading-snug text-[#111111]">{name}</span>
+      <span className="mt-2.5 line-clamp-2 w-full text-center text-[13px] font-semibold leading-snug text-pt-ink">{name}</span>
     </>
   );
   const cls =
-    'group flex h-full flex-col items-center rounded-[18px] border border-[#ECECEC] bg-[#F8F8F8] p-3.5 transition';
+    'group flex h-full flex-col items-center rounded-xl border border-pt-line bg-pt-page p-3.5 transition';
   if (href) {
     return (
-      <Link href={href} title={title} className={cx(cls, 'hover:-translate-y-0.5 hover:border-[#ECECEC]')}>
+      <Link href={href} title={title} className={cx(cls, 'hover:-translate-y-0.5 hover:border-pt-line')}>
         {inner}
       </Link>
     );
   }
   return (
-    <button type="button" onClick={onClick} title={title} className={cx(cls, 'text-left hover:border-[#ECECEC]')}>
+    <button type="button" onClick={onClick} title={title} className={cx(cls, 'text-left hover:border-pt-line')}>
       {inner}
     </button>
   );
@@ -130,11 +129,41 @@ export function SellTile({ href, imageUrl, name, fallbackIcon: Fallback, imageCl
 /* Listing steps                                                               */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Embedded mode: the one-page Add Listing (sell/add-listing) renders the step
+ * pages inside its own sections. With this context set, SellShell drops its
+ * header/page frame, SellFooter stops being sticky, SellStepper hides, and
+ * useSellGo() hands "next step" navigation to the host instead of the router.
+ * Without it (the standalone step pages) nothing changes.
+ */
+export const SellEmbedContext = createContext(null);
+export const useSellEmbed = () => useContext(SellEmbedContext);
+
+/** go(href, { replace }) — the host's onNext when embedded (unless it returns false), else router.push / replace. */
+export function useSellGo() {
+  const router = useRouter();
+  const embed = useContext(SellEmbedContext);
+  return (href, { replace = false } = {}) => {
+    if (embed?.onNext && embed.onNext(href) !== false) return;
+    if (replace) router.replace(href);
+    else router.push(href);
+  };
+}
+
 /** Page frame: header, a centred content column, and an optional sticky footer. */
-export function SellShell({ title, subtitle, footer, width = 'max-w-3xl', children }) {
+export function SellShell({ title, subtitle, footer, width = 'max-w-none', hideHeader = false, children }) {
+  const embed = useContext(SellEmbedContext);
+  if (embed) {
+    return (
+      <div className="space-y-3">
+        {children}
+        {footer}
+      </div>
+    );
+  }
   return (
-    <div className="-m-4 flex min-h-full flex-col bg-white sm:-m-6">
-      <SellStepHeader title={title} subtitle={subtitle} />
+    <div className="-m-4 flex min-h-full flex-col bg-pt-page sm:-m-6">
+      {hideHeader ? null : <SellStepHeader title={title} subtitle={subtitle} />}
       <div className={cx('mx-auto w-full flex-1 space-y-4 px-4 py-5 sm:px-6 sm:py-6', width)}>{children}</div>
       {footer}
     </div>
@@ -142,11 +171,20 @@ export function SellShell({ title, subtitle, footer, width = 'max-w-3xl', childr
 }
 
 /** Sticky action bar: a progress caption and the step's button(s). */
-export function SellFooter({ caption, width = 'max-w-3xl', children }) {
+export function SellFooter({ caption, width = 'max-w-none', children }) {
+  const embed = useContext(SellEmbedContext);
+  if (embed) {
+    return (
+      <div className="flex flex-col gap-2 border-t border-pt-line pt-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-center text-[12.5px] font-semibold text-pt-muted sm:text-left" aria-live="polite">{caption}</p>
+        <div className="flex gap-2 sm:min-w-[240px]">{children}</div>
+      </div>
+    );
+  }
   return (
-    <div className="sticky bottom-0 z-10 border-t border-[#ECECEC] bg-white/95 backdrop-blur">
+    <div className="sticky bottom-0 z-10 border-t border-pt-line bg-white/95 backdrop-blur">
       <div className={cx('mx-auto flex w-full flex-col gap-2 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:flex-row sm:items-center sm:justify-between sm:px-6', width)}>
-        <p className="text-center text-[12.5px] font-semibold text-[#666666] sm:text-left" aria-live="polite">
+        <p className="text-center text-[12.5px] font-semibold text-pt-muted sm:text-left" aria-live="polite">
           {caption}
         </p>
         <div className="flex gap-2 sm:min-w-[240px]">{children}</div>
@@ -162,12 +200,12 @@ export function SellButton({ children, onClick, disabled, loading, variant = 'pr
       onClick={onClick}
       disabled={disabled || loading}
       className={cx(
-        'inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl px-5 text-[14.5px] font-extrabold transition disabled:cursor-not-allowed',
+        'inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-[14.5px] font-semibold transition disabled:cursor-not-allowed',
         variant === 'outline'
-          ? 'border-[1.5px] border-[#ECECEC] bg-white text-[#111111] hover:border-[#035C6C] hover:text-[#035C6C] disabled:opacity-60'
+          ? 'border-[1.5px] border-pt-line bg-white text-pt-ink hover:border-pt-primary hover:text-pt-primary disabled:opacity-60'
           : variant === 'danger'
-            ? 'bg-[#D92D20] text-white hover:bg-[#B42318] disabled:bg-[#D92D20]/40'
-            : 'bg-[#035C6C] text-white hover:bg-[#024A57] disabled:bg-[#035C6C]/40',
+            ? 'bg-pt-error text-white hover:bg-pt-error disabled:bg-pt-error/40'
+            : 'bg-pt-primary text-white hover:bg-pt-primary-hover disabled:bg-pt-primary/40',
         className,
       )}
     >
@@ -181,20 +219,20 @@ export function SellButton({ children, onClick, disabled, loading, variant = 'pr
 export function SellIntro({ title, caption }) {
   return (
     <div className="px-0.5">
-      <h2 className="text-[18px] font-extrabold tracking-tight text-[#111111]">{title}</h2>
-      {caption ? <p className="mt-0.5 text-[13.5px] text-[#666666]">{caption}</p> : null}
+      <h2 className="text-[18px] font-semibold tracking-tight text-pt-ink">{title}</h2>
+      {caption ? <p className="mt-0.5 text-[13.5px] text-pt-muted">{caption}</p> : null}
     </div>
   );
 }
 
 export function SellCard({ className, children }) {
-  return <section className={cx('rounded-[18px] border border-[#ECECEC] bg-white p-4 sm:p-5', className)}>{children}</section>;
+  return <section className={cx('rounded-xl border border-pt-line bg-white p-4 sm:p-5', className)}>{children}</section>;
 }
 
 export function SellLoading({ label = 'Loading…' }) {
   return (
-    <div className="flex flex-col items-center py-16 text-[#666666]">
-      <Loader2 className="h-7 w-7 animate-spin text-[#035C6C]" aria-hidden="true" />
+    <div className="flex flex-col items-center py-16 text-pt-muted">
+      <Loader2 className="h-7 w-7 animate-spin text-pt-primary" aria-hidden="true" />
       <p className="mt-2 text-[13px]">{label}</p>
     </div>
   );
@@ -211,7 +249,7 @@ export function SellMissingDraft() {
       action={
         <Link
           href="/shop-home/sell/select-brand/"
-          className="inline-flex h-11 items-center rounded-xl bg-[#035C6C] px-5 text-[14px] font-bold text-white transition hover:bg-[#024A57]"
+          className="inline-flex h-11 items-center rounded-xl bg-pt-primary px-5 text-[14px] font-bold text-white transition hover:bg-pt-primary-hover"
         >
           Start selling
         </Link>
@@ -230,7 +268,7 @@ export function SellThumb({ src, className, fit = 'contain', fallbackIcon: Fallb
         // eslint-disable-next-line @next/next/no-img-element -- catalogue / uploaded photo, not an app asset Next can optimize.
         <img src={src} alt="" onError={() => setBroken(true)} className={cx('h-full w-full', fit === 'cover' ? 'object-cover' : 'object-contain')} />
       ) : (
-        <Fallback className={cx('text-[#035C6C]', iconClassName)} aria-hidden="true" />
+        <Fallback className={cx('text-pt-primary', iconClassName)} aria-hidden="true" />
       )}
     </span>
   );
@@ -238,7 +276,7 @@ export function SellThumb({ src, className, fit = 'contain', fallbackIcon: Fallb
 
 export function CheckDot({ className = 'h-5 w-5' }) {
   return (
-    <span className={cx('flex shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-white', className)} aria-hidden="true">
+    <span className={cx('flex shrink-0 items-center justify-center rounded-full bg-pt-primary text-white', className)} aria-hidden="true">
       <Check className="h-[65%] w-[65%]" strokeWidth={3} />
     </span>
   );
@@ -251,5 +289,5 @@ export function RadioRing({ className = 'h-5 w-5' }) {
 /** Border/fill/text for a selectable option. */
 export const choiceCls = (active) =>
   active
-    ? 'border-[#035C6C] bg-[#E5F3F5] text-[#024A57]'
-    : 'border-[#ECECEC] bg-white text-[#111111] hover:border-[#D0D5DD]';
+    ? 'border-pt-primary bg-pt-tint text-pt-primary-hover'
+    : 'border-pt-line bg-white text-pt-ink hover:border-[#D0D5DD]';

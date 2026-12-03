@@ -90,7 +90,7 @@ export default function AccessoriesPage() {
         caption={isLaptopLike ? 'Tap everything that applies to the device.' : 'Tap everything that applies, then pick the remaining warranty.'}
       />
       <SellCard>
-        <h3 className="mb-3 text-[14.5px] font-bold text-[#111111]">Accessories</h3>
+        <h3 className="mb-3 text-[14.5px] font-bold text-pt-ink">Accessories</h3>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {list.map(({ id, label, icon: Icon }) => {
             const active = accessories.includes(id);
@@ -107,7 +107,7 @@ export default function AccessoriesPage() {
                   active ? 'font-bold' : 'font-semibold',
                 )}
               >
-                <span className={cx('flex h-9 w-9 items-center justify-center rounded-full', active ? 'bg-white text-[#035C6C]' : 'bg-[#F3F3F3] text-[#666666]')} aria-hidden="true">
+                <span className={cx('flex h-9 w-9 items-center justify-center rounded-full', active ? 'bg-white text-pt-primary' : 'bg-[#F3F3F3] text-pt-muted')} aria-hidden="true">
                   <Icon className="h-[18px] w-[18px]" />
                 </span>
                 <span className="line-clamp-3">{label}</span>
@@ -120,7 +120,7 @@ export default function AccessoriesPage() {
 
       {!isLaptopLike ? (
         <SellCard>
-          <h3 id="warranty-title" className="mb-1 text-[14.5px] font-bold text-[#111111]">
+          <h3 id="warranty-title" className="mb-1 text-[14.5px] font-bold text-pt-ink">
             Warranty left
           </h3>
           <div role="radiogroup" aria-labelledby="warranty-title" className="grid gap-2 sm:grid-cols-2">

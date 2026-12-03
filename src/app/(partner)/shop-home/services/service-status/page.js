@@ -60,7 +60,7 @@ function ServiceStatusEmptyIllustration() {
 const SERVICE_STATUS_STYLES = {
   green: {
     card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#035C6C] to-[#035C6C]',
+    chip: 'bg-pt-primary',
     value: 'text-[#1C3053]',
     label: 'text-[#024A57]',
     wave: 'text-[#C7E6EA]',
@@ -68,7 +68,7 @@ const SERVICE_STATUS_STYLES = {
   },
   orange: {
     card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#FB923C] to-[#FF7A1A]',
+    chip: 'bg-[#FF7A1A]',
     value: 'text-[#1C3053]',
     label: 'text-[#9A5B27]',
     wave: 'text-[#FDBA74]',
@@ -76,7 +76,7 @@ const SERVICE_STATUS_STYLES = {
   },
   blue: {
     card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#38BDF8] to-[#1DA8E8]',
+    chip: 'bg-[#1DA8E8]',
     value: 'text-[#1C3053]',
     label: 'text-[#1D6FA0]',
     wave: 'text-[#93D6F7]',
@@ -84,7 +84,7 @@ const SERVICE_STATUS_STYLES = {
   },
   purple: {
     card: 'bg-[#F8F8F8]',
-    chip: 'bg-gradient-to-br from-[#A78BFA] to-[#8B5CF6]',
+    chip: 'bg-[#8B5CF6]',
     value: 'text-[#1C3053]',
     label: 'text-[#6D5A9E]',
     wave: 'text-[#C4B5FD]',
@@ -97,7 +97,7 @@ function ServiceStatusStatCard({ icon: Icon, bgIcon: BgIcon, label, value, tone 
   return (
     <div
       className={cx(
-        'relative flex h-[178px] min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#ECECEC] p-4 sm:p-5',
+        'relative flex h-[178px] min-w-0 flex-col overflow-hidden rounded-xl border border-pt-line p-4 sm:p-5',
         s.card,
       )}
     >
@@ -114,7 +114,7 @@ function ServiceStatusStatCard({ icon: Icon, bgIcon: BgIcon, label, value, tone 
         </span>
       </span>
 
-      <p className={cx('relative mt-4 text-[30px] font-extrabold leading-none tracking-tight sm:text-[32px]', s.value)}>{value}</p>
+      <p className={cx('relative mt-4 text-[30px] font-semibold leading-none tracking-tight sm:text-[32px]', s.value)}>{value}</p>
       <p className={cx('relative mt-1.5 text-sm font-semibold', s.label)}>{label}</p>
     </div>
   );
@@ -196,22 +196,22 @@ export default function ServiceStatusPage() {
           system as the other redesigned Partner Dashboard pages.
           Title/subtitle/Refresh are the exact same content/handler this page
           always had. */}
-      <div className="relative overflow-hidden rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8] p-6 sm:p-7">
+      <div className="relative overflow-hidden rounded-xl border border-pt-line bg-[#F8F8F8] p-6 sm:p-7">
 
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#111111] sm:text-[34px]">Service Status</h1>
-            <p className="mt-1 text-[14px] text-[#666666] sm:text-[15px]">Track the current progress and status of active repair services.</p>
+            <h1 className="text-[30px] font-semibold leading-tight tracking-tight text-pt-ink sm:text-[34px]">Service Status</h1>
+            <p className="mt-1 text-[14px] text-pt-muted sm:text-[15px]">Track the current progress and status of active repair services.</p>
           </div>
           <button
             type="button"
             onClick={() => setReloadKey((k) => k + 1)}
             className={cx(
-              'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#ECECEC] bg-white px-4 py-2.5 text-sm font-semibold text-[#1C3053] transition hover:border-[#035C6C] hover:text-[#035C6C]',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-pt-line bg-white px-4 py-2.5 text-sm font-semibold text-[#1C3053] transition hover:border-pt-primary hover:text-pt-primary',
               FOCUS_RING,
             )}
           >
-            <RefreshCw className={cx('h-4 w-4 text-[#035C6C]', loading && 'animate-spin')} aria-hidden="true" />
+            <RefreshCw className={cx('h-4 w-4 text-pt-primary', loading && 'animate-spin')} aria-hidden="true" />
             Refresh
           </button>
         </div>
@@ -230,8 +230,8 @@ export default function ServiceStatusPage() {
         </div>
       )}
 
-      <section className="overflow-hidden rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8]">
-        <div className="flex flex-col gap-3.5 border-b border-[#ECECEC] px-5 py-5 sm:px-6">
+      <section className="overflow-hidden rounded-xl border border-pt-line bg-[#F8F8F8]">
+        <div className="flex flex-col gap-3.5 border-b border-pt-line px-5 py-5 sm:px-6">
           <FilterChips options={FILTERS} value={filter} onChange={setFilter} counts={counts} />
           <SearchField value={query} onChange={setQuery} placeholder="Search by tracking ID, customer, or device" />
         </div>
@@ -243,13 +243,13 @@ export default function ServiceStatusPage() {
             <div className="flex flex-col items-center px-4 py-14 text-center sm:px-5">
               <ServiceStatusEmptyIllustration />
               <p className="mt-3 text-base font-bold text-[#1C3053]">No service records found</p>
-              <p className="mt-1 max-w-sm text-sm text-[#666666]">Active repair service updates will appear here.</p>
+              <p className="mt-1 max-w-sm text-sm text-pt-muted">Active repair service updates will appear here.</p>
             </div>
           ) : (
             <div className="flex flex-col items-center px-4 py-14 text-center sm:px-5">
               <Icon3D icon={Clock} tone="gray" size="lg" />
               <p className="mt-3 text-sm font-bold text-[#1C3053]">No services match your filters</p>
-              <p className="mt-1 text-sm text-[#666666]">Try a different stage or search term.</p>
+              <p className="mt-1 text-sm text-pt-muted">Try a different stage or search term.</p>
             </div>
           )
         ) : (
@@ -269,13 +269,13 @@ function ServiceStatusRow({ ticket, expanded, onToggle }) {
   const cancelled = String(ticket.status || '').toUpperCase() === 'CANCELLED';
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] transition duration-200 ease-out hover:-translate-y-px">
+    <div className="overflow-hidden rounded-xl border border-pt-line bg-[#F8F8F8] transition duration-200 ease-out hover:-translate-y-px">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={expanded}
         className={cx(
-          'group flex w-full items-center gap-3.5 px-4 py-4 text-left transition duration-200 ease-out hover:bg-gradient-to-r hover:from-[#F3F3F3]/55 hover:to-white sm:px-5',
+          'group flex w-full items-center gap-3.5 px-4 py-4 text-left transition duration-200 ease-out hover:bg-pt-page sm:px-5',
           FOCUS_RING,
         )}
       >
@@ -284,35 +284,35 @@ function ServiceStatusRow({ ticket, expanded, onToggle }) {
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-base font-bold text-[#1C3053]">{ticket.customerName || ticket.deviceDisplayName || 'Ticket'}</p>
-          <p className="truncate text-[13px] text-[#666666]">
+          <p className="truncate text-[13px] text-pt-muted">
             #{ticket.trackingId || ticket.id} {ticket.deviceDisplayName ? `· ${ticket.deviceDisplayName}` : ''}
           </p>
         </div>
         <span
           className={cx(
             'hidden shrink-0 items-center rounded-full px-3.5 py-2 text-[0.68rem] font-bold uppercase tracking-wide sm:inline-flex',
-            TICKET_STAGE_BADGE[ticket.stageLabel] || 'bg-[#F8F8F8] text-[#666666]',
+            TICKET_STAGE_BADGE[ticket.stageLabel] || 'bg-[#F8F8F8] text-pt-muted',
           )}
         >
           {ticket.stageLabel}
         </span>
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#ECECEC] bg-white text-[#1C3053] transition">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-pt-line bg-white text-[#1C3053] transition">
           <ChevronDown className={cx('h-4 w-4 transition-transform', expanded && 'rotate-180')} aria-hidden="true" />
         </span>
       </button>
 
       {expanded ? (
-        <div className="border-t border-dashed border-[#ECECEC] bg-[#F8F8F8] px-4 py-4 sm:px-5">
+        <div className="border-t border-dashed border-pt-line bg-[#F8F8F8] px-4 py-4 sm:px-5">
           <span
             className={cx(
               'mb-3 inline-block rounded-full px-3 py-1.5 text-[0.68rem] font-bold uppercase tracking-wide sm:hidden',
-              TICKET_STAGE_BADGE[ticket.stageLabel] || 'bg-[#F8F8F8] text-[#666666]',
+              TICKET_STAGE_BADGE[ticket.stageLabel] || 'bg-[#F8F8F8] text-pt-muted',
             )}
           >
             {ticket.stageLabel}
           </span>
           {ticket.updatedAt ? (
-            <p className="mb-3 text-xs text-[#666666]">Last updated {new Date(ticket.updatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>
+            <p className="mb-3 text-xs text-pt-muted">Last updated {new Date(ticket.updatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>
           ) : null}
 
           {cancelled ? (
@@ -334,12 +334,12 @@ function ServiceStatusRow({ ticket, expanded, onToggle }) {
                     <span
                       className={cx(
                         'relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full',
-                        done ? 'bg-[#024A57] text-white' : current ? 'bg-[#024A57] text-white ring-4 ring-[#ECECEC]' : 'bg-white text-[#98A2B3] ring-1 ring-[#D0D5DD]',
+                        done ? 'bg-[#024A57] text-white' : current ? 'bg-[#024A57] text-white ring-4 ring-pt-line' : 'bg-white text-[#98A2B3] ring-1 ring-[#D0D5DD]',
                       )}
                     >
                       {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}
                     </span>
-                    <span className={cx('text-sm', current ? 'font-bold text-[#111111]' : done ? 'font-semibold text-[#344054]' : 'text-[#98A2B3]', upcoming && 'opacity-80')}>
+                    <span className={cx('text-sm', current ? 'font-bold text-pt-ink' : done ? 'font-semibold text-[#344054]' : 'text-[#98A2B3]', upcoming && 'opacity-80')}>
                       {stage.label}
                     </span>
                   </li>

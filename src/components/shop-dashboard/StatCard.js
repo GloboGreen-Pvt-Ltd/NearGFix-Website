@@ -37,7 +37,7 @@ export default function StatCard({ icon: Icon, label, value, trend, tone = 'gree
           <span
             className={cx(
               'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition',
-              featured ? 'bg-white/15 text-white group-hover:bg-white/25' : 'bg-[#F8F8F8] text-[#98A2B3] group-hover:bg-[#F8F8F8] group-hover:text-[#024A57]',
+              featured ? 'bg-white/15 text-white group-hover:bg-white/25' : 'bg-pt-page text-[#98A2B3] group-hover:bg-pt-page group-hover:text-pt-primary-hover',
             )}
           >
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -45,13 +45,13 @@ export default function StatCard({ icon: Icon, label, value, trend, tone = 'gree
         ) : null}
       </div>
 
-      <p className={cx('mt-4 text-[26px] font-bold leading-none tracking-tight sm:text-[28px]', featured ? 'text-white' : 'text-[#111111]')}>
+      <p className={cx('mt-4 text-pt-title font-bold leading-none tracking-tight sm:text-pt-title', featured ? 'text-white' : 'text-pt-ink')}>
         {value}
       </p>
-      <p className={cx('mt-1.5 text-sm font-medium', featured ? 'text-white/75' : 'text-[#666666]')}>{label}</p>
+      <p className={cx('mt-1.5 text-sm font-medium', featured ? 'text-white/75' : 'text-pt-muted')}>{label}</p>
 
       {trend ? (
-        <p className={cx('mt-2.5 flex items-center gap-1 text-xs font-semibold', featured ? 'text-white/90' : 'text-[#024A57]')}>
+        <p className={cx('mt-2.5 flex items-center gap-1 text-xs font-semibold', featured ? 'text-white/90' : 'text-pt-primary-hover')}>
           <TrendingUp className="h-3 w-3 shrink-0" aria-hidden="true" />
           {trend}
         </p>
@@ -60,11 +60,11 @@ export default function StatCard({ icon: Icon, label, value, trend, tone = 'gree
   );
 
   const className = cx(
-    'group block rounded-3xl p-5 transition',
+    'group block rounded-xl p-5 transition',
     featured
-      ? 'bg-gradient-to-br from-[#023A44] to-[#023A44]'
-      : 'border border-[#ECECEC] bg-[#F8F8F8]',
-    href && !featured && 'hover:-translate-y-0.5 hover:border-[#ECECEC]',
+      ? 'bg-[#023A44]'
+      : 'border border-pt-line bg-white',
+    href && !featured && 'hover:-translate-y-0.5 hover:border-pt-line',
     href && FOCUS_RING,
   );
 

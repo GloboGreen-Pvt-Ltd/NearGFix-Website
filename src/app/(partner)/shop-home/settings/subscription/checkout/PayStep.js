@@ -298,11 +298,11 @@ export default function PayStep({
         <Row label="Amount payable" value={amountPaise != null ? formatPaise(amountPaise) : '…'} strong />
       </div>
       {!openOrder && quote?.gst ? (
-        <div className="mt-3 rounded-2xl bg-[#F8F8F8] px-4 py-2">
+        <div className="mt-3 rounded-xl bg-pt-page px-4 py-2">
           <div className="divide-y divide-[#ECECEC]">
             <GstBreakdown gst={quote.gst} />
           </div>
-          <p className="pb-1 pt-1.5 text-xs text-[#666666]">{gstNote(quote.gst)}</p>
+          <p className="pb-1 pt-1.5 text-xs text-pt-muted">{gstNote(quote.gst)}</p>
         </div>
       ) : null}
 
@@ -332,7 +332,7 @@ export default function PayStep({
         {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ShieldCheck className="h-4 w-4" aria-hidden="true" />}
         {amountPaise != null ? `Pay ${formatPaise(amountPaise)} via UPI` : 'Pay via UPI'}
       </button>
-      {!payAvailable ? <p className="mt-2 text-center text-xs text-[#666666]">Online payment is not available yet.</p> : null}
+      {!payAvailable ? <p className="mt-2 text-center text-xs text-pt-muted">Online payment is not available yet.</p> : null}
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         {!openOrder ? (
@@ -463,11 +463,11 @@ export function SuccessStep({ orderId, trial, initialOrder }) {
   return (
     <Card>
       <div className="flex flex-col items-center text-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#E5F3F5] text-[#024A57]">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-pt-tint text-pt-primary-hover">
           <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
         </span>
-        <h2 className="mt-3 text-2xl font-extrabold text-[#111111]">{trial ? 'Free Trial Activated!' : 'Subscription Activated!'}</h2>
-        <p className="mt-1 text-sm text-[#666666]">{trial ? 'Your shops are on the free trial now.' : 'Payment verified and your plan is live.'}</p>
+        <h2 className="mt-3 text-2xl font-semibold text-pt-ink">{trial ? 'Free Trial Activated!' : 'Subscription Activated!'}</h2>
+        <p className="mt-1 text-sm text-pt-muted">{trial ? 'Your shops are on the free trial now.' : 'Payment verified and your plan is live.'}</p>
       </div>
       <div className="mt-5 divide-y divide-[#ECECEC]">
         {rows.map(([k, v]) => (
@@ -475,16 +475,16 @@ export function SuccessStep({ orderId, trial, initialOrder }) {
         ))}
       </div>
       {!trial && invoice?.gst ? (
-        <div className="mt-4 rounded-2xl bg-[#F8F8F8] px-4 py-2">
+        <div className="mt-4 rounded-xl bg-pt-page px-4 py-2">
           <div className="divide-y divide-[#ECECEC]">
             <GstBreakdown gst={invoice.gst} totalLabel="Total Paid" />
           </div>
-          <p className="pb-1 pt-1.5 text-xs text-[#666666]">{gstNote(invoice.gst)}</p>
+          <p className="pb-1 pt-1.5 text-xs text-pt-muted">{gstNote(invoice.gst)}</p>
         </div>
       ) : null}
       {!trial && invoice ? (
-        <div className="mt-4 rounded-2xl border border-[#ECECEC] px-4 py-3">
-          <p className="mb-1.5 text-[0.65rem] font-bold uppercase tracking-wide text-[#666666]">{invoice.title || 'Invoice'}</p>
+        <div className="mt-4 rounded-xl border border-pt-line px-4 py-3">
+          <p className="mb-1.5 text-[0.65rem] font-bold uppercase tracking-wide text-pt-muted">{invoice.title || 'Invoice'}</p>
           <InvoiceActions invoice={invoice} onUpdated={setInvoice} showReason />
         </div>
       ) : null}

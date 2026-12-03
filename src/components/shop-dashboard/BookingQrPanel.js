@@ -37,9 +37,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from '@/lib/portalNavigation';
 import QRCode from 'qrcode';
-import { AlertTriangle, Check, ChevronLeft, Copy, Printer, QrCode, Wrench } from 'lucide-react';
+import { AlertTriangle, Check, ChevronLeft, Copy, Printer, QrCode, Wrench, X } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
+import { Button, IconButton } from '@/components/shop-dashboard/pt';
 import EmptyState from '@/components/shop-dashboard/EmptyState';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import ImagePreviewModal from '@/components/shop-dashboard/ImagePreviewModal';
@@ -301,140 +302,130 @@ export function BookingQrPanel({ id, onClose }) {
   }
 
   return (
-    <div className={onClose ? 'flex flex-col bg-[#F3F4F6]' : '-mx-4 -my-5 flex min-h-[calc(100vh-4rem)] flex-col bg-[#F3F4F6] sm:-mx-6 sm:-my-6'}>
+    <div className={onClose ? 'flex max-h-[94dvh] min-h-0 flex-col overflow-hidden bg-white' : '-mx-4 -my-5 flex min-h-[calc(100vh-4rem)] flex-col bg-pt-page sm:-mx-6 sm:-my-6'}>
       <style dangerouslySetInnerHTML={{ __html: LABEL_CSS + PREVIEW_CSS }} />
-      {/* Header: back · QR E-Print / subtitle */}
-      <div className="border-b border-[#E5E7EB] bg-white px-3.5 pb-3 pt-2.5">
-        <div className="mx-auto flex max-w-[640px] lg:max-w-[1200px] items-center">
-          <button
-            type="button"
-            onClick={() => (onClose ? onClose() : router.back())}
-            aria-label="Back"
-            className="mr-2.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-[#F3F4F6] text-[#111111] transition hover:bg-[#E5E7EB]"
-          >
-            <ChevronLeft className="h-[19px] w-[19px]" aria-hidden="true" />
-          </button>
+      {/* Header: title / subtitle · close (popup) or back (page) */}
+      <div className="shrink-0 border-b border-pt-line bg-white px-5 py-4">
+        <div className={cx('flex items-start gap-3', !onClose && 'mx-auto max-w-[920px]')}>
+          {!onClose ? <IconButton icon={ChevronLeft} label="Back" onClick={() => router.back()} /> : null}
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pt-tint text-pt-primary"><QrCode className="h-[18px] w-[18px]" aria-hidden="true" /></span>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[17px] font-extrabold text-[#111111]">QR E-Print</h1>
-            <p className="mt-0.5 text-[11px] text-[#6B7280]">Generate and print a QR slip for easy tracking</p>
+            <h1 className="truncate text-pt-sub text-pt-ink">QR E-Print</h1>
+            <p className="truncate text-pt-meta text-pt-muted">Generate and print a QR slip for easy tracking</p>
           </div>
+          {onClose ? <IconButton icon={X} label="Close" variant="text" size="sm" onClick={onClose} /> : null}
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-[640px] lg:max-w-[1200px] flex-1 px-3.5 pb-6 pt-3">
-        {loading ? (
-          <div className="space-y-2.5">
-            <div className="h-56 animate-pulse rounded-[18px] bg-white" />
-            <div className="h-48 animate-pulse rounded-[18px] bg-white" />
-          </div>
-        ) : error ? (
-          <ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} />
-        ) : !booking ? (
-          <EmptyState icon={AlertTriangle} tone="muted" title="Booking not found" description="We couldn't find this booking." />
-        ) : (
-          <div className="mx-auto max-w-[640px]">
-            {/* Booking card: photo, device, variant, services; then tracking ID / customer / services / device lock */}
-            <section className={CARD}>
-              <div className="flex items-center">
-                <DeviceThumb url={deviceImage} sizeClass="mr-3 h-16 w-[60px] rounded-[14px] border border-[#F3F4F6] bg-white p-1" onPreview={() => setPreviewing(true)} />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">Booking</p>
-                  <p className="mt-px break-words text-[15px] font-extrabold leading-[19px] text-[#111111]">{brandModel}</p>
-                  {variant ? <p className="mt-0.5 text-[11px] text-[#6B7280]">{variant}</p> : null}
+      <div className={cx('min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4', !onClose && 'bg-pt-page')}>
+        <div className={cx(!onClose && 'mx-auto max-w-[920px]')}>
+          {loading ? (
+            <div className="space-y-3">
+              <div className="h-32 animate-pulse rounded-xl bg-pt-page" />
+              <div className="h-56 animate-pulse rounded-xl bg-pt-page" />
+            </div>
+          ) : error ? (
+            <ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} />
+          ) : !booking ? (
+            <EmptyState icon={AlertTriangle} tone="muted" title="Booking not found" description="We couldn't find this booking." />
+          ) : (
+            <div className="space-y-4">
+              {/* Booking: photo, device, variant, services; tracking ID / customer / services / device lock */}
+              <section className={CARD}>
+                <div className="flex items-center gap-3">
+                  <DeviceThumb url={deviceImage} sizeClass="h-12 w-12 shrink-0 rounded-lg border border-pt-line bg-white p-1" onPreview={() => setPreviewing(true)} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-pt-meta text-pt-muted">Booking</p>
+                    <p className="break-words text-pt-card text-pt-ink">{brandModel}</p>
+                    {variant ? <p className="text-pt-meta text-pt-muted">{variant}</p> : null}
+                  </div>
                   {serviceCountLabel ? (
-                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#E5F3F5] px-2 py-[3px] text-[10px] font-extrabold text-[#035C6C]">
-                      <Wrench className="h-2.5 w-2.5" aria-hidden="true" />
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-pt-tint px-2 py-1 text-pt-meta font-medium text-pt-primary">
+                      <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
                       {serviceCountLabel}
                     </span>
                   ) : null}
                 </div>
-              </div>
-              <div className="mt-2.5 border-t border-[#F3F4F6]">
-                <DetailRow label="Tracking ID">
-                  <span className="flex items-center justify-end">
-                    <span className="text-[13px] font-extrabold tracking-[0.2px]">
-                      <span className="text-[#111111]">#{tidPrefix}</span>
-                      <span className="text-[#035C6C]">{tidDigits}</span>
+                <dl className="mt-3 grid grid-cols-1 gap-x-6 border-t border-pt-line pt-1 sm:grid-cols-2">
+                  <DetailRow label="Tracking ID">
+                    <span className="flex items-center justify-end gap-2">
+                      <span className="font-semibold">
+                        <span className="text-pt-ink">#{tidPrefix}</span>
+                        <span className="text-pt-primary">{tidDigits}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={copyTrackingId}
+                        className="inline-flex h-7 items-center gap-1 rounded-md border border-pt-line bg-white px-2 text-pt-meta font-medium text-pt-primary transition hover:bg-pt-tint"
+                      >
+                        {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+                        {copied ? 'Copied' : 'Copy'}
+                      </button>
                     </span>
-                    <button
-                      type="button"
-                      onClick={copyTrackingId}
-                      className="ml-2 inline-flex items-center gap-1 rounded-full bg-[#E5F3F5] px-2 py-1 text-[10px] font-extrabold text-[#035C6C] transition hover:bg-[#C7E6EA]"
-                    >
-                      <Copy className="h-[11px] w-[11px]" aria-hidden="true" />
-                      {copied ? 'Copied' : 'Copy'}
-                    </button>
-                  </span>
-                </DetailRow>
-                <DetailRow label="Customer">
-                  {[customerName, customerPhone].filter((v) => v && v !== 'Not available').join(' · ') || '—'}
-                </DetailRow>
-                <DetailRow label="Services">
-                  {servicesText}
-                </DetailRow>
-                <DetailRow label="Device Lock" last>
-                  {security}
-                </DetailRow>
-              </div>
-            </section>
+                  </DetailRow>
+                  <DetailRow label="Customer">
+                    {[customerName, customerPhone].filter((v) => v && v !== 'Not available').join(' · ') || '—'}
+                  </DetailRow>
+                  <DetailRow label="Services">
+                    {servicesText}
+                  </DetailRow>
+                  <DetailRow label="Device Lock">
+                    {security}
+                  </DetailRow>
+                </dl>
+              </section>
 
-            {/* Partner App "Print QR Label" sheet: Page Setup cards, each previewing its own label stock */}
-            <section className={cx(CARD, 'mt-2.5 p-4')}>
-              <div className="flex items-start">
-                <div className="min-w-0 flex-1">
-                  <p className="text-[20px] font-extrabold text-[#111111]">Print QR Label</p>
-                  <p className="mt-0.5 text-[14px] text-[#6B7280]">{preset.name} · {presetSizeText(preset)}</p>
+              {/* Page Setup (left) · live label preview (right) */}
+              <section className={cx(CARD, 'grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]')}>
+                <div className="min-w-0">
+                  <h2 className="text-pt-card text-pt-ink">Page Setup</h2>
+                  <p className="mb-3 text-pt-meta text-pt-muted">Pick the label stock loaded in your printer.</p>
+                  <div role="radiogroup" aria-label="Page setup — label size" className="space-y-2">
+                    {LABEL_PRESETS.map((p) => {
+                      const selected = p.id === preset.id;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          onClick={() => choosePreset(p.id)}
+                          className={cx('flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition', selected ? 'border-pt-primary bg-pt-tint ring-1 ring-pt-primary' : 'border-pt-line bg-white hover:border-pt-primary/50')}
+                        >
+                          <span className={cx('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2', selected ? 'border-pt-primary bg-pt-primary text-white' : 'border-[#CBD5E1] bg-white')} aria-hidden="true">
+                            {selected ? <Check className="h-3 w-3" strokeWidth={3} /> : null}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className={cx('block truncate text-pt-body', selected ? 'font-semibold text-pt-primary' : 'font-medium text-pt-ink')}>{p.name}</span>
+                            <span className="block truncate text-pt-meta text-pt-muted">{presetSizeText(p)}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-3 flex items-start gap-1.5 text-pt-meta text-pt-muted"><Printer className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />Prints through this computer&apos;s printer dialog — pick your label printer there.</p>
                 </div>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]"><QrCode className="h-5 w-5" aria-hidden="true" /></span>
-              </div>
-              <p className="mb-2 mt-4 text-[16px] font-extrabold text-[#111111]">Page Setup</p>
-              <div role="radiogroup" aria-label="Page setup — label size" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {LABEL_PRESETS.map((p) => {
-                  const selected = p.id === preset.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => choosePreset(p.id)}
-                      className={cx('flex min-w-0 flex-col rounded-2xl border-2 p-3 text-left transition', selected ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#C7E6EA]')}
-                    >
-                      <span className="flex items-start">
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[17px] font-extrabold text-[#111111]">{p.name}</span>
-                          <span className="block truncate text-[13.5px] text-[#6B7280]">{presetSizeText(p)}</span>
-                        </span>
-                        {selected ? (
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#035C6C] text-white"><Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" /></span>
-                        ) : <span className="h-7 w-7 shrink-0 rounded-full border-2 border-[#D1D5DB] bg-white" aria-hidden="true" />}
-                      </span>
-                      <span className="mt-3 flex justify-center">
-                        <LabelPreview preset={p} markup={printQrDataUrl ? labelMarkup({ ...label, preset: p, qrSrc: printQrDataUrl }) : ''} trackingNo={trackingNo} />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="mt-3 flex items-center gap-1.5 text-[12.5px] text-[#6B7280]"><Printer className="h-3.5 w-3.5" aria-hidden="true" />Prints through this computer&apos;s printer dialog — pick your label printer there.</p>
-            </section>
-          </div>
-        )}
+                <div className="flex min-w-0 flex-col">
+                  <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-2">
+                    <h2 className="shrink-0 text-pt-card text-pt-ink">Label Preview</h2>
+                    <span className="truncate text-pt-meta text-pt-muted">{preset.name} · {presetSizeText(preset)}</span>
+                  </div>
+                  <div className="flex min-h-[180px] flex-1 items-center justify-center overflow-hidden rounded-lg border border-pt-line bg-pt-page p-4">
+                    <LabelPreview preset={preset} markup={printQrDataUrl ? labelMarkup({ ...label, preset, qrSrc: printQrDataUrl }) : ''} trackingNo={trackingNo} />
+                  </div>
+                </div>
+              </section>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Sticky action bar: Print QR Slip */}
+      {/* Footer: Print Label */}
       {booking ? (
-        <div className="sticky bottom-0 z-20 border-t border-[#E5E7EB] bg-white/95 px-3.5 py-2.5">
-          <div className="mx-auto max-w-[640px]">
-            <button
-              type="button"
-              onClick={printSlip}
-              disabled={!printQrDataUrl}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#035C6C] to-[#035C6C] py-[13px] text-[13px] font-extrabold text-white transition hover:brightness-110 disabled:opacity-70"
-            >
-              <Printer className="h-4 w-4" aria-hidden="true" />
-              Print Label
-            </button>
+        <div className="shrink-0 border-t border-pt-line bg-white px-5 py-3">
+          <div className={cx('flex items-center justify-end gap-2', !onClose && 'mx-auto max-w-[920px]')}>
+            {onClose ? <Button variant="outline" onClick={onClose} className="flex-1 sm:flex-none">Close</Button> : null}
+            <Button icon={Printer} onClick={printSlip} disabled={!printQrDataUrl} className="flex-1 sm:flex-none">Print Label</Button>
           </div>
         </div>
       ) : null}
@@ -450,8 +441,7 @@ export function BookingQrPanel({ id, onClose }) {
   );
 }
 
-// The app's white cards: radius 18, padding 12, hairline border, soft shadow.
-const CARD = 'rounded-xl border border-[#F3F4F6] bg-white p-3 shadow-[0_3px_10px_rgba(17,17,17,0.05)]';
+const CARD = 'rounded-xl border border-pt-line bg-white p-4';
 
 // The printed label's own markup + CSS (escaped values and the generated
 // data: QR only), scaled up — so the preview can't drift from the print.
@@ -463,22 +453,22 @@ function LabelPreview({ preset, markup, trackingNo }) {
       role="img"
       aria-label={`${preset.name} label preview for ${trackingNo}`}
       style={size}
-      className="ggl-preview block shrink-0 rounded-md bg-white ring-[1.5px] ring-[#111111]"
+      className="ggl-preview block shrink-0 rounded-sm bg-white shadow-sm ring-1 ring-pt-ink"
       dangerouslySetInnerHTML={{ __html: markup }}
     />
   ) : (
-    <span style={size} className="ggl-preview flex shrink-0 items-center justify-center rounded-md bg-white text-xs text-[#9CA3AF] ring-[1.5px] ring-[#E5E7EB]">
+    <span style={size} className="ggl-preview flex shrink-0 items-center justify-center rounded-sm bg-white text-xs text-[#9CA3AF] ring-1 ring-pt-line">
       Generating…
     </span>
   );
 }
 
-// Booking-card line: label left, the full value right (wraps).
-function DetailRow({ label, children, last }) {
+// Booking line: label left, the full value right (wraps).
+function DetailRow({ label, children }) {
   return (
-    <div className={cx('flex items-center py-[7px]', !last && 'border-b border-[#F3F4F6]')}>
-      <span className="w-[78px] shrink-0 text-[11px] font-semibold text-[#6B7280]">{label}</span>
-      <div className="min-w-0 flex-1 break-words text-right text-[12px] font-bold text-[#111111]">{children}</div>
+    <div className="flex items-center gap-3 border-b border-pt-line py-2 last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0">
+      <dt className="w-[88px] shrink-0 text-pt-label text-pt-muted">{label}</dt>
+      <dd className="min-w-0 flex-1 break-words text-right text-pt-label text-pt-ink">{children}</dd>
     </div>
   );
 }

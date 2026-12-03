@@ -5,11 +5,11 @@ import { CheckCircle2, Eye, MapPin, Pencil, Phone, Store, Trash2 } from 'lucide-
 import { cx } from '@/components/site/ui';
 import SafeImage from '@/components/SafeImage';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#024A57] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary-hover focus-visible:ring-offset-2';
 
 function DocDot({ ok, label }) {
   return (
-    <span className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold', ok ? 'bg-[#F3F3F3] text-[#024A57]' : 'bg-[#F3F3F3] text-[#98A2B3]')}>
+    <span className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold', ok ? 'bg-[#F3F3F3] text-pt-primary-hover' : 'bg-[#F3F3F3] text-[#98A2B3]')}>
       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
       {label}
     </span>
@@ -19,15 +19,15 @@ function DocDot({ ok, label }) {
 export default function BusinessLocationCard({ location, isMain, onView, onEdit, onDelete }) {
   const addr = [location.area, location.district, location.state].filter(Boolean).join(', ') || location.address || 'Address not added yet';
   const progress = location.progressPercent ?? 0;
-  const progressColor = progress >= 100 ? 'bg-[#024A57]' : progress >= 60 ? 'bg-amber-500' : 'bg-red-400';
+  const progressColor = progress >= 100 ? 'bg-pt-primary-hover' : progress >= 60 ? 'bg-amber-500' : 'bg-red-400';
   // Shop front photo is the recognisable "what does this place look like"
   // shot, so it's what the card header shows; banner/visiting-card is the
   // fallback when only that was uploaded.
   const headerImageUrl = location.frontImageUrl || location.bannerImageUrl;
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-3xl border border-[#ECECEC] bg-[#F8F8F8] transition">
-      <div className="relative h-28 w-full bg-[#F8F8F8]">
+    <div className="flex flex-col overflow-hidden rounded-xl border border-pt-line bg-white transition">
+      <div className="relative h-28 w-full bg-pt-page">
         {headerImageUrl ? (
           <SafeImage
             src={headerImageUrl}
@@ -42,7 +42,7 @@ export default function BusinessLocationCard({ location, isMain, onView, onEdit,
           </span>
         )}
         {isMain ? (
-          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#024A57] shadow-sm">
+          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-pt-primary-hover shadow-sm">
             Main Location
           </span>
         ) : null}
@@ -50,13 +50,13 @@ export default function BusinessLocationCard({ location, isMain, onView, onEdit,
 
       <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
         <div className="min-w-0">
-          <p className="truncate text-base font-bold text-[#111111]">{location.name || 'Untitled location'}</p>
-          <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-[#666666]">
+          <p className="truncate text-base font-bold text-pt-ink">{location.name || 'Untitled location'}</p>
+          <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-pt-muted">
             <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {addr}
           </p>
           {location.mobile ? (
-            <p className="mt-1 flex items-center gap-1.5 text-sm text-[#666666]">
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-pt-muted">
               <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {location.mobile}
             </p>
@@ -72,8 +72,8 @@ export default function BusinessLocationCard({ location, isMain, onView, onEdit,
 
         <div>
           <div className="mb-1 flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#475467]">Profile completeness</span>
-            <span className="font-bold text-[#111111]">{progress}%</span>
+            <span className="font-semibold text-pt-muted">Profile completeness</span>
+            <span className="font-bold text-pt-ink">{progress}%</span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F3F3F3]">
             <div className={cx('h-full rounded-full transition-all', progressColor)} style={{ width: `${progress}%` }} />
@@ -84,7 +84,7 @@ export default function BusinessLocationCard({ location, isMain, onView, onEdit,
           <button
             type="button"
             onClick={onView}
-            className={cx('inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#D0D5DD] bg-white px-3 py-2 text-xs font-semibold text-[#344054] transition hover:bg-[#F8F8F8]', FOCUS_RING)}
+            className={cx('inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#D0D5DD] bg-white px-3 py-2 text-xs font-semibold text-[#344054] transition hover:bg-pt-page', FOCUS_RING)}
           >
             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             View
@@ -94,7 +94,7 @@ export default function BusinessLocationCard({ location, isMain, onView, onEdit,
             <button
               type="button"
               onClick={onEdit}
-              className={cx('inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#F3BF23] px-3 py-2 text-xs font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A]', FOCUS_RING)}
+              className={cx('inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#F3BF23] px-3 py-2 text-xs font-semibold text-pt-ink transition hover:bg-[#E5B11A]', FOCUS_RING)}
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               Edit

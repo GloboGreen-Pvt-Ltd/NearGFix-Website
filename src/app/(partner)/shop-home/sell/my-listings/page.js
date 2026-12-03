@@ -45,6 +45,7 @@ import {
 } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
+import { ListHeader, PT, StatusTabs, buttonClass } from '@/components/shop-dashboard/pt';
 import EmptyState from '@/components/shop-dashboard/EmptyState';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import StatusBadge from '@/components/shop-dashboard/StatusBadge';
@@ -88,55 +89,23 @@ const CATEGORIES = [
 
 /* ------------------------------------------------------------------ pieces */
 
-const STATS = [
-  { tab: 'ALL', label: 'Total Listings', icon: Tag, card: 'from-[#E5F3F5] to-[#F4FAFB]', dot: 'bg-[#035C6C]' },
-  { tab: 'ACTIVE', label: 'Active Listings', icon: Play, card: 'from-[#E3F6EA] to-[#F3FBF6]', dot: 'bg-[#16A34A]' },
-  { tab: 'ORDER', label: 'Reserved / Order', icon: ShoppingCart, card: 'from-[#FFF1E0] to-[#FFF8F0]', dot: 'bg-[#F59E0B]' },
-  { tab: 'SOLD', label: 'Sold Listings', icon: CheckCircle2, card: 'from-[#F1EAFE] to-[#F8F4FF]', dot: 'bg-[#8B5CF6]' },
-];
-
-function StatTile({ stat, value, active, onClick }) {
-  const Icon = stat.icon;
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cx(
-        'flex items-center gap-3 rounded-2xl border bg-gradient-to-r p-4 text-left transition hover:-translate-y-0.5 sm:gap-4 sm:p-5',
-        stat.card,
-        active ? 'border-[#035C6C]/40 ring-2 ring-[#035C6C]/15' : 'border-[#ECECEC]',
-      )}
-    >
-      <span className={cx('flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white sm:h-12 sm:w-12', stat.dot)}>
-        <Icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[22px] font-extrabold leading-tight text-[#111111] sm:text-[26px]">{value ?? '—'}</span>
-        <span className="block truncate text-[13px] text-[#475467] sm:text-[14px]">{stat.label}</span>
-      </span>
-      <span className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/80 text-[#035C6C] sm:flex">
-        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </span>
-    </button>
-  );
-}
+const TAB_ICONS = { ALL: Tag, ACTIVE: Play, ORDER: ShoppingCart, SOLD: CheckCircle2, DRAFT: Pencil, INACTIVE: Pause };
 
 function Select({ icon: Icon, label, value, options, onChange }) {
   return (
-    <label className="relative flex h-11 min-w-0 items-center gap-2 rounded-full border border-[#ECECEC] bg-white pl-3.5 pr-8 text-[13.5px] text-[#111111] focus-within:border-[#035C6C]">
-      <Icon className="h-4 w-4 shrink-0 text-[#475467]" aria-hidden="true" />
+    <label className="relative flex h-11 min-w-0 items-center gap-2 rounded-lg border border-pt-line bg-white pl-3.5 pr-8 text-pt-body text-pt-ink focus-within:border-pt-primary">
+      <Icon className="h-4 w-4 shrink-0 text-pt-muted" aria-hidden="true" />
       <span className="whitespace-nowrap font-semibold">{label}:</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="min-w-0 cursor-pointer appearance-none truncate bg-transparent font-semibold outline-none" aria-label={label}>
         {options.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-[#475467]" aria-hidden="true" />
+      <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-pt-muted" aria-hidden="true" />
     </label>
   );
 }
 
-const DOT = { ACTIVE: 'bg-[#16A34A]', RESERVED: 'bg-[#F59E0B]', ORDER: 'bg-[#F59E0B]', SOLD: 'bg-[#8B5CF6]', DRAFT: 'bg-[#98A2B3]', INACTIVE: 'bg-[#F59E0B]' };
-const PILL = { ORDER: 'bg-[#FFF1E0] text-[#B45309]', SOLD: 'bg-[#F1EAFE] text-[#6D28D9]', ACTIVE: 'bg-[#E3F6EA] text-[#15803D]' };
+const DOT = { ACTIVE: 'bg-pt-success', RESERVED: 'bg-[#F59E0B]', ORDER: 'bg-[#F59E0B]', SOLD: 'bg-[#8B5CF6]', DRAFT: 'bg-[#98A2B3]', INACTIVE: 'bg-[#F59E0B]' };
+const PILL = { ORDER: 'bg-[#FFF1E0] text-pt-warning', SOLD: 'bg-[#F1EAFE] text-[#6D28D9]', ACTIVE: 'bg-pt-success-bg text-pt-success' };
 
 function CardButton({ icon: Icon, label, onClick, rule, tone = 'outline' }) {
   if (rule === false || rule === undefined) return null;
@@ -149,9 +118,9 @@ function CardButton({ icon: Icon, label, onClick, rule, tone = 'outline' }) {
       title={disabled ? rule : undefined}
       className={cx(
         'inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[13px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-50',
-        tone === 'primary' && 'bg-[#DDF3F2] text-[#035C6C] hover:bg-[#C9ECEA]',
-        tone === 'danger' && 'border border-red-200 text-[#B91C1C] hover:bg-red-50',
-        tone === 'outline' && 'border border-[#ECECEC] text-[#111111] hover:bg-[#F3F3F3]',
+        tone === 'primary' && 'bg-[#DDF3F2] text-pt-primary hover:bg-[#C9ECEA]',
+        tone === 'danger' && 'border border-red-200 text-pt-error hover:bg-red-50',
+        tone === 'outline' && 'border border-pt-line text-pt-ink hover:bg-[#F3F3F3]',
       )}
     >
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -178,11 +147,11 @@ function Kebab({ items }) {
   if (!shown.length) return null;
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-label="More actions" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="rounded-full p-1.5 text-[#111111] hover:bg-[#F3F3F3]">
+      <button type="button" aria-label="More actions" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="rounded-full p-1.5 text-pt-ink hover:bg-[#F3F3F3]">
         <MoreVertical className="h-4 w-4" />
       </button>
       {open ? (
-        <div role="menu" className="absolute right-0 z-20 mt-1 w-52 rounded-2xl border border-[#ECECEC] bg-white p-1.5 shadow-[0_12px_32px_rgba(16,24,40,0.12)]">
+        <div role="menu" className="absolute right-0 z-20 mt-1 w-52 rounded-xl border border-pt-line bg-white p-1.5 shadow-[0_12px_32px_rgba(16,24,40,0.12)]">
           {shown.map((i) => {
             const disabled = i.rule !== true;
             return (
@@ -193,7 +162,7 @@ function Kebab({ items }) {
                 disabled={disabled}
                 title={disabled ? i.rule : undefined}
                 onClick={() => { setOpen(false); i.onClick(); }}
-                className={cx('flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-[13.5px] font-medium hover:bg-[#F3F3F3] disabled:cursor-not-allowed disabled:opacity-50', i.danger ? 'text-[#B91C1C]' : 'text-[#111111]')}
+                className={cx('flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-[13.5px] font-medium hover:bg-[#F3F3F3] disabled:cursor-not-allowed disabled:opacity-50', i.danger ? 'text-pt-error' : 'text-pt-ink')}
               >
                 <i.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {i.label}
@@ -258,29 +227,29 @@ function ListingCard({ l, order, rules, open }) {
   const qtyLine = [`Stock: ${s === 'SOLD' ? 0 : l.available ?? stock}`, Number(l.soldQuantity) > 0 ? `Sold ${l.soldQuantity}` : null].filter(Boolean).join(' · ');
   const label = badgeKey === 'ORDER' ? 'Reserved' : LISTING_STATUS[badgeKey]?.label || s;
   return (
-    <article className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
+    <article className="overflow-hidden rounded-xl border border-pt-line bg-white">
       <div className="relative flex">
         <button type="button" onClick={() => (order ? open('order', l, order) : open('details', l))} aria-label={`View ${l.title}`} className="flex min-w-0 flex-1 text-left hover:bg-[#FAFBFB]">
-          <span className="relative flex min-h-[124px] w-[118px] shrink-0 items-center justify-center border-r border-[#E5E7EB] bg-white">
+          <span className="relative flex min-h-[124px] w-[118px] shrink-0 items-center justify-center border-r border-pt-line bg-white">
             {l.image ? (
               // eslint-disable-next-line @next/next/no-img-element -- hosted listing / catalog photo
               <img src={l.image} alt="" loading="lazy" className="h-[88px] w-[88px] object-contain" />
-            ) : <Package className="h-9 w-9 text-[#035C6C]/50" aria-hidden="true" />}
-            <span className={cx('absolute left-0 top-0 max-w-[86%] truncate rounded-br-xl px-2 py-1 text-[10.5px] font-extrabold text-white', tag.bg)}>{label}</span>
+            ) : <Package className="h-9 w-9 text-pt-primary/50" aria-hidden="true" />}
+            <span className={cx('absolute left-0 top-0 max-w-[86%] truncate rounded-br-xl px-2 py-1 text-[10.5px] font-semibold text-white', tag.bg)}>{label}</span>
           </span>
           <span className="flex min-w-0 flex-1 flex-col px-3 py-2.5 pr-9">
-            <span className="line-clamp-2 text-[14px] font-bold leading-[18px] text-[#111111]" title={l.title}>
+            <span className="line-clamp-2 text-[14px] font-bold leading-[18px] text-pt-ink" title={l.title}>
               {l.brandName && !String(l.title || '').toLowerCase().startsWith(l.brandName.toLowerCase()) ? `${l.brandName} ` : ''}{l.title}
             </span>
-            {variant ? <span className="mt-0.5 truncate text-[12.5px] text-[#6B7280]">{variant}</span> : null}
+            {variant ? <span className="mt-0.5 truncate text-[12.5px] text-pt-muted">{variant}</span> : null}
             <span className="flex-1" />
-            <span className="mt-1.5 truncate text-[12px] font-semibold text-[#6B7280]">{qtyLine}</span>
-            <span className="truncate text-[16px] font-extrabold text-[#035C6C]">{rupees(l.price)}</span>
+            <span className="mt-1.5 truncate text-[12px] font-semibold text-pt-muted">{qtyLine}</span>
+            <span className="truncate text-[16px] font-semibold text-pt-primary">{rupees(l.price)}</span>
           </span>
         </button>
         <div className="absolute right-1.5 top-1.5"><Kebab items={actions} /></div>
       </div>
-      <div className="flex items-center gap-1.5 border-t border-[#F1F1F1] px-3 py-1.5">
+      <div className="flex items-center gap-1.5 border-t border-pt-line px-3 py-1.5">
         <span className={cx('h-1.5 w-1.5 shrink-0 rounded-full', tag.bg)} />
         <span className={cx('min-w-0 flex-1 truncate text-[11.5px] font-bold', tag.fg)}>
           {order ? `Ordered · #${String(order.orderNumber || String(order.id).slice(0, 8)).replace(/^#+/, '')}` : `${label} · ${dateLine[0]} ${shortDate(dateLine[1])}`}
@@ -291,42 +260,42 @@ function ListingCard({ l, order, rules, open }) {
 }
 
 const TAG = {
-  ACTIVE: { bg: 'bg-[#01AC77]', fg: 'text-[#01AC77]' },
-  ORDER: { bg: 'bg-[#F79009]', fg: 'text-[#B54708]' },
+  ACTIVE: { bg: 'bg-pt-success', fg: 'text-pt-success' },
+  ORDER: { bg: 'bg-[#F79009]', fg: 'text-pt-warning' },
   SOLD: { bg: 'bg-[#2E90FA]', fg: 'text-[#1570EF]' },
-  DRAFT: { bg: 'bg-[#F79009]', fg: 'text-[#B54708]' },
-  INACTIVE: { bg: 'bg-[#98A2B3]', fg: 'text-[#667085]' },
+  DRAFT: { bg: 'bg-[#F79009]', fg: 'text-pt-warning' },
+  INACTIVE: { bg: 'bg-[#98A2B3]', fg: 'text-pt-muted' },
 };
 
 /** Bulk batch (rows sharing a batchId) — Partner app "Bulk · N Variants / Items"; expands to the normal cards. */
 function GroupCard({ g, expanded, onToggle }) {
   const first = g.listings[0];
   const price = g.lo == null ? '—' : g.lo === g.hi ? rupees(g.lo) : `From ${rupees(g.lo)} – ${rupees(g.hi)}`;
-  const tag = g.status === 'MIXED' ? { bg: 'bg-[#98A2B3]', fg: 'text-[#667085]' } : TAG[g.status] || TAG.INACTIVE;
+  const tag = g.status === 'MIXED' ? { bg: 'bg-[#98A2B3]', fg: 'text-pt-muted' } : TAG[g.status] || TAG.INACTIVE;
   const label = g.status === 'MIXED' ? 'Mixed' : LISTING_STATUS[g.status]?.label || g.status;
   // Same tile as ListingCard: image panel + details, status row; the toggle sits in the status row.
   return (
-    <article className="overflow-hidden rounded-2xl border border-[#035C6C]/30 bg-white">
+    <article className="overflow-hidden rounded-xl border border-pt-primary/30 bg-white">
       <button type="button" onClick={onToggle} aria-expanded={expanded} className="flex w-full text-left hover:bg-[#FAFBFB]">
-        <span className="relative flex min-h-[124px] w-[118px] shrink-0 items-center justify-center border-r border-[#E5E7EB] bg-white">
+        <span className="relative flex min-h-[124px] w-[118px] shrink-0 items-center justify-center border-r border-pt-line bg-white">
           {first?.image ? (
             // eslint-disable-next-line @next/next/no-img-element -- hosted listing / catalog photo
             <img src={first.image} alt="" loading="lazy" className="h-[88px] w-[88px] object-contain" />
-          ) : <Package className="h-9 w-9 text-[#035C6C]/50" aria-hidden="true" />}
-          <span className={cx('absolute left-0 top-0 max-w-[86%] truncate rounded-br-xl px-2 py-1 text-[10.5px] font-extrabold text-white', tag.bg)}>{label}</span>
+          ) : <Package className="h-9 w-9 text-pt-primary/50" aria-hidden="true" />}
+          <span className={cx('absolute left-0 top-0 max-w-[86%] truncate rounded-br-xl px-2 py-1 text-[10.5px] font-semibold text-white', tag.bg)}>{label}</span>
         </span>
         <span className="flex min-w-0 flex-1 flex-col px-3 py-2.5 pr-9">
-          <span className="line-clamp-2 text-[14px] font-bold leading-[18px] text-[#111111]">{g.title}</span>
-          <span className="mt-0.5 inline-flex items-center gap-1 truncate text-[12.5px] text-[#6B7280]"><Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />{g.label} · {g.listings.length} items</span>
+          <span className="line-clamp-2 text-[14px] font-bold leading-[18px] text-pt-ink">{g.title}</span>
+          <span className="mt-0.5 inline-flex items-center gap-1 truncate text-[12.5px] text-pt-muted"><Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />{g.label} · {g.listings.length} items</span>
           <span className="flex-1" />
-          <span className="mt-1.5 truncate text-[12px] font-semibold text-[#6B7280]">Qty: {g.qty}</span>
-          <span className="truncate text-[16px] font-extrabold text-[#035C6C]">{price}</span>
+          <span className="mt-1.5 truncate text-[12px] font-semibold text-pt-muted">Qty: {g.qty}</span>
+          <span className="truncate text-[16px] font-semibold text-pt-primary">{price}</span>
         </span>
       </button>
-      <div className="flex items-center gap-1.5 border-t border-[#F1F1F1] px-3 py-1.5">
+      <div className="flex items-center gap-1.5 border-t border-pt-line px-3 py-1.5">
         <span className={cx('h-1.5 w-1.5 shrink-0 rounded-full', tag.bg)} />
         <span className={cx('min-w-0 flex-1 truncate text-[11.5px] font-bold', tag.fg)}>Bulk · {label}</span>
-        <button type="button" onClick={onToggle} aria-expanded={expanded} className="inline-flex items-center gap-1 text-[12px] font-extrabold text-[#035C6C]">
+        <button type="button" onClick={onToggle} aria-expanded={expanded} className="inline-flex items-center gap-1 text-[12px] font-semibold text-pt-primary">
           {expanded ? 'Hide items' : `View ${g.listings.length} items`}{expanded ? <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" /> : <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />}
         </button>
       </div>
@@ -345,13 +314,13 @@ function Pager({ page, totalPages, onPage }) {
   const btn = 'flex h-10 min-w-[2.5rem] items-center justify-center rounded-xl border px-2 text-sm font-semibold transition disabled:opacity-40';
   return (
     <nav aria-label="Pagination" className="flex flex-wrap items-center gap-1.5">
-      <button type="button" className={cx(btn, 'border-[#ECECEC] bg-white')} onClick={() => onPage(page - 1)} disabled={page <= 1} aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></button>
+      <button type="button" className={cx(btn, 'border-pt-line bg-white')} onClick={() => onPage(page - 1)} disabled={page <= 1} aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></button>
       {nums.map((n, i) =>
         n === '…' ? <span key={`e${i}`} className="px-1 text-[#98A2B3]">…</span> : (
-          <button key={n} type="button" onClick={() => onPage(n)} aria-current={n === page ? 'page' : undefined} className={cx(btn, n === page ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#ECECEC] bg-white text-[#111111] hover:bg-[#F3F3F3]')}>{n}</button>
+          <button key={n} type="button" onClick={() => onPage(n)} aria-current={n === page ? 'page' : undefined} className={cx(btn, n === page ? 'border-pt-primary bg-pt-primary text-white' : 'border-pt-line bg-white text-pt-ink hover:bg-[#F3F3F3]')}>{n}</button>
         ),
       )}
-      <button type="button" className={cx(btn, 'border-[#ECECEC] bg-white')} onClick={() => onPage(page + 1)} disabled={page >= totalPages} aria-label="Next page"><ChevronRight className="h-4 w-4" /></button>
+      <button type="button" className={cx(btn, 'border-pt-line bg-white')} onClick={() => onPage(page + 1)} disabled={page >= totalPages} aria-label="Next page"><ChevronRight className="h-4 w-4" /></button>
     </nav>
   );
 }
@@ -359,7 +328,7 @@ function Pager({ page, totalPages, onPage }) {
 function SkeletonCards() {
   return (
     <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
-      {Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-[420px] animate-pulse rounded-2xl border border-[#ECECEC] bg-[#F8F8F8]" />)}
+      {Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-[420px] animate-pulse rounded-xl border border-pt-line bg-pt-page" />)}
     </div>
   );
 }
@@ -448,58 +417,32 @@ export default function MyListingsPage() {
   const id = l?.id;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-[26px] font-extrabold text-[#111111] sm:text-[30px]">My Listings</h1>
-          <p className="mt-0.5 text-[14px] text-[#475467]">Manage your products and listings.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/shop-home/sell/bulk" className="inline-flex items-center gap-2 rounded-xl border border-[#035C6C] px-4 py-3 text-[15px] font-bold text-[#035C6C] hover:bg-[#E5F3F5]">
-            <Layers className="h-5 w-5" aria-hidden="true" />
-            Bulk Listing
-          </Link>
-          <Link href={ADD_HREF} className="inline-flex items-center gap-2 rounded-xl bg-[#035C6C] px-5 py-3 text-[15px] font-bold text-white hover:bg-[#024A57]">
-            <Plus className="h-5 w-5" aria-hidden="true" />
-            Add Listing
-          </Link>
-        </div>
-      </div>
+    <div className="space-y-4">
+      <ListHeader
+        icon={Tag}
+        title="My Listings"
+        subtitle="Manage your products and listings."
+        onBack={() => router.back()}
+        actions={<>
+          <Link href="/shop-home/sell/bulk" className={buttonClass({ variant: "outline" })}><Layers className="h-[18px] w-[18px]" aria-hidden="true" />Bulk Listing</Link>
+          <Link href={ADD_HREF} className={buttonClass()}><Plus className="h-[18px] w-[18px]" aria-hidden="true" />Add Listing</Link>
+        </>}
+      />
 
       {mode === 'legacy' ? (
-        <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           Your marketplace server is on an older version: drafts, partial sales and buyer orders are unavailable until it is updated.
         </p>
       ) : null}
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {STATS.map((s) => <StatTile key={s.tab} stat={s} value={rows ? counts[s.tab] : null} active={tab === s.tab} onClick={() => setTab(s.tab)} />)}
-      </div>
+      <StatusTabs ariaLabel="Listing status" items={tabs.map((t) => ({ key: t.key, label: t.label, icon: TAB_ICONS[t.key] }))} value={tab} onChange={setTab} counts={counts} loading={!rows} />
 
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Listing status">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.key}
-            onClick={() => setTab(t.key)}
-            className={cx(
-              'shrink-0 rounded-2xl border px-5 py-2.5 text-[14px] transition',
-              tab === t.key ? 'border-[#035C6C] bg-[#E5F3F5] font-bold text-[#024A57]' : 'border-[#ECECEC] bg-white font-semibold text-[#111111] hover:bg-[#F3F3F3]',
-            )}
-          >
-            {t.label} ({rows ? counts[t.key] : '…'})
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
-        <label className="flex h-11 flex-1 items-center gap-2 rounded-full border border-[#ECECEC] bg-white px-4 focus-within:border-[#035C6C]">
-          <Search className="h-4 w-4 shrink-0 text-[#98A2B3]" aria-hidden="true" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by product name, listing ID, variant..." aria-label="Search listings" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#98A2B3]" />
-        </label>
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden="true" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by product name, listing ID, variant..." aria-label="Search listings" className={cx(PT.input, "pl-9")} />
+        </div>
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <Select icon={Filter} label="Category" value={category} options={CATEGORIES} onChange={setCategory} />
           <Select icon={Tag} label="Status" value={tab} options={tabs.map((t) => ({ key: t.key, label: t.label }))} onChange={setTab} />
@@ -511,12 +454,12 @@ export default function MyListingsPage() {
       {rows === null ? (
         <SkeletonCards />
       ) : view.total === 0 ? (
-        <div className="rounded-3xl border border-[#ECECEC] bg-[#F8F8F8]">
+        <div className="rounded-xl border border-pt-line bg-pt-page">
           <EmptyState
             icon={Package}
             title={all.length ? 'No listings match' : 'No listings yet'}
             description={all.length ? 'Try another tab, filter or search.' : 'List a device, spare part or accessory to start selling.'}
-            action={all.length ? null : <Link href={ADD_HREF} className="rounded-xl bg-[#035C6C] px-4 py-2.5 text-sm font-semibold text-white">Add Listing</Link>}
+            action={all.length ? null : <Link href={ADD_HREF} className="rounded-xl bg-pt-primary px-4 py-2.5 text-sm font-semibold text-white">Add Listing</Link>}
           />
         </div>
       ) : (
@@ -536,7 +479,7 @@ export default function MyListingsPage() {
 
       {rows && view.total ? (
         <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-          <p className="text-sm text-[#475467]">Showing {view.from} – {view.to} of {view.total} {entries.length === filtered.length ? 'listings' : `entries (${filtered.length} listings)`}</p>
+          <p className="text-sm text-pt-muted">Showing {view.from} – {view.to} of {view.total} {entries.length === filtered.length ? 'listings' : `entries (${filtered.length} listings)`}</p>
           <Pager page={view.page} totalPages={view.totalPages} onPage={setPage} />
         </div>
       ) : null}

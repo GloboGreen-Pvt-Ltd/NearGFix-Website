@@ -59,9 +59,9 @@ import {
 
 const INBOX_POLL_MS = 7000;
 const THREAD_POLL_MS = 5000;
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] focus-visible:ring-offset-2';
-const CARD = 'rounded-[22px] border border-[#ECECEC] bg-[#F8F8F8]';
-const OUT_BUBBLE = 'bg-[#035C6C] text-white';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2';
+const CARD = 'rounded-xl border border-pt-line bg-[#F8F8F8]';
+const OUT_BUBBLE = 'bg-pt-primary text-white';
 const EMOJIS = ['😀', '😊', '😂', '😍', '👍', '🙏', '👌', '🙂', '😉', '😅', '🤝', '👏', '✅', '❤️', '🔧', '📱', '💻', '⌚', '🎧', '📦', '🚚', '⏰', '💰', '❓'];
 
 function clockTime(iso) {
@@ -128,7 +128,7 @@ function Avatar({ url, name, online, size = 'h-11 w-11' }) {
       ) : (
         <span className="flex h-full w-full items-center justify-center rounded-full bg-[#E7F7EA] text-[15px] font-bold text-[#024A57]">{initials(name)}</span>
       )}
-      {online ? <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#035C6C]" aria-label="online" /> : null}
+      {online ? <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-pt-primary" aria-label="online" /> : null}
     </span>
   );
 }
@@ -139,8 +139,8 @@ function EmptyState({ icon: Icon, title, text }) {
       <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#111111]/60">
         <Icon className="h-7 w-7" aria-hidden="true" />
       </span>
-      <p className="mt-3 text-[15px] font-bold text-[#111111]">{title}</p>
-      <p className="mt-1 max-w-sm text-[13px] leading-relaxed text-[#666666]">{text}</p>
+      <p className="mt-3 text-[15px] font-bold text-pt-ink">{title}</p>
+      <p className="mt-1 max-w-sm text-[13px] leading-relaxed text-pt-muted">{text}</p>
     </div>
   );
 }
@@ -216,12 +216,12 @@ function Messages() {
     <div className="flex h-[calc(100dvh-17rem)] min-h-[min(520px,85dvh)] gap-5">
       {/* Inbox */}
       <section className={cx(CARD, 'min-w-0 flex-col overflow-hidden lg:flex lg:w-[380px] lg:shrink-0', activeId ? 'hidden' : 'flex w-full')}>
-        <div className="border-b border-[#ECECEC] p-4">
-          <p className="flex items-center gap-1.5 text-[13px] font-semibold text-[#111111]">
+        <div className="border-b border-pt-line p-4">
+          <p className="flex items-center gap-1.5 text-[13px] font-semibold text-pt-ink">
             <MessageCircle className="h-4 w-4 text-[#111111]/70" aria-hidden="true" />
             {loading ? 'Loading…' : `${threads.length} ${threads.length === 1 ? 'chat' : 'chats'}${totalUnread ? ` · ${totalUnread} unread` : ''}`}
           </p>
-          <label className="mt-3 flex h-11 items-center gap-2.5 rounded-full border border-[#ECECEC] bg-white px-4 focus-within:border-[#035C6C]">
+          <label className="mt-3 flex h-11 items-center gap-2.5 rounded-full border border-pt-line bg-white px-4 focus-within:border-pt-primary">
             <Search className="h-4 w-4 shrink-0 text-[#111111]/60" aria-hidden="true" />
             <input
               type="search"
@@ -230,7 +230,7 @@ function Messages() {
               placeholder="Search by name, mobile or message"
               aria-label="Search by name, mobile or message"
               autoComplete="off"
-              className="min-w-0 flex-1 bg-transparent text-sm text-[#111111] outline-none placeholder:text-[#98A2B3]"
+              className="min-w-0 flex-1 bg-transparent text-sm text-pt-ink outline-none placeholder:text-[#98A2B3]"
             />
           </label>
         </div>
@@ -259,7 +259,7 @@ function Messages() {
               text={query ? 'Try a different name, number or keyword.' : 'When a customer messages your shop, the conversation will appear here.'}
             />
           ) : (
-            <ul className="divide-y divide-[#ECECEC]">
+            <ul className="divide-y divide-pt-line">
               {filtered.map((t) => {
                 const unread = t.unreadCount || 0;
                 const typing = Boolean(t.counterpartTyping);
@@ -275,15 +275,15 @@ function Messages() {
                       <Avatar url={t.counterpartAvatarUrl} name={t.counterpartName} online={t.counterpartOnline} />
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2">
-                          <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold text-[#111111]">{t.counterpartName || 'Customer'}</span>
-                          <span className={cx('shrink-0 text-[11px] font-medium', unread ? 'text-[#035C6C]' : 'text-[#98A2B3]')}>{shortTime(t.lastMessageAt)}</span>
+                          <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold text-pt-ink">{t.counterpartName || 'Customer'}</span>
+                          <span className={cx('shrink-0 text-[11px] font-medium', unread ? 'text-pt-primary' : 'text-[#98A2B3]')}>{shortTime(t.lastMessageAt)}</span>
                         </span>
                         <span className="mt-0.5 flex items-center gap-2">
-                          <span className={cx('min-w-0 flex-1 truncate text-[13px]', typing ? 'italic text-[#035C6C]' : unread ? 'font-semibold text-[#111111]' : 'text-[#666666]')}>
+                          <span className={cx('min-w-0 flex-1 truncate text-[13px]', typing ? 'italic text-pt-primary' : unread ? 'font-semibold text-pt-ink' : 'text-pt-muted')}>
                             {typing ? 'typing…' : t.lastMessagePreview || 'Tap to start the conversation'}
                           </span>
                           {unread ? (
-                            <span className="flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#035C6C] px-1.5 text-[10.5px] font-bold text-white">
+                            <span className="flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-pt-primary px-1.5 text-[10.5px] font-bold text-white">
                               {unread > 99 ? '99+' : unread}
                             </span>
                           ) : null}
@@ -308,7 +308,7 @@ function Messages() {
             <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#111111]/50">
               <MessageCircle className="h-7 w-7" aria-hidden="true" />
             </span>
-            <p className="mt-3 text-[14px] font-medium text-[#666666]">{threads.length ? 'Select a conversation to read it here.' : 'Conversations will open here.'}</p>
+            <p className="mt-3 text-[14px] font-medium text-pt-muted">{threads.length ? 'Select a conversation to read it here.' : 'Conversations will open here.'}</p>
           </div>
         )}
       </section>
@@ -480,31 +480,31 @@ function ChatThread({ threadId, summary, onBack, onSent }) {
   const name = head?.counterpartName || 'Customer';
   const status = head?.counterpartTyping ? 'typing…' : lastSeen(head?.counterpartOnline, head?.counterpartLastSeenAt);
   const hasText = Boolean(text.trim());
-  const iconBtn = cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#666666] transition hover:bg-[#F3F3F3] hover:text-[#111111] disabled:opacity-40', FOCUS_RING);
+  const iconBtn = cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-pt-muted transition hover:bg-[#F3F3F3] hover:text-pt-ink disabled:opacity-40', FOCUS_RING);
 
   return (
     <>
       {/* Contact header */}
-      <div className="flex items-center gap-3 border-b border-[#ECECEC] bg-white px-4 py-3">
+      <div className="flex items-center gap-3 border-b border-pt-line bg-white px-4 py-3">
         <button
           type="button"
           onClick={onBack}
           aria-label="Back to chats"
-          className={cx('inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F3F3] text-[#111111] transition hover:bg-[#ECECEC] lg:hidden', FOCUS_RING)}
+          className={cx('inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F3F3] text-pt-ink transition hover:bg-pt-line lg:hidden', FOCUS_RING)}
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
         <Avatar url={head?.counterpartAvatarUrl} name={name} online={head?.counterpartOnline} size="h-12 w-12" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[17px] font-bold text-[#111111]">{name}</p>
-          <p className={cx('truncate text-[13px]', head?.counterpartTyping ? 'italic text-[#035C6C]' : 'text-[#666666]')}>{status || phoneLabel(head?.counterpartPhone) || ' '}</p>
+          <p className="truncate text-[17px] font-bold text-pt-ink">{name}</p>
+          <p className={cx('truncate text-[13px]', head?.counterpartTyping ? 'italic text-pt-primary' : 'text-pt-muted')}>{status || phoneLabel(head?.counterpartPhone) || ' '}</p>
         </div>
         {head?.counterpartPhone ? (
           <a
             href={`tel:${String(head.counterpartPhone).replace(/[^\d+]/g, '')}`}
             aria-label={`Call ${name}`}
             title={phoneLabel(head.counterpartPhone)}
-            className={cx('flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E7F7EA] text-[#035C6C] transition hover:bg-[#DCF3E1]', FOCUS_RING)}
+            className={cx('flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E7F7EA] text-pt-primary transition hover:bg-[#DCF3E1]', FOCUS_RING)}
           >
             <Phone className="h-5 w-5" aria-hidden="true" />
           </a>
@@ -516,15 +516,15 @@ function ChatThread({ threadId, summary, onBack, onSent }) {
         <p className="mb-3 text-center">
           <span
             title="Messages travel over an encrypted HTTPS connection. They are not end-to-end encrypted."
-            className="inline-flex cursor-help items-center gap-1.5 rounded-full border border-[#ECECEC] bg-white px-3.5 py-1.5 text-[12.5px] text-[#666666]"
+            className="inline-flex cursor-help items-center gap-1.5 rounded-full border border-pt-line bg-white px-3.5 py-1.5 text-[12.5px] text-pt-muted"
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-[#035C6C]" aria-hidden="true" />
+            <ShieldCheck className="h-3.5 w-3.5 text-pt-primary" aria-hidden="true" />
             Encrypted via ggfix · Customer chat
           </span>
         </p>
         {loading ? (
           <div className="flex justify-center pt-10">
-            <Loader2 className="h-6 w-6 animate-spin text-[#035C6C]" aria-hidden="true" />
+            <Loader2 className="h-6 w-6 animate-spin text-pt-primary" aria-hidden="true" />
           </div>
         ) : error && !messages.length ? (
           <ErrorBanner message={error} onRetry={refresh} />
@@ -539,7 +539,7 @@ function ChatThread({ threadId, summary, onBack, onSent }) {
                 <div key={m.id || i}>
                   {newDay && m.createdAt ? (
                     <p className="my-4 text-center">
-                      <span className="rounded-full border border-[#ECECEC] bg-white px-3.5 py-1 text-[12px] font-semibold text-[#666666]">{dayLabel(m.createdAt)}</span>
+                      <span className="rounded-full border border-pt-line bg-white px-3.5 py-1 text-[12px] font-semibold text-pt-muted">{dayLabel(m.createdAt)}</span>
                     </p>
                   ) : null}
                   <Bubble m={m} />
@@ -552,11 +552,11 @@ function ChatThread({ threadId, summary, onBack, onSent }) {
       </div>
 
       {/* Composer */}
-      <form onSubmit={send} className="relative border-t border-[#ECECEC] bg-white px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-4">
+      <form onSubmit={send} className="relative border-t border-pt-line bg-white px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-4">
         {emojiOpen ? (
-          <div className="absolute bottom-full left-3 z-20 mb-2 grid w-[264px] grid-cols-8 gap-1 rounded-2xl border border-[#ECECEC] bg-white p-2 shadow-[0_10px_30px_rgba(17,17,17,0.12)]">
+          <div className="absolute bottom-full left-3 z-20 mb-2 grid w-[264px] grid-cols-8 gap-1 rounded-xl border border-pt-line bg-white p-2 shadow-[0_10px_30px_rgba(17,17,17,0.12)]">
             {EMOJIS.map((em) => (
-              <button key={em} type="button" onClick={() => addEmoji(em)} className="flex h-8 w-8 items-center justify-center rounded-lg text-[18px] hover:bg-[#F3F3F3]">
+              <button key={em} type="button" onClick={() => addEmoji(em)} className="flex h-8 w-8 items-center justify-center rounded-lg text-pt-section hover:bg-[#F3F3F3]">
                 {em}
               </button>
             ))}
@@ -570,13 +570,13 @@ function ChatThread({ threadId, summary, onBack, onSent }) {
           {recording ? (
             <div className="flex h-[52px] min-w-0 flex-1 items-center gap-3 rounded-full border border-[#F84141]/30 bg-[#FEF3F2] px-4">
               <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#F84141]" aria-hidden="true" />
-              <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-[#111111]">Recording… {fmtDuration(recordSecs)}</span>
+              <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-pt-ink">Recording… {fmtDuration(recordSecs)}</span>
               <button type="button" onClick={() => stopRecording(true)} aria-label="Cancel voice note" className={iconBtn}>
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
           ) : (
-            <div className="flex h-[52px] min-w-0 flex-1 items-center gap-1 rounded-full border border-[#ECECEC] bg-white pl-2 pr-2 focus-within:border-[#035C6C]">
+            <div className="flex h-[52px] min-w-0 flex-1 items-center gap-1 rounded-full border border-pt-line bg-white pl-2 pr-2 focus-within:border-pt-primary">
               <button type="button" onClick={() => fileRef.current?.click()} disabled={sending} aria-label="Attach a file" title="Attach photo or PDF" className={iconBtn}>
                 <Paperclip className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -589,7 +589,7 @@ function ChatThread({ threadId, summary, onBack, onSent }) {
                 }}
                 placeholder="Type a message..."
                 aria-label="Type a message"
-                className="min-w-0 flex-1 bg-transparent px-1 text-[15px] text-[#111111] outline-none placeholder:text-[#98A2B3]"
+                className="min-w-0 flex-1 bg-transparent px-1 text-[15px] text-pt-ink outline-none placeholder:text-[#98A2B3]"
               />
               <button type="button" onClick={() => setEmojiOpen((v) => !v)} aria-label="Emoji" aria-expanded={emojiOpen} className={iconBtn}>
                 <Smile className="h-5 w-5" aria-hidden="true" />
@@ -630,7 +630,7 @@ function ChatThread({ threadId, summary, onBack, onSent }) {
 function Bubble({ m }) {
   const sender = String(m.sender || '').toUpperCase();
   if (sender === 'SYSTEM') {
-    return <p className="my-2 text-center text-[12px] italic text-[#666666]">{m.body}</p>;
+    return <p className="my-2 text-center text-[12px] italic text-pt-muted">{m.body}</p>;
   }
   const mine = sender === 'SHOP';
   const url = resolveMediaUrl(m.attachmentUrl) || m.attachmentUrl;
@@ -640,8 +640,8 @@ function Bubble({ m }) {
     <div className={cx('flex', mine ? 'justify-end' : 'justify-start')}>
       <div
         className={cx(
-          'max-w-[82%] rounded-[22px] px-4 py-2.5 text-[15px] sm:max-w-[60%]',
-          mine ? cx(OUT_BUBBLE, 'rounded-br-md') : 'rounded-bl-md border border-[#ECECEC] bg-white text-[#111111]',
+          'max-w-[82%] rounded-xl px-4 py-2.5 text-[15px] sm:max-w-[60%]',
+          mine ? cx(OUT_BUBBLE, 'rounded-br-md') : 'rounded-bl-md border border-pt-line bg-white text-pt-ink',
         )}
       >
         {url && type === 'IMAGE' ? (
@@ -655,13 +655,13 @@ function Bubble({ m }) {
           <audio controls src={url} className="mb-1 max-w-full" />
         ) : null}
         {url && type !== 'IMAGE' && type !== 'AUDIO' ? (
-          <a href={url} target="_blank" rel="noreferrer" className={cx('mb-1 flex items-center gap-1.5 font-semibold underline', mine ? 'text-white' : 'text-[#035C6C]')}>
+          <a href={url} target="_blank" rel="noreferrer" className={cx('mb-1 flex items-center gap-1.5 font-semibold underline', mine ? 'text-white' : 'text-pt-primary')}>
             <FileText className="h-4 w-4" aria-hidden="true" />
             Attachment
           </a>
         ) : null}
         {m.body ? <p className="whitespace-pre-wrap break-words">{m.body}</p> : null}
-        <p className={cx('mt-1 flex items-center justify-end gap-1 text-[12px]', mine ? 'text-white/85' : 'text-[#666666]')}>
+        <p className={cx('mt-1 flex items-center justify-end gap-1 text-[12px]', mine ? 'text-white/85' : 'text-pt-muted')}>
           {m.createdAt ? clockTime(m.createdAt) : ''}
           {mine ? <Tick className="h-3.5 w-3.5" aria-label={m.read ? 'Read' : 'Sent'} /> : null}
         </p>

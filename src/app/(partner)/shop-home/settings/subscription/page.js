@@ -168,12 +168,12 @@ export default function SubscriptionPage() {
           ) : !errors.me ? (
             <Card>
               <div className="flex items-start gap-3.5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F3F3F3] text-[#666666]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F3F3F3] text-pt-muted">
                   <Crown className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-base font-extrabold text-[#111111]">No active plan</p>
-                  <p className="mt-1 text-sm text-[#666666]">
+                  <p className="text-base font-semibold text-pt-ink">No active plan</p>
+                  <p className="mt-1 text-sm text-pt-muted">
                     {me?.trialAvailable ? 'Start the free trial or choose a plan for your shops.' : 'Choose a plan to cover your shops.'}
                   </p>
                 </div>
@@ -188,7 +188,7 @@ export default function SubscriptionPage() {
         {/* Right: plans + payment history */}
         <div className="flex min-w-0 flex-col gap-5">
           <div>
-            <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.08em] text-[#666666]">Available Plans</p>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-pt-muted">Available Plans</p>
             {errors.catalog ? <Notice tone="red" icon={AlertTriangle}>{errors.catalog}</Notice> : null}
             {loading ? (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -197,7 +197,7 @@ export default function SubscriptionPage() {
               </div>
             ) : plans.length === 0 && !errors.catalog ? (
               <Card>
-                <p className="text-sm text-[#666666]">No plans are available right now.</p>
+                <p className="text-sm text-pt-muted">No plans are available right now.</p>
               </Card>
             ) : (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
@@ -224,24 +224,24 @@ export default function SubscriptionPage() {
 function CurrentPlan({ sub, status }) {
   const trial = status === 'TRIAL';
   return (
-    <Card className="bg-[#F8F8F8]">
+    <Card className="bg-pt-page">
       <div className="flex items-start gap-3.5">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-[#024A57]">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-pt-primary-hover">
           <Crown className="h-6 w-6" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[0.65rem] font-bold uppercase tracking-wide text-[#666666]">Current Plan</p>
+          <p className="text-[0.65rem] font-bold uppercase tracking-wide text-pt-muted">Current Plan</p>
           <div className="mt-0.5 flex flex-wrap items-center gap-2">
-            <p className="break-words text-lg font-extrabold text-[#111111]">
+            <p className="break-words text-lg font-semibold text-pt-ink">
               {sub.planName || sub.planCode}
-              {sub.durationLabel ? <span className="text-sm font-semibold text-[#666666]"> · {sub.durationLabel}</span> : null}
+              {sub.durationLabel ? <span className="text-sm font-semibold text-pt-muted"> · {sub.durationLabel}</span> : null}
             </p>
             <Pill status={status} />
           </div>
           {sub.legacy ? <p className="mt-1 text-xs text-[#98A2B3]">Legacy plan — kept with its original limits until it ends.</p> : null}
         </div>
       </div>
-      <div className="mt-4 divide-y divide-[#ECECEC] rounded-2xl bg-white px-4">
+      <div className="mt-4 divide-y divide-[#ECECEC] rounded-xl bg-white px-4">
         <Row label="Status" value={status.replace(/_/g, ' ')} tone={LIVE.includes(status) ? 'green' : 'red'} />
         <Row label="Started" value={formatDate(sub.startedAt)} />
         <Row label="Valid until" value={formatDate(sub.endsAt)} />
@@ -272,7 +272,7 @@ function PlanDetails({ sub, me }) {
         <Row label="Buy orders" value={limitText(ent.buyOrderLimit)} />
         <Row label="Pickup service" value={ent.pickupEnabled ? 'Enabled' : 'Not included'} tone={ent.pickupEnabled ? 'green' : undefined} />
       </div>
-      <p className="mt-4 text-[0.65rem] font-bold uppercase tracking-wide text-[#666666]">Enabled features</p>
+      <p className="mt-4 text-[0.65rem] font-bold uppercase tracking-wide text-pt-muted">Enabled features</p>
       {enabled.length ? (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {enabled.map(([k, label]) => (
@@ -280,7 +280,7 @@ function PlanDetails({ sub, me }) {
           ))}
         </div>
       ) : (
-        <p className="mt-1 text-sm text-[#666666]">No paid features on this plan.</p>
+        <p className="mt-1 text-sm text-pt-muted">No paid features on this plan.</p>
       )}
     </Card>
   );
@@ -298,14 +298,14 @@ function ManageShops({ shops, canRenew, onRenew }) {
       }
     >
       {shops.length === 0 ? (
-        <p className="text-sm text-[#666666]">No shops are linked to this subscription.</p>
+        <p className="text-sm text-pt-muted">No shops are linked to this subscription.</p>
       ) : (
         <ul className="divide-y divide-[#ECECEC]">
           {shops.map((s) => (
             <li key={s.shopId} className="flex items-start justify-between gap-3 py-3">
               <div className="min-w-0">
-                <p className="break-words text-sm font-bold text-[#111111]">{s.name || 'Shop'}</p>
-                <p className="text-xs text-[#666666]">
+                <p className="break-words text-sm font-bold text-pt-ink">{s.name || 'Shop'}</p>
+                <p className="text-xs text-pt-muted">
                   {formatDate(s.startsAt)} – {formatDate(s.endsAt)}
                 </p>
               </div>
@@ -348,7 +348,7 @@ function PaymentHistory({ rows, invoices, loading, error, onInvoiceUpdated }) {
           ))}
         </div>
       ) : list.length === 0 && !error ? (
-        <p className="text-sm text-[#666666]">No payments yet.</p>
+        <p className="text-sm text-pt-muted">No payments yet.</p>
       ) : (
         <ul className="divide-y divide-[#ECECEC]">
           {list.map((p) => {
@@ -358,19 +358,19 @@ function PaymentHistory({ rows, invoices, loading, error, onInvoiceUpdated }) {
             <li key={p.paymentId || p.orderId} className="grid gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="break-words text-sm font-bold text-[#111111]">
+                  <p className="break-words text-sm font-bold text-pt-ink">
                     {p.planName || '—'}
                     {p.durationLabel ? ` · ${p.durationLabel}` : ''}
                   </p>
                   <Pill status={p.status} />
                 </div>
-                <p className="mt-0.5 text-xs text-[#666666]">
+                <p className="mt-0.5 text-xs text-pt-muted">
                   {formatDateTime(p.paidAt)} · {p.shopCount ?? '—'} shop{p.shopCount === 1 ? '' : 's'} · {p.method || 'UPI'}
                   {p.orderNo ? ` · ${p.orderNo}` : ''}
                 </p>
               </div>
               <div className="flex items-center justify-between gap-3 sm:justify-end">
-                <p className="text-base font-extrabold text-[#111111]">{formatPaise(p.amountPaise)}</p>
+                <p className="text-base font-semibold text-pt-ink">{formatPaise(p.amountPaise)}</p>
                 {p.paymentId && p.receiptNo ? (
                   <Link
                     href={`${SUB_BASE}/receipt/?id=${encodeURIComponent(p.paymentId)}${invoiceId ? `&invoice=${encodeURIComponent(invoiceId)}` : ''}`}

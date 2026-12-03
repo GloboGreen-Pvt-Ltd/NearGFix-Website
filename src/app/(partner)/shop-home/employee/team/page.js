@@ -44,7 +44,7 @@ import { readShopOwner } from '@/lib/shopAuth';
 import { isOwnerSession } from '@/lib/shopAccess';
 import { fetchSubscriptionMe } from '@/lib/shopSubscription';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#024A57] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary-hover focus-visible:ring-offset-2';
 
 function initials(name) {
   const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
@@ -60,17 +60,17 @@ function Avatar({ name, url, active, tone = '#035C6C' }) {
   const [broken, setBroken] = useState(false);
   if (url && !broken) {
     return (
-      <span className="relative flex h-[76px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-[#ECECEC]">
+      <span className="relative flex h-[76px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-pt-line">
         {/* eslint-disable-next-line @next/next/no-img-element -- employee profile photos are arbitrary shop-catalog URLs, not app assets Next can optimize. */}
         <img src={url} alt="" onError={() => setBroken(true)} className="h-full w-full object-cover" />
-        <span className={cx('absolute bottom-0.5 right-0.5 h-4 w-4 rounded-full border-2 border-white', active ? 'bg-[#609138]' : 'bg-[#98A2B3]')} aria-hidden="true" />
+        <span className={cx('absolute bottom-0.5 right-0.5 h-4 w-4 rounded-full border-2 border-white', active ? 'bg-[#609138]' : 'bg-pt-muted')} aria-hidden="true" />
       </span>
     );
   }
   return (
-    <span className="relative flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full text-[24px] font-extrabold text-white" style={{ background: tone }}>
+    <span className="relative flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full text-pt-title font-semibold text-white" style={{ background: tone }}>
       {initials(name)}
-      <span className={cx('absolute bottom-0.5 right-0.5 h-4 w-4 rounded-full border-2 border-white', active ? 'bg-[#609138]' : 'bg-[#98A2B3]')} aria-hidden="true" />
+      <span className={cx('absolute bottom-0.5 right-0.5 h-4 w-4 rounded-full border-2 border-white', active ? 'bg-[#609138]' : 'bg-pt-muted')} aria-hidden="true" />
     </span>
   );
 }
@@ -150,38 +150,38 @@ export default function EmployeeManagementPage() {
   const limit = seats?.limit;
 
   return (
-    <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-[#F3F4F6] pb-10 sm:-mx-6 sm:-my-6">
-      <div className="flex items-center gap-3 border-b border-[#E5E7EB] bg-white px-4 py-3">
-        <button type="button" onClick={() => router.back()} aria-label="Back" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-[#F3F4F6]"><ChevronLeft className="h-6 w-6" /></button>
+    <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-pt-page pb-10 sm:-mx-6 sm:-my-6">
+      <div className="flex items-center gap-3 border-b border-pt-line bg-white px-4 py-3">
+        <button type="button" onClick={() => router.back()} aria-label="Back" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-pt-line bg-pt-page"><ChevronLeft className="h-6 w-6" /></button>
         <div className="min-w-0 flex-1 text-center">
-          <h1 className="text-[24px] font-extrabold text-[#111111]">Employees</h1>
-          <p className="text-[15px] text-[#475467]">{loading ? 'Loading…' : `${counts.active} active · ${counts.total} total`}</p>
+          <h1 className="text-pt-title font-semibold text-pt-ink">Employees</h1>
+          <p className="text-[15px] text-pt-muted">{loading ? 'Loading…' : `${counts.active} active · ${counts.total} total`}</p>
         </div>
-        <Link href="/shop-home/employee/team/new" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#035C6C] px-5 py-3 text-[16px] font-extrabold text-white hover:bg-[#024A57]"><UserPlus className="h-5 w-5" />Add</Link>
+        <Link href="/shop-home/employee/team/new" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-pt-primary px-5 py-3 text-pt-sub font-semibold text-white hover:bg-pt-primary-hover"><UserPlus className="h-5 w-5" />Add</Link>
       </div>
 
       <div className="mx-auto max-w-[900px] space-y-4 px-4 pt-4">
-        {error ? <div role="alert" className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"><Info className="mt-0.5 h-4 w-4 shrink-0" />{error}</div> : null}
+        {error ? <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"><Info className="mt-0.5 h-4 w-4 shrink-0" />{error}</div> : null}
 
-        <div className="flex items-center gap-4 rounded-[22px] border border-[#E5E7EB] bg-white p-4 shadow-sm">
-          <span className="flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-full border-[6px] border-[#035C6C] text-[20px] font-extrabold text-[#111111]">{loading ? '—' : counts.active}</span>
+        <div className="flex items-center gap-4 rounded-[22px] border border-pt-line bg-white p-4 shadow-sm">
+          <span className="flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-full border-[6px] border-pt-primary text-pt-section font-semibold text-pt-ink">{loading ? '—' : counts.active}</span>
           <div className="min-w-0 flex-1">
-            <p className="text-[20px] font-extrabold text-[#111111]">Your Team</p>
-            <p className="text-[15px] text-[#475467]">{counts.active} active · {limit == null || limit < 0 ? 'unlimited seats' : `${Math.max(0, limit - counts.total)} seats left`}</p>
+            <p className="text-pt-section font-semibold text-pt-ink">Your Team</p>
+            <p className="text-[15px] text-pt-muted">{counts.active} active · {limit == null || limit < 0 ? 'unlimited seats' : `${Math.max(0, limit - counts.total)} seats left`}</p>
           </div>
-          <span className="flex w-[84px] shrink-0 flex-col items-center rounded-2xl bg-[#EEF6E8] py-3"><b className="text-[22px] text-[#609138]">{counts.active}</b><span className="text-[14px] text-[#609138]">Active</span></span>
-          <span className="flex w-[84px] shrink-0 flex-col items-center rounded-2xl bg-[#F3F4F6] py-3"><b className="text-[22px] text-[#6B7280]">{counts.inactive}</b><span className="text-[14px] text-[#6B7280]">Inactive</span></span>
+          <span className="flex w-[84px] shrink-0 flex-col items-center rounded-xl bg-[#EEF6E8] py-3"><b className="text-pt-title text-[#609138]">{counts.active}</b><span className="text-[14px] text-[#609138]">Active</span></span>
+          <span className="flex w-[84px] shrink-0 flex-col items-center rounded-xl bg-pt-page py-3"><b className="text-pt-title text-pt-muted">{counts.inactive}</b><span className="text-[14px] text-pt-muted">Inactive</span></span>
         </div>
 
-        <label className="flex h-14 items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white px-4">
-          <Search className="h-5 w-5 text-[#98A2B3]" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or mobile" className="min-w-0 flex-1 bg-transparent text-[16px] outline-none" />
+        <label className="flex h-14 items-center gap-3 rounded-xl border border-pt-line bg-white px-4">
+          <Search className="h-5 w-5 text-pt-muted" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or mobile" className="min-w-0 flex-1 bg-transparent text-pt-sub outline-none" />
         </label>
 
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1">
           {ROLES.map(([k, l]) => (
-            <button key={k} type="button" onClick={() => setRole(k)} className={cx('shrink-0 rounded-full border px-5 py-2.5 text-[16px] font-bold', role === k ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#E5E7EB] bg-white text-[#111111]')}>
-              {l} <span className={role === k ? 'text-white/80' : 'text-[#98A2B3]'}>{roleCount(k)}</span>
+            <button key={k} type="button" onClick={() => setRole(k)} className={cx('shrink-0 rounded-full border px-5 py-2.5 text-pt-sub font-bold', role === k ? 'border-pt-primary bg-pt-primary text-white' : 'border-pt-line bg-white text-pt-ink')}>
+              {l} <span className={role === k ? 'text-white/80' : 'text-pt-muted'}>{roleCount(k)}</span>
             </button>
           ))}
         </div>
@@ -190,7 +190,7 @@ export default function EmployeeManagementPage() {
           : shown.length === 0 ? <div className="rounded-[22px] bg-white py-6"><EmptyState icon={Users} title={list.length ? 'No employees match' : 'No employees yet'} description={list.length ? 'Try another name, number or role.' : 'Tap Add to create your first employee.'} /></div>
           : shown.map((e, i) => <EmployeeCard key={e.id} employee={e} tone={TONES[i % TONES.length]} kind={roleKey(e)} />)}
 
-        <p className="flex items-start gap-2 px-1 text-[15px] text-[#6B7280]"><Info className="mt-0.5 h-5 w-5 shrink-0" />Tap an employee to edit. Only active employees can access the shop.</p>
+        <p className="flex items-start gap-2 px-1 text-[15px] text-pt-muted"><Info className="mt-0.5 h-5 w-5 shrink-0" />Tap an employee to edit. Only active employees can access the shop.</p>
       </div>
     </div>
   );
@@ -198,7 +198,7 @@ export default function EmployeeManagementPage() {
 
 const TONES = ['#035C6C', '#0788C9', '#609138', '#B45A00'];
 const ROLE_STYLE = {
-  technician: { icon: Wrench, cls: 'bg-[#E5F3F5] text-[#035C6C]' },
+  technician: { icon: Wrench, cls: 'bg-pt-tint text-pt-primary' },
   staff: { icon: UserCog, cls: 'bg-[#E3F1FB] text-[#0B5A8A]' },
   pickup: { icon: Truck, cls: 'bg-[#FFF1E0] text-[#B45A00]' },
 };
@@ -209,21 +209,21 @@ function EmployeeCard({ employee, tone, kind }) {
   const rs = ROLE_STYLE[kind];
   const RoleIcon = rs.icon;
   return (
-    <div className="flex items-center gap-4 rounded-[22px] border border-[#E5E7EB] bg-white p-4 shadow-sm">
+    <div className="flex items-center gap-4 rounded-[22px] border border-pt-line bg-white p-4 shadow-sm">
       <Link href={`/shop-home/employee/team/view/?id=${encodeURIComponent(employee.id)}`} className={cx('flex min-w-0 flex-1 items-center gap-4', FOCUS_RING)}>
         <Avatar name={employee.name} url={employee.avatarUrl} active={employee.active} tone={tone} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[19px] font-extrabold text-[#111111]">{employee.name}</span>
+          <span className="block truncate text-pt-section font-semibold text-pt-ink">{employee.name}</span>
           <span className="mt-1 flex min-w-0 items-center gap-2.5">
             <span className={cx('inline-flex min-w-0 max-w-[60%] items-center gap-1.5 truncate rounded-full px-3 py-1 text-[15px] font-bold', rs.cls)}><RoleIcon className="h-4 w-4 shrink-0" /><span className="truncate">{employee.roleLabel}</span></span>
-            <span className="truncate text-[15px] text-[#6B7280]">{employee.phone}</span>
+            <span className="truncate text-[15px] text-pt-muted">{employee.phone}</span>
           </span>
         </span>
       </Link>
-      {employee.phone ? <a href={`tel:${employee.phone}`} aria-label={`Call ${employee.name}`} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]"><Phone className="h-6 w-6" /></a> : null}
+      {employee.phone ? <a href={`tel:${employee.phone}`} aria-label={`Call ${employee.name}`} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-primary"><Phone className="h-6 w-6" /></a> : null}
       <span className="flex w-[72px] shrink-0 flex-col items-center gap-1.5" title="Status changes are made in the Partner App.">
-        <span aria-hidden="true" className={cx('flex h-6 w-12 items-center rounded-full p-0.5', employee.active ? 'justify-end bg-[#9FD3DB]' : 'justify-start bg-[#D0D5DD]')}><span className={cx('h-7 w-7 rounded-full shadow', employee.active ? 'bg-[#035C6C]' : 'bg-white')} /></span>
-        <span className={cx('text-[15px] font-bold', employee.active ? 'text-[#609138]' : 'text-[#98A2B3]')}>{employee.active ? 'Active' : 'Inactive'}</span>
+        <span aria-hidden="true" className={cx('flex h-6 w-12 items-center rounded-full p-0.5', employee.active ? 'justify-end bg-[#9FD3DB]' : 'justify-start bg-pt-line')}><span className={cx('h-7 w-7 rounded-full shadow', employee.active ? 'bg-pt-primary' : 'bg-white')} /></span>
+        <span className={cx('text-[15px] font-bold', employee.active ? 'text-[#609138]' : 'text-pt-muted')}>{employee.active ? 'Active' : 'Inactive'}</span>
       </span>
     </div>
   );

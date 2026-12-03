@@ -10,13 +10,30 @@ import { useRouter, useSearchParams } from '@/lib/portalNavigation';
 import { ArrowLeft, Circle, CircleCheck, Loader2, Smartphone, XCircle } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
+import { Button, Card, IconButton, SectionHeader } from '@/components/shop-dashboard/pt';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import { TICKET_BASE } from '@/lib/api';
 import { shopRequest } from '@/lib/shopApi';
 import { fetchTicket } from '@/lib/shopDashboard';
 import { priceItemsFromTicket } from '@/lib/invoice';
 import { bookingRef } from '@/lib/orderStages';
-import { resolveMediaUrl } from '@/lib/deviceImage';
+import { enrichWithCatalog, getDeviceImage, resolveMediaUrl } from '@/lib/deviceImage';
+
+/** Device photo: the ticket's own image, else the catalogue model image, else the category art. */
+function useDeviceImage(ticket) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    if (!ticket) return undefined;
+    let live = true;
+    setSrc(resolveMediaUrl(ticket.deviceImageUrl) || '');
+    enrichWithCatalog([ticket])
+      .then(([t]) => { if (live) setSrc(resolveMediaUrl(t?.deviceImageUrl) || getDeviceImage(t || ticket) || ''); })
+      .catch(() => { if (live) setSrc(getDeviceImage(ticket) || ''); });
+    return () => { live = false; };
+  }, [ticket]);
+  return src;
+}
+
 import { notifyError, notifySuccess } from '@/lib/toast';
 
 const REASONS = ['Price Correction', 'Customer Discount', 'Spare Part Price Change', 'Service Cancelled', 'Other'];
@@ -31,8 +48,6 @@ const identityOf = (m) => {
   return '';
 };
 const parseJson = (v, fb) => { try { return v ? JSON.parse(v) : fb; } catch { return fb; } };
-const CARD = 'rounded-2xl border border-[#E5E7EB] bg-white p-4';
-const H = ({ children }) => <h2 className="mb-2 mt-5 text-[15px] font-extrabold text-[#111111]">{children}</h2>;
 
 export default function PriceRevisedPage() {
   const q = useSearchParams();
@@ -41,6 +56,7 @@ export default function PriceRevisedPage() {
   const ticketId = q.get('ticket');
   const back = `/shop-home/services/bookings/view/details/?id=${encodeURIComponent(id || '')}`;
   const [ticket, setTicket] = useState(null);
+  const deviceImg = useDeviceImage(ticket);
   const [error, setError] = useState('');
   const [prices, setPrices] = useState({});
   const [cancelled, setCancelled] = useState({});
@@ -107,97 +123,117 @@ export default function PriceRevisedPage() {
   }
 
   const device = String(ticket?.deviceDisplayName || ticket?.modelName || 'Device').split(' (')[0];
-  const img = resolveMediaUrl(ticket?.deviceImageUrl);
+  const img = deviceImg;
 
   return (
-    <div className="-mx-4 -my-5 min-h-[calc(100vh-4rem)] bg-[#F3F4F6] pb-28 sm:-mx-6 sm:-my-6">
-      <div className="flex items-center border-b border-[#E5E7EB] bg-white px-4 py-2.5">
-        <button type="button" onClick={() => router.push(back)} aria-label="Back" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3F4F6]"><ArrowLeft className="h-[18px] w-[18px]" /></button>
-        <div className="flex-1 text-center">
-          <h1 className="text-[17px] font-extrabold text-[#111111]">Price Revised</h1>
-          <p className="text-[11.5px] text-[#6B7280]">Modify existing repair charges{ticket ? ` · #${bookingRef(ticket)}` : ''}</p>
+    <div className="min-h-full bg-pt-page">
+      <div className="mx-auto w-full max-w-[1120px] px-4 pb-6 pt-5 lg:px-8">
+        <div className="mb-4 flex items-start gap-3">
+          <IconButton icon={ArrowLeft} label="Back" onClick={() => router.push(back)} />
+          <div className="min-w-0">
+            <h1 className="text-pt-title text-pt-ink">Price Revised</h1>
+            <p className="text-pt-body text-pt-muted">Modify existing repair charges{ticket ? ` · #${bookingRef(ticket)}` : ''}</p>
+          </div>
         </div>
-        <span className="w-9" />
-      </div>
 
-      <div className="mx-auto max-w-[720px] px-4 pt-3">
         {error ? <ErrorBanner message={error} onRetry={ticketId ? load : undefined} /> : !ticket ? (
-          <div className="flex items-center justify-center gap-2 py-16 text-sm text-[#6B7280]"><Loader2 className="h-4 w-4 animate-spin" />Loading…</div>
+          <div className="flex items-center justify-center gap-2 py-16 text-pt-body text-pt-muted"><Loader2 className="h-4 w-4 animate-spin" />Loading…</div>
         ) : (
           <>
             {locked ? <div className="mb-3"><ErrorBanner message={`This booking is ${status.toLowerCase()} and its price can no longer be revised.`} /></div> : null}
-            <div className={cx(CARD, 'flex items-center gap-3')}>
-              <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl bg-[#F3F4F6]">
+            <Card className="mb-4 flex flex-wrap items-center gap-3 !p-4">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-pt-page">
                 {/* eslint-disable-next-line @next/next/no-img-element -- device image */}
-                {img ? <img src={img} alt="" className="h-[88%] w-[88%] object-contain" /> : <Smartphone className="h-6 w-6 text-[#6B7280]" />}
+                {img ? <img src={img} alt="" className="h-[88%] w-[88%] object-contain" /> : <Smartphone className="h-5 w-5 text-pt-muted" aria-hidden="true" />}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-extrabold text-[#111111]">{device}</p>
-                <p className="text-[12px] text-[#6B7280]">Status: {status || '—'} (unchanged)</p>
+                <p className="truncate text-pt-card text-pt-ink">{device}</p>
+                <p className="text-pt-meta text-pt-muted">Status: {status || '—'} (unchanged)</p>
               </div>
-              <div className="text-right"><p className="text-[11px] text-[#6B7280]">Current estimate</p><p className="text-[18px] font-extrabold text-[#035C6C]">{inr(current)}</p></div>
-            </div>
-
-            <H>Existing Services</H>
-            <div className="space-y-3">
-              {rows.map((r) => (
-                <div key={r.i} className={CARD}>
-                  <div className="flex items-center justify-between gap-2">
-                    <p className={cx('text-[15px] font-extrabold', r.isCancelled ? 'text-[#9CA3AF] line-through' : 'text-[#111111]')}>{itemLabel(r.m) || 'Service'}</p>
-                    <button type="button" disabled={locked} onClick={() => toggleCancel(r.i)} className={cx('inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[12px] font-bold', r.isCancelled ? 'border-[#D1D5DB] text-[#475467]' : 'border-[#FECACA] text-[#DC2626]')}>
-                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" />{r.isCancelled ? 'Undo' : 'Cancel Service'}
-                    </button>
-                  </div>
-                  <div className="mt-2 grid grid-cols-3 items-end gap-3 text-[12.5px]">
-                    <div><p className="text-[#6B7280]">Old Price</p><p className="font-extrabold text-[#111111]">{inr(r.old)}</p></div>
-                    <label className="block"><span className="text-[#6B7280]">New Price</span>
-                      <span className="relative mt-0.5 block"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]">₹</span>
-                        <input inputMode="numeric" disabled={r.isCancelled || locked} placeholder="New price" value={r.raw} onChange={(e) => setPrices((p) => ({ ...p, [r.i]: e.target.value.replace(/[^\d.]/g, '') }))} className={cx('h-10 w-full rounded-xl border bg-white pl-7 pr-2 text-[13px] outline-none focus:border-[#035C6C]', r.valid ? 'border-[#E5E7EB]' : 'border-[#FECACA]')} />
-                      </span>
-                    </label>
-                    <div className="text-right"><p className="text-[#6B7280]">Difference</p><p className={cx('font-extrabold', r.diff > 0 ? 'text-[#B45309]' : r.diff < 0 ? 'text-[#047857]' : 'text-[#111111]')}>{r.diff > 0 ? '+' : r.diff < 0 ? '−' : ''}{inr(Math.abs(r.diff))}</p></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <H>Reason for Revision <span className="text-[#DC2626]">*</span></H>
-            <div className={CARD}>
-              <div className="flex flex-wrap gap-2">
-                {REASONS.map((x) => (
-                  <button key={x} type="button" disabled={locked} onClick={() => setReason(x)} className={cx('rounded-full border px-4 py-2 text-[13px] font-bold', reason === x ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#E5E7EB] text-[#111111]')}>{x}</button>
-                ))}
+              <div className="rounded-lg border border-pt-line bg-pt-page px-4 py-2 text-right">
+                <p className="text-pt-meta text-pt-muted">Current Estimate</p>
+                <p className="text-pt-sub text-pt-primary">{inr(current)}</p>
               </div>
-              {reason === 'Other' ? <input className="mt-3 h-11 w-full rounded-xl border border-[#E5E7EB] px-3 text-sm outline-none focus:border-[#035C6C]" maxLength={200} placeholder="Note (required)" value={notes} onChange={(e) => setNotes(e.target.value)} /> : null}
+            </Card>
+
+            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+              <div className="min-w-0 space-y-4">
+                <Card>
+                  <SectionHeader title="Existing Services" hint={rows.length ? `${rows.length}` : undefined} />
+                  {rows.length ? (
+                    <div className="overflow-hidden rounded-lg border border-pt-line">
+                      <div className="hidden grid-cols-[minmax(0,1fr)_96px_132px_96px_128px] items-center gap-3 bg-pt-page px-3 py-2 text-pt-meta font-medium text-pt-muted md:grid">
+                        <span>Service</span><span className="text-right">Old Price</span><span>New Price</span><span className="text-right">Difference</span><span />
+                      </div>
+                      {rows.map((r) => (
+                        <div key={r.i} className="grid grid-cols-3 items-center gap-x-3 gap-y-2 border-t border-pt-line px-3 py-2.5 first:border-t-0 md:grid-cols-[minmax(0,1fr)_96px_132px_96px_128px] md:first:border-t">
+                          <p className={cx('col-span-2 min-w-0 truncate text-pt-body font-medium md:col-span-1', r.isCancelled ? 'text-[#94A3B8] line-through' : 'text-pt-ink')}>{itemLabel(r.m) || 'Service'}</p>
+                          <div className="order-last text-right md:order-none">
+                            <p className="text-pt-meta text-pt-muted md:hidden">Old</p>
+                            <p className="text-pt-body text-pt-ink">{inr(r.old)}</p>
+                          </div>
+                          <label className="order-last block md:order-none">
+                            <span className="text-pt-meta text-pt-muted md:sr-only">New Price</span>
+                            <span className="relative block"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-pt-body text-pt-muted">₹</span>
+                              <input inputMode="numeric" disabled={r.isCancelled || locked} placeholder="New price" aria-label={`New price for ${itemLabel(r.m) || 'service'}`} value={r.raw} onChange={(e) => setPrices((p) => ({ ...p, [r.i]: e.target.value.replace(/[^\d.]/g, '') }))} className={cx('h-10 w-full rounded-lg border bg-white pl-7 pr-2 text-pt-body outline-none focus:border-pt-primary focus:ring-2 focus:ring-pt-primary/15 disabled:bg-pt-page', r.valid ? 'border-pt-line' : 'border-pt-error')} />
+                            </span>
+                          </label>
+                          <div className="order-last text-right md:order-none">
+                            <p className="text-pt-meta text-pt-muted md:hidden">Difference</p>
+                            <p className={cx('text-pt-body font-medium', r.diff > 0 ? 'text-pt-warning' : r.diff < 0 ? 'text-pt-success' : 'text-pt-ink')}>{r.diff > 0 ? '+' : r.diff < 0 ? '−' : ''}{inr(Math.abs(r.diff))}</p>
+                          </div>
+                          <div className="row-start-1 text-right md:row-auto">
+                            <button type="button" disabled={locked} onClick={() => toggleCancel(r.i)} className={cx('inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 text-pt-meta font-medium transition disabled:opacity-50', r.isCancelled ? 'border-pt-line text-pt-muted hover:bg-pt-page' : 'border-[#F5C2C2] text-pt-error hover:bg-pt-error-bg')}>
+                              <XCircle className="h-4 w-4" aria-hidden="true" />{r.isCancelled ? 'Undo' : 'Cancel Service'}
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : <p className="rounded-lg border border-dashed border-pt-line px-3 py-3 text-center text-pt-meta text-pt-muted">No services on this booking.</p>}
+                </Card>
+
+                <Card>
+                  <SectionHeader title={<>Reason for Revision <span className="text-pt-error">*</span></>} />
+                  <div className="flex flex-wrap gap-2">
+                    {REASONS.map((x) => (
+                      <button key={x} type="button" disabled={locked} aria-pressed={reason === x} onClick={() => setReason(x)} className={cx('h-9 rounded-lg border px-3 text-pt-label transition', reason === x ? 'border-pt-primary bg-pt-tint font-semibold text-pt-primary' : 'border-pt-line bg-white text-pt-ink hover:border-pt-primary/50')}>{x}</button>
+                    ))}
+                  </div>
+                  {reason === 'Other' ? <input className="mt-3 h-11 w-full rounded-lg border border-pt-line px-3 text-pt-body outline-none focus:border-pt-primary focus:ring-2 focus:ring-pt-primary/15" maxLength={200} placeholder="Note (required)" value={notes} onChange={(e) => setNotes(e.target.value)} /> : null}
+                </Card>
+              </div>
+
+              <div className="min-w-0 space-y-4">
+                <Card>
+                  <SectionHeader title="Price Summary" />
+                  <div className="space-y-2 text-pt-body">
+                    <p className="flex justify-between"><span className="text-pt-muted">Previous Total</span><span className="font-medium text-pt-ink">{inr(current)}</span></p>
+                    <p className="flex justify-between"><span className="text-pt-muted">Adjustment</span><span className={cx('font-medium', adjustment > 0 ? 'text-pt-warning' : adjustment < 0 ? 'text-pt-success' : 'text-pt-ink')}>{adjustment > 0 ? '+' : adjustment < 0 ? '−' : ''}{inr(Math.abs(adjustment))}</span></p>
+                  </div>
+                  <p className="mt-3 flex items-center justify-between rounded-lg bg-pt-tint px-3 py-2.5"><span className="text-pt-body font-semibold text-pt-ink">Proposed Revised Total</span><span className="text-pt-sub text-pt-primary">{inr(proposed)}</span></p>
+                </Card>
+
+                <Card>
+                  <SectionHeader title={<>Customer Approval <span className="text-pt-error">*</span></>} />
+                  <button type="button" disabled={locked} aria-pressed={approved} onClick={() => setApproved((x) => !x)} className={cx('flex w-full items-start gap-2.5 rounded-lg border p-3 text-left transition', approved ? 'border-pt-primary bg-pt-tint' : 'border-pt-line hover:border-pt-primary/50')}>
+                    {approved ? <CircleCheck className="h-5 w-5 shrink-0 text-pt-primary" aria-hidden="true" /> : <Circle className="h-5 w-5 shrink-0 text-[#CBD5E1]" aria-hidden="true" />}
+                    <span><span className="block text-pt-body font-medium text-pt-ink">Customer approved at the counter</span><span className="block text-pt-meta text-pt-muted">Required — confirm the customer approved the revised price.</span></span>
+                  </button>
+                </Card>
+              </div>
             </div>
 
-            <H>Price Summary</H>
-            <div className={cx(CARD, 'space-y-1.5 text-[14px]')}>
-              <p className="flex justify-between"><span className="text-[#6B7280]">Previous Total</span><b>{inr(current)}</b></p>
-              <p className="flex justify-between"><span className="text-[#6B7280]">Adjustment</span><b>{adjustment > 0 ? '+' : adjustment < 0 ? '−' : ''}{inr(Math.abs(adjustment))}</b></p>
-              <p className="flex justify-between border-t border-[#E5E7EB] pt-2"><b className="text-[15px]">Proposed Revised Total</b><b className="text-[18px] text-[#035C6C]">{inr(proposed)}</b></p>
+            <div className="sticky bottom-0 z-30 -mx-4 mt-4 border-t border-pt-line bg-white px-4 py-3 shadow-[0_-4px_12px_rgba(15,23,42,0.04)] lg:mx-0 lg:rounded-xl lg:border">
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <span className="mr-auto w-full text-pt-meta text-pt-muted sm:w-auto">{hint || 'Change a price or cancel a service.'}</span>
+                <Button variant="outline" onClick={() => router.push(back)} className="flex-1 sm:flex-none">Cancel</Button>
+                <Button onClick={submit} loading={saving} disabled={!canSubmit} className="flex-1 sm:flex-none">Submit Revision</Button>
+              </div>
             </div>
-
-            <H>Customer Approval <span className="text-[#DC2626]">*</span></H>
-            <button type="button" disabled={locked} onClick={() => setApproved((x) => !x)} className={cx(CARD, 'flex w-full items-start gap-3 text-left', approved && 'border-[#C7E6EA] bg-[#E5F3F5]')}>
-              {approved ? <CircleCheck className="h-5 w-5 shrink-0 text-[#035C6C]" /> : <Circle className="h-5 w-5 shrink-0 text-[#D1D5DB]" />}
-              <span><span className="block text-[14px] font-bold text-[#111111]">Customer approved at the counter</span><span className="block text-[12.5px] text-[#6B7280]">Required — confirm the customer approved the revised price.</span></span>
-            </button>
           </>
         )}
       </div>
-
-      {ticket ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E7EB] bg-white px-4 py-3 lg:sticky lg:mx-auto lg:mt-4 lg:max-w-[720px] lg:rounded-2xl lg:border">
-          <div className="mx-auto flex max-w-[720px] gap-3">
-            <button type="button" onClick={() => router.push(back)} className="h-12 flex-1 rounded-2xl border border-[#E5E7EB] text-[15px] font-extrabold text-[#111111]">Cancel</button>
-            <button type="button" onClick={submit} disabled={!canSubmit} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#035C6C] text-[15px] font-extrabold text-white disabled:opacity-50">
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Submit Revision
-            </button>
-          </div>
-          <p className="mt-1.5 text-center text-[12px] text-[#6B7280]">{hint || 'Change a price or cancel a service.'}</p>
-        </div>
-      ) : null}
     </div>
   );
 }

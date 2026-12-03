@@ -138,7 +138,7 @@ export default function DashboardShell({ children }) {
 
   // Every dashboard page: pure white page, neutral grey (#F8F8F8 / #F3F3F3) cards.
   return (
-    <div className="flex min-h-screen bg-white">
+    <div className="flex min-h-screen bg-pt-page">
       <Sidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} shopOwner={shopOwner} badges={badges} />
 
       <div className="flex min-w-0 flex-1 flex-col">

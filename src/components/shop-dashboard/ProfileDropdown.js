@@ -154,14 +154,14 @@ export default function ProfileDropdown({ shopOwner, compact = false, menuSide =
         aria-label={`${displayName}${shopOwner?.shopName ? `, ${shopOwner.shopName}` : ''} — account menu`}
         title={displayName}
         className={cx(
-          'flex items-center gap-2 rounded-xl border border-transparent transition hover:border-[#ECECEC] hover:bg-[#F8F8F8]',
+          'flex items-center gap-2 rounded-xl border border-transparent transition hover:border-pt-line hover:bg-white',
           compact ? 'justify-center p-1' : 'py-1 pl-1 pr-2',
           FOCUS_RING,
         )}
       >
         <span
           className={cx(
-            'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#035C6C] text-sm font-bold text-white',
+            'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-pt-primary text-sm font-bold text-white',
             compact ? 'h-10 w-10' : 'h-10 w-10 sm:h-11 sm:w-11',
           )}
         >
@@ -175,8 +175,8 @@ export default function ProfileDropdown({ shopOwner, compact = false, menuSide =
         {!compact ? (
           <>
             <span className="hidden text-left sm:block">
-              <span className="block max-w-[9rem] truncate text-sm font-bold text-[#111111]">{displayName}</span>
-              <span className="block max-w-[9rem] truncate text-xs text-[#666666]">{subtitle}</span>
+              <span className="block max-w-[9rem] truncate text-sm font-bold text-pt-ink">{displayName}</span>
+              <span className="block max-w-[9rem] truncate text-xs text-pt-muted">{subtitle}</span>
             </span>
           </>
         ) : null}
@@ -188,7 +188,7 @@ export default function ProfileDropdown({ shopOwner, compact = false, menuSide =
           aria-expanded={open}
           aria-haspopup="menu"
           aria-label="Account menu"
-          className={cx('ml-0.5 inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#666666] transition hover:bg-[#F8F8F8]', FOCUS_RING)}
+          className={cx('ml-0.5 inline-flex h-8 w-8 items-center justify-center rounded-lg text-pt-muted transition hover:bg-pt-page', FOCUS_RING)}
         >
           <ChevronDown className={cx('h-4 w-4 shrink-0 transition-transform', open && 'rotate-180')} aria-hidden="true" />
         </button>
@@ -198,13 +198,13 @@ export default function ProfileDropdown({ shopOwner, compact = false, menuSide =
         <div
           role="menu"
           className={cx(
-            'absolute z-50 max-h-[calc(100dvh-5rem)] w-64 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-[#ECECEC] bg-[#F8F8F8] shadow-[0_1px_3px_rgba(16,24,40,0.08),0_12px_28px_rgba(16,24,40,0.08)]',
+            'absolute z-50 max-h-[calc(100dvh-5rem)] w-64 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-pt-line bg-white shadow-[0_1px_3px_rgba(16,24,40,0.08),0_12px_28px_rgba(16,24,40,0.08)]',
             menuSide === 'up' ? 'bottom-[calc(100%+0.5rem)]' : 'top-[calc(100%+0.5rem)]',
             menuAlign === 'left' ? 'left-0' : 'right-0',
           )}
         >
-          <div className="flex items-center gap-3 border-b border-[#ECECEC] bg-[#F8F8F8] px-4 py-3">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#035C6C] text-sm font-bold text-white">
+          <div className="flex items-center gap-3 border-b border-pt-line bg-white px-4 py-3">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-pt-primary text-sm font-bold text-white">
               {avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
@@ -213,8 +213,8 @@ export default function ProfileDropdown({ shopOwner, compact = false, menuSide =
               )}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-[#111111]">{displayName}</p>
-              <p className="truncate text-xs text-[#666666]">{subtitle}</p>
+              <p className="truncate text-sm font-bold text-pt-ink">{displayName}</p>
+              <p className="truncate text-xs text-pt-muted">{subtitle}</p>
             </div>
           </div>
 
@@ -228,9 +228,9 @@ export default function ProfileDropdown({ shopOwner, compact = false, menuSide =
                     setOpen(false);
                     setSwitcherOpen(true);
                   }}
-                  className={cx('flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:bg-[#F8F8F8]', FOCUS_RING)}
+                  className={cx('flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:bg-pt-page', FOCUS_RING)}
                 >
-                  <ArrowLeftRight className="h-4 w-4 text-[#666666]" aria-hidden="true" />
+                  <ArrowLeftRight className="h-4 w-4 text-pt-muted" aria-hidden="true" />
                   Switch Account
                 </button>
               </li>
@@ -245,9 +245,9 @@ export default function ProfileDropdown({ shopOwner, compact = false, menuSide =
                     setOpen(false);
                     setOwnerLoginOpen(true);
                   }}
-                  className={cx('flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:bg-[#F8F8F8]', FOCUS_RING)}
+                  className={cx('flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:bg-pt-page', FOCUS_RING)}
                 >
-                  <ArrowLeftRight className="h-4 w-4 text-[#666666]" aria-hidden="true" />
+                  <ArrowLeftRight className="h-4 w-4 text-pt-muted" aria-hidden="true" />
                   Owner Login
                 </button>
               </li>
@@ -259,18 +259,18 @@ export default function ProfileDropdown({ shopOwner, compact = false, menuSide =
                   role="menuitem"
                   onClick={() => setOpen(false)}
                   className={cx(
-                    'flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:bg-[#F8F8F8]',
+                    'flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:bg-pt-page',
                     FOCUS_RING,
                   )}
                 >
-                  <Icon className="h-4 w-4 text-[#666666]" aria-hidden="true" />
+                  <Icon className="h-4 w-4 text-pt-muted" aria-hidden="true" />
                   {label}
                 </Link>
               </li>
             ))}
           </ul>
 
-          <div className="border-t border-[#ECECEC] py-1.5">
+          <div className="border-t border-pt-line py-1.5">
             <button
               type="button"
               role="menuitem"

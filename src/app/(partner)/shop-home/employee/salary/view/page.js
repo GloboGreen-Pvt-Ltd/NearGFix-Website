@@ -23,7 +23,7 @@ import { MONTHS } from '@/components/shop-dashboard/MonthSwitcher';
 import { fetchTechnician, fetchTechnicianPayslips } from '@/lib/shopDashboard';
 
 const DARK = '#035C6C';
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2';
 const num = (v) => Number(String(v ?? '').replace(/[^\d.-]/g, '')) || 0;
 const money = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 const fmtDate = (v) => {
@@ -35,13 +35,13 @@ const payout = (p) => (p ? num(p.netSalary) + num(p.netWage) : 0);
 
 function Stat({ icon: Icon, value, label, sub }) {
   return (
-    <div className="min-w-0 rounded-[20px] border border-[#ECECEC] bg-white p-4 shadow-[0_2px_10px_rgba(16,24,40,0.04)]">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E5F3F5]" style={{ color: DARK }}>
+    <div className="min-w-0 rounded-xl border border-pt-line bg-white p-4 shadow-[0_2px_10px_rgba(16,24,40,0.04)]">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-pt-tint" style={{ color: DARK }}>
         <Icon className="h-6 w-6" aria-hidden="true" />
       </span>
-      <p className="mt-3 break-words text-[22px] font-extrabold text-[#111111]">{value}</p>
-      <p className="text-[14.5px] font-bold text-[#111111]">{label}</p>
-      <p className="text-[12.5px] text-[#98A2B3]">{sub}</p>
+      <p className="mt-3 break-words text-pt-title font-semibold text-pt-ink">{value}</p>
+      <p className="text-[14.5px] font-bold text-pt-ink">{label}</p>
+      <p className="text-[12.5px] text-pt-muted">{sub}</p>
     </div>
   );
 }
@@ -93,29 +93,29 @@ export default function EmployeeSalaryPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[900px] flex-col gap-5">
-      <div className="relative flex items-center justify-center border-b border-[#ECECEC] pb-4">
+      <div className="relative flex items-center justify-center border-b border-pt-line pb-4">
         <button
           type="button"
           onClick={() => router.back()}
           aria-label="Back"
-          className={cx('absolute left-0 flex h-11 w-11 items-center justify-center rounded-full bg-[#E5F3F5] text-[#111111] transition hover:bg-[#E5F3F5]', FOCUS_RING)}
+          className={cx('absolute left-0 flex h-11 w-11 items-center justify-center rounded-full bg-pt-tint text-pt-ink transition hover:bg-pt-tint', FOCUS_RING)}
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
         <div className="min-w-0 px-12 text-center">
-          <h1 className="text-[20px] font-extrabold text-[#111111]">Salary Report</h1>
-          {name ? <p className="break-words text-[12.5px] font-semibold text-[#666666]">{name}</p> : null}
+          <h1 className="text-pt-section font-semibold text-pt-ink">Salary Report</h1>
+          {name ? <p className="break-words text-[12.5px] font-semibold text-pt-muted">{name}</p> : null}
         </div>
       </div>
 
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-[#ECECEC] bg-white p-5 shadow-[0_4px_14px_rgba(16,24,40,0.06)]">
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-pt-line bg-white p-5 shadow-[0_4px_14px_rgba(16,24,40,0.06)]">
         <div className="flex items-center gap-4">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E5F3F5]" style={{ color: DARK }}>
+          <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-pt-tint" style={{ color: DARK }}>
             <CalendarDays className="h-7 w-7" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-[14px] text-[#667085]">Financial Year</p>
-            <p className="text-[26px] font-extrabold leading-tight text-[#111111]">
+            <p className="text-[14px] text-pt-muted">Financial Year</p>
+            <p className="text-pt-title font-semibold leading-tight text-pt-ink">
               {year}-{String(year + 1).slice(-2)}
             </p>
           </div>
@@ -124,7 +124,7 @@ export default function EmployeeSalaryPage() {
           <button type="button" onClick={() => setYear((y) => y - 1)} aria-label="Previous year" className="rounded-full p-1 hover:bg-white/15">
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
-          <span className="px-2 text-[16px] font-bold">{year}</span>
+          <span className="px-2 text-pt-sub font-bold">{year}</span>
           <span className="h-4 w-px bg-white/30" aria-hidden="true" />
           <button type="button" onClick={() => setYear((y) => y + 1)} aria-label="Next year" className="rounded-full p-1 hover:bg-white/15">
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -138,45 +138,45 @@ export default function EmployeeSalaryPage() {
         <Stat icon={TrendingUp} value={loading ? '…' : money(paidMonths ? totalEarned / paidMonths : 0)} label="Avg / Month" sub="Avg payout" />
       </div>
 
-      {error ? <p className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13.5px] font-semibold text-[#B42318]">{error}</p> : null}
+      {error ? <p className="rounded-xl border border-[#FECACA] bg-pt-error-bg px-4 py-3 text-[13.5px] font-semibold text-pt-error">{error}</p> : null}
 
       <section>
-        <h2 className="mb-3 text-[18px] font-extrabold text-[#111111]">Monthly Payslips</h2>
+        <h2 className="mb-3 text-pt-section font-semibold text-pt-ink">Monthly Payslips</h2>
         <ul className="space-y-2.5">
           {months.map(({ m, slip }) => {
             const amount = payout(slip);
             const paid = amount > 0;
             const expanded = open === m;
             return (
-              <li key={m} className="overflow-hidden rounded-[20px] border border-[#ECECEC] bg-white shadow-[0_2px_10px_rgba(16,24,40,0.04)]">
+              <li key={m} className="overflow-hidden rounded-xl border border-pt-line bg-white shadow-[0_2px_10px_rgba(16,24,40,0.04)]">
                 <button
                   type="button"
                   onClick={() => setOpen(expanded ? null : m)}
                   aria-expanded={expanded}
                   className={cx('flex w-full items-center gap-3 px-4 py-4 text-left sm:gap-4', FOCUS_RING)}
                 >
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[16px] font-extrabold" style={{ color: DARK }}>
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-sub font-semibold" style={{ color: DARK }}>
                     {String(m).padStart(2, '0')}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[17px] font-extrabold text-[#111111]">
-                      {MONTHS[m - 1]} <span className="text-[14px] font-semibold text-[#98A2B3]">{year}</span>
+                    <span className="block text-pt-sub font-semibold text-pt-ink">
+                      {MONTHS[m - 1]} <span className="text-[14px] font-semibold text-pt-muted">{year}</span>
                     </span>
-                    <span className="mt-0.5 flex items-center gap-1.5 text-[13.5px] text-[#667085]">
+                    <span className="mt-0.5 flex items-center gap-1.5 text-[13.5px] text-pt-muted">
                       <CalendarDays className="h-4 w-4" aria-hidden="true" />
                       {loading ? '…' : Number(slip?.presentDays) || 0} Days
                     </span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1.5">
-                    <span className={cx('rounded-full border px-3 py-0.5 text-[12.5px] font-bold', paid ? 'border-[#C7E6EA] bg-[#E5F3F5] text-[#024A57]' : 'border-[#FCD34D] bg-[#FFFBEB] text-[#B45309]')}>
+                    <span className={cx('rounded-full border px-3 py-0.5 text-[12.5px] font-bold', paid ? 'border-[#C7E6EA] bg-pt-tint text-pt-primary-hover' : 'border-[#FCD34D] bg-[#FFFBEB] text-[#B45309]')}>
                       {paid ? 'Paid' : 'Unpaid'}
                     </span>
-                    <span className="text-[16px] font-extrabold text-[#667085]">{money(amount)}</span>
+                    <span className="text-pt-sub font-semibold text-pt-muted">{money(amount)}</span>
                   </span>
-                  <ChevronDown className={cx('h-5 w-5 shrink-0 text-[#667085] transition', expanded && 'rotate-180')} aria-hidden="true" />
+                  <ChevronDown className={cx('h-5 w-5 shrink-0 text-pt-muted transition', expanded && 'rotate-180')} aria-hidden="true" />
                 </button>
                 {expanded ? (
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[#ECECEC] bg-[#F8F8F8] px-4 py-3 sm:gap-x-6 sm:px-5 text-[13.5px] sm:grid-cols-3">
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-pt-line bg-pt-page px-4 py-3 sm:gap-x-6 sm:px-5 text-[13.5px] sm:grid-cols-3">
                     {slip ? (
                       [
                         ['Period', `${fmtDate(slip.periodStart)} – ${fmtDate(slip.periodEnd)}`],
@@ -187,12 +187,12 @@ export default function EmployeeSalaryPage() {
                         ['Net payout', money(amount)],
                       ].map(([k, v]) => (
                         <p key={k} className="min-w-0 break-words">
-                          <span className="block text-[11.5px] font-bold uppercase tracking-wide text-[#98A2B3]">{k}</span>
-                          <span className="font-bold text-[#111111]">{v}</span>
+                          <span className="block text-[11.5px] font-bold uppercase tracking-wide text-pt-muted">{k}</span>
+                          <span className="font-bold text-pt-ink">{v}</span>
                         </p>
                       ))
                     ) : (
-                      <p className="col-span-full text-[#667085]">No payslip for this month yet.</p>
+                      <p className="col-span-full text-pt-muted">No payslip for this month yet.</p>
                     )}
                   </div>
                 ) : null}

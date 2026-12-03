@@ -69,8 +69,8 @@ import {
 import { resolveMediaUrl } from '@/lib/deviceImage';
 
 const DASH = '—';
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] focus-visible:ring-offset-2';
-const CARD = 'rounded-[22px] border border-[#ECECEC] bg-white';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2';
+const CARD = 'rounded-[22px] border border-pt-line bg-white';
 
 const daysInMonth = (d) => new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
 /** "09:30:00" / "09:30" / ISO -> "09:30". */
@@ -94,18 +94,18 @@ const humanize = (s) =>
     .join(' ');
 
 const STATUS_TONE = {
-  APPROVED: 'bg-[#E5F3F5] text-[#024A57]',
-  PAID: 'bg-[#E5F3F5] text-[#024A57]',
+  APPROVED: 'bg-pt-tint text-pt-primary-hover',
+  PAID: 'bg-pt-tint text-pt-primary-hover',
   PENDING: 'bg-[#FFF6E0] text-[#B54708]',
-  REJECTED: 'bg-[#FEF2F2] text-[#B42318]',
-  CANCELLED: 'bg-[#F3F3F3] text-[#667085]',
+  REJECTED: 'bg-pt-error-bg text-pt-error',
+  CANCELLED: 'bg-pt-page text-pt-muted',
 };
 
 function Avatar({ url, active }) {
   const [broken, setBroken] = useState(false);
   return (
     <span className="relative shrink-0">
-      <span className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-[#E5F3F5] text-[#035C6C]">
+      <span className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-pt-tint text-pt-primary">
         {url && !broken ? (
           // eslint-disable-next-line @next/next/no-img-element -- employee photo from the media service.
           <img src={url} alt="" onError={() => setBroken(true)} className="h-full w-full object-cover" />
@@ -113,21 +113,21 @@ function Avatar({ url, active }) {
           <User className="h-11 w-11" fill="currentColor" aria-hidden="true" />
         )}
       </span>
-      <span className={cx('absolute bottom-1.5 right-1.5 h-4 w-4 rounded-full border-[3px] border-white', active ? 'bg-[#035C6C]' : 'bg-[#98A2B3]')} aria-hidden="true" />
+      <span className={cx('absolute bottom-1.5 right-1.5 h-4 w-4 rounded-full border-[3px] border-white', active ? 'bg-pt-primary' : 'bg-pt-muted')} aria-hidden="true" />
     </span>
   );
 }
 
 function TimeCard({ icon: Icon, label, value, tone }) {
-  const t = tone === 'red' ? { chip: 'bg-[#FFF6DB] text-[#F5B000]', value: 'text-[#E53935]' } : { chip: 'bg-[#E5F3F5] text-[#035C6C]', value: 'text-[#035C6C]' };
+  const t = tone === 'red' ? { chip: 'bg-[#FFF6DB] text-[#F5B000]', value: 'text-[#E53935]' } : { chip: 'bg-pt-tint text-pt-primary', value: 'text-pt-primary' };
   return (
     <div className={cx(CARD, 'flex min-w-0 flex-col items-start gap-3 p-4 sm:flex-row sm:items-center sm:gap-4')}>
-      <span className={cx('flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl', t.chip)}>
+      <span className={cx('flex h-14 w-14 shrink-0 items-center justify-center rounded-xl', t.chip)}>
         <Icon className="h-7 w-7" aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <p className="text-[12.5px] font-bold uppercase tracking-[0.12em] text-[#667085]">{label}</p>
-        <p className={cx('text-[20px] font-extrabold leading-tight sm:text-[24px]', t.value)}>{value}</p>
+        <p className="text-[12.5px] font-bold uppercase tracking-[0.12em] text-pt-muted">{label}</p>
+        <p className={cx('text-pt-section font-semibold leading-tight sm:text-pt-title', t.value)}>{value}</p>
       </div>
     </div>
   );
@@ -136,13 +136,13 @@ function TimeCard({ icon: Icon, label, value, tone }) {
 function QuickTile({ icon: Icon, label, href, disabled, title }) {
   const inner = (
     <>
-      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]">
+      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-primary">
         <Icon className="h-6 w-6" aria-hidden="true" />
       </span>
-      <span className="text-[13.5px] font-bold leading-snug text-[#111111]">{label}</span>
+      <span className="text-[13.5px] font-bold leading-snug text-pt-ink">{label}</span>
     </>
   );
-  const cls = 'flex min-w-0 flex-col items-center gap-2.5 break-words rounded-[20px] border border-[#ECECEC] bg-white px-2 py-5 text-center transition';
+  const cls = 'flex min-w-0 flex-col items-center gap-2.5 break-words rounded-xl border border-pt-line bg-white px-2 py-5 text-center transition';
   if (disabled || !href) {
     return (
       <span title={title} className={cx(cls, 'cursor-not-allowed opacity-60')}>
@@ -151,20 +151,20 @@ function QuickTile({ icon: Icon, label, href, disabled, title }) {
     );
   }
   return (
-    <Link href={href} className={cx(cls, 'hover:border-[#035C6C] hover:shadow-sm', FOCUS_RING)}>
+    <Link href={href} className={cx(cls, 'hover:border-pt-primary hover:shadow-sm', FOCUS_RING)}>
       {inner}
     </Link>
   );
 }
 
 function StatTile({ icon: Icon, value, label, tone }) {
-  const bg = tone === 'yellow' ? 'bg-[#FFF8E1]' : 'bg-[#E5F3F5]';
-  const ic = tone === 'yellow' ? 'text-[#F5B000]' : 'text-[#035C6C]';
+  const bg = tone === 'yellow' ? 'bg-[#FFF8E1]' : 'bg-pt-tint';
+  const ic = tone === 'yellow' ? 'text-[#F5B000]' : 'text-pt-primary';
   return (
-    <div className={cx('rounded-2xl p-3.5', bg)}>
+    <div className={cx('rounded-xl p-3.5', bg)}>
       <Icon className={cx('h-5 w-5', ic)} aria-hidden="true" />
-      <p className="mt-2.5 text-[22px] font-extrabold leading-none text-[#111111]">{value}</p>
-      <p className="mt-1.5 text-[13px] text-[#667085]">{label}</p>
+      <p className="mt-2.5 text-pt-title font-semibold leading-none text-pt-ink">{value}</p>
+      <p className="mt-1.5 text-[13px] text-pt-muted">{label}</p>
     </div>
   );
 }
@@ -172,12 +172,12 @@ function StatTile({ icon: Icon, value, label, tone }) {
 function EmptyRow({ icon: Icon, title, text }) {
   return (
     <div className={cx(CARD, 'flex items-center gap-4 p-4')}>
-      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]">
+      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-primary">
         <Icon className="h-6 w-6" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1 text-center">
-        <p className="text-[16px] font-extrabold text-[#111111]">{title}</p>
-        <p className="text-[13.5px] text-[#667085]">{text}</p>
+        <p className="text-pt-sub font-semibold text-pt-ink">{title}</p>
+        <p className="text-[13.5px] text-pt-muted">{text}</p>
       </div>
     </div>
   );
@@ -186,12 +186,12 @@ function EmptyRow({ icon: Icon, title, text }) {
 function InfoCell({ icon: Icon, label, value }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E5F3F5] text-[#035C6C]">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-pt-tint text-pt-primary">
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <p className="text-[13px] text-[#667085]">{label}</p>
-        <p className="truncate text-[16px] font-bold text-[#111111]">{value || DASH}</p>
+        <p className="text-[13px] text-pt-muted">{label}</p>
+        <p className="truncate text-pt-sub font-bold text-pt-ink">{value || DASH}</p>
       </div>
     </div>
   );
@@ -286,17 +286,17 @@ export default function EmployeeDetailsPage() {
   return (
     <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-5">
       {/* Header */}
-      <div className="relative flex items-center justify-center border-b border-[#ECECEC] pb-4">
+      <div className="relative flex items-center justify-center border-b border-pt-line pb-4">
         <button
           type="button"
           onClick={() => router.back()}
           aria-label="Back"
-          className={cx('absolute left-0 flex h-11 w-11 items-center justify-center rounded-full bg-[#E5F3F5] text-[#111111] transition hover:bg-[#E5F3F5]', FOCUS_RING)}
+          className={cx('absolute left-0 flex h-11 w-11 items-center justify-center rounded-full bg-pt-tint text-pt-ink transition hover:bg-pt-tint', FOCUS_RING)}
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <h1 className="text-[20px] font-extrabold text-[#111111]">Employee Details</h1>
-        <span className="absolute right-0 flex h-11 w-11 items-center justify-center text-[#035C6C] opacity-60" title="More actions aren’t available yet" aria-hidden="true">
+        <h1 className="text-pt-section font-semibold text-pt-ink">Employee Details</h1>
+        <span className="absolute right-0 flex h-11 w-11 items-center justify-center text-pt-primary opacity-60" title="More actions aren’t available yet" aria-hidden="true">
           <MoreVertical className="h-5 w-5" />
         </span>
       </div>
@@ -305,12 +305,12 @@ export default function EmployeeDetailsPage() {
         <EmptyState icon={AlertTriangle} tone="muted" title="No employee selected" description="Open an employee from Team." />
       ) : loading ? (
         <div className="space-y-4">
-          <div className="h-36 animate-pulse rounded-[22px] bg-[#F3F3F3]" />
+          <div className="h-36 animate-pulse rounded-[22px] bg-pt-page" />
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            <div className="h-24 animate-pulse rounded-[22px] bg-[#F3F3F3]" />
-            <div className="h-24 animate-pulse rounded-[22px] bg-[#F3F3F3]" />
+            <div className="h-24 animate-pulse rounded-[22px] bg-pt-page" />
+            <div className="h-24 animate-pulse rounded-[22px] bg-pt-page" />
           </div>
-          <div className="h-64 animate-pulse rounded-[22px] bg-[#F3F3F3]" />
+          <div className="h-64 animate-pulse rounded-[22px] bg-pt-page" />
         </div>
       ) : error || !tech ? (
         <EmptyState icon={AlertTriangle} tone="muted" title="Employee not found" description={error || 'We couldn’t find this employee.'} />
@@ -321,17 +321,17 @@ export default function EmployeeDetailsPage() {
             <Avatar url={resolveMediaUrl(tech.photoUrl)} active={active} />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <h2 className="min-w-0 max-w-full truncate text-[22px] font-extrabold text-[#111111] sm:text-[24px]">{tech.name || 'Unnamed'}</h2>
-                <span className={cx('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-bold', active ? 'bg-[#E5F3F5] text-[#035C6C]' : 'bg-[#F3F3F3] text-[#667085]')}>
-                  <span className={cx('h-2.5 w-2.5 rounded-full', active ? 'bg-[#035C6C]' : 'bg-[#98A2B3]')} aria-hidden="true" />
+                <h2 className="min-w-0 max-w-full truncate text-pt-title font-semibold text-pt-ink sm:text-pt-title">{tech.name || 'Unnamed'}</h2>
+                <span className={cx('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-bold', active ? 'bg-pt-tint text-pt-primary' : 'bg-pt-page text-pt-muted')}>
+                  <span className={cx('h-2.5 w-2.5 rounded-full', active ? 'bg-pt-primary' : 'bg-pt-muted')} aria-hidden="true" />
                   {active ? 'Active' : 'Inactive'}
                 </span>
               </div>
-              <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#E5F3F5] px-3 py-1 text-[14px] font-bold text-[#035C6C]">
+              <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-pt-tint px-3 py-1 text-[14px] font-bold text-pt-primary">
                 <Wrench className="h-4 w-4" aria-hidden="true" />
                 {role}
               </span>
-              <p className="mt-2 text-[14px] tracking-wide text-[#667085]">ID: {employeeCode}</p>
+              <p className="mt-2 text-[14px] tracking-wide text-pt-muted">ID: {employeeCode}</p>
             </div>
           </section>
 
@@ -343,7 +343,7 @@ export default function EmployeeDetailsPage() {
 
           {/* Quick access */}
           <section>
-            <h3 className="mb-3 text-[18px] font-extrabold text-[#111111]">Quick Access</h3>
+            <h3 className="mb-3 text-pt-section font-semibold text-pt-ink">Quick Access</h3>
             <div className="grid grid-cols-3 gap-3 lg:grid-cols-6">
               {quickLinks.map((q) => (
                 <QuickTile key={q.label} {...q} />
@@ -355,26 +355,26 @@ export default function EmployeeDetailsPage() {
             {/* This month */}
             <section className={cx(CARD, 'p-5')}>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="text-[18px] font-bold text-[#111111]">This Month</h3>
-                <div className="flex items-center gap-1 rounded-full bg-[#E5F3F5] px-1.5 py-1">
-                  <button type="button" onClick={() => shiftMonth(setViewDate, -1)} aria-label="Previous month" className={cx('rounded-full p-1 text-[#035C6C] hover:bg-white', FOCUS_RING)}>
+                <h3 className="text-pt-section font-bold text-pt-ink">This Month</h3>
+                <div className="flex items-center gap-1 rounded-full bg-pt-tint px-1.5 py-1">
+                  <button type="button" onClick={() => shiftMonth(setViewDate, -1)} aria-label="Previous month" className={cx('rounded-full p-1 text-pt-primary hover:bg-white', FOCUS_RING)}>
                     <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   </button>
-                  <span className="flex items-center gap-1.5 px-1 text-[15px] font-bold text-[#035C6C]">
+                  <span className="flex items-center gap-1.5 px-1 text-[15px] font-bold text-pt-primary">
                     <CalendarDays className="h-4 w-4" aria-hidden="true" />
                     {MONTHS[viewDate.getMonth()].slice(0, 3)} {viewDate.getFullYear()}
                   </span>
-                  <button type="button" onClick={() => shiftMonth(setViewDate, 1)} aria-label="Next month" className={cx('rounded-full p-1 text-[#035C6C] hover:bg-white', FOCUS_RING)}>
+                  <button type="button" onClick={() => shiftMonth(setViewDate, 1)} aria-label="Next month" className={cx('rounded-full p-1 text-pt-primary hover:bg-white', FOCUS_RING)}>
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>
-              <div className="mt-5 h-2 overflow-hidden rounded-full bg-[#ECECEC]">
-                <div className="h-full rounded-full bg-[#035C6C] transition-all" style={{ width: `${pct}%` }} />
+              <div className="mt-5 h-2 overflow-hidden rounded-full bg-pt-line">
+                <div className="h-full rounded-full bg-pt-primary transition-all" style={{ width: `${pct}%` }} />
               </div>
               <div className="mt-3 flex items-center justify-between text-[15px]">
-                <span className="font-bold text-[#035C6C]">{loadingMark(present)} Present</span>
-                <span className="text-[#667085]">
+                <span className="font-bold text-pt-primary">{loadingMark(present)} Present</span>
+                <span className="text-pt-muted">
                   {loadingMark(present)}/{totalDays}
                 </span>
               </div>
@@ -400,22 +400,22 @@ export default function EmployeeDetailsPage() {
           <div className="grid gap-5 lg:grid-cols-3">
             {/* Salary advances */}
             <section>
-              <h3 className="mb-3 text-[18px] font-extrabold text-[#111111]">Recent Salary Advance</h3>
+              <h3 className="mb-3 text-pt-section font-semibold text-pt-ink">Recent Salary Advance</h3>
               {recentAdvances.length ? (
-                <div className={cx(CARD, 'divide-y divide-[#ECECEC]')}>
+                <div className={cx(CARD, 'divide-y divide-pt-line')}>
                   {recentAdvances.map((a) => (
                     <div key={a.id} className="flex items-center gap-3 px-4 py-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-primary">
                         <Wallet className="h-5 w-5" aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[15px] font-bold text-[#111111]">{money(a.amount)}</p>
-                        <p className="truncate text-[12.5px] text-[#667085]">
+                        <p className="text-[15px] font-bold text-pt-ink">{money(a.amount)}</p>
+                        <p className="truncate text-[12.5px] text-pt-muted">
                           {fmtDate(a.advanceDate || a.requestedAt)}
                           {a.notes ? ` · ${a.notes}` : ''}
                         </p>
                       </div>
-                      <span className={cx('shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-bold', STATUS_TONE[String(a.status).toUpperCase()] || 'bg-[#F3F3F3] text-[#667085]')}>
+                      <span className={cx('shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-bold', STATUS_TONE[String(a.status).toUpperCase()] || 'bg-pt-page text-pt-muted')}>
                         {humanize(a.status) || DASH}
                       </span>
                     </div>
@@ -432,24 +432,24 @@ export default function EmployeeDetailsPage() {
               { title: 'Recent Permission', rows: recentPermissions, icon: Hand, emptyIcon: Hand, emptyTitle: 'No permissions', emptyText: 'This employee hasn’t requested any permission yet.' },
             ].map((box) => (
               <section key={box.title}>
-                <h3 className="mb-3 text-[18px] font-extrabold text-[#111111]">{box.title}</h3>
+                <h3 className="mb-3 text-pt-section font-semibold text-pt-ink">{box.title}</h3>
                 {box.rows.length ? (
-                  <div className={cx(CARD, 'divide-y divide-[#ECECEC]')}>
+                  <div className={cx(CARD, 'divide-y divide-pt-line')}>
                     {box.rows.map((l) => (
                       <div key={l.id} className="flex items-center gap-3 px-4 py-3">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[#035C6C]">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-primary">
                           <box.icon className="h-5 w-5" aria-hidden="true" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="text-[15px] font-bold text-[#111111]">{humanize(l.leaveType) || 'Leave'}</p>
-                          <p className="truncate text-[12.5px] text-[#667085]">
+                          <p className="text-[15px] font-bold text-pt-ink">{humanize(l.leaveType) || 'Leave'}</p>
+                          <p className="truncate text-[12.5px] text-pt-muted">
                             {fmtDate(l.startDate)}
                             {l.endDate && l.endDate !== l.startDate ? ` – ${fmtDate(l.endDate)}` : ''}
                             {l.appliedDaysLabel ? ` · ${l.appliedDaysLabel}` : l.totalDays ? ` · ${l.totalDays} day${Number(l.totalDays) === 1 ? '' : 's'}` : ''}
                             {l.reason ? ` · ${l.reason}` : ''}
                           </p>
                         </div>
-                        <span className={cx('shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-bold', STATUS_TONE[String(l.status).toUpperCase()] || 'bg-[#F3F3F3] text-[#667085]')}>
+                        <span className={cx('shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-bold', STATUS_TONE[String(l.status).toUpperCase()] || 'bg-pt-page text-pt-muted')}>
                           {humanize(l.status) || DASH}
                         </span>
                       </div>

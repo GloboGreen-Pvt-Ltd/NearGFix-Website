@@ -20,7 +20,7 @@ import { cx } from '@/components/site/ui';
 import { MONTHS, shiftMonth } from '@/components/shop-dashboard/MonthSwitcher';
 import { fetchTechnicians } from '@/lib/shopDashboard';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary focus-visible:ring-offset-2';
 
 export default function EmployeeMonthList({ title, icon: Icon, totalLabel, columns, loadStats, totalOf, hrefFor, emptyText = 'Employees added to your shop will show up here.' }) {
   const router = useRouter();
@@ -70,29 +70,29 @@ export default function EmployeeMonthList({ title, icon: Icon, totalLabel, colum
           type="button"
           onClick={() => router.back()}
           aria-label="Back"
-          className={cx('absolute left-0 flex h-11 w-11 items-center justify-center rounded-full bg-[#E5F3F5] text-[#111111] transition hover:bg-[#E5F3F5]', FOCUS_RING)}
+          className={cx('absolute left-0 flex h-11 w-11 items-center justify-center rounded-full bg-pt-tint text-pt-ink transition hover:bg-pt-tint', FOCUS_RING)}
         >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <h1 className="flex min-w-0 items-center justify-center gap-2 px-12 text-center text-[20px] font-extrabold text-[#111111] sm:text-[22px]">
+        <h1 className="flex min-w-0 items-center justify-center gap-2 px-12 text-center text-pt-section font-semibold text-pt-ink sm:text-pt-title">
           {Icon ? <Icon className="h-6 w-6" aria-hidden="true" /> : null}
           {title}
         </h1>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ECECEC] pb-4">
-        <div className="flex items-center gap-1 rounded-full bg-[#F3F3F3] px-2 py-1.5">
-          <button type="button" onClick={() => shiftMonth(setViewDate, -1)} aria-label="Previous month" className={cx('rounded-full p-1.5 text-[#111111] hover:bg-white', FOCUS_RING)}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-pt-line pb-4">
+        <div className="flex items-center gap-1 rounded-full bg-pt-page px-2 py-1.5">
+          <button type="button" onClick={() => shiftMonth(setViewDate, -1)} aria-label="Previous month" className={cx('rounded-full p-1.5 text-pt-ink hover:bg-white', FOCUS_RING)}>
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
-          <span className="min-w-[96px] text-center text-[16px] font-extrabold text-[#111111]">
+          <span className="min-w-[96px] text-center text-pt-sub font-semibold text-pt-ink">
             {MONTHS[viewDate.getMonth()].slice(0, 3)} {viewDate.getFullYear()}
           </span>
-          <button type="button" onClick={() => shiftMonth(setViewDate, 1)} aria-label="Next month" className={cx('rounded-full p-1.5 text-[#111111] hover:bg-white', FOCUS_RING)}>
+          <button type="button" onClick={() => shiftMonth(setViewDate, 1)} aria-label="Next month" className={cx('rounded-full p-1.5 text-pt-ink hover:bg-white', FOCUS_RING)}>
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
-        <span className="rounded-full bg-[#F3F3F3] px-4 py-2 text-[15px] font-extrabold text-[#024A57]">
+        <span className="rounded-full bg-pt-page px-4 py-2 text-[15px] font-semibold text-pt-primary-hover">
           {totalLabel}: {total}
         </span>
       </div>
@@ -100,13 +100,13 @@ export default function EmployeeMonthList({ title, icon: Icon, totalLabel, colum
       {loading ? (
         <div className="grid gap-3 lg:grid-cols-2">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-24 animate-pulse rounded-[24px] bg-[#F3F3F3]" />
+            <div key={i} className="h-24 animate-pulse rounded-xl bg-pt-page" />
           ))}
         </div>
       ) : error ? (
-        <p className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13.5px] font-semibold text-[#B42318]">{error}</p>
+        <p className="rounded-xl border border-[#FECACA] bg-pt-error-bg px-4 py-3 text-[13.5px] font-semibold text-pt-error">{error}</p>
       ) : team.length === 0 ? (
-        <p className="rounded-[24px] border border-[#ECECEC] bg-white px-5 py-12 text-center text-[14px] text-[#667085]">{emptyText}</p>
+        <p className="rounded-xl border border-pt-line bg-white px-5 py-12 text-center text-[14px] text-pt-muted">{emptyText}</p>
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
           {team.map((t) => {
@@ -116,24 +116,24 @@ export default function EmployeeMonthList({ title, icon: Icon, totalLabel, colum
                 <Link
                   href={hrefFor(t)}
                   className={cx(
-                    'flex flex-wrap items-center gap-4 rounded-[24px] border border-[#ECECEC] bg-white px-4 py-4 shadow-[0_4px_14px_rgba(16,24,40,0.05)] transition hover:border-[#035C6C] sm:flex-nowrap sm:px-5',
+                    'flex flex-wrap items-center gap-4 rounded-xl border border-pt-line bg-white px-4 py-4 shadow-[0_4px_14px_rgba(16,24,40,0.05)] transition hover:border-pt-primary sm:flex-nowrap sm:px-5',
                     FOCUS_RING,
                   )}
                 >
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[22px] font-extrabold text-[#024A57]">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-pt-tint text-pt-title font-semibold text-pt-primary-hover">
                     {String(t.name || '?').trim().charAt(0).toUpperCase()}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[19px] font-extrabold text-[#0F2440]">{t.name || 'Unnamed'}</span>
-                    <span className="block truncate text-[15px] text-[#6B7C93]">{t.roleLabel || 'Technician'}</span>
+                    <span className="block truncate text-pt-section font-semibold text-pt-ink">{t.name || 'Unnamed'}</span>
+                    <span className="block truncate text-[15px] text-pt-muted">{t.roleLabel || 'Technician'}</span>
                   </span>
                   <span className="flex items-center gap-4 sm:gap-6">
                     {columns.map((c) => (
                       <span key={c.key} className="flex w-14 flex-col items-center">
-                        <span className={cx('text-[20px] font-extrabold', c.accent ? 'text-[#C2410C]' : 'text-[#111111]')}>
+                        <span className={cx('text-pt-section font-semibold', c.accent ? 'text-[#C2410C]' : 'text-pt-ink')}>
                           {s === undefined ? '…' : s === null ? '—' : c.value(s)}
                         </span>
-                        <span className={cx('text-[13px] font-semibold', c.accent ? 'text-[#C2410C]' : 'text-[#8A9AA9]')}>{c.label}</span>
+                        <span className={cx('text-[13px] font-semibold', c.accent ? 'text-[#C2410C]' : 'text-pt-muted')}>{c.label}</span>
                       </span>
                     ))}
                     <ChevronRight className="h-5 w-5 text-[#B0BAC4]" aria-hidden="true" />

@@ -150,7 +150,7 @@ export default function BookingHistoryPage() {
           type="button"
           onClick={markQualityCheckCompleted}
           disabled={qcSaving || !!qcBlockedBy}
-          className={`mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-[10px] py-2 text-[11.5px] font-extrabold sm:w-auto sm:px-4 ${qcBlockedBy ? 'bg-[#F3F4F6] text-[#6B7280]' : 'bg-[#035C6C] text-white'} ${qcSaving ? 'opacity-60' : ''}`}
+          className={`mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-[10px] py-2 text-[11.5px] font-semibold sm:w-auto sm:px-4 ${qcBlockedBy ? 'bg-[#F3F4F6] text-pt-muted' : 'bg-pt-primary text-white'} ${qcSaving ? 'opacity-60' : ''}`}
         >
           {qcBlockedBy ? <Lock className="h-3 w-3" /> : <BadgeCheck className="h-3.5 w-3.5" />}
           {qcSaving ? 'Saving…' : qcBlockedBy ? `Quality check after ${qcBlockedBy}` : 'Mark Quality Check Completed'}
@@ -158,15 +158,15 @@ export default function BookingHistoryPage() {
       );
     }
     if (m.key === 'QUALITY_CHECK' && qcEvent) {
-      return <p className="mt-0.5 text-[11px] text-[#6B7280]">{qcByOwner ? 'Shop QC Completed' : 'Technician QC Completed'}</p>;
+      return <p className="mt-0.5 text-[11px] text-pt-muted">{qcByOwner ? 'Shop QC Completed' : 'Technician QC Completed'}</p>;
     }
     if (m.key === 'DELIVERED' && invoice) {
       return (
-        <div className="mt-2 flex items-center gap-1.5 rounded-[10px] bg-[#E5F3F5] px-2.5 py-2 text-[11.5px] font-extrabold text-[#035C6C]">
+        <div className="mt-2 flex items-center gap-1.5 rounded-[10px] bg-pt-tint px-2.5 py-2 text-[11.5px] font-semibold text-pt-primary">
           <ReceiptIndianRupee className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">
             Invoice #{String(invoice.invoiceNo || '').replace(/^#+/, '') || '—'}
-            <span className="font-medium text-[#6B7280]">  {fmtEventTime(invoice.generatedAt)}</span>
+            <span className="font-medium text-pt-muted">  {fmtEventTime(invoice.generatedAt)}</span>
           </span>
         </div>
       );
@@ -194,26 +194,26 @@ export default function BookingHistoryPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[960px] flex-col gap-3 bg-[#F3F4F6]">
-      <div className="flex items-center gap-2.5 border-b border-[#E5E7EB] bg-white px-3.5 py-3 sm:rounded-[18px] sm:border">
+      <div className="flex items-center gap-2.5 border-b border-pt-line bg-white px-3.5 py-3 sm:rounded-xl sm:border">
         <button
           type="button"
           onClick={() => router.back()}
           aria-label="Back"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-[#F3F4F6] text-[#111111]"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-pt-line bg-[#F3F4F6] text-pt-ink"
         >
           <ArrowLeft className="h-4.5 w-4.5" aria-hidden="true" />
         </button>
         <div className="min-w-0 flex-1 text-center">
-          <h1 className="truncate text-[17px] font-extrabold text-[#111111]">Service History</h1>
-          <p className="truncate text-[11px] text-[#6B7280]">Track the complete journey of this device</p>
+          <h1 className="truncate text-[17px] font-semibold text-pt-ink">Service History</h1>
+          <p className="truncate text-[11px] text-pt-muted">Track the complete journey of this device</p>
         </div>
         <span className="w-9 shrink-0" />
       </div>
 
       {loading ? (
         <div className="space-y-3">
-          <div className="h-24 animate-pulse rounded-[18px] bg-white" />
-          <div className="h-72 animate-pulse rounded-[18px] bg-white" />
+          <div className="h-24 animate-pulse rounded-xl bg-white" />
+          <div className="h-72 animate-pulse rounded-xl bg-white" />
         </div>
       ) : !booking && !ticket ? (
         error ? <ErrorBanner message={error} onRetry={load} /> : (
@@ -221,36 +221,36 @@ export default function BookingHistoryPage() {
         )
       ) : (
         <>
-          <section className="rounded-[18px] border border-[#F3F4F6] bg-white p-3 shadow-[0_3px_10px_rgba(17,17,17,0.05)]">
+          <section className="rounded-xl border border-[#F3F4F6] bg-white p-3 shadow-[0_3px_10px_rgba(17,17,17,0.05)]">
             <div className="flex items-center gap-3">
               <DeviceThumb url={deviceImage} />
               <div className="min-w-0 flex-1">
                 <button
                   type="button"
                   onClick={() => copyTrackingId(trackingText)}
-                  className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-[#E5F3F5] px-2.5 py-1 text-[10.5px] font-extrabold"
+                  className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-pt-tint px-2.5 py-1 text-[10.5px] font-semibold"
                   aria-label={`Copy ticket number ${trackingText}`}
                 >
-                  <span className="text-[#111111]">#{tid.prefix}</span>
-                  <span className="-ml-1.5 text-[#035C6C]">{tid.digits}</span>
-                  <Copy className="h-3 w-3 text-[#035C6C]" aria-hidden="true" />
-                  {copied ? <span className="text-[#035C6C]">Copied</span> : null}
+                  <span className="text-pt-ink">#{tid.prefix}</span>
+                  <span className="-ml-1.5 text-pt-primary">{tid.digits}</span>
+                  <Copy className="h-3 w-3 text-pt-primary" aria-hidden="true" />
+                  {copied ? <span className="text-pt-primary">Copied</span> : null}
                 </button>
-                <p className="text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
+                <p className="text-[10px] font-bold uppercase tracking-[0.07em] text-pt-muted">
                   Device{booking?.brandName ? ` · ${booking.brandName}` : ''}
                 </p>
-                <p className="line-clamp-2 text-[15px] font-extrabold leading-[19px] text-[#111111]">{deviceName}</p>
+                <p className="line-clamp-2 text-[15px] font-semibold leading-[19px] text-pt-ink">{deviceName}</p>
                 {modelNumber ? (
-                  <p className="mt-0.5 truncate text-[11.5px] text-[#6B7280]">
-                    Model No. <span className="font-bold text-[#111111]">{modelNumber}</span>
+                  <p className="mt-0.5 truncate text-[11.5px] text-pt-muted">
+                    Model No. <span className="font-bold text-pt-ink">{modelNumber}</span>
                   </p>
                 ) : null}
                 {specLine || colorName ? (
-                  <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-[#6B7280]">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-pt-muted">
                     {specLine ? <span>{specLine}</span> : null}
                     {colorName ? (
                       <span className="inline-flex items-center gap-1">
-                        <span className="h-[9px] w-[9px] rounded-full border border-[#E5E7EB]" style={{ backgroundColor: guessColorHex(colorName) }} />
+                        <span className="h-[9px] w-[9px] rounded-full border border-pt-line" style={{ backgroundColor: guessColorHex(colorName) }} />
                         {colorName}
                       </span>
                     ) : null}
@@ -264,28 +264,28 @@ export default function BookingHistoryPage() {
             <div className="rounded-[14px] border border-[#FBD0D0] bg-[#FEECEC] px-3 py-2.5 text-[11px] font-semibold text-[#D63232]">{error}</div>
           ) : null}
 
-          <section className="rounded-[18px] border border-[#F3F4F6] bg-white p-3.5 shadow-[0_3px_10px_rgba(17,17,17,0.05)]">
+          <section className="rounded-xl border border-[#F3F4F6] bg-white p-3.5 shadow-[0_3px_10px_rgba(17,17,17,0.05)]">
             <div className="flex items-start">
               <div className="min-w-0 flex-1">
-                <p className={`text-[17px] font-extrabold leading-[22px] ${summary.danger ? 'text-[#F84141]' : 'text-[#035C6C]'}`}>{summary.headline}</p>
+                <p className={`text-[17px] font-semibold leading-[22px] ${summary.danger ? 'text-[#F84141]' : 'text-pt-primary'}`}>{summary.headline}</p>
                 {summary.latestLabel ? (
-                  <p className="mt-0.5 truncate text-[11.5px] text-[#6B7280]">Latest: {summary.latestLabel} · {timeAgo(summary.latestAt)}</p>
+                  <p className="mt-0.5 truncate text-[11.5px] text-pt-muted">Latest: {summary.latestLabel} · {timeAgo(summary.latestAt)}</p>
                 ) : null}
               </div>
               {!summary.closed ? (
-                <span className="ml-2 mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#E5F3F5] px-2 py-0.5 text-[10px] font-extrabold text-[#035C6C]">
+                <span className="ml-2 mt-1 inline-flex items-center gap-1.5 rounded-full bg-pt-tint px-2 py-0.5 text-[10px] font-semibold text-pt-primary">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#609138]" />
                   Live
                 </span>
               ) : null}
             </div>
             {eta ? (
-              <p className="mt-2 flex items-center gap-1.5 text-[11.5px] text-[#111111]">
-                <CalendarClock className="h-3.5 w-3.5 text-[#035C6C]" />
-                Expected by <span className="font-extrabold">{fmtTrackTime(eta)}</span>
+              <p className="mt-2 flex items-center gap-1.5 text-[11.5px] text-pt-ink">
+                <CalendarClock className="h-3.5 w-3.5 text-pt-primary" />
+                Expected by <span className="font-semibold">{fmtTrackTime(eta)}</span>
               </p>
             ) : null}
-            {currentNote ? <p className="mt-1.5 line-clamp-2 text-xs text-[#111111]">{currentNote}</p> : null}
+            {currentNote ? <p className="mt-1.5 line-clamp-2 text-xs text-pt-ink">{currentNote}</p> : null}
             {current ? milestoneExtra(current) : null}
             {completed.length ? (
               <div className="mt-3.5">
@@ -320,9 +320,9 @@ function Marker({ state, danger }) {
   }
   if (state === 'current') {
     return (
-      <span className={`flex h-[22px] w-[22px] items-center justify-center rounded-full ${danger ? 'bg-[#FEECEC]' : 'bg-[#E5F3F5]'}`}>
-        <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 bg-white ${danger ? 'border-[#F84141]' : 'border-[#035C6C]'}`}>
-          <span className={`h-1.5 w-1.5 rounded-full ${danger ? 'bg-[#F84141]' : 'bg-[#035C6C]'}`} />
+      <span className={`flex h-[22px] w-[22px] items-center justify-center rounded-full ${danger ? 'bg-[#FEECEC]' : 'bg-pt-tint'}`}>
+        <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 bg-white ${danger ? 'border-[#F84141]' : 'border-pt-primary'}`}>
+          <span className={`h-1.5 w-1.5 rounded-full ${danger ? 'bg-[#F84141]' : 'bg-pt-primary'}`} />
         </span>
       </span>
     );
@@ -336,14 +336,14 @@ function Marker({ state, danger }) {
   }
   return (
     <span className="flex h-[22px] w-[22px] items-center justify-center">
-      <span className="h-3 w-3 rounded-full border-2 border-[#E5E7EB] bg-white" />
+      <span className="h-3 w-3 rounded-full border-2 border-pt-line bg-white" />
     </span>
   );
 }
 
 function MilestoneRow({ m, isLast, nextReached, extra }) {
   const reached = m.state === 'done' || m.state === 'current';
-  const tone = m.danger ? 'text-[#F84141]' : m.state === 'current' ? 'text-[#035C6C]' : 'text-[#111111]';
+  const tone = m.danger ? 'text-[#F84141]' : m.state === 'current' ? 'text-pt-primary' : 'text-pt-ink';
   const items = reached ? [...m.events, ...m.extras].sort((a, b) => eventTime(b) - eventTime(a)) : [];
   const doneNote = m.state === 'done' && m.doneEvent?.note && m.doneEvent.note !== labelOf(m.doneEvent.status)
     ? String(m.doneEvent.note).trim() : null;
@@ -363,15 +363,15 @@ function MilestoneRow({ m, isLast, nextReached, extra }) {
     <div className="flex">
       <div className="flex w-[30px] shrink-0 flex-col items-center">
         <Marker state={m.state} danger={m.danger} />
-        {!isLast ? <span className={`my-0.5 w-0.5 flex-1 ${m.state === 'done' && nextReached ? 'bg-[#609138]' : 'bg-[#E5E7EB]'}`} /> : null}
+        {!isLast ? <span className={`my-0.5 w-0.5 flex-1 ${m.state === 'done' && nextReached ? 'bg-[#609138]' : 'bg-pt-line'}`} /> : null}
       </div>
       <div className={`min-w-0 flex-1 pl-2 ${isLast ? '' : 'pb-4'}`}>
-        <p className={`flex min-h-[22px] items-center text-[13.5px] ${reached ? `font-extrabold ${tone}` : 'font-semibold text-[#9CA3AF]'}`}>{m.label}</p>
-        {when && reached ? <p className="mt-px text-[10.5px] text-[#6B7280]">{fmtTrackTime(when)}</p> : null}
+        <p className={`flex min-h-[22px] items-center text-[13.5px] ${reached ? `font-semibold ${tone}` : 'font-semibold text-[#9CA3AF]'}`}>{m.label}</p>
+        {when && reached ? <p className="mt-px text-[10.5px] text-pt-muted">{fmtTrackTime(when)}</p> : null}
         {sub ? (
-          <p className={`mt-0.5 text-[11.5px] ${m.state === 'current' ? `font-bold ${m.danger ? 'text-[#F84141]' : 'text-[#035C6C]'}` : 'font-medium text-[#9CA3AF]'}`}>{sub}</p>
+          <p className={`mt-0.5 text-[11.5px] ${m.state === 'current' ? `font-bold ${m.danger ? 'text-[#F84141]' : 'text-pt-primary'}` : 'font-medium text-[#9CA3AF]'}`}>{sub}</p>
         ) : null}
-        {notes.map((n) => <p key={n} className="mt-0.5 line-clamp-3 text-[11.5px] leading-4 text-[#111111]">{n}</p>)}
+        {notes.map((n) => <p key={n} className="mt-0.5 line-clamp-3 text-[11.5px] leading-4 text-pt-ink">{n}</p>)}
         {shown.length ? (
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {shown.map((u, i) => (
@@ -379,7 +379,7 @@ function MilestoneRow({ m, isLast, nextReached, extra }) {
                 {/* eslint-disable-next-line @next/next/no-img-element -- technician-uploaded attachment URLs. */}
                 <img src={u} alt={`${m.label} photo ${i + 1}`} className="h-[52px] w-[52px] rounded-lg bg-[#F3F4F6] object-cover" />
                 {i === shown.length - 1 && photos.length > shown.length ? (
-                  <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-[rgba(17,17,17,0.55)] text-xs font-extrabold text-white">
+                  <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-[rgba(17,17,17,0.55)] text-xs font-semibold text-white">
                     +{photos.length - shown.length}
                   </span>
                 ) : null}
@@ -397,7 +397,7 @@ function MilestoneRow({ m, isLast, nextReached, extra }) {
 function DeviceThumb({ url }) {
   const [broken, setBroken] = useState(false);
   return (
-    <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#F3F4F6] bg-white">
+    <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#F3F4F6] bg-white">
       {url && !broken ? (
         // eslint-disable-next-line @next/next/no-img-element -- device photos are arbitrary shop-catalog URLs.
         <img src={url} alt="" onError={() => setBroken(true)} className="h-14 w-14 object-contain" />

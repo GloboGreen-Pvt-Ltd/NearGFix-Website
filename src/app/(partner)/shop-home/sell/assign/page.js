@@ -9,20 +9,24 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from '@/components/PortalLink';
-import { useSearchParams } from '@/lib/portalNavigation';
-import { ClipboardList, Package, RefreshCw, Search, Truck, UserCheck } from 'lucide-react';
+import { useRouter, useSearchParams } from '@/lib/portalNavigation';
+import { CheckCircle2, ClipboardList, Clock, List, Package, PackageCheck, RefreshCw, Search, Truck, UserCheck } from 'lucide-react';
+import { IconButton, Input, ListHeader, StatusTabs, buttonClass } from '@/components/shop-dashboard/pt';
 
 import { cx } from '@/components/site/ui';
 import EmptyState from '@/components/shop-dashboard/EmptyState';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
 import StatusBadge from '@/components/shop-dashboard/StatusBadge';
-import { BTN_OUTLINE, rupees } from '@/components/shop-dashboard/listings/ListingDialogs';
+import { rupees } from '@/components/shop-dashboard/listings/ListingDialogs';
 import { asList, buySellErrorMessage, detectSellApiMode, sellApi } from '@/lib/buySellApi';
 import { SELL_ORDER_STATUS } from '@/lib/buySellStatus';
 import { ASSIGN_TABS, assignCounts, fmtDateTime, inAssignTab, orderActions, searchOrders } from '@/lib/sellOrders';
 
+const TAB_ICONS = { ALL: List, READY: Clock, ASSIGNED: UserCheck, ACCEPTED: CheckCircle2, DELIVERED: PackageCheck };
+
 export default function AssignPickupPage() {
   const params = useSearchParams();
+  const router = useRouter();
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState('');
   const [tab, setTab] = useState(() => {
@@ -55,59 +59,50 @@ export default function AssignPickupPage() {
   const rows = useMemo(() => searchOrders((orders || []).filter((o) => inAssignTab(o, tab)), q), [orders, tab, q]);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E5F3F5] text-[#035C6C]"><Truck className="h-7 w-7" aria-hidden="true" /></span>
-          <div>
-            <h1 className="text-[26px] font-extrabold text-[#111111] sm:text-[30px]">Assign Pickup</h1>
-            <p className="text-[14px] text-[#475467]">Home deliveries — assign an employee, track pickup and delivery.</p>
-          </div>
-        </div>
-        <div className="flex gap-2">
-          <Link href="/shop-home/sell/orders" className={BTN_OUTLINE}><ClipboardList className="h-4 w-4" />Buyer Orders</Link>
-          <button type="button" onClick={load} disabled={loading} aria-label="Refresh deliveries" className={BTN_OUTLINE}><RefreshCw className={cx('h-4 w-4', loading && 'animate-spin')} /></button>
-        </div>
-      </div>
+    <div className="space-y-4">
+      <ListHeader
+        icon={Truck}
+        title="Assign Pickup"
+        subtitle="Home deliveries — assign an employee, track pickup and delivery."
+        onBack={() => router.back()}
+        actions={<>
+          <Link href="/shop-home/sell/orders" className={buttonClass({ variant: "outline" })}><ClipboardList className="h-4 w-4" aria-hidden="true" />Buyer Orders</Link>
+          <IconButton icon={RefreshCw} label="Refresh deliveries" onClick={load} disabled={loading} className={loading ? "[&_svg]:animate-spin" : undefined} />
+        </>}
+      />
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Delivery status">
-        {ASSIGN_TABS.map((t) => (
-          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cx('shrink-0 rounded-2xl border px-5 py-2.5 text-[14px] transition', tab === t.key ? 'border-[#035C6C] bg-[#035C6C] font-bold text-white' : 'border-[#ECECEC] bg-white font-semibold text-[#111111] hover:bg-[#F3F3F3]')}>
-            {t.label} ({orders ? counts[t.key] : '…'})
-          </button>
-        ))}
+      <StatusTabs ariaLabel="Delivery status" items={ASSIGN_TABS.map((t) => ({ key: t.key, label: t.label, icon: TAB_ICONS[t.key] }))} value={tab} onChange={setTab} counts={counts} loading={!orders} />
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden="true" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search order ID, product, customer..." aria-label="Search deliveries" className="pl-9" />
       </div>
-      <label className="flex h-11 items-center gap-2 rounded-full border border-[#ECECEC] bg-white px-4 focus-within:border-[#035C6C]">
-        <Search className="h-4 w-4 text-[#98A2B3]" aria-hidden="true" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search order ID, product, customer..." aria-label="Search deliveries" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#98A2B3]" />
-      </label>
 
       {orders === null ? (
-        <div className="space-y-3">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-20 animate-pulse rounded-2xl border border-[#ECECEC] bg-[#F8F8F8]" />)}</div>
+        <div className="space-y-3">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-20 animate-pulse rounded-xl border border-pt-line bg-pt-page" />)}</div>
       ) : !rows.length ? (
-        <div className="rounded-3xl border border-[#ECECEC] bg-[#F8F8F8]"><EmptyState icon={Truck} title="Nothing here" description={tab === 'READY' ? 'Confirmed home-delivery orders waiting for an employee appear here.' : 'No deliveries in this stage.'} /></div>
+        <div className="rounded-xl border border-pt-line bg-pt-page"><EmptyState icon={Truck} title="Nothing here" description={tab === 'READY' ? 'Confirmed home-delivery orders waiting for an employee appear here.' : 'No deliveries in this stage.'} /></div>
       ) : (
         <ul className="space-y-3">
           {rows.map((o) => {
             const a = orderActions(o);
             return (
-              <li key={o.id} className="flex flex-col gap-3 rounded-2xl border border-[#ECECEC] bg-white p-3.5 lg:flex-row lg:items-center lg:gap-5">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#ECECEC] bg-[#F8F8F8]">
+              <li key={o.id} className="flex flex-col gap-3 rounded-xl border border-pt-line bg-white p-3.5 lg:flex-row lg:items-center lg:gap-5">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-pt-line bg-pt-page">
                   {o.productImage ? (
                     // eslint-disable-next-line @next/next/no-img-element -- hosted listing photo
                     <img src={o.productImage} alt="" className="h-full w-full object-contain p-1" />
-                  ) : <Package className="h-6 w-6 text-[#035C6C]/50" />}
+                  ) : <Package className="h-6 w-6 text-pt-primary/50" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] font-extrabold text-[#035C6C]">#{String(o.orderNumber || String(o.id).slice(0, 8)).replace(/^#+/, '')}</span>
-                  <span className="block truncate text-[15px] font-bold text-[#111111]">{o.productTitle || 'Product'} · Qty {o.quantity}</span>
-                  <span className="block truncate text-[12.5px] text-[#475467]">{o.deliveryAddress || '—'} · {fmtDateTime(o.createdAt)}</span>
+                  <span className="block text-[14px] font-semibold text-pt-primary">#{String(o.orderNumber || String(o.id).slice(0, 8)).replace(/^#+/, '')}</span>
+                  <span className="block truncate text-[15px] font-bold text-pt-ink">{o.productTitle || 'Product'} · Qty {o.quantity}</span>
+                  <span className="block truncate text-[12.5px] text-pt-muted">{o.deliveryAddress || '—'} · {fmtDateTime(o.createdAt)}</span>
                 </span>
-                <span className="text-[16px] font-extrabold text-[#111111]">{rupees(o.totalAmount)}</span>
+                <span className="text-[16px] font-semibold text-pt-ink">{rupees(o.totalAmount)}</span>
                 <StatusBadge map={SELL_ORDER_STATUS} status={o.status} />
-                <span className="text-[12.5px] font-semibold text-[#475467]">{o.assignedStaffUserId ? 'Employee assigned' : 'Not assigned'}</span>
-                <Link href={`/shop-home/sell/orders/view?id=${encodeURIComponent(o.id)}${a.assign ? '&assign=1' : ''}`} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#035C6C] px-4 py-2.5 text-[14px] font-bold text-white hover:bg-[#024A57]">
+                <span className="text-[12.5px] font-semibold text-pt-muted">{o.assignedStaffUserId ? 'Employee assigned' : 'Not assigned'}</span>
+                <Link href={`/shop-home/sell/orders/view?id=${encodeURIComponent(o.id)}${a.assign ? '&assign=1' : ''}`} className="inline-flex items-center justify-center gap-2 rounded-xl bg-pt-primary px-4 py-2.5 text-[14px] font-bold text-white hover:bg-pt-primary-hover">
                   {a.assign ? <><UserCheck className="h-4 w-4" />{o.assignedStaffUserId ? 'Reassign' : 'Assign'}</> : 'Track'}
                 </Link>
               </li>

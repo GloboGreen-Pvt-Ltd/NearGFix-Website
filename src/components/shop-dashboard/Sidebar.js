@@ -18,8 +18,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from '@/components/PortalLink';
-import { usePathname } from '@/lib/portalNavigation';
-import { ChevronDown, CircleHelp, X } from 'lucide-react';
+import { usePathname, useRouter } from '@/lib/portalNavigation';
+import { ChevronDown, CircleHelp, Home, X } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import { BRAND } from '@/lib/siteContent';
@@ -198,7 +198,7 @@ function RailSection({ section, activeKey, directKeys = [], badges }) {
   );
 }
 
-export default function Sidebar({ mobileOpen, onCloseMobile, shopOwner, badges }) {
+function useActiveNav() {
   const pathname = usePathname();
   const clean = (pathname || '').replace(/\/+$/, '') || '/shop-home';
   const { sectionKey } = resolveNavContext(pathname);
@@ -213,6 +213,106 @@ export default function Sidebar({ mobileOpen, onCloseMobile, shopOwner, badges }
       : clean.startsWith('/shop-home/buy/orders/') ? 'buy-orders'
       : clean.startsWith('/shop-home/services/marketplace/') || clean.startsWith('/shop-home/buy/') ? 'marketplace'
       : undefined);
+  return { clean, sectionKey, activeKey };
+}
+
+const visibleSection = (key, shopOwner, keepDirect = false) => {
+  const full = sectionByKey(key);
+  if (!full) return null;
+  const owner = isOwnerSession(shopOwner);
+  return { ...full, items: full.items.filter((i) => (owner || !i.ownerOnly) && (keepDirect || i.inSection !== false)) };
+};
+// Top bar: Home · Repair · Buy · Sell · Employees · Reports · Settings. Customers / Enquiry sit in Repair; Reports lists Revenue, Service Status and Cash Book.
+const TOP_MENU = [{ type: 'dashboard' }, ...['services', 'buying', 'selling', 'employee', 'reports', 'settings'].map((key) => ({ type: 'section', key }))];
+const TOP_DIRECT = { services: true };
+
+/** Desktop top menu (lg+): Dashboard · Services ▾ · Buy ▾ · Sell ▾ · Employee ▾ · Customers · Enquiry · Reports ▾ · Settings ▾ */
+// Tabs whose label itself opens a home page (that item is then left out of the dropdown).
+const TOP_HOME = { buying: 'marketplace', selling: 'sell' };
+
+function TopDropdown({ section: full, activeKey, directKeys, badges }) {
+  const router = useRouter();
+  const homeItem = TOP_HOME[full.key] ? full.items.find((i) => i.key === TOP_HOME[full.key]) : null;
+  const section = homeItem ? { ...full, items: full.items.filter((i) => i !== homeItem) } : full;
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const hasActive = !directKeys.includes(activeKey) && full.items.some((i) => i.key === activeKey);
+  const sectionBadge = section.items.reduce((n, i) => n + (badges?.[i.key] || 0), 0);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+  return (
+    <div ref={ref} className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button type="button" onClick={() => (homeItem ? (setOpen(false), router.push(`/shop-home/${homeItem.slug}`)) : setOpen((v) => !v))} aria-expanded={open} className={cx(TOP_TAB, FOCUS_RING, hasActive ? TOP_ACTIVE : TOP_IDLE)}>
+        {section.icon ? <section.icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" /> : null}
+        {TOP_LABEL[section.key] || section.label}
+        {sectionBadge ? <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#F84141] px-1 text-[10px] font-bold text-white">{sectionBadge > 99 ? '99+' : sectionBadge}</span> : null}
+        <ChevronDown className={cx('h-3.5 w-3.5 transition-transform', 'text-white/80', open && 'rotate-180')} aria-hidden="true" />
+      </button>
+      {open ? (
+        <div className="absolute left-0 top-full z-50 w-64 pt-1">
+          <div className="rounded-[14px] border border-[#ECECEC] bg-white p-1.5 shadow-[0_12px_32px_rgba(16,24,40,0.12)]">
+            {section.items.map((item) => {
+              const ItemIcon = item.icon;
+              const active = item.key === activeKey;
+              return (
+                <Link key={item.key} href={`/shop-home/${item.slug}`} onClick={() => setOpen(false)} aria-current={active ? 'page' : undefined}
+                  className={cx('flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-[13.5px] font-medium transition', active ? 'bg-[#F3F3F3] font-semibold text-[#035C6C]' : 'text-[#475467] hover:bg-[#F3F3F3] hover:text-[#111111]')}>
+                  <ItemIcon className={cx('h-4 w-4 shrink-0', active ? 'text-[#035C6C]' : 'text-[#98A2B3]')} aria-hidden="true" />
+                  <span className="truncate">{item.label}</span>
+                  <Badge count={badges?.[item.key]} />
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+const TOP_TAB = 'relative my-1.5 inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[14px] font-medium transition xl:gap-2 xl:px-4';
+const TOP_ACTIVE = 'text-white after:absolute after:inset-x-2.5 after:-bottom-1.5 after:h-[2px] after:rounded-full after:bg-white xl:after:inset-x-4';
+const TOP_IDLE = 'text-white/85 hover:bg-white/10 hover:text-white';
+const TOP_LABEL = { dashboard: 'Home', services: 'Repair', employee: 'Employees' };
+
+export function TopMenu({ shopOwner, badges }) {
+  const { clean, activeKey } = useActiveNav();
+  const directKeys = [];
+  return (
+    <nav aria-label="Partner dashboard" className="flex items-center gap-1 overflow-visible xl:gap-2">
+      {TOP_MENU.map((m) => {
+        if (m.type === 'dashboard') {
+          const active = clean === '/shop-home';
+          return <Link key="dashboard" href={DASHBOARD_ITEM.href} aria-current={active ? 'page' : undefined} className={cx(TOP_TAB, FOCUS_RING, active ? TOP_ACTIVE : TOP_IDLE)}><Home className="h-[18px] w-[18px]" aria-hidden="true" />{TOP_LABEL.dashboard}</Link>;
+        }
+        if (m.type === 'link') {
+          const item = itemByKey(m.key);
+          if (!item) return null;
+          const active = activeKey === item.key;
+          const n = badges?.[item.key];
+          return (
+            <Link key={item.key} href={item.href} aria-current={active ? 'page' : undefined} className={cx(TOP_TAB, FOCUS_RING, active ? TOP_ACTIVE : TOP_IDLE)}>
+              {item.icon ? <item.icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" /> : null}
+              {item.label}
+              {n ? <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#F84141] px-1 text-[10px] font-bold text-white">{n > 99 ? '99+' : n}</span> : null}
+            </Link>
+          );
+        }
+        const section = visibleSection(m.key, shopOwner, TOP_DIRECT[m.key]);
+        return section ? <TopDropdown key={section.key} section={section} activeKey={activeKey} directKeys={directKeys} badges={badges} /> : null;
+      })}
+    </nav>
+  );
+}
+
+export default function Sidebar({ mobileOpen, onCloseMobile, shopOwner, badges }) {
+  const { sectionKey, activeKey, clean } = useActiveNav();
 
   // Open the section holding the current page; a direct shortcut (Customers/Enquiries/Marketplace) keeps its section closed.
   const directKeys = MENU.filter((m) => m.type === 'link').map((m) => m.key);
@@ -281,30 +381,8 @@ export default function Sidebar({ mobileOpen, onCloseMobile, shopOwner, badges }
 
   return (
     <>
-      {/* lg+: full sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-[240px] shrink-0 flex-col border-r border-[#ECECEC] bg-white lg:flex">
-        <div className="shrink-0 border-b border-[#ECECEC]">
-          <Brand shopOwner={shopOwner} />
-        </div>
-        <nav aria-label="Partner dashboard" className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-2.5 py-3">
-          {menu({ collapsed: false })}
-        </nav>
-        {footer({ collapsed: false })}
-      </aside>
-
-      {/* md–lg: icon rail */}
-      <aside className="sticky top-0 z-40 hidden h-screen w-[76px] shrink-0 flex-col border-r border-[#ECECEC] bg-white [@media(min-width:768px)_and_(max-width:1023px)_and_(min-height:560px)]:flex">
-        <div className="shrink-0 border-b border-[#ECECEC]">
-          <Brand collapsed />
-        </div>
-        <nav aria-label="Partner dashboard" className="min-h-0 flex-1 space-y-1 px-2.5 py-3">
-          {menu({ collapsed: true })}
-        </nav>
-        {footer({ collapsed: true })}
-      </aside>
-
-      {/* < md: drawer */}
-      <div className={cx('fixed inset-0 z-50 lg:hidden [@media(min-width:768px)_and_(min-height:560px)]:hidden', !mobileOpen && 'pointer-events-none')} aria-hidden={!mobileOpen}>
+      {/* < lg: drawer (lg+ uses the top menu in TopNavbar) */}
+      <div className={cx('fixed inset-0 z-50 lg:hidden', !mobileOpen && 'pointer-events-none')} aria-hidden={!mobileOpen}>
         <div onClick={onCloseMobile} className={cx('absolute inset-0 bg-[#1E1E1E]/50 transition-opacity duration-200', mobileOpen ? 'opacity-100' : 'opacity-0')} />
         <div
           className={cx(

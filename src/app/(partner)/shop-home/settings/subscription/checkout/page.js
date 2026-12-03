@@ -194,7 +194,7 @@ export default function CheckoutPage() {
   else if (gate.state === 'checking')
     body = (
       <Card>
-        <p className="flex items-center gap-2 text-sm text-[#666666]">
+        <p className="flex items-center gap-2 text-sm text-pt-muted">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Checking for an unfinished payment…
         </p>
       </Card>
@@ -336,13 +336,13 @@ function StepBar({ steps, current }) {
           <span
             className={cx(
               'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
-              i < idx ? 'bg-[#024A57] text-white' : i === idx ? 'bg-[#F3BF23] text-[#1E1E1E]' : 'bg-[#F3F3F3] text-[#98A2B3]',
+              i < idx ? 'bg-pt-primary-hover text-white' : i === idx ? 'bg-[#F3BF23] text-pt-ink' : 'bg-[#F3F3F3] text-[#98A2B3]',
             )}
             aria-current={i === idx ? 'step' : undefined}
           >
             {i < idx ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" /> : i + 1}
           </span>
-          <span className={cx('hidden truncate text-xs font-bold sm:block', i === idx ? 'text-[#111111]' : 'text-[#98A2B3]')}>{label}</span>
+          <span className={cx('hidden truncate text-xs font-bold sm:block', i === idx ? 'text-pt-ink' : 'text-[#98A2B3]')}>{label}</span>
           {i < steps.length - 1 ? <span className="h-px min-w-[12px] flex-1 bg-[#ECECEC]" /> : null}
         </li>
       ))}
@@ -410,7 +410,7 @@ function PlanStep({ plans, me, payAvailable, selected, missing, onSelect }) {
       {missing ? <Notice tone="amber" icon={AlertTriangle}>That plan is no longer available. Please choose another.</Notice> : null}
       {visible.length === 0 ? (
         <Card>
-          <p className="text-sm text-[#666666]">No plans are available right now.</p>
+          <p className="text-sm text-pt-muted">No plans are available right now.</p>
         </Card>
       ) : null}
       {visible.map((p) => {
@@ -522,7 +522,7 @@ function ShopsStep({ plan, trial, selected, onChange, onBack, onNext }) {
     >
       <SearchField value={query} onChange={setQuery} placeholder="Search by name, code or location" />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-bold text-[#111111]">
+        <p className="text-sm font-bold text-pt-ink">
           {count} selected{max != null ? ` of ${max} max` : ''}
         </p>
         <div className="flex gap-3">
@@ -548,7 +548,7 @@ function ShopsStep({ plan, trial, selected, onChange, onBack, onNext }) {
 
       <ul className="mt-3 flex flex-col gap-2">
         {!shops
-          ? [0, 1, 2].map((i) => <li key={i} className="h-16 animate-pulse rounded-2xl bg-[#F3F3F3]" />)
+          ? [0, 1, 2].map((i) => <li key={i} className="h-16 animate-pulse rounded-xl bg-[#F3F3F3]" />)
           : filtered.map((s) => {
               const checked = validSelected.includes(s.shopId);
               const disabled = s.selectable === false || (!checked && max != null && count >= max);
@@ -557,9 +557,9 @@ function ShopsStep({ plan, trial, selected, onChange, onBack, onNext }) {
                 <li key={s.shopId}>
                   <label
                     className={cx(
-                      'flex items-start gap-3 rounded-2xl border px-4 py-3 transition',
-                      checked ? 'border-[#024A57] bg-[#E5F3F5]' : 'border-[#ECECEC] bg-white',
-                      disabled && !checked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:bg-[#F8F8F8]',
+                      'flex items-start gap-3 rounded-xl border px-4 py-3 transition',
+                      checked ? 'border-pt-primary-hover bg-pt-tint' : 'border-pt-line bg-white',
+                      disabled && !checked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:bg-pt-page',
                     )}
                   >
                     <input
@@ -571,11 +571,11 @@ function ShopsStep({ plan, trial, selected, onChange, onBack, onNext }) {
                     />
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-2">
-                        <span className="break-words text-sm font-bold text-[#111111]">{s.name || 'Shop'}</span>
+                        <span className="break-words text-sm font-bold text-pt-ink">{s.name || 'Shop'}</span>
                         {s.shopCode ? <span className="rounded bg-[#F3F3F3] px-1.5 py-0.5 font-mono text-[0.68rem] text-[#444444]">{s.shopCode}</span> : null}
                       </span>
-                      {locationText(s.location) ? <span className="mt-0.5 block break-words text-xs text-[#666666]">{locationText(s.location)}</span> : null}
-                      <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#666666]">
+                      {locationText(s.location) ? <span className="mt-0.5 block break-words text-xs text-pt-muted">{locationText(s.location)}</span> : null}
+                      <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-pt-muted">
                         <Pill status={cov.status || 'NONE'}>{cov.status && up(cov.status) !== 'NONE' ? up(cov.status) : 'Not covered'}</Pill>
                         {cov.planName ? <span>{cov.planName}</span> : null}
                         {cov.endsAt ? <span>until {formatDate(cov.endsAt)}</span> : null}
@@ -587,22 +587,22 @@ function ShopsStep({ plan, trial, selected, onChange, onBack, onNext }) {
               );
             })}
         {shops && filtered.length === 0 && !error ? (
-          <li className="rounded-2xl border border-dashed border-[#ECECEC] px-4 py-6 text-center text-sm text-[#666666]">
+          <li className="rounded-xl border border-dashed border-pt-line px-4 py-6 text-center text-sm text-pt-muted">
             {list.length ? 'No shops match your search.' : 'No shops found on your account yet.'}
           </li>
         ) : null}
       </ul>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F8F8F8] px-4 py-3">
-        <p className="text-sm text-[#666666]">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-pt-page px-4 py-3">
+        <p className="text-sm text-pt-muted">
           {trial ? 'Free trial' : `Estimate for ${count} shop${count === 1 ? '' : 's'}`}
         </p>
-        <p className="text-lg font-extrabold text-[#111111]">
+        <p className="text-lg font-semibold text-pt-ink">
           {trial ? formatPaise(0) : count < 1 ? '—' : estimating && !estimate ? '…' : estimate ? formatPaise(estimate.totalPaise) : '—'}
         </p>
       </div>
       {!trial && estimate && Number(estimate.discountPaise) > 0 ? (
-        <p className="mt-1.5 text-xs text-[#024A57]">You save {formatPaise(estimate.discountPaise)} on additional shops.</p>
+        <p className="mt-1.5 text-xs text-pt-primary-hover">You save {formatPaise(estimate.discountPaise)} on additional shops.</p>
       ) : null}
 
       <div className="mt-5 grid gap-2 sm:grid-cols-2">
@@ -619,11 +619,11 @@ function ShopsStep({ plan, trial, selected, onChange, onBack, onNext }) {
 
 function TermsCheckbox({ checked, onChange }) {
   return (
-    <label className="flex items-start gap-2.5 text-sm text-[#111111]">
+    <label className="flex items-start gap-2.5 text-sm text-pt-ink">
       <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[#024A57]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>
         I have read and agree to the{' '}
-        <a href="/terms/" target="_blank" rel="noopener noreferrer" className="font-bold text-[#024A57] underline">
+        <a href="/terms/" target="_blank" rel="noopener noreferrer" className="font-bold text-pt-primary-hover underline">
           Subscription Terms
         </a>
         .
@@ -701,7 +701,7 @@ function SummaryStep({ plan, shopIds, shopNames, profile, cs, payAvailable, onCh
             <Row label="Ends" value={formatDate(quote.endsAt)} />
           </div>
 
-          <div className="mt-4 rounded-2xl bg-[#F8F8F8] px-4 py-2">
+          <div className="mt-4 rounded-xl bg-pt-page px-4 py-2">
             <div className="divide-y divide-[#ECECEC]">
               <Row label="First shop" value={formatPaise(quote.firstShopPaise)} />
               {Number(quote.additionalShopsCount) > 0 ? (
@@ -724,9 +724,9 @@ function SummaryStep({ plan, shopIds, shopNames, profile, cs, payAvailable, onCh
               )}
             </div>
           </div>
-          {quote.gst ? <p className="mt-2 text-xs text-[#666666]">{gstNote(quote.gst)}</p> : null}
+          {quote.gst ? <p className="mt-2 text-xs text-pt-muted">{gstNote(quote.gst)}</p> : null}
           {quote.renewalPricePaise != null ? (
-            <p className="mt-2 text-xs text-[#666666]">Renewal price at the end of this term: {formatPaise(quote.renewalPricePaise)} (at current prices).</p>
+            <p className="mt-2 text-xs text-pt-muted">Renewal price at the end of this term: {formatPaise(quote.renewalPricePaise)} (at current prices).</p>
           ) : null}
 
           {quote.replacesCurrent ? (
@@ -734,7 +734,7 @@ function SummaryStep({ plan, shopIds, shopNames, profile, cs, payAvailable, onCh
               <Notice tone="amber" icon={AlertTriangle}>
                 {quote.notice || 'Your current plan ends as soon as this one is activated. Unused time is not credited.'}
               </Notice>
-              <label className="flex items-start gap-2.5 text-sm text-[#111111]">
+              <label className="flex items-start gap-2.5 text-sm text-pt-ink">
                 <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[#024A57]" checked={replaceAck} onChange={(e) => setReplaceAck(e.target.checked)} />
                 <span>I understand my current plan will end now with no credit.</span>
               </label>
@@ -758,7 +758,7 @@ function SummaryStep({ plan, shopIds, shopNames, profile, cs, payAvailable, onCh
       <button type="button" disabled={!ready || loading} onClick={() => onContinue(!!quote?.replacesCurrent && replaceAck)} className={cx(BTN_PRIMARY, 'mt-2 w-full')}>
         {quote ? `Continue to pay ${formatPaise(quote.totalPaise)}` : 'Continue'}
       </button>
-      {!payAvailable ? <p className="mt-2 text-center text-xs text-[#666666]">Online payment is not available yet.</p> : null}
+      {!payAvailable ? <p className="mt-2 text-center text-xs text-pt-muted">Online payment is not available yet.</p> : null}
     </Card>
   );
 }
@@ -795,8 +795,8 @@ function TrialConfirmStep({ plan, shopIds, shopNames, onBack, onDone }) {
         <ul className="mt-3 space-y-1.5">
           {plan.features.map((f, i) => (
             // eslint-disable-next-line react/no-array-index-key -- server display lines
-            <li key={i} className="flex items-start gap-2 text-sm text-[#111111]">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#024A57]" aria-hidden="true" />
+            <li key={i} className="flex items-start gap-2 text-sm text-pt-ink">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-pt-primary-hover" aria-hidden="true" />
               {f}
             </li>
           ))}

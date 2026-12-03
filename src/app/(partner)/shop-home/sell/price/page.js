@@ -56,11 +56,11 @@ function PriceInput({ id, value, onChange, large, label }) {
   return (
     <div
       className={cx(
-        'flex items-center rounded-2xl border-[1.5px] px-3.5 transition focus-within:border-[#035C6C] focus-within:ring-4 focus-within:ring-[#035C6C]/10',
-        has ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#ECECEC] bg-white',
+        'flex items-center rounded-xl border-[1.5px] px-3.5 transition focus-within:border-pt-primary focus-within:ring-4 focus-within:ring-pt-primary/10',
+        has ? 'border-pt-primary bg-pt-tint' : 'border-pt-line bg-white',
       )}
     >
-      <span className={cx('mr-1.5 font-extrabold text-[#111111]', large ? 'text-[20px]' : 'text-[15px]')}>₹</span>
+      <span className={cx('mr-1.5 font-semibold text-pt-ink', large ? 'text-[20px]' : 'text-[15px]')}>₹</span>
       <input
         id={id}
         value={value}
@@ -68,7 +68,7 @@ function PriceInput({ id, value, onChange, large, label }) {
         inputMode="decimal"
         placeholder="0"
         aria-label={label}
-        className={cx('min-w-0 flex-1 bg-transparent font-extrabold text-[#111111] outline-none placeholder:text-[#98A2B3]', large ? 'py-3 text-[20px]' : 'py-2 text-[15px]')}
+        className={cx('min-w-0 flex-1 bg-transparent font-semibold text-pt-ink outline-none placeholder:text-[#98A2B3]', large ? 'py-3 text-[20px]' : 'py-2 text-[15px]')}
       />
     </div>
   );
@@ -196,7 +196,7 @@ export default function PricePage() {
     <>
       <SellShell {...shell} footer={footer}>
         <div className="flex justify-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E5F3F5] px-3.5 py-1.5 text-[11.5px] font-extrabold tracking-widest text-[#024A57]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-pt-tint px-3.5 py-1.5 text-[11.5px] font-semibold tracking-widest text-pt-primary-hover">
             <Tag className="h-3.5 w-3.5" aria-hidden="true" />
             SELL NOW FOR AMAZING PRICE
           </span>
@@ -212,19 +212,19 @@ export default function PricePage() {
                   <div
                     key={`${p.groupKey}-${p.partName}-${idx}`}
                     className={cx(
-                      'flex items-center gap-3 rounded-2xl border-[1.5px] bg-white p-3',
-                      toPrice(partPrices[idx]) > 0 ? 'border-[#035C6C]' : 'border-[#ECECEC]',
+                      'flex items-center gap-3 rounded-xl border-[1.5px] bg-white p-3',
+                      toPrice(partPrices[idx]) > 0 ? 'border-pt-primary' : 'border-pt-line',
                     )}
                   >
                     <SellThumb src={p.imageUrl} fit="cover" fallbackIcon={Wrench} className="h-[52px] w-[52px] rounded-xl bg-[#F3F3F3]" iconClassName="h-5 w-5" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13.5px] font-bold text-[#111111]">{p.partName}</p>
-                      <p className="truncate text-[12.5px] text-[#666666]">{p.group}</p>
-                      {listedAlready ? <p className="text-[11.5px] font-bold text-[#024A57]">Listed</p> : null}
+                      <p className="truncate text-[13.5px] font-bold text-pt-ink">{p.partName}</p>
+                      <p className="truncate text-[12.5px] text-pt-muted">{p.group}</p>
+                      {listedAlready ? <p className="text-[11.5px] font-bold text-pt-primary-hover">Listed</p> : null}
                     </div>
                     <div className="w-32 shrink-0 sm:w-40">
                       {listedAlready ? (
-                        <p className="text-right text-[15px] font-extrabold text-[#024A57]">₹{formatPrice(toPrice(partPrices[idx]))}</p>
+                        <p className="text-right text-[15px] font-semibold text-pt-primary-hover">₹{formatPrice(toPrice(partPrices[idx]))}</p>
                       ) : (
                         <PriceInput value={partPrices[idx] || ''} onChange={(v) => setPartPrices((s) => ({ ...s, [idx]: v }))} label={`Price for ${p.partName}`} />
                       )}
@@ -233,34 +233,34 @@ export default function PricePage() {
                 );
               })}
             </div>
-            <div className="flex items-center rounded-2xl bg-[#E5F3F5] p-3.5">
+            <div className="flex items-center rounded-xl bg-pt-tint p-3.5">
               <div className="flex-1">
-                <p className="text-[11.5px] font-bold tracking-wider text-[#666666]">
+                <p className="text-[11.5px] font-bold tracking-wider text-pt-muted">
                   TOTAL · {priced.length}/{parts.length} PRICED
                 </p>
-                <p className="text-[19px] font-extrabold text-[#024A57]">₹{formatPrice(total)}</p>
+                <p className="text-[19px] font-semibold text-pt-primary-hover">₹{formatPrice(total)}</p>
               </div>
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#035C6C]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-pt-primary">
                 <IndianRupee className="h-[18px] w-[18px]" aria-hidden="true" />
               </span>
             </div>
           </>
         ) : (
-          <section className="flex flex-col items-center rounded-[20px] border border-[#ECECEC] bg-white p-4 sm:p-6">
-            <SellThumb src={device.imageUrl} className="mb-3 h-[150px] w-[150px] rounded-full bg-[#E5F3F5] p-5" iconClassName="h-11 w-11" />
-            <p className="line-clamp-2 text-center text-[16px] font-extrabold text-[#111111]">{device.modelName || 'Device'}</p>
-            {specs || device.color ? <p className="mt-0.5 text-center text-[13px] text-[#666666]">{[specs, device.color].filter(Boolean).join(' · ')}</p> : null}
+          <section className="flex flex-col items-center rounded-xl border border-pt-line bg-white p-4 sm:p-6">
+            <SellThumb src={device.imageUrl} className="mb-3 h-[150px] w-[150px] rounded-full bg-pt-tint p-5" iconClassName="h-11 w-11" />
+            <p className="line-clamp-2 text-center text-[16px] font-semibold text-pt-ink">{device.modelName || 'Device'}</p>
+            {specs || device.color ? <p className="mt-0.5 text-center text-[13px] text-pt-muted">{[specs, device.color].filter(Boolean).join(' · ')}</p> : null}
 
             <div className="mt-5 w-full max-w-md">
-              <label htmlFor="sell-price" className="block text-[13.5px] font-bold text-[#111111]">
+              <label htmlFor="sell-price" className="block text-[13.5px] font-bold text-pt-ink">
                 Your selling price
               </label>
-              <p className="mb-2 mt-0.5 text-[12.5px] text-[#666666]">Buyers nearby will see this price.</p>
+              <p className="mb-2 mt-0.5 text-[12.5px] text-pt-muted">Buyers nearby will see this price.</p>
               <PriceInput id="sell-price" value={priceText} onChange={setPriceText} large />
-              {priceNum > 0 ? <p className="mt-1.5 text-[12.5px] font-bold text-[#024A57]">Listing price: ₹{formatPrice(priceNum)}</p> : null}
+              {priceNum > 0 ? <p className="mt-1.5 text-[12.5px] font-bold text-pt-primary-hover">Listing price: ₹{formatPrice(priceNum)}</p> : null}
 
-              <label htmlFor="sell-imei" className="mt-4 block text-[13.5px] font-bold text-[#111111]">
-                {isPhone ? 'IMEI number' : 'Serial number'} <span className="font-semibold text-[#666666]">(optional)</span>
+              <label htmlFor="sell-imei" className="mt-4 block text-[13.5px] font-bold text-pt-ink">
+                {isPhone ? 'IMEI number' : 'Serial number'} <span className="font-semibold text-pt-muted">(optional)</span>
               </label>
               <input
                 id="sell-imei"
@@ -272,40 +272,40 @@ export default function PricePage() {
                 aria-invalid={Boolean(imeiErr)}
                 aria-describedby="sell-imei-help"
                 className={cx(
-                  'mt-2 w-full rounded-2xl border-[1.5px] bg-white px-3.5 py-2.5 text-[15px] font-semibold text-[#111111] outline-none transition placeholder:font-normal placeholder:text-[#98A2B3] focus:border-[#035C6C] focus:ring-4 focus:ring-[#035C6C]/10',
-                  imeiErr ? 'border-[#B91C1C]' : 'border-[#ECECEC]',
+                  'mt-2 w-full rounded-xl border-[1.5px] bg-white px-3.5 py-2.5 text-[15px] font-semibold text-pt-ink outline-none transition placeholder:font-normal placeholder:text-[#98A2B3] focus:border-pt-primary focus:ring-4 focus:ring-pt-primary/10',
+                  imeiErr ? 'border-pt-error' : 'border-pt-line',
                 )}
               />
-              <p id="sell-imei-help" className={cx('mt-1.5 text-[12.5px]', imeiErr ? 'font-semibold text-[#B91C1C]' : 'text-[#666666]')}>
+              <p id="sell-imei-help" className={cx('mt-1.5 text-[12.5px]', imeiErr ? 'font-semibold text-pt-error' : 'text-pt-muted')}>
                 {imeiErr || 'Helps buyers trust the device. A listing with an IMEI is a single unit.'}
               </p>
             </div>
           </section>
         )}
-        <section className="rounded-[20px] border border-[#ECECEC] bg-white p-4 sm:p-6">
+        <section className="rounded-xl border border-pt-line bg-white p-4 sm:p-6">
           {!parts ? (
             <div className="mb-4 max-w-[200px]">
-              <label htmlFor="sell-qty" className="block text-[13.5px] font-bold text-[#111111]">Quantity</label>
-              <input id="sell-qty" inputMode="numeric" value={imei ? '1' : qtyText} disabled={Boolean(imei)} onChange={(e) => setQtyText(e.target.value.replace(/\D/g, ''))} className="mt-2 w-full rounded-2xl border-[1.5px] border-[#ECECEC] bg-white px-3.5 py-2.5 text-[15px] font-semibold text-[#111111] outline-none focus:border-[#035C6C] disabled:bg-[#F8F8F8]" />
-              {imei ? <p className="mt-1 text-[12px] text-[#666666]">A listing with an IMEI is one unit.</p> : null}
+              <label htmlFor="sell-qty" className="block text-[13.5px] font-bold text-pt-ink">Quantity</label>
+              <input id="sell-qty" inputMode="numeric" value={imei ? '1' : qtyText} disabled={Boolean(imei)} onChange={(e) => setQtyText(e.target.value.replace(/\D/g, ''))} className="mt-2 w-full rounded-xl border-[1.5px] border-pt-line bg-white px-3.5 py-2.5 text-[15px] font-semibold text-pt-ink outline-none focus:border-pt-primary disabled:bg-pt-page" />
+              {imei ? <p className="mt-1 text-[12px] text-pt-muted">A listing with an IMEI is one unit.</p> : null}
             </div>
           ) : null}
           {parts ? (
             <div className="mb-4">
-              <p className="text-[13.5px] font-bold text-[#111111]">Part Quality <span className="text-[#B91C1C]">*</span></p>
+              <p className="text-[13.5px] font-bold text-pt-ink">Part Quality <span className="text-pt-error">*</span></p>
               <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Part Quality">
                 {PART_QUALITY.map(([v, l]) => (
-                  <button key={v} type="button" role="radio" aria-checked={partQuality === v} onClick={() => setPartQuality(v)} className={cx('rounded-xl border-[1.5px] px-4 py-2 text-[13.5px] font-semibold', partQuality === v ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#ECECEC]')}>{l}</button>
+                  <button key={v} type="button" role="radio" aria-checked={partQuality === v} onClick={() => setPartQuality(v)} className={cx('rounded-xl border-[1.5px] px-4 py-2 text-[13.5px] font-semibold', partQuality === v ? 'border-pt-primary bg-pt-tint text-pt-primary' : 'border-pt-line')}>{l}</button>
                 ))}
               </div>
             </div>
           ) : null}
-          <p className="text-[13.5px] font-bold text-[#111111]">Who can buy?</p>
+          <p className="text-[13.5px] font-bold text-pt-ink">Who can buy?</p>
           <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Buyer type">
             {[['CUSTOMER', 'Customers'], ['SHOP', 'Shops']].map(([k, l]) => {
               const on = audiences.includes(k);
               return (
-                <button key={k} type="button" aria-pressed={on} onClick={() => setAudiences((a) => (on ? a.filter((x) => x !== k) : [...a, k]))} className={cx('rounded-xl border-[1.5px] px-4 py-2 text-[13.5px] font-semibold', on ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#ECECEC]')}>{l}</button>
+                <button key={k} type="button" aria-pressed={on} onClick={() => setAudiences((a) => (on ? a.filter((x) => x !== k) : [...a, k]))} className={cx('rounded-xl border-[1.5px] px-4 py-2 text-[13.5px] font-semibold', on ? 'border-pt-primary bg-pt-tint text-pt-primary' : 'border-pt-line')}>{l}</button>
               );
             })}
           </div>
@@ -314,9 +314,9 @@ export default function PricePage() {
               {audiences.flatMap((a) => FULFIL[a]).map((f) => {
                 const on = picked.includes(f.key);
                 return (
-                  <button key={f.key} type="button" aria-pressed={on} onClick={() => setPicked((x) => (on ? x.filter((y) => y !== f.key) : [...x, f.key]))} className={cx('rounded-2xl border-[1.5px] p-3 text-left', on ? 'border-[#035C6C] bg-[#E5F3F5]' : 'border-[#ECECEC]')}>
-                    <span className="block text-[13.5px] font-bold text-[#111111]">{f.title}</span>
-                    <span className="block text-[12px] text-[#666666]">{f.sub}</span>
+                  <button key={f.key} type="button" aria-pressed={on} onClick={() => setPicked((x) => (on ? x.filter((y) => y !== f.key) : [...x, f.key]))} className={cx('rounded-xl border-[1.5px] p-3 text-left', on ? 'border-pt-primary bg-pt-tint' : 'border-pt-line')}>
+                    <span className="block text-[13.5px] font-bold text-pt-ink">{f.title}</span>
+                    <span className="block text-[12px] text-pt-muted">{f.sub}</span>
                   </button>
                 );
               })}
@@ -324,11 +324,11 @@ export default function PricePage() {
           ) : null}
           {picked.includes('HOME') && audiences.includes('CUSTOMER') ? (
             <div className="mt-3 max-w-[220px]">
-              <label htmlFor="sell-radius" className="block text-[13px] font-bold text-[#111111]">Delivery radius (km)</label>
-              <input id="sell-radius" inputMode="numeric" value={radius} onChange={(e) => setRadius(e.target.value.replace(/[^\d.]/g, ''))} className="mt-1.5 w-full rounded-2xl border-[1.5px] border-[#ECECEC] bg-white px-3.5 py-2 text-[15px] font-semibold outline-none focus:border-[#035C6C]" />
+              <label htmlFor="sell-radius" className="block text-[13px] font-bold text-pt-ink">Delivery radius (km)</label>
+              <input id="sell-radius" inputMode="numeric" value={radius} onChange={(e) => setRadius(e.target.value.replace(/[^\d.]/g, ''))} className="mt-1.5 w-full rounded-xl border-[1.5px] border-pt-line bg-white px-3.5 py-2 text-[15px] font-semibold outline-none focus:border-pt-primary" />
             </div>
           ) : null}
-          {fulErr && audiences.length ? <p className="mt-2 text-[12.5px] font-semibold text-[#B91C1C]">{fulErr}</p> : null}
+          {fulErr && audiences.length ? <p className="mt-2 text-[12.5px] font-semibold text-pt-error">{fulErr}</p> : null}
         </section>
       </SellShell>
 
@@ -341,28 +341,28 @@ export default function PricePage() {
             aria-modal="true"
             aria-labelledby="confirm-sale-title"
             onMouseDown={(e) => e.stopPropagation()}
-            className="max-h-full w-full max-w-[420px] overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 outline-none"
+            className="max-h-full w-full max-w-[420px] overflow-y-auto overscroll-contain rounded-xl bg-white p-5 outline-none"
           >
             <div className="flex flex-col items-center">
-              <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#E5F3F5]">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#035C6C] text-white">
+              <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-pt-tint">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-pt-primary text-white">
                   <Check className="h-5 w-5" strokeWidth={3} aria-hidden="true" />
                 </span>
               </span>
-              <h2 id="confirm-sale-title" className="mt-2 text-[18px] font-extrabold text-[#111111]">
+              <h2 id="confirm-sale-title" className="mt-2 text-[18px] font-semibold text-pt-ink">
                 Confirm your sale
               </h2>
             </div>
 
-            <div className="mt-4 flex items-center gap-3 rounded-2xl bg-[#F8F8F8] p-3">
+            <div className="mt-4 flex items-center gap-3 rounded-xl bg-pt-page p-3">
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 text-[16px] font-extrabold text-[#111111]">{parts ? `Spare Parts (${priced.length})` : device.modelName || 'Device'}</p>
+                <p className="line-clamp-2 text-[16px] font-semibold text-pt-ink">{parts ? `Spare Parts (${priced.length})` : device.modelName || 'Device'}</p>
                 {parts ? (
-                  <p className="mt-0.5 line-clamp-3 text-[12.5px] text-[#666666]">{priced.map((p) => p.part.partName).join(', ')}</p>
+                  <p className="mt-0.5 line-clamp-3 text-[12.5px] text-pt-muted">{priced.map((p) => p.part.partName).join(', ')}</p>
                 ) : specs ? (
-                  <p className="mt-0.5 text-[12.5px] text-[#666666]">{specs}</p>
+                  <p className="mt-0.5 text-[12.5px] text-pt-muted">{specs}</p>
                 ) : null}
-                <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#035C6C] px-2.5 py-1 text-[11px] font-extrabold text-white">
+                <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-pt-primary px-2.5 py-1 text-[11px] font-semibold text-white">
                   <Tag className="h-3 w-3" aria-hidden="true" />
                   BEST DEAL
                 </span>
@@ -370,14 +370,14 @@ export default function PricePage() {
               {modalImage ? <SellThumb src={modalImage} fit={parts ? 'cover' : 'contain'} className="h-[92px] w-[76px] rounded-lg" /> : null}
             </div>
 
-            <p className="mt-3.5 text-[13.5px] leading-relaxed text-[#111111]">
+            <p className="mt-3.5 text-[13.5px] leading-relaxed text-pt-ink">
               {parts
                 ? `We'll list ${priced.length} spare part${priced.length === 1 ? '' : 's'} separately. Confirm to proceed.`
                 : 'Should we proceed with selling this product? Please confirm.'}
             </p>
             <p className="mt-2 flex items-baseline gap-2">
-              <span className="text-[13.5px] font-bold text-[#666666]">{parts ? 'Total' : 'Price'}</span>
-              <span className="text-[19px] font-extrabold text-[#024A57]">₹{formatPrice(total)}</span>
+              <span className="text-[13.5px] font-bold text-pt-muted">{parts ? 'Total' : 'Price'}</span>
+              <span className="text-[19px] font-semibold text-pt-primary-hover">₹{formatPrice(total)}</span>
             </p>
 
             <div className="mt-5 flex gap-2.5">

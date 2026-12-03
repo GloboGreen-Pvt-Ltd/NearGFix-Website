@@ -40,7 +40,7 @@ import PageHeader from '@/components/shop-dashboard/PageHeader';
 import Icon3D from '@/components/shop-dashboard/Icon3D';
 import { PARTNER_NAV } from '@/lib/partnerNav';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#024A57] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary-hover focus-visible:ring-offset-2';
 
 const SERVICES_SECTION = PARTNER_NAV.find((s) => s.key === 'services');
 const EMPLOYEE_SECTION = PARTNER_NAV.find((s) => s.key === 'employee');
@@ -55,10 +55,10 @@ const REPORTS_VISIBLE_ITEMS = REPORTS_VISIBLE_KEYS.map((k) => REPORTS_SECTION.it
 // tinted-card look — same cycling convention the Dashboard's Quick Nav
 // widget already uses for its own tiles.
 const REPORT_CARD_STYLES = [
-  { bg: 'bg-[#F3F3F3]', iconTone: 'green', arrow: 'bg-white/80 text-[#035C6C] group-hover:bg-white' },
-  { bg: 'bg-[#F8F8F8]', iconTone: 'blue', arrow: 'bg-white/80 text-[#2196F3] group-hover:bg-white' },
-  { bg: 'bg-[#F8F8F8]', iconTone: 'violet', arrow: 'bg-white/80 text-[#8B5CF6] group-hover:bg-white' },
-  { bg: 'bg-[#F8F8F8]', iconTone: 'teal', arrow: 'bg-white/80 text-[#0D9488] group-hover:bg-white' },
+  { bg: 'bg-[#F3F3F3]', iconTone: 'green', arrow: 'bg-white/80 text-pt-primary group-hover:bg-white' },
+  { bg: 'bg-pt-page', iconTone: 'blue', arrow: 'bg-white/80 text-[#2196F3] group-hover:bg-white' },
+  { bg: 'bg-pt-page', iconTone: 'violet', arrow: 'bg-white/80 text-[#8B5CF6] group-hover:bg-white' },
+  { bg: 'bg-pt-page', iconTone: 'teal', arrow: 'bg-white/80 text-[#0D9488] group-hover:bg-white' },
 ];
 
 const PILLS = [
@@ -72,7 +72,7 @@ export default function ReportsLandingPage() {
     <div className="space-y-6">
       <PageHeader title="Reports" subtitle="Every report NearGFix tracks for your business, in one place." />
 
-      <div className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#ECECEC] bg-white p-1 [scrollbar-width:none]">
+      <div className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-pt-line bg-white p-1 [scrollbar-width:none]">
         {PILLS.map((pill) => {
           const Icon = pill.icon;
           const active = pill.key === 'reports';
@@ -84,7 +84,7 @@ export default function ReportsLandingPage() {
               className={cx(
                 'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold transition sm:px-4',
                 FOCUS_RING,
-                active ? 'bg-[#024A57] text-white' : 'text-[#344054] hover:bg-[#F8F8F8]',
+                active ? 'bg-pt-primary-hover text-white' : 'text-[#344054] hover:bg-pt-page',
               )}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
@@ -104,15 +104,15 @@ export default function ReportsLandingPage() {
               href={`/shop-home/${item.slug}`}
               title={item.description}
               className={cx(
-                'group flex min-h-[92px] items-center gap-3.5 rounded-2xl border border-[#ECECEC] p-4 transition hover:-translate-y-0.5',
+                'group flex min-h-[92px] items-center gap-3.5 rounded-xl border border-pt-line p-4 transition hover:-translate-y-0.5',
                 style.bg,
                 FOCUS_RING,
               )}
             >
               <Icon3D icon={Icon} tone={style.iconTone} size="lg" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-bold text-[#111111]">{item.label}</p>
-                <p className="mt-0.5 truncate text-xs text-[#666666]">{item.description}</p>
+                <p className="truncate text-pt-card font-bold text-pt-ink">{item.label}</p>
+                <p className="mt-0.5 truncate text-xs text-pt-muted">{item.description}</p>
               </div>
               <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition', style.arrow)}>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

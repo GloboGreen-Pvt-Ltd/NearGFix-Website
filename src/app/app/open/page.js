@@ -35,14 +35,14 @@ function AppOpen() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-white p-6">
       <div className="w-full max-w-sm text-center">
-        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E5F3F5]"><Smartphone className="h-8 w-8 text-[#035C6C]" /></span>
-        <h1 className="mt-4 text-[20px] font-extrabold text-[#111111]">{link ? `Opening the ${app.name}…` : 'This link is not valid'}</h1>
-        {link ? <p className="mt-1 text-[14px] text-[#475467]">{MOBILE_ACTIONS[action]?.title} for this order. Sign in with your shop account if asked.</p> : null}
-        {link ? <a href={link} className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#035C6C] text-[15px] font-extrabold text-white">Open {app.name}</a> : null}
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-xl bg-pt-tint"><Smartphone className="h-8 w-8 text-pt-primary" /></span>
+        <h1 className="mt-4 text-[20px] font-semibold text-pt-ink">{link ? `Opening the ${app.name}…` : 'This link is not valid'}</h1>
+        {link ? <p className="mt-1 text-pt-body text-pt-muted">{MOBILE_ACTIONS[action]?.title} for this order. Sign in with your shop account if asked.</p> : null}
+        {link ? <a href={link} className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-xl bg-pt-primary text-pt-card font-semibold text-white">Open {app.name}</a> : null}
         {tried || !link ? (
           <>
-            <p className="mt-4 text-[13px] text-[#6B7280]">Don’t have the app yet? Install it, sign in, then scan the QR code again.</p>
-            <a href={app.store} className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-xl border-[1.5px] border-[#035C6C] text-[15px] font-extrabold text-[#035C6C]">Install {app.name}</a>
+            <p className="mt-4 text-pt-label text-pt-muted">Don’t have the app yet? Install it, sign in, then scan the QR code again.</p>
+            <a href={app.store} className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-xl border-[1.5px] border-pt-primary text-pt-card font-semibold text-pt-primary">Install {app.name}</a>
           </>
         ) : null}
       </div>

@@ -25,7 +25,7 @@ import MonthSwitcher, { shiftMonth } from '@/components/shop-dashboard/MonthSwit
 import { fetchTicketsPaged } from '@/lib/shopDashboard';
 import { downloadReportPdf } from '@/lib/reportPdf';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#024A57] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary-hover focus-visible:ring-offset-2';
 
 function money(n) {
   return `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
@@ -121,7 +121,7 @@ export default function PaymentReportPage() {
               type="button"
               onClick={() => setReloadKey((k) => k + 1)}
               className={cx(
-                'inline-flex items-center gap-1.5 rounded-xl border border-[#ECECEC] bg-white px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:border-[#024A57] hover:text-[#024A57]',
+                'inline-flex items-center gap-1.5 rounded-xl border border-pt-line bg-white px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:border-pt-primary-hover hover:text-pt-primary-hover',
                 FOCUS_RING,
               )}
             >
@@ -133,7 +133,7 @@ export default function PaymentReportPage() {
               onClick={handleExport}
               disabled={loading || exporting || monthPaid.length === 0}
               className={cx(
-                'inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60',
+                'inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-pt-ink transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60',
                 FOCUS_RING,
               )}
             >
@@ -159,14 +159,14 @@ export default function PaymentReportPage() {
         )}
       </div>
 
-      <p className="flex items-start gap-1.5 rounded-xl bg-[#F8F8F8] px-3.5 py-2.5 text-xs text-[#024A57]">
+      <p className="flex items-start gap-1.5 rounded-xl bg-pt-page px-3.5 py-2.5 text-xs text-pt-primary-hover">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         Payment method and transaction ID aren&apos;t tracked by this backend — every row below shows amount and date only.
       </p>
 
       <div>
-        <p className="mb-2.5 text-sm font-bold text-[#111111]">Payments This Month</p>
-        <section className="rounded-3xl border border-[#ECECEC] bg-[#F8F8F8]">
+        <p className="mb-2.5 text-sm font-bold text-pt-ink">Payments This Month</p>
+        <section className="rounded-xl border border-pt-line bg-white">
           {loading ? (
             <SkeletonRows rows={5} />
           ) : monthPaid.length === 0 ? (
@@ -175,16 +175,16 @@ export default function PaymentReportPage() {
             <div className="divide-y divide-[#ECECEC]">
               {monthPaid.map((t) => (
                 <div key={t.id} className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F8F8F8]">
-                    <CreditCard className="h-4 w-4 text-[#024A57]" aria-hidden="true" />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pt-page">
+                    <CreditCard className="h-4 w-4 text-pt-primary-hover" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-[#111111]">{t.customerName || t.deviceDisplayName || 'Ticket'}</p>
-                    <p className="truncate text-xs text-[#666666]">
+                    <p className="truncate text-sm font-bold text-pt-ink">{t.customerName || t.deviceDisplayName || 'Ticket'}</p>
+                    <p className="truncate text-xs text-pt-muted">
                       {new Date(t.paymentPaidAt).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}
                     </p>
                   </div>
-                  <span className="shrink-0 text-sm font-extrabold text-[#111111]">{money(t.paymentAmount)}</span>
+                  <span className="shrink-0 text-sm font-semibold text-pt-ink">{money(t.paymentAmount)}</span>
                 </div>
               ))}
             </div>

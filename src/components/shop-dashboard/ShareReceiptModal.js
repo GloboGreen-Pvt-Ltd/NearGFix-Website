@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CalendarClock, CheckCircle2, Hash, Headphones, MessageCircle, Phone, Receipt, TriangleAlert, Wrench, X } from 'lucide-react';
 
+import { Button, IconButton, buttonClass } from '@/components/shop-dashboard/pt';
 import { readShopOwner } from '@/lib/shopAuth';
 import { getShopPublic } from '@/lib/repairBooking';
 import { resolveMediaUrl } from '@/lib/deviceImage';
@@ -49,104 +50,108 @@ export default function ShareReceiptModal({ open, onClose, data }) {
   ].join('\n');
   const wa = `https://wa.me/${digits ? `91${digits}` : ''}?text=${encodeURIComponent(text)}`;
 
-  const Line = ({ icon: Icon, label, value }) => (
-    <div className="flex items-start gap-2 py-1 text-[12.5px]">
-      <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#035C6C]" aria-hidden="true" />
-      <span className="w-28 shrink-0 text-[#6B7280]">{label}</span>
-      <span className="min-w-0 flex-1 font-bold text-[#111111]">{value}</span>
+  const Row = ({ label, children, strong }) => (
+    <div className="flex items-start justify-between gap-4 py-1.5">
+      <span className={strong ? 'font-semibold text-pt-ink' : 'text-pt-muted'}>{label}</span>
+      <span className={strong ? 'text-right text-pt-sub text-pt-primary' : 'min-w-0 text-right font-medium text-pt-ink'}>{children}</span>
+    </div>
+  );
+  const Section = ({ icon: Icon, title, children }) => (
+    <div className="border-t border-pt-line px-5 py-4">
+      <p className="mb-2 flex items-center gap-1.5 text-pt-meta font-semibold uppercase tracking-wide text-pt-muted"><Icon className="h-4 w-4 text-pt-primary" aria-hidden="true" />{title}</p>
+      {children}
     </div>
   );
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-[#111111]/60 sm:items-center sm:p-4" onClick={onClose} role="presentation">
-      <div role="dialog" aria-modal="true" aria-label="Share image" onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[94dvh] w-full max-w-[760px] flex-col rounded-t-[28px] bg-white shadow-[0_24px_60px_rgba(16,24,40,0.25)] sm:rounded-[24px]">
-        <div className="flex items-start justify-between gap-3 px-5 pb-3 pt-4">
-          <div>
-            <h2 className="text-[19px] font-extrabold text-[#111111]">Share image</h2>
-            <p className="text-[13px] text-[#6B7280]">Share this booking receipt on WhatsApp</p>
+    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-[#0F172A]/40 sm:items-center sm:p-4" onClick={onClose} role="presentation">
+      <div role="dialog" aria-modal="true" aria-label="Share receipt" onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[94dvh] w-full max-w-[640px] flex-col rounded-t-xl bg-white shadow-pt-pop sm:rounded-xl">
+        <div className="flex shrink-0 items-start gap-3 border-b border-pt-line px-5 py-4">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pt-tint text-pt-primary"><Receipt className="h-[18px] w-[18px]" aria-hidden="true" /></span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-pt-sub text-pt-ink">Booking Receipt</h2>
+            <p className="truncate text-pt-meta text-pt-muted">Share this booking receipt on WhatsApp</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-full bg-[#F3F4F6] p-2 text-[#111111]"><X className="h-4 w-4" /></button>
+          <IconButton icon={X} label="Close" variant="text" size="sm" onClick={onClose} />
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-3">
-          <div className="space-y-2.5 rounded-[20px] border border-[#E5E7EB] bg-white p-3.5 shadow-[0_2px_10px_rgba(16,24,40,0.06)]">
-            <div className="flex items-center gap-2.5">
+        <div className="min-h-0 flex-1 overflow-y-auto bg-pt-page px-4 py-4 sm:px-5">
+          {/* The receipt itself — no modal controls inside it. */}
+          <article className="overflow-hidden rounded-xl border border-pt-line bg-white text-pt-body">
+            <header className="flex items-center gap-3 px-5 py-4">
               {/* eslint-disable-next-line @next/next/no-img-element -- shop logo */}
-              <img src={logo} alt="" className="h-9 w-9 rounded-full object-cover" />
-              <p className="min-w-0 flex-1 truncate text-[16px] font-extrabold text-[#111111]">{shopName}</p>
-              <span className="flex items-center gap-1.5 rounded-xl bg-[#E6F7F0] px-2 py-1">
-                <CheckCircle2 className="h-5 w-5 text-[#01AC77]" aria-hidden="true" />
-                <span className="leading-tight"><span className="block text-[9px] text-[#047857]">Service Booking</span><span className="block text-[12px] font-extrabold text-[#035C6C]">Confirmed</span></span>
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 rounded-xl bg-[#F5FAFB] p-2.5">
-              <Hash className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />
+              <img src={logo} alt="" className="h-10 w-10 shrink-0 rounded-lg border border-pt-line object-cover" />
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] text-[#6B7280]">Booking ID</p>
-                <p className="text-[14px] font-extrabold text-[#111111]">{ref}</p>
-                {bookedAt ? <p className="text-[10.5px] text-[#6B7280]">Booked on {fmt(bookedAt)}</p> : null}
+                <p className="truncate text-pt-card text-pt-ink">{shopName}</p>
+                {shopPhone ? <p className="text-pt-meta text-pt-muted">{shopPhone}</p> : null}
               </div>
-              <span className="rounded-full bg-[#E6F7F0] px-2.5 py-1 text-[11px] font-extrabold text-[#047857]">{statusLabel}</span>
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-pt-success-bg px-2 py-1 text-pt-meta font-medium text-pt-success">
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />Service Booking Confirmed
+              </span>
+            </header>
+
+            <div className="grid grid-cols-2 gap-px border-t border-pt-line bg-pt-line">
+              <div className="bg-white px-5 py-3">
+                <p className="flex items-center gap-1 text-pt-meta text-pt-muted"><Hash className="h-3.5 w-3.5" aria-hidden="true" />Booking ID</p>
+                <p className="font-semibold text-pt-ink">{ref}</p>
+                <p className="text-pt-meta text-pt-muted">{statusLabel}</p>
+              </div>
+              <div className="bg-white px-5 py-3 text-right">
+                <p className="text-pt-meta text-pt-muted">Booked on</p>
+                <p className="font-medium text-pt-ink">{bookedAt ? fmt(bookedAt) : '—'}</p>
+              </div>
             </div>
 
-            <p className="text-[13px] text-[#111111]">Dear <b>{customerName || 'Customer'}</b>,<br /><span className="text-[12px] text-[#475467]">Your device repair booking has been successfully registered with <b className="text-[#047857]">{shopName}</b>.</span></p>
-            {phone ? <span className="inline-flex items-center gap-1 rounded-full bg-[#F3F4F6] px-2.5 py-1 text-[11.5px] text-[#475467]"><Phone className="h-3 w-3" aria-hidden="true" />Mobile <b className="text-[#111111]">{phone}</b></span> : null}
+            <div className="border-t border-pt-line px-5 py-4">
+              <p className="text-pt-ink">Dear <span className="font-semibold">{customerName || 'Customer'}</span>,</p>
+              <p className="text-pt-label text-pt-muted">Your device repair booking has been successfully registered with <span className="font-medium text-pt-ink">{shopName}</span>.</p>
+              {phone ? <p className="mt-1.5 flex items-center gap-1.5 text-pt-label text-pt-muted"><Phone className="h-3.5 w-3.5" aria-hidden="true" />Mobile <span className="font-medium text-pt-ink">{phone}</span></p> : null}
+            </div>
 
-            <div className="flex items-center gap-3 rounded-xl border border-[#E5E7EB] p-2.5">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#E6F7F0]">
+            <div className="flex items-center gap-3 border-t border-pt-line px-5 py-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-pt-line bg-pt-page">
                 {/* eslint-disable-next-line @next/next/no-img-element -- device image */}
-                {image ? <img src={image} alt="" className="h-[88%] w-[88%] object-contain" /> : <Wrench className="h-6 w-6 text-[#01AC77]" />}
+                {image ? <img src={image} alt="" className="h-[88%] w-[88%] object-contain" /> : <Wrench className="h-5 w-5 text-pt-muted" aria-hidden="true" />}
               </span>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold text-[#6B7280]">DEVICE</p>
-                <p className="text-[14px] font-extrabold leading-tight text-[#111111]">{deviceName}</p>
-                {color ? <p className="text-[11.5px] text-[#475467]">{color}</p> : null}
+                <p className="text-pt-meta text-pt-muted">Device</p>
+                <p className="font-semibold leading-tight text-pt-ink">{deviceName}</p>
+                {color ? <p className="text-pt-meta text-pt-muted">{color}</p> : null}
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#E5E7EB] p-2.5">
-              <p className="mb-1 flex items-center gap-1.5 text-[10.5px] font-extrabold text-[#035C6C]"><Wrench className="h-3.5 w-3.5" aria-hidden="true" />REPAIR SERVICES</p>
+            <Section icon={Wrench} title="Repair Services">
               {items.length ? items.map((it, i) => (
-                <div key={`${it.label}-${i}`} className="flex items-center gap-2 py-0.5 text-[13px]">
-                  <span className="flex h-5 w-5 items-center justify-center rounded bg-[#E5F3F5] text-[10px] font-extrabold text-[#035C6C]">{i + 1}</span>
-                  <span className="min-w-0 flex-1 font-bold text-[#111111]">{it.label}</span>
-                  <span className="font-extrabold text-[#111111]">{inr(it.amount)}</span>
+                <div key={`${it.label}-${i}`} className="flex items-start justify-between gap-4 py-1">
+                  <span className="min-w-0 text-pt-ink">{i + 1}. {it.label}</span>
+                  <span className="shrink-0 font-medium text-pt-ink">{inr(it.amount)}</span>
                 </div>
-              )) : <p className="text-[12px] text-[#6B7280]">No services listed</p>}
-              <Line icon={Headphones} label="Accessories" value={accessories.length ? accessories.join(', ') : 'None'} />
-              <Line icon={TriangleAlert} label="Missing / Damaged Parts" value={missing || 'None'} />
-              <div className="mt-1.5 flex items-center gap-2 rounded-lg bg-[#E6F7F0] p-2">
-                <CalendarClock className="h-4 w-4 text-[#035C6C]" aria-hidden="true" />
-                <span><span className="block text-[9.5px] font-extrabold text-[#047857]">ESTIMATED DELIVERY DATE &amp; TIME</span><span className="block text-[13px] font-extrabold text-[#035C6C]">{deliveryAt ? fmt(deliveryAt) : 'To Be Confirmed'}</span></span>
+              )) : <p className="text-pt-label text-pt-muted">No services listed</p>}
+              <div className="mt-2 space-y-1 border-t border-dashed border-pt-line pt-2 text-pt-label">
+                <p className="flex items-start gap-2"><Headphones className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pt-muted" aria-hidden="true" /><span className="w-40 shrink-0 text-pt-muted">Accessories</span><span className="min-w-0 flex-1 text-right font-medium text-pt-ink">{accessories.length ? accessories.join(', ') : 'None'}</span></p>
+                <p className="flex items-start gap-2"><TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pt-muted" aria-hidden="true" /><span className="w-40 shrink-0 text-pt-muted">Missing / Damaged Parts</span><span className="min-w-0 flex-1 text-right font-medium text-pt-ink">{missing || 'None'}</span></p>
+                <p className="flex items-start gap-2"><CalendarClock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pt-muted" aria-hidden="true" /><span className="w-40 shrink-0 text-pt-muted">Estimated Delivery</span><span className="min-w-0 flex-1 text-right font-medium text-pt-ink">{deliveryAt ? fmt(deliveryAt) : 'To Be Confirmed'}</span></p>
               </div>
-            </div>
+            </Section>
 
-            <div className="rounded-xl border border-[#E5E7EB] p-2.5 text-[12.5px]">
-              <p className="mb-1 flex items-center gap-1.5 text-[10.5px] font-extrabold text-[#035C6C]"><Receipt className="h-3.5 w-3.5" aria-hidden="true" />PAYMENT SUMMARY</p>
-              <p className="flex justify-between py-0.5"><span>Estimated Repair Total</span><b>{inr(total)}</b></p>
-              <p className="flex justify-between py-0.5"><span>Amount Paid</span><b>{inr(paid)}</b></p>
-              <p className="mt-1 flex justify-between border-t border-[#E5E7EB] pt-1.5 text-[13.5px]"><b>Balance Amount</b><b className="text-[#047857]">{inr(balance)}</b></p>
-            </div>
+            <Section icon={Receipt} title="Payment Summary">
+              <Row label="Estimated Repair Total">{inr(total)}</Row>
+              <Row label="Amount Paid">{inr(paid)}</Row>
+              <div className="mt-1 rounded-lg bg-pt-tint px-3"><Row label="Balance Amount" strong>{inr(balance)}</Row></div>
+            </Section>
 
-            <div className="flex items-center gap-2.5 rounded-xl border border-[#E5E7EB] p-2.5">
-              {/* eslint-disable-next-line @next/next/no-img-element -- shop logo */}
-              <img src={logo} alt="" className="h-8 w-8 rounded-full object-cover" />
-              <span className="min-w-0 flex-1"><span className="block text-[10px] text-[#6B7280]">Shop Contact</span><span className="block truncate text-[13px] font-extrabold text-[#035C6C]">{shopName}</span></span>
-              {shopPhone ? <span className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#111111]"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#01AC77] text-white"><Phone className="h-3 w-3" /></span>{shopPhone}</span> : null}
-            </div>
-
-            <div className="flex items-center gap-2 rounded-xl bg-[#035C6C] p-2.5 text-white">
-              <span className="min-w-0 flex-1 text-[11.5px]">Thank you for choosing <b>{shopName}</b>!<br /><span className="opacity-90">Your trust means a lot to us. 💚</span></span>
-              <span className="rounded-lg bg-white px-2 py-1 text-right leading-tight"><span className="block text-[8.5px] text-[#6B7280]">Powered by</span><span className="block text-[11px] font-extrabold text-[#035C6C]">NearGFix</span></span>
-            </div>
-          </div>
+            <footer className="flex items-center gap-3 border-t border-pt-line bg-pt-page px-5 py-3 text-pt-meta text-pt-muted">
+              <span className="min-w-0 flex-1">Thank you for choosing <span className="font-medium text-pt-ink">{shopName}</span>! Your trust means a lot to us.{shopPhone ? <> · Contact <span className="font-medium text-pt-ink">{shopPhone}</span></> : null}</span>
+              <span className="shrink-0">Powered by <span className="font-semibold text-pt-primary">NearGFix</span></span>
+            </footer>
+          </article>
         </div>
 
-        <div className="border-t border-[#E5E7EB] px-4 py-3">
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#035C6C] text-[16px] font-extrabold text-white hover:bg-[#024A57]">
-            <MessageCircle className="h-5 w-5" aria-hidden="true" />Share to WhatsApp
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-pt-line px-5 py-3">
+          <Button variant="outline" onClick={onClose} className="flex-1 sm:flex-none">Close</Button>
+          <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass({ className: 'flex-1 sm:flex-none' })}>
+            <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />Share to WhatsApp
           </a>
         </div>
       </div>

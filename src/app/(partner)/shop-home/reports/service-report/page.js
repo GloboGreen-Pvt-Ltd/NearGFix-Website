@@ -232,8 +232,8 @@ function StatusBoard({ view, onSelect }) {
                 aria-selected={period === p.value}
                 onClick={() => setPeriod(p.value)}
                 className={cx(
-                  'shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-bold transition',
-                  period === p.value ? 'border-[#035C6C] bg-[#035C6C] text-white' : 'border-[#E5E7EB] bg-white text-[#475467] hover:border-[#035C6C]',
+                  'shrink-0 rounded-full border px-3.5 py-1.5 text-pt-label font-bold transition',
+                  period === p.value ? 'border-pt-primary bg-pt-primary text-white' : 'border-pt-line bg-white text-pt-muted hover:border-pt-primary',
                 )}
               >
                 {p.label}
@@ -367,18 +367,18 @@ function PreviousReports() {
       ) : tickets ? (
         <div className="space-y-4">
           {/* Six-month summary */}
-          <section className="rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:p-5">
+          <section className="rounded-xl border border-pt-line bg-white p-4 sm:p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Last {MONTHS_TO_SHOW} months</p>
-                <p className="text-[24px] font-extrabold leading-tight text-[#023A44]">{grandTotal} <span className="text-[14px] font-semibold text-[#6B7280]">bookings</span></p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-pt-muted">Last {MONTHS_TO_SHOW} months</p>
+                <p className="text-pt-title font-semibold leading-tight text-[#023A44]">{grandTotal} <span className="text-pt-body font-semibold text-pt-muted">bookings</span></p>
               </div>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
               {SNAPSHOT_BUCKETS.map((b) => (
                 <div key={b.key} className="rounded-xl px-3 py-2.5" style={{ backgroundColor: b.bg }}>
-                  <p className="text-[20px] font-extrabold leading-none" style={{ color: b.color }}>{totals[b.key]}</p>
-                  <p className="mt-1 text-[12px] font-semibold text-[#374151]">{b.label}</p>
+                  <p className="text-[20px] font-semibold leading-none" style={{ color: b.color }}>{totals[b.key]}</p>
+                  <p className="mt-1 text-pt-meta font-semibold text-[#374151]">{b.label}</p>
                 </div>
               ))}
             </div>
@@ -387,10 +387,10 @@ function PreviousReports() {
           {/* Month cards, newest first */}
           <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
             {months.map((m) => (
-              <section key={m.key} className={cx('rounded-[20px] border bg-white p-4', m.total ? 'border-[#E5E7EB]' : 'border-dashed border-[#E5E7EB]')}>
+              <section key={m.key} className={cx('rounded-xl border bg-white p-4', m.total ? 'border-pt-line' : 'border-dashed border-pt-line')}>
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className={cx('text-[15px] font-extrabold', m.total ? 'text-[#023A44]' : 'text-[#9CA3AF]')}>{m.label}</h2>
-                  <span className={cx('rounded-full px-2.5 py-1 text-[12px] font-extrabold', m.total ? 'bg-[#E5F3F5] text-[#035C6C]' : 'bg-[#F3F4F6] text-[#9CA3AF]')}>
+                  <h2 className={cx('text-pt-card font-semibold', m.total ? 'text-[#023A44]' : 'text-[#9CA3AF]')}>{m.label}</h2>
+                  <span className={cx('rounded-full px-2.5 py-1 text-pt-meta font-semibold', m.total ? 'bg-pt-tint text-pt-primary' : 'bg-[#F3F4F6] text-[#9CA3AF]')}>
                     {m.total} {m.total === 1 ? 'booking' : 'bookings'}
                   </span>
                 </div>
@@ -402,8 +402,8 @@ function PreviousReports() {
                     <div className="mt-3 grid grid-cols-5 gap-1.5">
                       {SNAPSHOT_BUCKETS.map((b) => (
                         <div key={b.key} className="min-w-0 rounded-lg px-1 py-2 text-center" style={{ backgroundColor: m.buckets[b.key] ? b.bg : '#F9FAFB' }}>
-                          <p className="text-[17px] font-extrabold leading-none" style={{ color: m.buckets[b.key] ? b.color : '#9CA3AF' }}>{m.buckets[b.key]}</p>
-                          <p className="mt-1 truncate text-[10.5px] font-semibold text-[#6B7280]">{b.label}</p>
+                          <p className="text-pt-section font-semibold leading-none" style={{ color: m.buckets[b.key] ? b.color : '#9CA3AF' }}>{m.buckets[b.key]}</p>
+                          <p className="mt-1 truncate text-[10.5px] font-semibold text-pt-muted">{b.label}</p>
                         </div>
                       ))}
                     </div>

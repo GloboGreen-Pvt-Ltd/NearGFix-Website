@@ -30,18 +30,18 @@ import { getShopPublic } from '@/lib/repairBooking';
 import { addShopLocation, deleteShopLocation, updateShopLocation } from '@/lib/shopLocations';
 import { notifyError } from '@/lib/toast';
 
-const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#024A57] focus-visible:ring-offset-2';
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary-hover focus-visible:ring-offset-2';
 
 function ConfirmDeleteDialog({ location, busy, onCancel, onConfirm }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101828]/60 p-4">
-      <div className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-3xl bg-white p-5 shadow-[0_20px_60px_rgba(16,24,40,0.25)] sm:p-6">
-        <h3 className="text-lg font-bold text-[#111111]">Delete this business location?</h3>
-        <p className="mt-2 break-words text-sm text-[#666666]">
+      <div className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-xl bg-white p-5 shadow-[0_20px_60px_rgba(16,24,40,0.25)] sm:p-6">
+        <h3 className="text-lg font-bold text-pt-ink">Delete this business location?</h3>
+        <p className="mt-2 break-words text-sm text-pt-muted">
           Permanently remove &ldquo;{location.name}&rdquo;. This cannot be undone.
         </p>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={onCancel} className={cx('rounded-xl border border-[#D0D5DD] bg-white px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:bg-[#F8F8F8]', FOCUS_RING)}>
+          <button type="button" onClick={onCancel} className={cx('rounded-xl border border-[#D0D5DD] bg-white px-4 py-2.5 text-sm font-semibold text-[#344054] transition hover:bg-pt-page', FOCUS_RING)}>
             Cancel
           </button>
           <button
@@ -150,7 +150,7 @@ export default function BusinessProfilePage() {
             onClick={() => setFormState({ mode: 'add', initial: {} })}
             disabled={!ownerId}
             className={cx(
-              'inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60',
+              'inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-pt-ink transition hover:bg-[#E5B11A] disabled:cursor-not-allowed disabled:opacity-60',
               FOCUS_RING,
             )}
           >
@@ -162,7 +162,7 @@ export default function BusinessProfilePage() {
       />
 
       {loadError ? (
-        <div role="alert" className="flex items-start gap-2 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{loadError}</span>
         </div>
@@ -171,22 +171,22 @@ export default function BusinessProfilePage() {
       {loading || session === undefined ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-[320px] animate-pulse rounded-3xl border border-[#ECECEC] bg-[#F8F8F8]" />
+            <div key={i} className="h-[320px] animate-pulse rounded-xl border border-pt-line bg-white" />
           ))}
         </div>
       ) : locations.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#ECECEC] bg-[#F8F8F8] py-16 text-center">
-          <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#F8F8F8] text-[#024A57]">
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-pt-line bg-white py-16 text-center">
+          <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-pt-page text-pt-primary-hover">
             <Store className="h-6 w-6" aria-hidden="true" />
           </span>
-          <p className="mt-3 text-sm font-semibold text-[#111111]">No business locations yet</p>
-          <p className="mt-1 max-w-xs text-xs text-[#666666]">Add your first shop location to start taking bookings and pickups from customers nearby.</p>
+          <p className="mt-3 text-sm font-semibold text-pt-ink">No business locations yet</p>
+          <p className="mt-1 max-w-xs text-xs text-pt-muted">Add your first shop location to start taking bookings and pickups from customers nearby.</p>
           {owner ? (
           <button
             type="button"
             onClick={() => setFormState({ mode: 'add', initial: {} })}
             disabled={!ownerId}
-            className={cx('mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-[#1E1E1E] transition hover:bg-[#E5B11A] disabled:opacity-60', FOCUS_RING)}
+            className={cx('mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#F3BF23] px-4 py-2.5 text-sm font-semibold text-pt-ink transition hover:bg-[#E5B11A] disabled:opacity-60', FOCUS_RING)}
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add Business Location

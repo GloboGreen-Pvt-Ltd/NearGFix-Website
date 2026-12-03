@@ -168,7 +168,7 @@ export default function ImagePreviewModal({ open, src, title, subtitle, onClose 
         aria-label={title || 'Image preview'}
         onClick={(e) => e.stopPropagation()}
         className={cx(
-          'relative flex max-h-full w-full max-w-[min(468px,92vw)] flex-col items-center rounded-[22px] bg-white p-4 pt-12 shadow-[0_24px_60px_rgba(16,24,40,0.25)] transition duration-200 sm:p-6 sm:pt-12 [@media(max-height:480px)]:w-auto [@media(max-height:480px)]:p-3 [@media(max-height:480px)]:pt-3',
+          'relative flex max-h-full w-full max-w-[min(468px,92vw)] flex-col items-center rounded-xl bg-white p-4 pt-12 shadow-[0_24px_60px_rgba(16,24,40,0.25)] transition duration-200 sm:p-6 sm:pt-12 [@media(max-height:480px)]:w-auto [@media(max-height:480px)]:p-3 [@media(max-height:480px)]:pt-3',
           shown ? 'scale-100' : 'scale-95',
         )}
       >
@@ -176,14 +176,14 @@ export default function ImagePreviewModal({ open, src, title, subtitle, onClose 
           type="button"
           onClick={onClose}
           aria-label="Close preview"
-          className="absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F3F3F3] text-[#344054] transition hover:bg-[#ECECEC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#035C6C] sm:h-9 sm:w-9"
+          className="absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F3F3F3] text-[#344054] transition hover:bg-pt-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pt-primary sm:h-9 sm:w-9"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
         <div
           className={cx(
-            'flex h-[min(420px,55dvh)] w-[min(420px,85vw)] max-w-full shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#F8F8F8] [@media(max-height:480px)]:aspect-square [@media(max-height:480px)]:h-[calc(100dvh-6.5rem)] [@media(max-height:480px)]:w-auto',
+            'flex h-[min(420px,55dvh)] w-[min(420px,85vw)] max-w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F8F8F8] [@media(max-height:480px)]:aspect-square [@media(max-height:480px)]:h-[calc(100dvh-6.5rem)] [@media(max-height:480px)]:w-auto',
             hasImage && 'touch-none select-none',
           )}
           {...gestureProps}
@@ -203,8 +203,8 @@ export default function ImagePreviewModal({ open, src, title, subtitle, onClose 
           )}
         </div>
 
-        {title ? <p className="mt-4 max-w-full break-words text-center text-base font-bold text-[#111111] [@media(max-height:480px)]:mt-2 [@media(max-height:480px)]:text-sm">{title}</p> : null}
-        {subtitle ? <p className="mt-0.5 max-w-full break-words text-center text-xs font-medium text-[#666666]">{subtitle}</p> : null}
+        {title ? <p className="mt-4 max-w-full break-words text-center text-base font-bold text-pt-ink [@media(max-height:480px)]:mt-2 [@media(max-height:480px)]:text-sm">{title}</p> : null}
+        {subtitle ? <p className="mt-0.5 max-w-full break-words text-center text-xs font-medium text-pt-muted">{subtitle}</p> : null}
       </div>
     </div>,
     document.body,
