@@ -13,7 +13,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from '@/lib/portalNavigation';
-import { ArrowLeft, ChevronDown, IdCard, Lock, Loader2, Mail, MapPin, Pencil, Phone, Smartphone, User } from 'lucide-react';
+import { ArrowLeft, ChevronDown, IdCard, Lock, Loader2, Mail, MapPin, Pencil, Phone, ScanLine, Smartphone, User } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
@@ -491,7 +491,7 @@ export default function EditBookingPage() {
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-[1440px] px-4 pt-3 lg:px-8">
+      <div className="mx-auto w-full max-w-[1440px] px-4 pt-3">
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-16 text-sm text-[#6B7280]"><Loader2 className="h-4 w-4 animate-spin" /> Loading booking…</div>
         ) : loadError ? (
@@ -499,7 +499,7 @@ export default function EditBookingPage() {
         ) : form ? (
           <>
             {locked ? <div className="mb-3"><ErrorBanner message={`This booking is ${status.toLowerCase()} and can no longer be edited.`} /></div> : null}
-            <fieldset disabled={locked || saving} className="grid gap-x-5 lg:grid-cols-2">
+            <fieldset disabled={locked || saving} className="mx-auto max-w-[760px]">
               <div>
                 <Card>
                   <div className="flex items-center">
@@ -559,8 +559,19 @@ export default function EditBookingPage() {
                   )}
                 </Card>
 
+                <SectionTitle title="IMEI Number" hint="(Optional)" />
+                <Card>
+                  <label className={cx('flex h-11 items-center gap-2.5 rounded-xl border px-3', errors.imei ? 'border-[#FECACA]' : 'border-[#E5E7EB] focus-within:border-[#035C6C]')}>
+                    <IdCard className="h-4 w-4 shrink-0 text-[#6B7280]" aria-hidden="true" />
+                    <input value={form.imei} onChange={(e) => set('imei', e.target.value.replace(/\D/g, '').slice(0, 17))} inputMode="numeric" placeholder="Enter 15-digit IMEI" aria-label="IMEI number" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#9CA3AF]" />
+                    <ScanLine className="h-4 w-4 shrink-0 text-[#6B7280]" aria-hidden="true" />
+                  </label>
+                  {errors.imei ? <p className="mt-1 text-[11.5px] text-[#DC2626]">{errors.imei}</p> : null}
+                </Card>
+
                 <SectionTitle title="Issues" hint={`(${revRows.length})`} action={revOpen || !lineItems.length || locked ? null : 'Edit Issue'} onAction={() => setRevOpen(true)} />
                 <Card>
+                  {!revRows.length ? <p className="text-[13px] text-[#6B7280]">No issues added.</p> : null}
                   {revRows.map((x) => (
                     <div key={x.i} className="flex items-center gap-2 border-b border-[#F3F4F6] py-2 last:border-0">
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E5F3F5] text-[10px] font-extrabold text-[#035C6C]">{x.i + 1}</span>
@@ -625,7 +636,7 @@ export default function EditBookingPage() {
                   ) : null}
                 </Card>
 
-                <SectionTitle title="Device Photos & Video" hint="(Optional)" />
+                <SectionTitle title="Device Photos & Video" hint="(Optional)" action={locked ? null : 'Edit'} onAction={() => router.push(`/shop-home/services/book-service/?edit=${encodeURIComponent(ticketId)}`)} />
                 <Card>
                   {(() => {
                     let p = {};
@@ -644,11 +655,36 @@ export default function EditBookingPage() {
                     ) : <p className="text-[13px] text-[#6B7280]">No photos yet.</p>;
                   })()}
                 </Card>
-              </div>
 
-              <div>
                 <SectionTitle title="More Details" />
-                <div className="overflow-hidden rounded-[14px] border border-[#E5E7EB] bg-white">
+                <div className="divide-y divide-[#F3F4F6] overflow-hidden rounded-[14px] border border-[#E5E7EB] bg-white">
+                  <div>
+                    <div className="flex items-center px-3 py-3">
+                      <span className="flex-1 text-[14px] font-extrabold text-[#111111]">Missing / Damaged Parts</span>
+                      <span className="mr-2.5 text-[13px] font-bold text-[#6B7280]">{flaggedCount ? `${flaggedCount} part${flaggedCount > 1 ? 's' : ''}` : 'None'}</span>
+                      <button type="button" onClick={() => setPartsOpen((x) => !x)} className="inline-flex items-center gap-1 rounded-full bg-[#E5F3F5] px-3 py-1 text-[12.5px] font-extrabold text-[#035C6C]"><Pencil className="h-3.5 w-3.5" aria-hidden="true" />{partsOpen ? 'Done' : 'Edit'}</button>
+                    </div>
+                    {partsOpen ? (
+                      <div className="space-y-2 px-3 pb-3">
+                        {PARTS.map((p) => {
+                          const s = form.missingParts?.[p.id] || {};
+                          return (
+                            <div key={p.id} className="rounded-xl border border-[#E5E7EB] p-2.5">
+                              <div className="flex items-center gap-2">
+                                <span className="flex-1 text-[13px] font-bold text-[#111111]">{p.name}</span>
+                                {[['missing', 'Missing'], ['damage', 'Damaged']].map(([k, l]) => (
+                                  <button key={k} type="button" onClick={() => setPart(p.id, k === 'missing' ? { missing: !s.missing, damage: false } : { damage: !s.damage, missing: false })}
+                                    className={cx('rounded-full border px-2.5 py-1 text-[11.5px] font-bold', s[k] ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#E5E7EB] text-[#6B7280]')}>{l}</button>
+                                ))}
+                              </div>
+                              {s.missing || s.damage ? <input className={cx(INPUT, 'mt-2 h-9 py-1.5 text-[13px]')} maxLength={120} placeholder="Details (optional)" value={s.detail || ''} onChange={(e) => setPart(p.id, { detail: e.target.value })} /> : null}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+                  </div>
+                  <div>
                   <div className="flex items-center px-3 py-3">
                     <span className="flex-1 text-[14px] font-extrabold text-[#111111]">Advance Payment</span>
                     <span className="mr-2.5 text-[13px] font-bold" style={{ color: payment ? '#047857' : '#6B7280' }}>{payment ? `${payment.label} · ${inr(payment.paid)}` : 'Not Paid'}</span>
@@ -688,6 +724,26 @@ export default function EditBookingPage() {
                 
                     </div>
                   ) : null}
+                  </div>
+                  <div>
+                    <div className="flex items-center px-3 py-3">
+                      <Lock className="mr-1.5 h-4 w-4 text-[#111111]" aria-hidden="true" />
+                      <span className="flex-1 text-[14px] font-extrabold text-[#111111]">Device Security</span>
+                      <span className="mr-2.5 text-[13px] font-bold text-[#6B7280]">{form.lockType === 'NONE' ? 'None' : `${lockLabel(form.lockType)}${lockSaved ? ' · saved' : ''}`}</span>
+                      <button type="button" onClick={() => setLockOpen((x) => !x)} className="inline-flex items-center gap-1 rounded-full bg-[#E5F3F5] px-3 py-1 text-[12.5px] font-extrabold text-[#035C6C]"><Pencil className="h-3.5 w-3.5" aria-hidden="true" />{lockOpen ? 'Done' : 'Edit'}</button>
+                    </div>
+                    {lockOpen ? (
+                      <div className="space-y-2 px-3 pb-3">
+                        <div className="flex flex-wrap gap-1.5">
+                          {LOCKS.map(([k, l]) => (
+                            <button key={k} type="button" onClick={() => setForm((f) => ({ ...f, lockType: k, lockValue: k === 'NONE' ? '' : f.lockValue }))}
+                              className={cx('rounded-full border px-3 py-1.5 text-xs font-bold', form.lockType === k ? 'border-[#035C6C] bg-[#E5F3F5] text-[#035C6C]' : 'border-[#E5E7EB] text-[#6B7280]')}>{l}</button>
+                          ))}
+                        </div>
+                        {form.lockType !== 'NONE' ? <input className={INPUT} maxLength={100} placeholder={form.lockType === 'PATTERN' ? 'Pattern (e.g. 1-2-3-6-9)' : form.lockType === 'ACCOUNT' ? 'Account / email' : `${lockLabel(form.lockType)}`} value={form.lockValue} onChange={(e) => set('lockValue', e.target.value)} /> : null}
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
 
                 <SectionTitle title="Booking Info" hint="(not editable here)" />
@@ -702,12 +758,11 @@ export default function EditBookingPage() {
               </div>
             </fieldset>
 
-            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E7EB] bg-white px-4 py-3 lg:sticky lg:mt-4 lg:rounded-[14px] lg:border">
-              <div className="mx-auto flex max-w-[1440px] items-center justify-end gap-2">
-                {dirty ? <span className="mr-auto hidden text-xs text-[#6B7280] sm:block">Changed: {diff.labels.join(', ')}</span> : null}
-                <button type="button" onClick={cancel} className="flex-1 rounded-xl border border-[#E5E7EB] px-5 py-2.5 text-sm font-bold text-[#111111] hover:bg-[#F3F4F6] lg:flex-none">Cancel</button>
+            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E7EB] bg-white px-4 py-3 lg:sticky lg:mx-auto lg:mt-4 lg:max-w-[760px] lg:rounded-[14px] lg:border">
+              <div className="mx-auto flex items-center justify-end gap-2">
+                                <button type="button" onClick={cancel} className="flex-1 rounded-xl border border-[#E5E7EB] px-5 py-2.5 text-sm font-bold text-[#111111] hover:bg-[#F3F4F6]">Cancel</button>
                 <button type="button" onClick={save} disabled={!canSave}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50 lg:flex-none" style={{ backgroundColor: TEAL }}>
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50" style={{ backgroundColor: TEAL }}>
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Save Changes
                 </button>
               </div>
