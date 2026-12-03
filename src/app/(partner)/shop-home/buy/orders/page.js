@@ -74,8 +74,8 @@ export default function PurchaseOrdersPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-pt-tint text-pt-primary"><ClipboardCheck className="h-7 w-7" aria-hidden="true" /></span>
           <div>
             <h1 className="text-pt-title font-semibold text-pt-ink sm:text-pt-metric">Purchase Orders</h1>
