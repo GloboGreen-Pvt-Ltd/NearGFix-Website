@@ -279,7 +279,7 @@ export default function ConditionPage() {
       }
     >
       <SellStepper step={2} />
-      <div className={cx('grid items-start gap-4', embedded ? 'lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.9fr)]' : 'lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]')}>
+      <div className={cx('grid items-start gap-4', embedded ? 'lg:grid-cols-2' : 'lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]')}>
       <div className="space-y-4">
       <Section id="sec-item" title="Item Condition" required error={e.working}>
         <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Item Condition">
@@ -337,17 +337,6 @@ export default function ConditionPage() {
           </Section>
         </>
       ) : null}
-      </div>
-      <div className="space-y-4">
-
-      {!deadFlow && issueList.length ? (
-        <Section title="Functional or Physical Problems" sub="Select every problem the device has" error={e.issues}>
-          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-            {issueList.map((i) => <CheckCard key={i.id} label={i.name} kind={artFor(i.name)} danger on={c.issues.includes(i.name)} onClick={() => toggle('issues', i.name)} />)}
-          </div>
-        </Section>
-      ) : null}
-
       <Section title="Missing or Damaged Parts (Optional)">
         <input className={input} maxLength={160} placeholder="e.g. Back glass cracked, SIM tray missing" value={c.missingParts} onChange={(ev) => set({ missingParts: ev.target.value })} />
       </Section>
@@ -358,6 +347,17 @@ export default function ConditionPage() {
         </div>
         <input className={cx(input, 'mt-3')} maxLength={80} placeholder="Other (specify)" value={c.accessoriesOther} onChange={(ev) => set({ accessoriesOther: ev.target.value })} />
       </Section>
+
+      </div>
+      <div className="space-y-4">
+
+      {!deadFlow && issueList.length ? (
+        <Section title="Functional or Physical Problems" sub="Select every problem the device has" error={e.issues}>
+          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+            {issueList.map((i) => <CheckCard key={i.id} label={i.name} kind={artFor(i.name)} danger on={c.issues.includes(i.name)} onClick={() => toggle('issues', i.name)} />)}
+          </div>
+        </Section>
+      ) : null}
 
       {!deadFlow ? (
         <Section id="sec-physical" title="Physical Condition" required sub="Pick the option that best matches each part of the device" error={e.physical}>
