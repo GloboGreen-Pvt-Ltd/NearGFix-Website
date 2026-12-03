@@ -540,7 +540,12 @@ export default function ShopHomePage() {
 
   return (
     <div className="-m-4 min-w-0 space-y-4 overflow-x-clip bg-[#F7F8FA] p-4 sm:-m-6 sm:space-y-5 sm:p-6">
-      <OverviewKpis rows={orderRows} tickets={tickets} loading={loading} hero={<img src="/images/partner-dashboard-banner.webp" alt="NearGFix Partner — Buy, Sell, Repair, Grow" width={1800} height={600} className="block h-auto w-full rounded-[22px] border border-[#E6EAEE] object-cover" />} />
+      <OverviewKpis rows={orderRows} tickets={tickets} loading={loading} hero={(
+        // Fixed height (160 / 220 / 280px); the whole artwork stays visible (contain), side space filled with its own edge colours.
+        <div className="h-[160px] w-full overflow-hidden rounded-[22px] border border-[#E6EAEE] bg-gradient-to-r from-[#F4FAFA] to-[#DCEDEE] md:h-[220px] lg:h-[280px]">
+          <img src="/images/partner-dashboard-banner.webp" alt="NearGFix Partner — Buy, Sell, Repair, Grow" width={1800} height={600} className="mx-auto block h-full w-auto max-w-full object-contain" />
+        </div>
+      )} />
       <ServiceBanners />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]">
         <AttentionPanel rows={orderRows} buyNew={buyRows ? buyRows.length : 0} readyCollection={pickupCounts.ready} />
