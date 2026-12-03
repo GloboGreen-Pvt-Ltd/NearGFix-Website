@@ -18,7 +18,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from '@/components/PortalLink';
-import { usePathname } from '@/lib/portalNavigation';
+import { usePathname, useRouter } from '@/lib/portalNavigation';
 import { ChevronDown, CircleHelp, Home, X } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
@@ -227,10 +227,16 @@ const TOP_MENU = [{ type: 'dashboard' }, ...['services', 'buying', 'selling', 'e
 const TOP_DIRECT = { services: true, reports: true };
 
 /** Desktop top menu (lg+): Dashboard · Services ▾ · Buy ▾ · Sell ▾ · Employee ▾ · Customers · Enquiry · Reports ▾ · Settings ▾ */
-function TopDropdown({ section, activeKey, directKeys, badges }) {
+// Tabs whose label itself opens a home page (that item is then left out of the dropdown).
+const TOP_HOME = { buying: 'marketplace' };
+
+function TopDropdown({ section: full, activeKey, directKeys, badges }) {
+  const router = useRouter();
+  const homeItem = TOP_HOME[full.key] ? full.items.find((i) => i.key === TOP_HOME[full.key]) : null;
+  const section = homeItem ? { ...full, items: full.items.filter((i) => i !== homeItem) } : full;
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
-  const hasActive = !directKeys.includes(activeKey) && section.items.some((i) => i.key === activeKey);
+  const hasActive = !directKeys.includes(activeKey) && full.items.some((i) => i.key === activeKey);
   const sectionBadge = section.items.reduce((n, i) => n + (badges?.[i.key] || 0), 0);
   useEffect(() => {
     if (!open) return undefined;
@@ -242,7 +248,7 @@ function TopDropdown({ section, activeKey, directKeys, badges }) {
   }, [open]);
   return (
     <div ref={ref} className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={cx(TOP_TAB, FOCUS_RING, hasActive ? TOP_ACTIVE : TOP_IDLE)}>
+      <button type="button" onClick={() => (homeItem ? (setOpen(false), router.push(`/shop-home/${homeItem.slug}`)) : setOpen((v) => !v))} aria-expanded={open} className={cx(TOP_TAB, FOCUS_RING, hasActive ? TOP_ACTIVE : TOP_IDLE)}>
         {section.icon ? <section.icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" /> : null}
         {TOP_LABEL[section.key] || section.label}
         {sectionBadge ? <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#F84141] px-1 text-[10px] font-bold text-white">{sectionBadge > 99 ? '99+' : sectionBadge}</span> : null}
