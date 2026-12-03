@@ -19,18 +19,23 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Clock, Copy, Info, Package, Phone, RefreshCw, Truck } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { CheckCircle2, ChevronDown, Copy, Info, LayoutGrid, Package, Phone, RefreshCw, Truck } from 'lucide-react';
 
 import { cx } from '@/components/site/ui';
 import Icon3D from '@/components/shop-dashboard/Icon3D';
-import FilterChips from '@/components/shop-dashboard/FilterChips';
+import { ListHeader, StatusTabs, buttonClass } from '@/components/shop-dashboard/pt';
 import SearchField, { FOCUS_RING } from '@/components/shop-dashboard/SearchField';
 import ErrorBanner from '@/components/shop-dashboard/ErrorBanner';
-import { SkeletonRows, SkeletonStatCards } from '@/components/shop-dashboard/SkeletonBlocks';
+import { SkeletonRows } from '@/components/shop-dashboard/SkeletonBlocks';
 import { fetchTicketsPaged } from '@/lib/shopDashboard';
 import { ticketStageLabel } from '@/lib/ticketStatus';
 
-const FILTERS = ['All', 'Ready for Delivery', 'Delivered'];
+const TABS = [
+  { key: 'All', label: 'All', icon: LayoutGrid },
+  { key: 'Ready for Delivery', label: 'Ready for Delivery', icon: Truck },
+  { key: 'Delivered', label: 'Delivered', icon: CheckCircle2 },
+];
 const RELEVANT_STAGES = new Set(['Ready for Delivery', 'Delivered']);
 
 // Page-local badge tones for this page's own two real stage buckets — not
@@ -42,80 +47,8 @@ const DELIVERY_ROW_BADGE = {
   Delivered: 'bg-[#F3F3F3] text-[#067A3D]',
 };
 
-
-// Page-local pastel KPI-card styling — not the shared StatCard (used by ~10
-// other pages, unaffected): matches a reference design's pastel-gradient +
-// solid circular icon chip + large translucent background-glyph treatment
-// per card, same idea as Pickups' PickupStatCard/Customers' CustomerStatCard,
-// but with a round (not rounded-square) icon chip since that's what this
-// page's specific reference shows.
-const DELIVERY_STAT_STYLES = {
-  violet: {
-    card: 'bg-[#F8F8F8]',
-    chip: 'bg-[#7C3AED]',
-    value: 'text-[#1C3053]',
-    label: 'text-[#6D5A9E]',
-    wave: 'text-[#C4B5FD]',
-    glow: 'bg-[#C4B5FD]',
-  },
-  blue: {
-    card: 'bg-[#F8F8F8]',
-    chip: 'bg-[#18A5E5]',
-    value: 'text-[#1C3053]',
-    label: 'text-[#1D6FA0]',
-    wave: 'text-[#93D6F7]',
-    glow: 'bg-[#93D6F7]',
-  },
-  green: {
-    card: 'bg-[#F8F8F8]',
-    chip: 'bg-pt-primary',
-    value: 'text-[#1C3053]',
-    label: 'text-[#024A57]',
-    wave: 'text-[#C7E6EA]',
-    glow: 'bg-[#F3F3F3]',
-  },
-  orange: {
-    card: 'bg-[#F8F8F8]',
-    chip: 'bg-[#FF7B24]',
-    value: 'text-[#1C3053]',
-    label: 'text-[#9A5B27]',
-    wave: 'text-[#FDBA74]',
-    glow: 'bg-[#FDBA74]',
-  },
-};
-
-function DeliveryStatCard({ icon: Icon, bgIcon: BgIcon, label, value, tone }) {
-  const s = DELIVERY_STAT_STYLES[tone] || DELIVERY_STAT_STYLES.green;
-  return (
-    <div
-      className={cx(
-        'relative flex h-[178px] min-w-0 flex-col overflow-hidden rounded-xl border border-pt-line p-4 sm:p-5',
-        s.card,
-      )}
-    >
-      {/* glass highlight along the top edge */}
-      {/* large translucent background glyph, matching the reference's oversized card art */}
-      <BgIcon className={cx('pointer-events-none absolute -bottom-7 -right-7 h-36 w-36 rotate-[-10deg] opacity-[0.28]', s.wave)} aria-hidden="true" />
-
-      {/* colored glow behind the icon chip, then the raised glossy chip itself */}
-      <span className="relative flex h-14 w-14 shrink-0 items-center justify-center">
-        <span
-          className={cx(
-            'relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-white',
-            s.chip,
-          )}
-        >
-          <Icon className="h-6 w-6" aria-hidden="true" />
-        </span>
-      </span>
-
-      <p className={cx('relative mt-4 text-[34px] font-semibold leading-none tracking-tight', s.value)}>{value}</p>
-      <p className={cx('relative mt-1.5 text-[15px] font-semibold', s.label)}>{label}</p>
-    </div>
-  );
-}
-
 export default function DeliveryPage() {
+  const router = useRouter();
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -172,60 +105,29 @@ export default function DeliveryPage() {
     });
   }, [rows, filter, query]);
 
-  const stats = [
-    { label: 'Ready for Delivery', value: counts['Ready for Delivery'], icon: Package, bgIcon: Package, tone: 'violet' },
-    { label: 'Out for Delivery', value: '—', icon: Truck, bgIcon: Truck, tone: 'blue' },
-    { label: 'Delivered', value: counts.Delivered, icon: Package, bgIcon: Package, tone: 'green' },
-    { label: 'Pending', value: '—', icon: Clock, bgIcon: Clock, tone: 'orange' },
-  ];
-
   return (
-    <div className="flex flex-col gap-6">
-      {/* Hero — plain #F8F8F8 grey banner (no illustration / waves).
-          Title/subtitle/Refresh are the same content/handler as always. */}
-      <div className="relative overflow-hidden rounded-xl border border-pt-line bg-[#F8F8F8] p-6 sm:p-7">
-        <div className="relative flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-[30px] font-semibold leading-tight tracking-tight text-pt-ink sm:text-[34px]">Delivery</h1>
-            <p className="mt-1 text-[14px] text-pt-muted sm:text-[15px]">Manage completed repairs and customer deliveries.</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setReloadKey((k) => k + 1)}
-            className={cx(
-              'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-pt-line bg-white px-4 py-2.5 text-sm font-semibold text-[#1C3053] transition hover:border-pt-primary hover:text-pt-primary',
-              FOCUS_RING,
-            )}
-          >
-            <RefreshCw className={cx('h-4 w-4 text-pt-primary', loading && 'animate-spin')} aria-hidden="true" />
+    <div className="flex flex-col gap-4 bg-pt-page">
+      <ListHeader
+        title="Delivery"
+        subtitle="Manage completed repairs and customer deliveries."
+        onBack={() => router.back()}
+        actions={
+          <button type="button" onClick={() => setReloadKey((k) => k + 1)} className={buttonClass({ variant: 'outline' })}>
+            <RefreshCw className={cx('h-4 w-4', loading && 'animate-spin')} aria-hidden="true" />
             Refresh
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {error ? <ErrorBanner message={error} onRetry={() => setReloadKey((k) => k + 1)} /> : null}
 
-      {loading ? (
-        <SkeletonStatCards count={4} />
-      ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {stats.map((s) => (
-            <DeliveryStatCard key={s.label} icon={s.icon} bgIcon={s.bgIcon} label={s.label} value={s.value} tone={s.tone} />
-          ))}
-        </div>
-      )}
-      {!loading ? (
-        <p className="-mt-3 flex items-center gap-1.5 rounded-xl bg-[#F8F8F8] px-3 py-2 text-xs text-pt-muted">
-          <Info className="h-3.5 w-3.5 shrink-0 text-[#98A2B3]" aria-hidden="true" />
-          &ldquo;Out for Delivery&rdquo; and &ldquo;Pending&rdquo; aren&apos;t tracked by this backend yet, so they show as &ldquo;—&rdquo;.
-        </p>
-      ) : null}
+      <StatusTabs ariaLabel="Delivery status" items={TABS} value={filter} onChange={setFilter} counts={counts} loading={loading} />
 
-      <section className="overflow-hidden rounded-xl border border-pt-line bg-[#F8F8F8]">
-        <div className="flex flex-col gap-3.5 border-b border-pt-line px-5 py-5 sm:px-6">
-          <FilterChips options={FILTERS} value={filter} onChange={setFilter} counts={counts} />
-          <SearchField value={query} onChange={setQuery} placeholder="Search by tracking ID, customer, or device" />
-        </div>
+      <div className="[&_input]:h-10">
+        <SearchField value={query} onChange={setQuery} placeholder="Search by tracking ID, customer, or device" />
+      </div>
+
+      <section className="overflow-hidden rounded-xl border border-pt-line bg-white">
 
         {loading ? (
           <SkeletonRows rows={4} />
